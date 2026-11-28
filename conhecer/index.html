@@ -476,12 +476,13 @@ body{background:#F6F3F0}
 .tm-ecra{position:absolute;inset:0;border-radius:33px;overflow:hidden;background:#F6F3F0}
 .tm-ecra img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .35s}
 .tm-ecra img.on{opacity:1}
-.tm-zoom{position:absolute;left:50%;top:50%;margin:0;width:min(400px,40vw);border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 40px 80px -24px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.2);opacity:0;will-change:transform,opacity;pointer-events:none}
-.tm-zoom img{width:100%;height:auto;max-height:min(60svh,520px);object-fit:cover;object-position:top}
-.tm-chip{position:absolute;padding:12px 16px;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 20px 40px -14px rgba(0,0,0,.7);opacity:0;will-change:transform,opacity;z-index:3}
+.tm-zoom{position:absolute;left:50%;top:50%;margin:0;width:min(430px,42vw);z-index:2;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 40px 80px -24px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.2);opacity:0;will-change:transform,opacity;pointer-events:none}
+.tm-zoom img{width:100%;height:auto;max-height:min(74svh,620px);object-fit:cover;object-position:top}
+.tm-chips{display:flex;gap:12px;margin-top:22px;min-height:78px}
+.tm-chip{padding:12px 16px;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 20px 40px -14px rgba(0,0,0,.7);opacity:0;will-change:transform,opacity}
 .tm-chip small{display:block;font-size:12px;font-weight:800;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
 .tm-chip b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(26px,2.8vw,36px);letter-spacing:-.02em;line-height:1.05}
-.tm-chip.c1{left:4%;top:16%}.tm-chip.c2{right:2%;bottom:14%;background:#E0794F;color:#fff}.tm-chip.c2 small{color:#FBE3D6}
+.tm-chip.c2{background:#E0794F;color:#fff}.tm-chip.c2 small{color:#FBE3D6}
 
 @media (max-width:860px){
   .ad-sec{height:280vh}
@@ -498,17 +499,18 @@ body{background:#F6F3F0}
   .ad-palco::before{background:#FBF8F1 repeating-linear-gradient(180deg,transparent 0 34px,#DCE5EF 34px 35px)}
   .ad-nota{font-size:11px;bottom:10px;padding:0 16px}
   .tm-sec{height:600vh}
-  .tm-in{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:calc(64px + 2svh) 16px 16px;gap:0}
+  .tm-in{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:calc(60px + 1svh) 16px 12px;gap:0}
   .tm-tits{min-height:104px}
   .tm-ti h3{font-size:clamp(34px,10vw,44px);margin-bottom:6px}
   .tm-ti p{font-size:15px}
   .tm-barra{margin-top:8px}
   .tm-tel{height:min(54svh,460px);border-width:8px;border-radius:34px}
   .tm-ecra{border-radius:26px}
-  .tm-zoom{width:min(88vw,360px)}
-  .tm-zoom img{max-height:46svh}
-  .tm-chip{padding:9px 12px;border-radius:14px}.tm-chip small{font-size:10.5px}.tm-chip b{font-size:24px}
-  .tm-chip.c1{left:0;top:2%}.tm-chip.c2{right:0;bottom:3%}
+  .tm-zoom{width:min(92vw,380px)}
+  .tm-zoom img{max-height:56svh}
+  .tm-tits{min-height:96px}
+  .tm-chips{margin-top:10px;gap:8px;min-height:58px}
+  .tm-chip{padding:7px 11px;border-radius:13px;flex:1}.tm-chip small{font-size:10px}.tm-chip b{font-size:21px}
 }
 @media (max-height:680px) and (max-width:860px){.ad-perda{display:none}.ad-row{min-height:31px}}
 @media (prefers-reduced-motion:reduce){
@@ -630,6 +632,7 @@ body{background:#F6F3F0}
           <div class="tm-ti"><h3>Formação</h3><p>A equipa aprende as fichas num quiz, cada um na sua conta.</p></div>
           <div class="tm-ti"><h3>Fidelidade</h3><p>Cartão de carimbos no telemóvel do cliente, sem app.</p></div>
         </div>
+        <div class="tm-chips" aria-hidden="true"><div class="tm-chip c1"><small></small><b></b></div><div class="tm-chip c2"><small></small><b></b></div></div>
         <div class="tm-barra" aria-hidden="true"><i id="tm-bar"></i></div>
       </div>
       <div class="tm-cena" id="tm-cena">
@@ -647,8 +650,6 @@ body{background:#F6F3F0}
         <figure class="tm-zoom"><img src="img/z-vendas.webp" width="700" height="740" alt="Vendas do dia: total 137,10 €, 12 pedidos, ticket médio 11,43 € e pagamentos por MB WAY, cartão e dinheiro" loading="lazy" decoding="async"></figure>
         <figure class="tm-zoom"><img src="img/z-formacao.webp" width="780" height="740" alt="Quiz: Iced Latte, quanto leva de gelo? Resposta certa 100 g, +10 XP" loading="lazy" decoding="async"></figure>
         <figure class="tm-zoom"><img src="img/z-fidelidade.webp" width="700" height="790" alt="Cartão da Ana com 6 de 9 carimbos e carimbo por NFC" loading="lazy" decoding="async"></figure>
-        <div class="tm-chip c1" aria-hidden="true"><small></small><b></b></div>
-        <div class="tm-chip c2" aria-hidden="true"><small></small><b></b></div>
       </div>
     </div>
   </div>
@@ -1115,39 +1116,36 @@ body{background:#F6F3F0}
     }
     bar.style.width = (cl(P) * 100) + '%';
     mq.style.transform = `translate3d(${-cl(P) * 62}%,0,0)`;
-    // telemóvel: entra a rodar, recua quando o ecrã ampliado salta, volta a rodar ao sair
-    const ein = ease(cl(t / .22)), zo = ease(cl((t - .2) / .28)), out = cl((t - .86) / .14);
-    const ry = lerp(-34, 0, ein) + lerp(0, 22, zo) + out * 30, rx = lerp(14, 4, ein);
-    const sc = lerp(.86, 1, ein) * lerp(1, m ? .78 : .86, zo), tx = lerp(0, m ? -18 : -26, zo), ty = lerp(40, 0, ein);
-    tel.style.transform = `translate3d(${tx}%,${ty}px,0) rotateY(${ry}deg) rotateX(${rx}deg) rotateZ(${lerp(-6, 0, ein) + zo * -3}deg) scale(${sc})`;
-    tel.style.opacity = String(1 - out * .4);
-    // ecrã ampliado: sai de dentro do telemóvel em 3D e fica à frente; ao fim voa para fora
+    // 0–.2: o telemóvel entra a rodar · .2–.36: recua e apaga-se · .3–.85: o ecrã ampliado fica sozinho, direito e legível · .86–1: sai antes do próximo entrar
+    const ein = ease(cl(t / .2)), rec = ease(cl((t - .2) / .16)), out = ease(cl((t - .86) / .14));
+    const ry = lerp(-40, 0, ein) + rec * 35, rx = lerp(16, 4, ein);
+    tel.style.transform = `translate3d(${rec * (m ? -30 : -40)}%,${lerp(60, 0, ein)}px,0) rotateY(${ry}deg) rotateX(${rx}deg) rotateZ(${lerp(-8, 0, ein)}deg) scale(${lerp(.82, 1, ein) * lerp(1, .7, rec)})`;
+    tel.style.opacity = String(ein * (1 - rec));
     zooms.forEach((z, k) => {
-      if (k !== i) { z.style.opacity = '0'; return; }
-      const e = back(cl((t - .2) / .3)), o = ease(out);
-      const zx = m ? lerp(-50, -50, e) : lerp(-62, -30, e), zy = m ? lerp(-30, -46, e) : lerp(-40, -50, e);
-      z.style.opacity = String(cl((t - .2) / .12) * (1 - o));
-      z.style.transform = `translate(${zx - o * 60}%,${zy - o * 20}%) perspective(900px) rotateY(${lerp(-38, m ? -4 : -9, e) - o * 25}deg) rotateX(${lerp(18, 3, e)}deg) rotate(${lerp(-10, m ? 1 : 3, e) - o * 12}deg) scale(${lerp(.32, 1, e)})`;
+      if (k !== i) { z.style.opacity = '0'; z.style.visibility = 'hidden'; return; }
+      const e = cl((t - .22) / .2), eb = back(e);
+      z.style.visibility = 'visible';
+      z.style.opacity = String(cl(e * 2) * Math.pow(1 - out, 2.5));
+      z.style.transform = `translate(${-50 - out * 70}%,${-50 + (1 - eb) * 12 - out * 8}%) perspective(900px) rotateY(${(1 - eb) * -40 - out * 30}deg) rotateX(${(1 - eb) * 16}deg) rotate(${(1 - eb) * -8 - out * 10}deg) scale(${lerp(.45, 1, eb) * lerp(1, .85, out)})`;
     });
-    // números a contar
     chips.forEach((c, k) => {
-      const a = ease(cl((t - .48 - k * .08) / .2)), o = ease(out);
-      c.style.opacity = String(a * (1 - o));
-      c.style.transform = `translate3d(${(1 - a) * (k ? 40 : -40)}px,${(1 - a) * 30 - o * 40}px,0) rotate(${(1 - a) * (k ? 14 : -14) + (k ? 3 : -3)}deg) scale(${lerp(.4, 1, back(a))})`;
+      const a = ease(cl((t - .36 - k * .07) / .18));
+      c.style.opacity = String(a * Math.pow(1 - out, 2.5));
+      c.style.transform = `translate3d(0,${(1 - a) * 24}px,0) rotate(${(1 - a) * (k ? 8 : -8)}deg) scale(${lerp(.6, 1, back(a))})`;
       const d = DADOS[i][k]; c.querySelector('b').textContent = d[2](d[1] * a);
     });
     // títulos gigantes: sobem e saem
     tis.forEach((e, k) => {
       if (k !== i) { e.style.opacity = '0'; return; }
-      const a = ease(cl(t / .16)), o = ease(out);
-      e.style.opacity = String(a * (1 - o)); e.style.transform = `translate3d(0,${(1 - a) * 50 - o * 50}px,0)`;
+      const a = ease(cl(t / .16)), o = out;
+      e.style.opacity = String(a * Math.pow(1 - o, 2.5)); e.style.transform = `translate3d(0,${(1 - a) * 50 - o * 50}px,0)`;
     });
   }
 
   if (reduz) {
     pintarAd(1);
     // sem animação: cada ecrã aparece pronto, sem rodar
-    const st = () => { const P = prog(tm), i = Math.min(4, Math.floor(P * 5)); imgs.forEach((e, k) => e.classList.toggle('on', k === i)); zooms.forEach((z, k) => { z.style.opacity = k === i ? 1 : 0; z.style.transform = 'translate(-30%,-50%)'; }); tis.forEach((e, k) => { e.style.opacity = k === i ? 1 : 0; e.style.transform = 'none'; }); chips.forEach((c, k) => { const d = DADOS[i][k]; c.style.opacity = 1; c.style.transform = 'none'; c.querySelector('small').textContent = d[0]; c.querySelector('b').textContent = d[2](d[1]); }); num.textContent = i + 1; };
+    const st = () => { const P = prog(tm), i = Math.min(4, Math.floor(P * 5)); imgs.forEach((e, k) => e.classList.toggle('on', k === i)); zooms.forEach((z, k) => { z.style.opacity = k === i ? 1 : 0; z.style.visibility = k === i ? 'visible' : 'hidden'; z.style.transform = 'translate(-50%,-50%)'; }); tel.style.opacity = '.12'; tis.forEach((e, k) => { e.style.opacity = k === i ? 1 : 0; e.style.transform = 'none'; }); chips.forEach((c, k) => { const d = DADOS[i][k]; c.style.opacity = 1; c.style.transform = 'none'; c.querySelector('small').textContent = d[0]; c.querySelector('b').textContent = d[2](d[1]); }); num.textContent = i + 1; };
     addEventListener('scroll', st, { passive: true }); st(); return;
   }
   let pend = false;
