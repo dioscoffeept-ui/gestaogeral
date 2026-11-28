@@ -468,43 +468,41 @@ body{background:#F6F3F0}
 .ad-linha span::before{top:5px;border-bottom-color:#fff}.ad-linha span::after{bottom:5px;border-top-color:#fff}
 .ad-range{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ns-resize;z-index:3}
 
-/* --- A app por dentro: portátil com ecrãs reais; a câmara aproxima, percorre e vira --- */
-.tm-sec{position:relative;height:760vh;background:var(--ink);color:#fff}
+/* --- A app por dentro: cartões leves com ecrãs reais; dissolvem-se com desfoque suave e deslizam devagar --- */
+.tm-sec{position:relative;height:640vh;background:#1B110C;color:#fff}
 .tm-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-.tm-fundo{position:absolute;inset:0;display:flex;align-items:center;pointer-events:none}
-.tm-fundo span{font-family:var(--display);font-weight:800;font-size:clamp(110px,19vw,280px);letter-spacing:-.04em;white-space:nowrap;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.08);will-change:transform}
-.tm-in{position:relative;height:100%;max-width:1320px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:330px 1fr;align-items:center;gap:28px}
-.tm-k{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#E0794F;margin:0 0 12px}.tm-k b{color:#fff}
-.tm-tits{position:relative;min-height:200px}
-.tm-ti{position:absolute;left:0;top:0;right:0;opacity:0;will-change:transform,opacity}
-.tm-ti h3{font-family:var(--display);font-weight:800;font-size:clamp(40px,4.6vw,64px);line-height:.98;letter-spacing:-.035em;margin:0 0 14px}
-.tm-ti p{font-size:17px;color:#D9CFC7;margin:0}
-.tm-chips{display:flex;gap:12px;margin-top:20px;min-height:78px}
-.tm-chip{flex:1;padding:12px 14px;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 20px 40px -14px rgba(0,0,0,.7);opacity:0;will-change:transform,opacity}
-.tm-chip small{display:block;font-size:11.5px;font-weight:800;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;line-height:1.25}
-.tm-chip b{display:block;font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:-.02em;line-height:1.05;margin-top:3px}
-.tm-chip.c2{background:#E0794F;color:#fff}.tm-chip.c2 small{color:#FBE3D6}
-.tm-barra{height:4px;border-radius:9px;background:rgba(255,255,255,.12);margin-top:22px;overflow:hidden}
-.tm-barra i{display:block;height:100%;width:0;background:#E0794F;border-radius:9px}
-.tm-cena{position:relative;height:100%;overflow:hidden;perspective:1800px}
-.tm-cam{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-.tm-lap{width:1340px;transform-style:preserve-3d;will-change:transform;transform-origin:50% 100%}
-.tm-tampa{background:#0B0705;border-radius:26px 26px 8px 8px;padding:30px 30px 34px;box-shadow:0 0 0 2px rgba(255,255,255,.12),0 60px 120px -40px rgba(0,0,0,.85),0 0 160px -30px rgba(224,121,79,.35)}
-.tm-ecra{position:relative;width:1280px;height:800px;border-radius:6px;overflow:hidden;background:#F6F3F0}
-.tm-ecra img{position:absolute;inset:0;width:1280px;height:800px;opacity:0;transition:opacity .25s}
-.tm-ecra img.on{opacity:1}
-.tm-base{height:30px;margin:0 -70px;background:linear-gradient(#3A2E28,#1A120E);border-radius:4px 4px 22px 22px;position:relative}
-.tm-base::before{content:"";position:absolute;left:50%;top:0;width:190px;height:10px;margin-left:-95px;background:#140D0A;border-radius:0 0 10px 10px}
+.tm-luz{position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(40% 35% at var(--lx,70%) var(--ly,45%),rgba(224,121,79,.28),transparent 70%),radial-gradient(35% 30% at 15% 85%,rgba(152,56,8,.22),transparent 70%);transition:background .6s}
+.tm-in{position:relative;height:100%;max-width:1240px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:340px 1fr;align-items:center;gap:56px}
+.tm-k{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#E0794F;margin:0 0 14px}.tm-k b{color:#fff}
+.tm-tits{position:relative;min-height:176px}
+.tm-ti{position:absolute;left:0;top:0;right:0;opacity:0;will-change:transform,opacity,filter}
+.tm-ti h3{font-family:var(--display);font-weight:800;font-size:clamp(38px,4.2vw,58px);line-height:1;letter-spacing:-.03em;margin:0 0 12px}
+.tm-ti p{font-size:17px;line-height:1.5;color:#D9CFC7;margin:0}
+.tm-chips{display:flex;gap:10px;margin-top:16px;min-height:74px}
+.tm-chip{flex:1;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);opacity:0;will-change:transform,opacity}
+.tm-chip small{display:block;font-size:11.5px;font-weight:700;color:#C9BBAF;line-height:1.25}
+.tm-chip b{display:block;font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:-.02em;line-height:1.1;margin-top:4px;color:#fff}
+.tm-chip.c2 b{color:#F2A27E}
+.tm-lista{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:2px;counter-reset:tl}
+.tm-lista li{counter-increment:tl;display:flex;align-items:center;gap:12px;font-size:14.5px;font-weight:700;color:rgba(255,255,255,.38);padding:5px 0;transition:color .4s}
+.tm-lista li::before{content:"";width:18px;height:2px;border-radius:2px;background:currentColor;transition:width .4s,background .4s}
+.tm-lista li.on{color:#fff}.tm-lista li.on::before{width:34px;background:#E0794F}
+.tm-barra{display:none}
+.tm-cena{position:relative;height:100%}
+.tm-card{position:absolute;left:50%;top:50%;margin:0;border-radius:22px;overflow:hidden;background:#F6F3F0;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 40px 80px -30px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.08);opacity:0;will-change:transform,opacity,filter;pointer-events:none}
+.tm-card img{display:block;position:absolute;left:0;top:0;max-width:none;will-change:transform}
 @media (max-width:900px){
-  .tm-sec{height:720vh}
-  .tm-in{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:calc(58px + 1svh) 16px 10px;gap:6px}
-  .tm-tits{min-height:92px}
-  .tm-ti h3{font-size:clamp(32px,9.4vw,42px);margin-bottom:6px}
-  .tm-ti p{font-size:14.5px}
-  .tm-chips{margin-top:8px;gap:8px;min-height:56px}
-  .tm-chip{padding:7px 11px;border-radius:13px}.tm-chip small{font-size:9.5px}.tm-chip b{font-size:20px}
-  .tm-barra{margin-top:8px}
-  .tm-cena{border-radius:18px}
+  .tm-sec{height:600vh}
+  .tm-in{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:calc(60px + 1svh) 16px 14px;gap:10px}
+  .tm-tits{min-height:94px}
+  .tm-ti h3{font-size:clamp(32px,9vw,40px);margin-bottom:6px}
+  .tm-ti p{font-size:14.5px;line-height:1.45}
+  .tm-chips{margin-top:6px;gap:8px;min-height:56px}
+  .tm-chip{padding:8px 11px;border-radius:13px}.tm-chip small{font-size:10.5px}.tm-chip b{font-size:20px}
+  .tm-lista{display:none}
+  .tm-barra{display:block;height:3px;border-radius:9px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}
+  .tm-barra i{display:block;height:100%;width:0;background:#E0794F;border-radius:9px}
+  .tm-card{border-radius:18px}
 }
 @media (max-width:860px){
   .ad-sec{height:280vh}
@@ -625,10 +623,10 @@ body{background:#F6F3F0}
   <p class="ad-nota wrap">Menu de exemplo com custos sem IVA. Margem = lucro ÷ preço sem IVA. +1,50 € no bife: 60 por semana durante um mês.</p>
 </section>
 
-<!-- ============ A APP POR DENTRO (ecrãs reais num portátil: entra, a câmara aproxima e percorre o ecrã, vira para o seguinte) ============ -->
+<!-- ============ A APP POR DENTRO (ecrãs reais em cartões leves: dissolvem-se e deslizam devagar) ============ -->
 <section class="tm-sec" id="por-dentro" aria-label="A app por dentro">
   <div class="tm-pin">
-    <div class="tm-fundo" aria-hidden="true"><span id="tm-mq">FICHAS · STOCK · VENDAS · TIPS · FORMAÇÃO · FIDELIDADE · FICHAS · STOCK · VENDAS · TIPS · FORMAÇÃO · FIDELIDADE ·</span></div>
+    <div class="tm-luz" id="tm-luz" aria-hidden="true"></div>
     <div class="tm-in">
       <div class="tm-tx">
         <p class="tm-k">A app por dentro · <b id="tm-num">1</b>/6</p>
@@ -641,22 +639,16 @@ body{background:#F6F3F0}
           <div class="tm-ti"><h3>Fidelidade</h3><p>O cartão de carimbos no telemóvel do cliente, sem app para instalar.</p></div>
         </div>
         <div class="tm-chips" aria-hidden="true"><div class="tm-chip c1"><small></small><b></b></div><div class="tm-chip c2"><small></small><b></b></div></div>
+        <ol class="tm-lista" id="tm-lista" aria-hidden="true"><li>Fichas técnicas</li><li>Stock</li><li>Vendas do dia</li><li>Escala e tips</li><li>Formação</li><li>Fidelidade</li></ol>
         <div class="tm-barra" aria-hidden="true"><i id="tm-bar"></i></div>
       </div>
       <div class="tm-cena" id="tm-cena">
-        <div class="tm-cam" id="tm-cam">
-          <div class="tm-lap" id="tm-lap">
-            <div class="tm-tampa"><div class="tm-ecra">
-              <img class="on" src="img/pc-fichas.webp" width="1280" height="800" alt="Ficha técnica da lasanha no computador: ingredientes com custo, preço 12,50 €, IVA a entregar 1,44 €, lucro 8,66 € e margem 78,2%" decoding="async">
-              <img src="img/pc-stock.webp" width="1280" height="800" alt="Estoque no computador: atualizar o stock por contagem, entrada, saída ou desperdício, com foto, galeria, texto ou SAF-T" loading="lazy" decoding="async">
-              <img src="img/pc-vendas.webp" width="1280" height="800" alt="Vendas do dia no computador: total 129,10 €, 12 pedidos, ticket médio 10,76 €, formas de pagamento e produtos vendidos" loading="lazy" decoding="async">
-              <img src="img/pc-tips.webp" width="1280" height="800" alt="Tips da semana divididas por quem trabalhou: Ana 128,33 €, Rui 130,66 €, Marta 94,17 €, João 83,34 €" loading="lazy" decoding="async">
-              <img src="img/pc-formacao.webp" width="1280" height="800" alt="Formação no computador: progresso, cursos Bebidas do bar e Pratos da cozinha, e convites da equipa" loading="lazy" decoding="async">
-              <img src="img/pc-fidelidade.webp" width="1280" height="800" alt="Cartão de fidelidade da Ana com 6 de 9 carimbos" loading="lazy" decoding="async">
-            </div></div>
-            <div class="tm-base"></div>
-          </div>
-        </div>
+        <figure class="tm-card" data-w="422" data-h="604"><img src="img/v-fichas.webp" width="422" height="604" alt="Ficha da lasanha: ingredientes com custo, preço 12,50 €, IVA a entregar 1,44 €, lucro 8,66 € e margem 78,2%" decoding="async"></figure>
+        <figure class="tm-card" data-w="1232" data-h="274"><img src="img/v-stock.webp" width="1232" height="274" alt="Atualizar o stock: contar o que há, chegou mercadoria, gastou, desperdício, com foto, galeria, texto ou SAF-T" loading="lazy" decoding="async"></figure>
+        <figure class="tm-card" data-w="1204" data-h="328"><img src="img/v-vendas.webp" width="1204" height="328" alt="Vendas do dia: total 129,10 €, 12 pedidos, ticket médio 10,76 €, formas de pagamento e produtos vendidos" loading="lazy" decoding="async"></figure>
+        <figure class="tm-card" data-w="1208" data-h="444"><img src="img/v-tips.webp" width="1208" height="444" alt="Tips da semana divididas por quem trabalhou: Ana 128,33 €, Rui 130,66 €, Marta 94,17 €, João 83,34 €" loading="lazy" decoding="async"></figure>
+        <figure class="tm-card" data-w="1204" data-h="412"><img src="img/v-formacao.webp" width="1204" height="412" alt="Formação: progresso de nível, cursos Bebidas do bar e Pratos da cozinha" loading="lazy" decoding="async"></figure>
+        <figure class="tm-card" data-w="444" data-h="484"><img src="img/v-fidelidade.webp" width="444" height="484" alt="Cartão de fidelidade da Ana com 6 de 9 carimbos" loading="lazy" decoding="async"></figure>
       </div>
     </div>
   </div>
@@ -1100,67 +1092,73 @@ body{background:#F6F3F0}
   rg.addEventListener('input', () => { manual = { v: rg.value / 100, em: prog(ad) }; pintarAd(manual.v); });
   function tickAd() { const p = prog(ad); if (manual && Math.abs(p - manual.em) > .04) manual = null; pintarAd(manual ? manual.v : cl((p - .06) / .86)); }
 
-  // ---------- a app por dentro: portátil, câmara que aproxima e percorre, viragem entre ecrãs
-  const tm = document.getElementById('por-dentro'), cena = document.getElementById('tm-cena'), cam = document.getElementById('tm-cam'), lap = document.getElementById('tm-lap');
-  const imgs = [...lap.querySelectorAll('.tm-ecra img')], tis = [...tm.querySelectorAll('.tm-ti')], mq = document.getElementById('tm-mq');
+  // ---------- a app por dentro: cartões que se dissolvem (desfoque leve) e deslizam devagar sobre o ecrã real
+  const tm = document.getElementById('por-dentro'), cena = document.getElementById('tm-cena'), cards = [...tm.querySelectorAll('.tm-card')];
+  const tis = [...tm.querySelectorAll('.tm-ti')], lis = [...tm.querySelectorAll('#tm-lista li')], luz = document.getElementById('tm-luz');
   const chips = [...tm.querySelectorAll('.tm-chip')], num = document.getElementById('tm-num'), bar = document.getElementById('tm-bar');
-  const LW = 1340, LH = 864 + 30, EX = 30, EY = 30;          // portátil (px de desenho) e canto do ecrã dentro dele
-  // zona a mostrar de perto em cada ecrã (px do ecrã 1280×800): x1, y1, x2, y2
-  const ZONAS = [[210, 118, 632, 722], [24, 286, 1256, 560], [40, 420, 1244, 748], [36, 352, 1244, 796], [40, 168, 1244, 580], [418, 36, 862, 520]];
+  const ZONAS = cards.map(c => [+c.dataset.w, +c.dataset.h]);
   const DADOS = [
     [['Lucro por lasanha', 8.66, v => eur(v)], ['Margem', 78.2, v => v.toFixed(1).replace('.', ',') + '%']],
-    [['Formas de atualizar', 4, v => Math.round(v) + ''], ['Tipos de movimento', 4, v => Math.round(v) + '']],
+    [['Formas de atualizar', 4, v => Math.round(v) + ''], ['Revê antes de gravar', 1, v => v > .5 ? 'sempre' : '…']],
     [['Vendido hoje', 129.10, v => eur(v)], ['Ticket médio', 10.76, v => eur(v)]],
     [['Tips da semana', 436.50, v => eur(v)], ['Para a Ana', 128.33, v => eur(v)]],
     [['Perguntas no quiz rápido', 8, v => Math.round(v) + ''], ['Por resposta certa', 10, v => '+' + Math.round(v) + ' XP']],
     [['Carimbos', 6, v => Math.round(v) + ' de 9'], ['Para o prémio', 3, v => 'faltam ' + Math.round(v)]]
   ];
-  let ultTm = -1;
-  function pintarTm(P) {
-    const N = ZONAS.length, x = cl(P) * N * .9999, i = Math.floor(x), t = x - i;
+  const suave = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  let ultTm = -1, tam = null;
+  function medir() {
     const W = cena.clientWidth, H = cena.clientHeight, m = innerWidth <= 900;
+    tam = ZONAS.map(([iw, ih]) => {
+      const maxW = m ? W : Math.min(W, 860), maxH = m ? H - 8 : Math.min(H * .8, 620), min = m ? .8 : .9;
+      let s = Math.max(min, Math.min(1.05, maxW / iw));
+      s = Math.min(s, Math.max(maxH / ih, min));                       // nunca maior do que preciso, nunca ilegível (o resto vê-se a deslizar)
+      const w = iw * s, h = ih * s, cw = Math.min(maxW, w), ch = Math.min(maxH, h);
+      return { s, w, h, cw, ch };
+    });
+    cards.forEach((c, k) => { const d = tam[k]; c.style.width = d.cw + 'px'; c.style.height = d.ch + 'px'; c.style.marginLeft = -d.cw / 2 + 'px'; c.style.marginTop = -d.ch / 2 + 'px'; const im = c.querySelector('img'); im.style.width = d.w + 'px'; im.style.height = d.h + 'px'; });
+  }
+  function pintarTm(P) {
+    if (!tam) medir();
+    const N = cards.length, x = cl(P) * N * .9999, i = Math.floor(x), t = x - i;
     if (i !== ultTm) {
       ultTm = i; num.textContent = i + 1;
-      imgs.forEach((e, k) => e.classList.toggle('on', k === i));
-      if (imgs[i + 1] && imgs[i + 1].loading === 'lazy') imgs[i + 1].loading = 'eager';
+      lis.forEach((l, k) => l.classList.toggle('on', k === i));
+      cards.forEach((c, k) => { const im = c.querySelector('img'); if (Math.abs(k - i) <= 1 && im.loading === 'lazy') im.loading = 'eager'; });
       chips.forEach((c, k) => c.querySelector('small').textContent = DADOS[i][k][0]);
     }
-    bar.style.width = (cl(P) * 100) + '%';
-    mq.style.transform = `translate3d(${-cl(P) * 62}%,0,0)`;
-    // vista geral: o portátil inteiro cabe na cena
-    const S0 = Math.min(W * .94 / LW, H * .8 / LH), p0x = LW / 2, p0y = LH / 2;
-    // vista de perto: escala legível e, se a zona não couber, a câmara percorre-a
-    const [x1, y1, x2, y2] = ZONAS[i], zw = x2 - x1, zh = y2 - y1;
-    const S1 = m ? Math.max(.8, Math.min((W - 16) / zw, (H - 16) / zh)) : Math.min((W - 40) / zw, (H - 40) / zh, 1.25);
-    const vw = (W - (m ? 16 : 40)) / S1, vh = (H - (m ? 16 : 40)) / S1;   // quanto do ecrã se vê de perto
-    const cx1 = EX + x1 + Math.min(zw, vw) / 2, cx2 = EX + x2 - Math.min(zw, vw) / 2;
-    const cy1 = EY + y1 + Math.min(zh, vh) / 2, cy2 = EY + y2 - Math.min(zh, vh) / 2;
-    // fases: .00–.16 entra (vira) · .16–.32 aproxima · .32–.80 percorre · .80–.92 afasta · .92–1 vira para o seguinte
-    const ent = ease(cl(t / .16)), zin = ease(cl((t - .16) / .16)), pan = ease(cl((t - .32) / .48)), zout = ease(cl((t - .8) / .12)), sai = cl((t - .92) / .08);
-    const z = zin * (1 - zout);
-    const px = lerp(cx1, cx2, pan), py = lerp(cy1, cy2, pan);
-    const S = lerp(S0, S1, z), Px = lerp(p0x, px, z), Py = lerp(p0y, py, z);
-    cam.style.transform = `translate3d(${W / 2 - Px * S}px,${H / 2 - Py * S}px,0) scale(${S})`;
-    const ry = i === 0 && t < .16 ? lerp(-55, 0, ent) : (t < .16 ? lerp(-90, 0, ent) : 0) + sai * 90;
-    const rx = (1 - ent) * 18 * (i === 0 ? 1 : .3);
-    lap.style.transform = `rotateY(${ry}deg) rotateX(${rx}deg)`;
-    chips.forEach((c, k) => {
-      const a = ease(cl((t - .3 - k * .06) / .16)), o = Math.pow(1 - cl((t - .84) / .1), 2);
-      c.style.opacity = String(a * o);
-      c.style.transform = `translate3d(0,${(1 - a) * 24}px,0) rotate(${(1 - a) * (k ? 8 : -8)}deg) scale(${lerp(.6, 1, back(a))})`;
-      const d = DADOS[i][k]; c.querySelector('b').textContent = d[2](d[1] * a);
+    if (bar) bar.style.width = (cl(P) * 100) + '%';
+    luz.style.setProperty('--lx', (60 + Math.sin(P * 9) * 14) + '%'); luz.style.setProperty('--ly', (45 + Math.cos(P * 7) * 12) + '%');
+    // cada cartão: entra a dissolver-se (desfoque e leve subida), desliza devagar pelo ecrã, sai a dissolver-se
+    cards.forEach((c, k) => {
+      const d = x - k;                                   // posição relativa a este passo
+      if (d < -.15 || d > 1.15) { c.style.opacity = '0'; return; }
+      const a = suave(cl((d + .12) / .24)), o = suave(cl((d - .88) / .24)), v = a * (1 - o);
+      const pan = suave(cl((d - .1) / .8)), dm = tam[k];
+      const px = -(dm.w - dm.cw) * pan, py = -(dm.h - dm.ch) * pan;
+      c.style.opacity = String(v);
+      c.style.filter = v > .99 ? 'none' : `blur(${(1 - v) * 10}px)`;
+      c.style.transform = `translate3d(0,${(1 - a) * 34 - o * 34}px,0) scale(${lerp(.96, 1, a) * lerp(1, .97, o)})`;
+      c.querySelector('img').style.transform = `translate3d(${px}px,${py}px,0)`;
     });
     tis.forEach((e, k) => {
-      if (k !== i) { e.style.opacity = '0'; return; }
-      const a = ease(cl(t / .14)), o = cl((t - .9) / .1);
-      e.style.opacity = String(a * Math.pow(1 - o, 2)); e.style.transform = `translate3d(0,${(1 - a) * 50 - o * 40}px,0)`;
+      const d = x - k;
+      if (d < -.15 || d > 1.15) { e.style.opacity = '0'; return; }
+      const a = suave(cl((d + .1) / .2)), o = suave(cl((d - .9) / .2)), v = a * (1 - o);
+      e.style.opacity = String(v); e.style.filter = v > .99 ? 'none' : `blur(${(1 - v) * 6}px)`; e.style.transform = `translate3d(0,${(1 - a) * 16 - o * 16}px,0)`;
+    });
+    chips.forEach((c, k) => {
+      const a = suave(cl((t - .14 - k * .05) / .16)), o = suave(cl((t - .86) / .12));
+      c.style.opacity = String(a * (1 - o)); c.style.transform = `translate3d(0,${(1 - a) * 12}px,0)`;
+      const dd = DADOS[i][k]; c.querySelector('b').textContent = dd[2](dd[1] * a);
     });
   }
+  addEventListener('resize', () => { tam = null; });
 
   if (reduz) {
     pintarAd(1);
-    // sem animação: cada ecrã aparece pronto, de perto, sem rodar nem percorrer
-    const st = () => { const P = prog(tm), N = ZONAS.length, i = Math.min(N - 1, Math.floor(P * N)); pintarTm((i + .55) / N); lap.style.transform = 'none'; };
+    // sem animação: cada ecrã aparece parado, sem desfoque nem deslizar
+    const st = () => { const P = prog(tm), N = cards.length, i = Math.min(N - 1, Math.floor(P * N)); pintarTm((i + .5) / N); cards.forEach(c => { c.style.filter = 'none'; c.style.transform = 'none'; }); };
     addEventListener('scroll', st, { passive: true }); addEventListener('resize', st); st(); return;
   }
   let pend = false;
