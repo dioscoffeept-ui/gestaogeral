@@ -92,7 +92,7 @@ p{margin:0}
 .hero .nota{margin-top:18px;font-size:14px;color:var(--ink-3)}
 @media (max-width:920px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:44px}.hero{padding-top:36px}}
 .wrap>*,[class*=grid]>*{min-width:0}
-html,body{overflow-x:hidden}
+html,body{overflow-x:hidden}@supports (overflow:clip){html,body{overflow-x:clip}} /* clip: não corta o efeito "fixo ao descer" (sticky) */
 img,svg,video{max-width:100%}
 
 /* a ficha técnica (elemento principal) */
@@ -413,6 +413,80 @@ body{background:#F6F3F0}
 .bx-form .fm-pnl img{height:auto;width:100%;max-width:300px;border-radius:20px;box-shadow:0 20px 40px -20px rgba(36,21,14,.4);display:block;margin:0 auto;transform:rotate(2deg)}
 @media (max-width:980px){.bento{grid-template-columns:1fr 1fr}.bx-fichas,.bx-enc{grid-column:1 / -1}.bx-form{grid-template-columns:1fr 1fr}.bx-form .tx{grid-column:1 / -1}}
 @media (max-width:640px){.bento{grid-template-columns:1fr;gap:14px}.bx{padding:22px;border-radius:24px}.bx-fichas,.bx-enc,.bx-form{grid-template-columns:1fr;grid-column:auto}.bx h3{font-size:24px}.bx .chk{grid-template-columns:1fr}.bx-form .fm-tel img{max-width:210px}.bx-fichas .fc-tel img{max-width:250px}.bx-form .fm-pnl img{max-width:260px}.bx-stock .big{font-size:46px}}
+/* ===== Antes e depois / Telemóvel que muda: efeitos ao descer (leves, sem vídeo) ===== */
+.ad-k{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin:0 0 10px}
+.ad-sec{position:relative;height:230vh;background:var(--foam)}
+.ad-pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;overflow:hidden}
+.ad-in{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;width:100%}
+.ad-tx h2{position:relative;font-family:var(--display);font-weight:800;font-size:clamp(32px,4.6vw,56px);line-height:1.02;letter-spacing:-.025em;margin:0 0 18px;max-width:14ch;min-height:2.1em}
+.ad-tx h2 span{display:block;transition:opacity .35s,transform .35s}
+.ad-h2{position:absolute;inset:0;color:var(--brand);opacity:0;transform:translateY(14px)}
+.ad-sec.dep .ad-h1{opacity:0;transform:translateY(-14px)}.ad-sec.dep .ad-h2{opacity:1;transform:none}
+.ad-p{color:var(--ink-2);max-width:44ch;margin:0 0 18px}
+.ad-n{position:relative;height:30px;font-size:17px}
+.ad-n span{position:absolute;left:0;top:0;transition:opacity .35s}
+.ad-n2{opacity:0}.ad-n2 b{color:var(--green)}
+.ad-sec.dep .ad-n1{opacity:0}.ad-sec.dep .ad-n2{opacity:1}
+.ad-palco{position:relative;justify-self:center;height:min(76svh,640px);aspect-ratio:390/686;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -28px rgba(36,21,14,.5);background:#fff;touch-action:pan-y}
+.ad-papel{position:absolute;inset:0;background:#FBF8F1 repeating-linear-gradient(180deg,transparent 0 33px,#D9E3EE 33px 34px);padding:54px 16px 26px 44px;font-family:var(--body);font-style:italic;color:#2C3E66;font-size:15px;line-height:34px;transform:rotate(0deg)}
+.ad-papel::before{content:"";position:absolute;left:34px;top:0;bottom:0;width:2px;background:#E8A3A3}
+.ad-papel p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.ad-papel .t{font-family:var(--display);font-style:normal;font-weight:800;font-size:1.5em;color:var(--ink);letter-spacing:-.02em}
+.ad-papel s{color:#9AA6BB}.ad-papel em{color:#C0392B;font-weight:700}
+.ad-papel .soma{font-weight:700;text-decoration:underline wavy #C0392B 1.5px;text-underline-offset:6px}
+.ad-mancha{position:absolute;right:-30px;bottom:60px;width:150px;height:150px;border-radius:50%;border:9px solid rgba(152,56,8,.13);box-shadow:inset 0 0 0 3px rgba(152,56,8,.06)}
+.ad-app{position:absolute;inset:0;clip-path:inset(0 0 0 100%);background:#fff;will-change:clip-path}
+.ad-app img{width:100%;height:100%;object-fit:cover;object-position:top}
+.ad-linha{position:absolute;top:0;bottom:0;left:100%;width:3px;margin-left:-1.5px;background:var(--brand);pointer-events:none}
+.ad-linha span{position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--brand);box-shadow:0 6px 16px -4px rgba(36,21,14,.45),0 0 0 4px #fff}
+.ad-linha span::before,.ad-linha span::after{content:"";position:absolute;top:50%;width:0;height:0;border:6px solid transparent;margin-top:-6px}
+.ad-linha span::before{left:7px;border-right-color:#fff}.ad-linha span::after{right:7px;border-left-color:#fff}
+.ad-range{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize;z-index:3}
+.ad-range:focus-visible~.ad-linha span{outline:3px solid var(--ink);outline-offset:3px}
+.ad-et{position:absolute;bottom:14px;z-index:2;font-size:12px;font-weight:800;padding:5px 11px;border-radius:99px;pointer-events:none;transition:opacity .3s}
+.ad-et.e1{left:14px;background:#fff;color:var(--ink-2);border:1px solid var(--line)}.ad-et.e2{right:14px;background:var(--brand);color:#fff}
+
+.tm-sec{position:relative;height:520vh;background:var(--paper)}
+.tm-pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;overflow:hidden}
+.tm-in{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;width:100%}
+.tm-l{list-style:none;margin:0;padding:0}
+.tm-l li{position:relative;padding:14px 0 14px 54px;border-top:1px solid var(--line);color:var(--ink-3);transition:color .3s}
+.tm-l li::before{content:attr(data-n);position:absolute;left:0;top:13px;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:15px;background:var(--foam);color:var(--ink-2);transition:background .3s,color .3s}
+.tm-l li b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(20px,2.1vw,26px);letter-spacing:-.02em;line-height:1.15;color:inherit}
+.tm-l li span{display:block;max-height:0;overflow:hidden;opacity:0;color:var(--ink-2);font-size:16px;transition:max-height .45s,opacity .35s,margin .35s}
+.tm-l li.on{color:var(--ink)}.tm-l li.on::before{background:var(--brand);color:#fff}
+.tm-l li.on span{max-height:120px;opacity:1;margin-top:6px}
+.tm-tel{justify-self:center;display:flex;flex-direction:column;align-items:center;gap:16px}
+.tm-ecra{position:relative;height:min(74svh,640px);aspect-ratio:390/844;border-radius:40px;border:10px solid var(--ink);background:#F6F3F0;overflow:hidden;box-shadow:0 34px 60px -26px rgba(36,21,14,.55)}
+.tm-ecra img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transform:translateY(18px) scale(.985);transition:opacity .45s,transform .45s}
+.tm-ecra img.on{opacity:1;transform:none}
+.tm-pts{display:flex;gap:7px}.tm-pts i{width:8px;height:8px;border-radius:99px;background:var(--line);transition:width .3s,background .3s}.tm-pts i.on{width:24px;background:var(--brand)}
+
+@media (max-width:860px){
+  .ad-sec{height:210vh}
+  .ad-in{grid-template-columns:1fr;gap:14px;text-align:left}
+  .ad-tx h2{font-size:clamp(27px,7.6vw,36px);margin-bottom:8px;min-height:2.1em}
+  .ad-p{display:none}
+  .ad-n{height:24px;font-size:15px}
+  .ad-palco{height:min(60svh,520px)}
+  .ad-papel{font-size:13.5px;line-height:29px;padding:40px 16px 16px 36px;background-size:100% 30px;background-image:repeating-linear-gradient(180deg,transparent 0 28px,#D9E3EE 28px 29px)}
+  .ad-papel::before{left:26px}
+  .tm-sec{height:470vh}
+  .tm-in{grid-template-columns:1fr;gap:12px}
+  .tm-tel{order:-1;gap:10px}
+  .tm-ecra{height:min(52svh,470px);border-width:7px;border-radius:30px}
+  .tm-l li{display:none;padding:6px 0 0 48px;border:0}
+  .tm-l li.on{display:block}
+  .tm-l li::before{top:5px;width:34px;height:34px}
+  .tm-l li span{font-size:15px}
+  .tm-tx .ad-k{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .ad-sec,.tm-sec{height:auto}
+  .ad-pin,.tm-pin{position:relative;height:auto;padding:72px 0}
+  .tm-l li span{max-height:none;opacity:1;margin-top:6px}
+  .tm-l li{display:block!important;color:var(--ink)}
+}
 </style>
 </head>
 <body>
@@ -479,6 +553,66 @@ body{background:#F6F3F0}
         <p id="f-txt">de margem.</p>
       </div>
       <p class="dica">Ponha os seus valores. <span id="f-iva">IVA da restauração (13%) já descontado.</span> <label class="iva"><input type="checkbox" id="f-isento"> Sou isento de IVA</label></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ANTES E DEPOIS (efeito ao descer: o papel transforma-se na ficha da app) ============ -->
+<section class="ad-sec" id="antes-depois" aria-label="Das contas no papel à ficha técnica da app">
+  <div class="ad-pin">
+    <div class="wrap ad-in">
+      <div class="ad-tx">
+        <p class="ad-k">Antes e depois</p>
+        <h2><span class="ad-h1">Ainda faz as contas no papel?</span><span class="ad-h2" aria-hidden="true">Agora sabe ao cêntimo.</span></h2>
+        <p class="ad-p">Desça a página ou arraste a barra: a mesma lasanha, primeiro em contas à mão, depois na ficha técnica do Dio’Stock, com o custo, o IVA e o lucro de cada dose.</p>
+        <div class="ad-n"><span class="ad-n1"><b>≈ 3 €?</b> de custo, de cabeça</span><span class="ad-n2"><b>2,55 €</b> de custo e <b>78,2%</b> de margem</span></div>
+      </div>
+      <div class="ad-palco" id="ad-palco">
+        <div class="ad-papel" aria-hidden="true">
+          <div class="ad-mancha"></div>
+          <p class="t">Lasanha</p>
+          <p>carne 150 g ……… <s>1,10</s> 1,30?</p>
+          <p>massa ……… 0,50</p>
+          <p>queijo ……… ~0,40</p>
+          <p>molho ……… <em>??</em></p>
+          <p>gás, luz…? <em>esquecer</em></p>
+          <p class="soma">= uns 3 € <em>??</em></p>
+          <p>vendo a 12,50 → ganho <s>9,50</s> 9 €?</p>
+          <p class="iva"><s>IVA?</s> <em>ver depois</em></p>
+        </div>
+        <div class="ad-app" id="ad-app"><img src="img/ficha.webp?v=3" width="390" height="686" alt="Ficha técnica da Lasanha à bolonhesa na app Dio’Stock: custo 2,55 €, preço 12,50 €, IVA a entregar 1,44 €, lucro 8,66 € e margem 78,2%" loading="lazy" decoding="async"></div>
+        <div class="ad-linha" id="ad-linha" aria-hidden="true"><span></span></div>
+        <input class="ad-range" id="ad-range" type="range" min="0" max="100" value="0" aria-label="Comparar: contas no papel e ficha da app">
+        <span class="ad-et e1" aria-hidden="true">Papel</span><span class="ad-et e2" aria-hidden="true">Dio’Stock</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TELEMÓVEL QUE MUDA (ecrãs reais da app ao descer) ============ -->
+<section class="tm-sec" id="por-dentro" aria-label="A app por dentro">
+  <div class="tm-pin">
+    <div class="wrap tm-in">
+      <div class="tm-tx">
+        <p class="ad-k">A app por dentro</p>
+        <ol class="tm-l" id="tm-l">
+          <li class="on" data-n="1"><b>Fichas técnicas</b><span>Cada prato e cada bebida com o custo certo. Quando o fornecedor sobe um preço, todas as fichas se atualizam.</span></li>
+          <li data-n="2"><b>Stock</b><span>Atualize com uma foto da contagem, escrito à mão ou com o SAF-T. Revê tudo antes de mudar o stock.</span></li>
+          <li data-n="3"><b>Vendas do dia</b><span>Junte as vendas e o stock é descontado pelas fichas. Vê o total, o ticket médio e as formas de pagamento.</span></li>
+          <li data-n="4"><b>Formação</b><span>A equipa aprende as fichas num quiz, cada um com a sua conta. Acompanha quem já fez e quem precisa de rever.</span></li>
+          <li data-n="5"><b>Fidelidade</b><span>O cartão de carimbos no telemóvel do cliente, com as cores da sua casa e carimbo por NFC no balcão.</span></li>
+        </ol>
+      </div>
+      <div class="tm-tel" aria-live="polite">
+        <div class="tm-ecra">
+          <img class="on" src="img/tel-fichas.webp" width="390" height="844" alt="Ecrã real da app: ficha técnica da lasanha com custo e margem" decoding="async">
+          <img src="img/tel-stock.webp" width="390" height="844" alt="Ecrã real da app: atualizar o stock com foto, galeria, texto ou SAF-T" loading="lazy" decoding="async">
+          <img src="img/tel-vendas.webp" width="390" height="844" alt="Ecrã real da app: vendas do dia com total, pedidos, ticket médio e formas de pagamento" loading="lazy" decoding="async">
+          <img src="img/quiz.webp" width="390" height="660" alt="Ecrã real da app: pergunta do quiz da formação" loading="lazy" decoding="async">
+          <img src="img/tel-fidelidade.webp" width="390" height="844" alt="Cartão de fidelidade do cliente com 6 de 9 carimbos" loading="lazy" decoding="async">
+        </div>
+        <div class="tm-pts" id="tm-pts" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+      </div>
     </div>
   </div>
 </section>
@@ -889,6 +1023,44 @@ body{background:#F6F3F0}
   const ver=()=>document.querySelectorAll('.rv:not(.on)').forEach(el=>{ if(el.getBoundingClientRect().top < innerHeight*0.95) el.classList.add('on'); });
   addEventListener('scroll',ver,{passive:true}); addEventListener('resize',ver);
   els.forEach((el,i)=>{ if(el.getBoundingClientRect().top < innerHeight) return; el.classList.add('rv'); const sib=[...el.parentNode.children].indexOf(el); el.style.transitionDelay=(el.matches('.fluxo li, .pl, .int > div, .faq details, .bx')? Math.min(sib,5)*80 : 0)+'ms'; io.observe(el); });
+})();
+</script>
+<script>
+/* Efeitos ao descer: antes/depois (o papel dá lugar à ficha da app) e o telemóvel que troca de ecrã.
+   Só usa transform/opacity/clip-path; com "reduzir movimento" fica estático e a barra continua a funcionar. */
+(function () {
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ad = document.getElementById('antes-depois'), app = document.getElementById('ad-app'), lin = document.getElementById('ad-linha'), rg = document.getElementById('ad-range');
+  const tm = document.getElementById('por-dentro'), lis = [...document.querySelectorAll('#tm-l li')], imgs = [...tm.querySelectorAll('.tm-ecra img')], pts = [...document.querySelectorAll('#tm-pts i')];
+  let manual = null, ultimoTm = -1;
+  const prog = s => { const r = s.getBoundingClientRect(), tot = r.height - innerHeight; return tot > 0 ? Math.min(1, Math.max(0, -r.top / tot)) : 0; };
+  function pintarAd(p) {
+    const x = (1 - p) * 100;
+    app.style.clipPath = `inset(0 0 0 ${x}%)`; lin.style.left = x + '%';
+    lin.style.opacity = p > .995 || p < .005 ? (p > .995 ? 0 : 1) : 1;
+    ad.classList.toggle('dep', p > .55);
+    if (document.activeElement !== rg) rg.value = Math.round(p * 100);
+  }
+  function pintarTm(i) {
+    if (i === ultimoTm) return; ultimoTm = i;
+    lis.forEach((l, k) => l.classList.toggle('on', k === i)); imgs.forEach((m, k) => m.classList.toggle('on', k === i)); pts.forEach((t, k) => t.classList.toggle('on', k === i));
+    const prox = imgs[i + 1]; if (prox && prox.loading === 'lazy') prox.loading = 'eager';
+  }
+  function tick() {
+    if (!reduz) {
+      const p = prog(ad);
+      if (manual !== null && Math.abs(p - manual.em) > .04) manual = null;   // voltou a descer: o scroll manda outra vez
+      pintarAd(manual !== null ? manual.v : Math.min(1, Math.max(0, (p - .12) / .7)));
+      pintarTm(Math.min(lis.length - 1, Math.floor(prog(tm) * lis.length * .999)));
+    }
+  }
+  rg.addEventListener('input', () => { manual = { v: rg.value / 100, em: prog(ad) }; pintarAd(manual.v); });
+  // tocar num passo da lista salta para ele
+  lis.forEach((l, k) => { l.style.cursor = 'pointer'; l.addEventListener('click', () => { const r = tm.getBoundingClientRect(), tot = r.height - innerHeight; scrollTo({ top: scrollY + r.top + tot * (k + .5) / lis.length, behavior: reduz ? 'auto' : 'smooth' }); }); });
+  if (reduz) { pintarAd(.5); return; }
+  let pend = false;
+  addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; tick(); }); } }, { passive: true });
+  addEventListener('resize', tick); tick();
 })();
 </script>
 </body>
