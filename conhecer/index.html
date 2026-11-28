@@ -426,6 +426,7 @@ body{background:#F6F3F0}
 .ad-sec.f3 .ad-perda{opacity:1}
 .ad-perda div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px}
 .ad-perda small{display:block;font-size:13px;color:var(--ink-3);font-weight:700;line-height:1.3}
+.ad-perda .bom b{color:var(--green)}.ad-perda .bom small+b+small{margin-top:2px}
 .ad-perda b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(28px,3.4vw,40px);letter-spacing:-.02em;color:#B91C1C;line-height:1.1;margin-top:4px}
 .ad-nota{font-size:12.5px;color:var(--ink-3);position:absolute;bottom:18px;left:0;right:0;margin:0 auto}
 .ad-palco{position:relative;width:min(100%,480px);justify-self:center;border-radius:24px;background:#fff;border:1px solid var(--line);box-shadow:0 30px 60px -28px rgba(36,21,14,.45);overflow:hidden;touch-action:pan-y}
@@ -450,6 +451,16 @@ body{background:#F6F3F0}
 .ad-row.tot span,.ad-row.lu span{color:var(--ink);font-weight:800}
 .ad-row.lu .pa{font-size:18px}.ad-row.lu.on .ap{color:var(--green);font-size:19px}
 .ad-row.on .ap{animation:adPop .35s ease}
+.ad-row.m{min-height:52px;grid-template-columns:1fr auto 104px}
+.ad-row.m span b{display:block;color:var(--ink);font-weight:800;font-size:15.5px;line-height:1.2}
+.ad-row.m span small{display:block;font-size:12.5px;color:var(--ink-3)}
+.ad-row.m .ap{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
+.ad-row.m .ap em{font-style:normal;font-family:var(--display);font-weight:800;font-size:19px;padding:3px 10px;border-radius:99px}
+.ad-row.m .ap small{font-size:11.5px;color:var(--ink-3);font-weight:600;margin-top:3px}
+.ad-row.vd .ap em{background:var(--green-soft);color:var(--green)}.ad-row.am .ap em{background:#FEF3C7;color:#B45309}.ad-row.vm .ap em{background:#FEE2E2;color:#B91C1C}
+.ad-row.m.esq.on span b{color:#B91C1C}
+.ad-row.m .tag{opacity:1;transform:none;color:var(--ink-2);background:var(--foam)}.ad-row.m.esq.on .tag{color:#B91C1C;background:#FEE2E2}
+@media (max-width:860px){.ad-row.m{min-height:44px;grid-template-columns:1fr auto 84px}.ad-row.m span b{font-size:14px}.ad-row.m span small{font-size:11px}.ad-row.m .ap em{font-size:16px;padding:2px 8px}.ad-row.m .ap small{font-size:10.5px}}
 @keyframes adPop{from{transform:scale(.7)}to{transform:none}}
 .ad-linha{position:absolute;left:0;right:0;top:var(--y,0%);height:3px;margin-top:-1.5px;background:var(--brand);pointer-events:none;z-index:2;transition:opacity .2s}
 .ad-linha span{position:absolute;right:18px;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;background:var(--brand);box-shadow:0 6px 16px -4px rgba(36,21,14,.45),0 0 0 4px #fff}
@@ -586,36 +597,34 @@ body{background:#F6F3F0}
   </div>
 </section>
 
-<!-- ============ ANTES E DEPOIS (ao descer: o que o papel esqueceu e quanto custa por mês) ============ -->
-<section class="ad-sec" id="antes-depois" aria-label="Das contas no papel à ficha técnica da app">
+<!-- ============ ANTES E DEPOIS (o menu ganha a margem real de cada prato e bebida) ============ -->
+<section class="ad-sec" id="antes-depois" aria-label="O menu de cabeça e o menu com a margem real">
   <div class="ad-pin">
     <div class="wrap ad-in">
       <div class="ad-tx">
-        <p class="ad-k">Antes e depois · a mesma lasanha</p>
-        <h2 class="ad-hs"><span class="on">No papel, ganha <em>10,38 €</em> por lasanha.</span><span>O papel esqueceu o molho e o <em>IVA</em>.</span><span>Na verdade, ganha <em class="ok">8,66 €</em>.</span></h2>
+        <p class="ad-k">Antes e depois · o seu menu</p>
+        <h2 class="ad-hs"><span class="on">De cabeça, todos os pratos <em>dão bem</em>.</span><span>O Dio’Stock põe a <em>margem real</em> em cada um.</span><span>O prato que mais vende é o que <em>menos dá</em>.</span></h2>
         <div class="ad-perda" aria-live="polite">
-          <div><small>A menos em cada lasanha</small><b id="ad-dif">0,00 €</b></div>
-          <div><small>Por mês, a vender 4 por dia</small><b id="ad-mes">0 €</b></div>
+          <div><small>Lucro em cada bife</small><b id="ad-dif">0,00 €</b></div>
+          <div class="bom"><small>Com +1,50 € no preço do bife</small><b id="ad-mes">0 €</b><small>a mais por mês</small></div>
         </div>
       </div>
       <div class="ad-palco" id="ad-palco">
-        <div class="ad-cab"><b>Lasanha à bolonhesa</b><span>1 dose · no menu a 12,50 €</span><span class="ad-modo"><i class="e1">✎ Contas no papel</i><i class="e2">Ficha do Dio’Stock</i></span></div>
+        <div class="ad-cab"><b>Menu da casa</b><span>preço no menu e vendas por semana</span><span class="ad-modo"><i class="e1">✎ De cabeça</i><i class="e2">Margem no Dio’Stock</i></span></div>
         <div class="ad-tab">
-          <div class="ad-row"><span>Carne picada 150 g</span><i class="pa">1,26</i><i class="ap">1,26 €</i></div>
-          <div class="ad-row"><span>Massa 120 g</span><i class="pa">0,54</i><i class="ap">0,54 €</i></div>
-          <div class="ad-row"><span>Queijo 40 g</span><i class="pa">0,32</i><i class="ap">0,32 €</i></div>
-          <div class="ad-row esq"><span>Molho bechamel 100 ml</span><i class="pa">—</i><i class="ap">0,28 €</i><b class="tag">esqueceu</b></div>
-          <div class="ad-row tot"><span>Custo da dose</span><i class="pa">2,12</i><i class="ap">2,41 €</i></div>
-          <div class="ad-row"><span>Preço no menu</span><i class="pa">12,50</i><i class="ap">12,50 €</i></div>
-          <div class="ad-row esq"><span>IVA a entregar (13%)</span><i class="pa">—</i><i class="ap">− 1,44 €</i><b class="tag">esqueceu</b></div>
-          <div class="ad-row lu"><span>Lucro por lasanha</span><i class="pa">10,38</i><i class="ap">8,66 €</i></div>
+          <div class="ad-row m vd"><span><b>Hambúrguer</b><small>45 por semana · 12,50 €</small></span><i class="pa">dá bem</i><i class="ap"><em>71%</em><small>7,86 € por un.</small></i></div>
+          <div class="ad-row m vm esq"><span><b>Bife com batata</b><small>60 por semana · 14,00 €</small></span><i class="pa">dá bem!</i><i class="ap"><em>38%</em><small>4,69 € por un.</small></i><b class="tag">mais vendido</b></div>
+          <div class="ad-row m vd"><span><b>Tosta mista</b><small>40 por semana · 4,50 €</small></span><i class="pa">ok</i><i class="ap"><em>75%</em><small>2,98 € por un.</small></i></div>
+          <div class="ad-row m am"><span><b>Salada César</b><small>25 por semana · 9,00 €</small></span><i class="pa">acho que sim</i><i class="ap"><em>52%</em><small>4,16 € por un.</small></i></div>
+          <div class="ad-row m vd"><span><b>Gin tónico</b><small>30 por semana · 8,00 €</small></span><i class="pa">dá muito</i><i class="ap"><em>82%</em><small>5,33 € por un.</small></i></div>
+          <div class="ad-row m vd"><span><b>Latte</b><small>90 por semana · 3,80 €</small></span><i class="pa">?</i><i class="ap"><em>77%</em><small>2,59 € por un.</small></i></div>
         </div>
         <div class="ad-linha" id="ad-linha" aria-hidden="true"><span></span></div>
-        <input class="ad-range" id="ad-range" type="range" min="0" max="100" value="0" aria-label="Arraste para comparar as contas no papel com a ficha do Dio’Stock">
+        <input class="ad-range" id="ad-range" type="range" min="0" max="100" value="0" aria-label="Arraste para ver a margem real de cada prato e bebida do menu">
       </div>
     </div>
   </div>
-  <p class="ad-nota wrap">Exemplo com a ficha real da lasanha (custos sem IVA). Por mês: 4 lasanhas por dia × 30 dias.</p>
+  <p class="ad-nota wrap">Menu de exemplo com custos sem IVA. Margem = lucro ÷ preço sem IVA. +1,50 € no bife: 60 por semana durante um mês.</p>
 </section>
 
 <!-- ============ A APP POR DENTRO (telemóvel 3D, ecrã ampliado que salta para fora, números a contar) ============ -->
@@ -1081,13 +1090,13 @@ body{background:#F6F3F0}
   function pintarAd(p) {
     const s = cl(p / .8), t = tab.offsetTop, h = tab.offsetHeight, y = t + h * s;
     lin.style.top = (y / palco.offsetHeight * 100) + '%'; lin.style.opacity = s >= 1 ? 0 : 1;
-    rows.forEach(r => r.classList.toggle('on', r.offsetTop - t + r.offsetHeight * .6 <= h * s + .5));
+    rows.forEach(r => r.classList.toggle('on', r.offsetTop + r.offsetHeight * .6 <= h * s + .5));   // offsetTop já é relativo à tabela (.ad-tab tem position:relative)
     palco.style.setProperty('--papel', String(1 - s));
     const fase = s < .05 ? 0 : s < 1 ? 1 : 2;
     hs.forEach((e, k) => e.classList.toggle('on', k === fase));
     ad.classList.toggle('f2', fase >= 1); ad.classList.toggle('f3', fase === 2);
     const c = ease(cl((p - .8) / .18));
-    dif.textContent = eur(1.72 * c); mes.textContent = Math.round(206 * c) + ' €';
+    dif.textContent = eur(4.69 * c); mes.textContent = '+' + Math.round(340 * c) + ' €';
     if (document.activeElement !== rg) rg.value = Math.round(p * 100);
   }
   rg.addEventListener('input', () => { manual = { v: rg.value / 100, em: prog(ad) }; pintarAd(manual.v); });
