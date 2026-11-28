@@ -491,6 +491,57 @@ body{background:#F6F3F0}
 .tm-cena{position:relative;height:100%}
 .tm-card{position:absolute;left:50%;top:50%;margin:0;border-radius:22px;overflow:hidden;background:#F6F3F0;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 40px 80px -30px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.08);opacity:0;will-change:transform,opacity,filter;pointer-events:none}
 .tm-card img{display:block;position:absolute;left:0;top:0;max-width:none;will-change:transform}
+/* ecrãs da app desenhados (dados de exemplo): nítidos a qualquer tamanho, sem cortes */
+.tm-card.mk{width:min(440px,100%);height:auto;padding:22px;background:#fff;color:var(--ink);font-family:var(--body);margin:0;left:50%;top:50%;translate:-50% -50%}
+.mk-cab{display:flex;align-items:center;gap:12px;padding-bottom:14px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.mk-ic{width:42px;height:42px;border-radius:13px;background:var(--brand);display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.mk-cab small{display:block;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--brand)}
+.mk-cab b{display:block;font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.02em;line-height:1.15}
+.mk-pill{margin-left:auto;font-size:13px;font-weight:800;background:var(--foam);border-radius:99px;padding:6px 11px;white-space:nowrap}
+.mk-l{display:grid;grid-template-columns:1fr auto 66px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.mk-l em{font-style:normal;font-weight:800;color:var(--brand)}.mk-l b{text-align:right}
+.mk-res{display:flex;gap:16px;align-items:center;margin-top:16px;background:#FBEDE6;border-radius:16px;padding:14px}
+.mk-anel{--p:78;width:92px;height:92px;border-radius:50%;flex-shrink:0;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,#FBEDE6 76%,transparent 77%),conic-gradient(var(--green) calc(var(--p)*1%),#E6DED4 0)}
+.mk-anel b{font-family:var(--display);font-weight:800;font-size:24px;line-height:1;color:var(--green)}.mk-anel small{font-size:11px;font-weight:700;color:var(--ink-3)}
+.mk-num{flex:1;display:grid;gap:6px}.mk-num div{display:flex;justify-content:space-between;font-size:14.5px}.mk-num small{font-size:14px;color:var(--ink-2)}.mk-num b{font-weight:800}
+.mk-num .ok b{color:var(--green);font-size:17px}.mk-num .ok small{font-weight:800;color:var(--ink)}
+.mk-bts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}
+.mk-bts span{font-size:14px;font-weight:800;text-align:center;padding:11px 8px;border-radius:12px;background:var(--foam);color:var(--ink)}
+.mk-bts span.on{background:var(--ink);color:#fff}
+.mk-st{padding:8px 0}.mk-st div{display:flex;justify-content:space-between;font-size:15px;font-weight:700}
+.mk-st i,.mk-bar i,.mk-tp i,.mk-quiz i{display:block;height:7px;border-radius:9px;background:var(--foam);overflow:hidden;margin:6px 0 4px}
+.mk-st u,.mk-bar u,.mk-tp u,.mk-quiz u{display:block;height:100%;border-radius:9px;background:var(--green);text-decoration:none}
+.mk-st small{font-size:12.5px;color:var(--ink-3)}
+.mk .mau{color:#B91C1C!important}.mk u.mau{background:#B91C1C}.mk .av{color:#B45309}.mk u.av{background:#D97706}
+.mk-kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
+.mk-kpi div{border:1px solid var(--line);border-radius:14px;padding:12px}
+.mk-kpi small{display:block;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3)}
+.mk-kpi b{font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:-.02em}.mk-kpi .kc{color:var(--brand)}.mk-cor{color:#DC2626}
+.mk-sub{font-size:13px;font-weight:800;margin:14px 0 4px;color:var(--ink-2)}
+.mk-bar{display:grid;grid-template-columns:72px 1fr 72px;gap:10px;align-items:center;font-size:14px}.mk-bar b{text-align:right}.mk-bar u{background:var(--brand)}
+.mk-tags{display:flex;flex-wrap:wrap;gap:6px}.mk-tags span{font-size:13px;font-weight:700;background:var(--foam);border-radius:99px;padding:5px 10px}
+.mk-tp{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
+.mk-tp .av{width:40px;height:40px;border-radius:12px;color:#fff!important;font-weight:800;font-size:14px;display:grid;place-items:center}
+.mk-tp b{font-size:15px}.mk-tp small{font-size:12px;color:var(--ink-3);margin-left:6px}.mk-tp i{margin:5px 0 0}.mk-tp u{background:var(--brand)}
+.mk-tp em{font-style:normal;font-family:var(--display);font-weight:800;font-size:19px}
+.mk-nota{font-size:12.5px;color:var(--ink-3);margin:10px 0 0}
+.mk-quiz{display:flex;align-items:center;gap:12px}.mk-quiz i{flex:1;height:12px;margin:0}.mk-quiz span{font-weight:800;font-size:14px}
+.mk-k{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--brand);margin-top:16px}
+.mk-q{display:block;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.02em;margin:4px 0 12px;line-height:1.15}
+.mk-op{border:2px solid var(--line);border-radius:14px;padding:11px 14px;font-weight:800;font-size:16px;margin-bottom:8px;display:flex;justify-content:space-between}
+.mk-op.ok{border-color:var(--green);background:var(--green-soft);color:var(--green)}.mk-op em{font-style:normal}
+.mk-ok{background:var(--green-soft);border-radius:14px;padding:10px 14px;margin-top:4px}.mk-ok b{display:block;color:var(--green);font-size:17px}.mk-ok small{color:var(--green);font-weight:700}
+.mk-eq{display:flex;gap:6px;margin-top:12px}.mk-eq span{flex:1;text-align:center;font-size:12.5px;background:var(--foam);border-radius:10px;padding:6px 4px}
+.mk-fid{background:var(--brand);color:#fff;border-radius:20px;padding:18px;position:relative;overflow:hidden}
+.mk-fid::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08)}
+.mk-fh{display:flex;justify-content:space-between}.mk-fh small{display:block;font-size:12px;font-weight:700;opacity:.85}.mk-fh b{font-family:var(--display);font-weight:800;font-size:26px}.mk-fh .r{text-align:right}.mk-fh .r b{letter-spacing:.12em}
+.mk-ca{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:16px 0}
+.mk-ca i{aspect-ratio:1;border-radius:50%;border:2px dashed rgba(255,255,255,.45);display:grid;place-items:center;font-style:normal;font-size:20px}
+.mk-ca i.c{border:0;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23983808'%3E%3Cpath d='M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Zm12 1h1.5a2.5 2.5 0 0 1 0 5H16v-1.6h1.5a.9.9 0 0 0 0-1.8H16V10ZM7 3.5c.6.8.6 1.6 0 2.4M10 3.5c.6.8.6 1.6 0 2.4M13 3.5c.6.8.6 1.6 0 2.4' stroke='%23983808' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") center/58% no-repeat}
+.mk-ca i.g{border:2px solid #fff}
+.mk-ff b{display:block;font-family:var(--display);font-weight:800;font-size:20px}.mk-ff small{opacity:.85;font-size:13px}
+.mk-nfc{margin-top:12px;background:#DCFCE7;color:#14532D;border-radius:14px;padding:12px 14px;font-weight:700;font-size:14px;line-height:1.4}
+@media (max-width:900px){.tm-card.mk{width:min(400px,100%);padding:16px}.mk-l{padding:7px 0;font-size:14px}.mk-anel{width:80px;height:80px}.mk-tp{padding:7px 0}.mk-q{font-size:19px}.mk-op{padding:9px 12px;font-size:15px;margin-bottom:6px}.mk-kpi b{font-size:24px}}
 @media (max-width:900px){
   .tm-sec{height:600vh}
   .tm-in{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:calc(60px + 1svh) 16px 14px;gap:10px}
@@ -643,12 +694,59 @@ body{background:#F6F3F0}
         <div class="tm-barra" aria-hidden="true"><i id="tm-bar"></i></div>
       </div>
       <div class="tm-cena" id="tm-cena">
-        <figure class="tm-card" data-w="422" data-h="604"><img src="img/v-fichas.webp" width="422" height="604" alt="Ficha da lasanha: ingredientes com custo, preço 12,50 €, IVA a entregar 1,44 €, lucro 8,66 € e margem 78,2%" decoding="async"></figure>
-        <figure class="tm-card" data-w="1232" data-h="274"><img src="img/v-stock.webp" width="1232" height="274" alt="Atualizar o stock: contar o que há, chegou mercadoria, gastou, desperdício, com foto, galeria, texto ou SAF-T" loading="lazy" decoding="async"></figure>
-        <figure class="tm-card" data-w="1204" data-h="328"><img src="img/v-vendas.webp" width="1204" height="328" alt="Vendas do dia: total 129,10 €, 12 pedidos, ticket médio 10,76 €, formas de pagamento e produtos vendidos" loading="lazy" decoding="async"></figure>
-        <figure class="tm-card" data-w="1208" data-h="444"><img src="img/v-tips.webp" width="1208" height="444" alt="Tips da semana divididas por quem trabalhou: Ana 128,33 €, Rui 130,66 €, Marta 94,17 €, João 83,34 €" loading="lazy" decoding="async"></figure>
-        <figure class="tm-card" data-w="1204" data-h="412"><img src="img/v-formacao.webp" width="1204" height="412" alt="Formação: progresso de nível, cursos Bebidas do bar e Pratos da cozinha" loading="lazy" decoding="async"></figure>
-        <figure class="tm-card" data-w="444" data-h="484"><img src="img/v-fidelidade.webp" width="444" height="484" alt="Cartão de fidelidade da Ana com 6 de 9 carimbos" loading="lazy" decoding="async"></figure>
+        <figure class="tm-card mk" aria-label="Ficha técnica da lasanha: custo 2,41 €, lucro 8,66 €, margem 78%">
+          <div class="mk-cab"><span class="mk-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h2a2 2 0 0 0 2-2V2M6 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span><div><small>Pratos</small><b>Lasanha à bolonhesa</b></div><span class="mk-pill">12,50 €</span></div>
+          <div class="mk-l"><span>Massa de lasanha</span><em>120 g</em><b>0,54 €</b></div>
+          <div class="mk-l"><span>Carne picada</span><em>150 g</em><b>1,26 €</b></div>
+          <div class="mk-l"><span>Molho bechamel</span><em>100 ml</em><b>0,28 €</b></div>
+          <div class="mk-l"><span>Queijo</span><em>40 g</em><b>0,32 €</b></div>
+          <div class="mk-res">
+            <div class="mk-anel" style="--p:78"><b>78%</b><small>margem</small></div>
+            <div class="mk-num"><div><small>Custo</small><b>2,41 €</b></div><div><small>IVA a entregar</small><b>1,44 €</b></div><div class="ok"><small>Lucro por dose</small><b>8,66 €</b></div></div>
+          </div>
+        </figure>
+        <figure class="tm-card mk" aria-label="Stock: atualizar por foto, lista ou SAF-T; café em grão abaixo do mínimo">
+          <div class="mk-cab"><span class="mk-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span><div><small>Estoque</small><b>Atualizar o stock</b></div></div>
+          <div class="mk-bts"><span class="on">Tirar foto</span><span>Galeria</span><span>Escrever / colar</span><span>SAF-T (.xml)</span></div>
+          <div class="mk-st"><div><span>Café em grão</span><b class="mau">1,2 kg</b></div><i><u style="width:40%" class="mau"></u></i><small class="mau">Abaixo do mínimo (3 kg) · entra no pedido</small></div>
+          <div class="mk-st"><div><span>Leite gordo</span><b>12 L</b></div><i><u style="width:100%"></u></i><small>Mínimo 6 L</small></div>
+          <div class="mk-st"><div><span>Carne picada</span><b>3 kg</b></div><i><u style="width:100%"></u></i><small>Mínimo 2 kg</small></div>
+          <div class="mk-st"><div><span>Fiambre</span><b class="av">0,8 kg</b></div><i><u style="width:80%" class="av"></u></i><small class="av">Quase no mínimo (1 kg)</small></div>
+        </figure>
+        <figure class="tm-card mk" aria-label="Vendas do dia: 129,10 € em 12 pedidos, ticket médio 10,76 €">
+          <div class="mk-cab"><span class="mk-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><div><small>Vendas do dia</small><b>Hoje</b></div><span class="mk-pill">12 pedidos</span></div>
+          <div class="mk-kpi"><div><small>Total vendido</small><b class="kc">129,10 €</b></div><div><small>Ticket médio</small><b>10,76 €</b></div></div>
+          <p class="mk-sub">Por forma de pagamento</p>
+          <div class="mk-bar"><span>MB WAY</span><i><u style="width:39%"></u></i><b>50,70 €</b></div>
+          <div class="mk-bar"><span>Cartão</span><i><u style="width:36%"></u></i><b>46,40 €</b></div>
+          <div class="mk-bar"><span>Dinheiro</span><i><u style="width:25%"></u></i><b>32,00 €</b></div>
+          <p class="mk-sub">Mais vendidos</p>
+          <div class="mk-tags"><span>Cappuccino × 10</span><span>Lasanha × 4</span><span>Mojito × 3</span><span>Iced Latte × 3</span></div>
+        </figure>
+        <figure class="tm-card mk" aria-label="Tips da semana 436,50 € divididas por quem trabalhou">
+          <div class="mk-cab"><span class="mk-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 6 5.5"/></svg></span><div><small>Escala e tips</small><b>Semana 23–29 nov</b></div><span class="mk-pill">436,50 €</span></div>
+          <div class="mk-tp"><span class="av" style="background:#14532D">AS</span><div><b>Ana Silva</b><small>9 turnos</small><i><u style="width:98%"></u></i></div><em>128,33 €</em></div>
+          <div class="mk-tp"><span class="av" style="background:#9D174D">RC</span><div><b>Rui Costa</b><small>10 turnos</small><i><u style="width:100%"></u></i></div><em>130,66 €</em></div>
+          <div class="mk-tp"><span class="av" style="background:#983808">ML</span><div><b>Marta Lopes</b><small>8 turnos</small><i><u style="width:72%"></u></i></div><em>94,17 €</em></div>
+          <div class="mk-tp"><span class="av" style="background:#1E3A8A">JP</span><div><b>João Pires</b><small>7 turnos</small><i><u style="width:64%"></u></i></div><em>83,34 €</em></div>
+          <p class="mk-nota">Dividido por turno trabalhado, ao cêntimo. Folgas e faltas não contam.</p>
+        </figure>
+        <figure class="tm-card mk" aria-label="Quiz da formação: pergunta sobre o Iced Latte com a resposta certa">
+          <div class="mk-quiz"><i><u style="width:62%"></u></i><span class="mk-cor">♥ 3</span></div>
+          <small class="mk-k">Escolha a resposta certa</small>
+          <b class="mk-q">Iced Latte: quanto leva de gelo?</b>
+          <div class="mk-op">150 g</div><div class="mk-op ok">100 g <em>✓</em></div><div class="mk-op">50 g</div>
+          <div class="mk-ok"><b>Excelente!</b><small>+10 XP · sequência de 5</small></div>
+          <div class="mk-eq"><span><b>Ana</b> 100%</span><span><b>Rui</b> 60%</span><span><b>Marta</b> a fazer</span></div>
+        </figure>
+        <figure class="tm-card mk" aria-label="Cartão de fidelidade da Ana com 6 de 9 carimbos">
+          <div class="mk-fid">
+            <div class="mk-fh"><div><small>Olá,</small><b>Ana</b></div><div class="r"><small>o seu código</small><b>4821</b></div></div>
+            <div class="mk-ca"><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i></i><i></i><i class="g"><svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></i></div>
+            <div class="mk-ff"><b>Faltam 3 carimbos</b><small>Um café grátis a cada 9</small></div>
+          </div>
+          <div class="mk-nfc">Encoste o telemóvel à etiqueta NFC do balcão e o carimbo entra sozinho.</div>
+        </figure>
       </div>
     </div>
   </div>
@@ -1096,7 +1194,6 @@ body{background:#F6F3F0}
   const tm = document.getElementById('por-dentro'), cena = document.getElementById('tm-cena'), cards = [...tm.querySelectorAll('.tm-card')];
   const tis = [...tm.querySelectorAll('.tm-ti')], lis = [...tm.querySelectorAll('#tm-lista li')], luz = document.getElementById('tm-luz');
   const chips = [...tm.querySelectorAll('.tm-chip')], num = document.getElementById('tm-num'), bar = document.getElementById('tm-bar');
-  const ZONAS = cards.map(c => [+c.dataset.w, +c.dataset.h]);
   const DADOS = [
     [['Lucro por lasanha', 8.66, v => eur(v)], ['Margem', 78.2, v => v.toFixed(1).replace('.', ',') + '%']],
     [['Formas de atualizar', 4, v => Math.round(v) + ''], ['Revê antes de gravar', 1, v => v > .5 ? 'sempre' : '…']],
@@ -1106,25 +1203,12 @@ body{background:#F6F3F0}
     [['Carimbos', 6, v => Math.round(v) + ' de 9'], ['Para o prémio', 3, v => 'faltam ' + Math.round(v)]]
   ];
   const suave = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  let ultTm = -1, tam = null;
-  function medir() {
-    const W = cena.clientWidth, H = cena.clientHeight, m = innerWidth <= 900;
-    tam = ZONAS.map(([iw, ih]) => {
-      const maxW = m ? W : Math.min(W, 860), maxH = m ? H - 8 : Math.min(H * .8, 620), min = m ? .8 : .9;
-      let s = Math.max(min, Math.min(1.05, maxW / iw));
-      s = Math.min(s, Math.max(maxH / ih, min));                       // nunca maior do que preciso, nunca ilegível (o resto vê-se a deslizar)
-      const w = iw * s, h = ih * s, cw = Math.min(maxW, w), ch = Math.min(maxH, h);
-      return { s, w, h, cw, ch };
-    });
-    cards.forEach((c, k) => { const d = tam[k]; c.style.width = d.cw + 'px'; c.style.height = d.ch + 'px'; c.style.marginLeft = -d.cw / 2 + 'px'; c.style.marginTop = -d.ch / 2 + 'px'; const im = c.querySelector('img'); im.style.width = d.w + 'px'; im.style.height = d.h + 'px'; });
-  }
+  let ultTm = -1;
   function pintarTm(P) {
-    if (!tam) medir();
     const N = cards.length, x = cl(P) * N * .9999, i = Math.floor(x), t = x - i;
     if (i !== ultTm) {
       ultTm = i; num.textContent = i + 1;
       lis.forEach((l, k) => l.classList.toggle('on', k === i));
-      cards.forEach((c, k) => { const im = c.querySelector('img'); if (Math.abs(k - i) <= 1 && im.loading === 'lazy') im.loading = 'eager'; });
       chips.forEach((c, k) => c.querySelector('small').textContent = DADOS[i][k][0]);
     }
     if (bar) bar.style.width = (cl(P) * 100) + '%';
@@ -1134,12 +1218,9 @@ body{background:#F6F3F0}
       const d = x - k;                                   // posição relativa a este passo
       if (d < -.15 || d > 1.15) { c.style.opacity = '0'; return; }
       const a = suave(cl((d + .12) / .24)), o = suave(cl((d - .88) / .24)), v = a * (1 - o);
-      const pan = suave(cl((d - .1) / .8)), dm = tam[k];
-      const px = -(dm.w - dm.cw) * pan, py = -(dm.h - dm.ch) * pan;
       c.style.opacity = String(v);
       c.style.filter = v > .99 ? 'none' : `blur(${(1 - v) * 10}px)`;
       c.style.transform = `translate3d(0,${(1 - a) * 34 - o * 34}px,0) scale(${lerp(.96, 1, a) * lerp(1, .97, o)})`;
-      c.querySelector('img').style.transform = `translate3d(${px}px,${py}px,0)`;
     });
     tis.forEach((e, k) => {
       const d = x - k;
@@ -1153,7 +1234,6 @@ body{background:#F6F3F0}
       const dd = DADOS[i][k]; c.querySelector('b').textContent = dd[2](dd[1] * a);
     });
   }
-  addEventListener('resize', () => { tam = null; });
 
   if (reduz) {
     pintarAd(1);
