@@ -68,4 +68,9 @@ for (const [k, url] of Object.entries(pratos)) {
     console.log('prato', k);
   } catch (e) { console.error('prato falhou', k, e.message); }
 }
+// logótipo (o mesmo do perfil na app)
+try {
+  const r = await fetch('https://brisrzuvvxkkzhmhsgro.supabase.co/storage/v1/object/public/fotos/687cf1fd-3ec1-4256-9a0c-bf59bca1fe80/logo-mwkp5bie.jpg');
+  if (r.ok) { const b = Buffer.from(await r.arrayBuffer()); await sharp(b).resize(512, 512, { fit: 'inside' }).png().toFile(`${dir}/logo.png`); console.log('logo'); }
+} catch (e) { console.error('logo falhou', e.message); }
 writeFileSync(`${dir}/LEIA.txt`, 'Geradas por scripts/fotos-beachpizza.mjs a partir da pasta "Fotografias Sessão beach Pizza" na Drive.\n');
