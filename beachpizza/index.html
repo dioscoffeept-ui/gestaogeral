@@ -94,9 +94,8 @@ nav .btn{min-height:42px;padding:8px 18px}
 @media(max-width:860px){.hero{min-height:92svh;align-items:flex-end}.fundos::after{background:linear-gradient(0deg,rgba(10,26,22,.85) 0%,rgba(10,26,22,.55) 42%,rgba(10,26,22,0) 70%),linear-gradient(180deg,rgba(10,26,22,.5),transparent 16%)}.hero .w{padding:96px max(5vw,18px) 48px}.cnav{margin-top:28px}}
 
 /* história: um percurso pela marina */
-.hist{position:relative;overflow:hidden;background:linear-gradient(180deg,#F7EEE2 0%,#F1E6D8 55%,#E9F2ED 100%)}
-.hist::before{content:"";position:absolute;inset:0;pointer-events:none;background:url(img/fluxo-hist.svg) top center/max(100%,1100px) auto repeat-y;opacity:.85}
-.hist::after{content:"";position:absolute;left:0;right:0;bottom:0;height:140px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 140' preserveAspectRatio='none'%3E%3Cpath d='M0 70 C120 20 200 20 260 60 C300 86 340 70 330 50 C320 34 296 44 304 56' fill='none' stroke='%2393597F' stroke-width='4' opacity='.35'/%3E%3Cpath d='M0 90 Q180 50 360 90 T720 90 T1080 90 T1440 90 V140 H0z' fill='%23C9E6DC' opacity='.8'/%3E%3Cpath d='M0 112 Q180 80 360 112 T720 112 T1080 112 T1440 112 V140 H0z' fill='%235FB39C' opacity='.55'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+.hist{position:relative;overflow:hidden;padding-bottom:clamp(120px,14vw,200px);background:linear-gradient(180deg,#F7EEE2 0%,#F3EBDF 40%,#E8F2EC 70%,#DCEFE8 100%)}
+.hist::before{content:"";position:absolute;left:0;right:0;bottom:0;height:min(46%,620px);pointer-events:none;background:url(img/mar-hist.svg) bottom/100% 100% no-repeat;opacity:.75}
 .hist .w{position:relative;z-index:1}
 .hist .intro{max-width:760px;margin:0 auto 40px;text-align:center}
 .hist .intro p{color:#26332F;font-size:19px;line-height:1.65}
