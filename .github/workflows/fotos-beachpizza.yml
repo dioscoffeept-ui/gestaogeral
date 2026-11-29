@@ -2,7 +2,7 @@ name: Fotos do site Beach Pizza
 on:
   workflow_dispatch:
   push:
-    paths: ['scripts/fotos-beachpizza.mjs', '.github/workflows/fotos-beachpizza.yml']
+    paths: ['scripts/fotos-beachpizza.mjs', 'scripts/fotos-beachpizza-menu.json', '.github/workflows/fotos-beachpizza.yml']
 permissions:
   contents: write
 jobs:

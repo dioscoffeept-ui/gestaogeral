@@ -55,4 +55,17 @@ if (tiles.length) {
     .composite(tiles.map((input, i) => ({ input, left: (i % cols) * 360, top: Math.floor(i / cols) * 270 })))
     .jpeg({ quality: 70 }).toFile(`${dir}/folha.jpg`);
 }
+// fotos dos pratos (as mesmas das fichas da app Dio'Stock)
+const { readFileSync } = await import('node:fs');
+const pratos = JSON.parse(readFileSync('scripts/fotos-beachpizza-menu.json', 'utf8'));
+mkdirSync('beachpizza/menu', { recursive: true });
+for (const [k, url] of Object.entries(pratos)) {
+  const f = `beachpizza/menu/${k}.webp`;
+  if (existsSync(f)) continue;
+  try {
+    const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status);
+    await sharp(Buffer.from(await r.arrayBuffer())).rotate().resize(640, 640, { fit: 'cover' }).webp({ quality: 70 }).toFile(f);
+    console.log('prato', k);
+  } catch (e) { console.error('prato falhou', k, e.message); }
+}
 writeFileSync(`${dir}/LEIA.txt`, 'Geradas por scripts/fotos-beachpizza.mjs a partir da pasta "Fotografias Sessão beach Pizza" na Drive.\n');
