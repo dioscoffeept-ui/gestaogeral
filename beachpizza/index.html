@@ -72,54 +72,61 @@ nav .btn{min-height:42px;padding:8px 18px}
 @media(max-width:760px){nav .links{display:none}nav .btn{margin-left:auto}}
 
 /* hero */
-.hero{position:relative;background:linear-gradient(180deg,#F3B98E 0%,#F6DCC3 70%);color:#16483D;overflow:hidden;padding-bottom:110px}
-.hero .w{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(24px,5vw,72px);align-items:center;padding:110px max(5vw,18px) 0}
-.hero .kick{display:inline-block;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:700;margin-bottom:20px;color:#1D5F50;background:#fff9}
+.hero{position:relative;min-height:min(100svh,900px);background:linear-gradient(180deg,#F59E7A 0%,#F7B98C 30%,#FAD3AE 58%,#F6DCC3 70%);color:#16483D;overflow:hidden;display:flex;align-items:flex-start}
+.hero .w{position:relative;z-index:2;width:100%;padding:118px max(5vw,18px) 0}
+.hero .txt{max-width:540px}
+.hero .kick{display:inline-block;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:700;margin-bottom:20px;color:#1D5F50;background:#fffb}
 .hero .kick em{font-family:'Kaushan Script',cursive;font-style:normal;font-size:16px}
-.hero h1{font-size:clamp(42px,5.4vw,70px);margin-bottom:20px;color:#16483D}
-.hero p{font-size:19px;max-width:28em;margin:0 0 28px;color:#3B4A45}
+.hero h1{font-size:clamp(42px,5vw,68px);margin-bottom:20px;color:#16483D}
+.hero p{font-size:19px;max-width:28em;margin:0 0 28px;color:#33443F}
 .hero .acts{display:flex;flex-wrap:wrap;gap:12px}
-.btn.b{color:#16483D;box-shadow:inset 0 0 0 2px #16483D;background:#fff6}
-.filme{position:relative;margin:0 auto;width:min(100%,400px);aspect-ratio:9/16;max-height:76vh;border-radius:34px;overflow:hidden;background:#1D5F50;box-shadow:0 0 0 8px #fff,0 40px 70px -30px rgba(20,70,58,.75);transform:rotate(2deg);animation:entraFilme 1s cubic-bezier(.2,.9,.25,1.1) both}
-@keyframes entraFilme{from{opacity:0;transform:translateY(40px) rotate(6deg)}}
-.filme video{width:100%;height:100%;object-fit:cover;display:block}
-.som{position:absolute;right:14px;bottom:14px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#1D5F50;display:grid;place-items:center;cursor:pointer}
-.selo-h{position:absolute;left:-2px;top:22px;background:#93597F;color:#fff;font:700 12px 'DM Sans',sans-serif;padding:8px 14px 8px 16px;border-radius:0 999px 999px 0;line-height:1.1;text-align:center}
-.selo-h b{display:block;font-family:'Kaushan Script',cursive;font-weight:400;font-size:20px}
-.ondas{position:absolute;left:0;right:0;bottom:0;width:100%;height:140px;z-index:1}
-@media(max-width:860px){.hero .w{grid-template-columns:1fr;padding-top:96px}.filme{width:min(78vw,360px);max-height:none;transform:rotate(1.5deg)}}
+.btn.b{color:#16483D;box-shadow:inset 0 0 0 2px #16483D;background:#fff8}
+.cena{position:absolute;inset:0;z-index:1}
+.cena svg{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:860px){.hero{display:flex;flex-direction:column;min-height:0}.hero .w{padding-top:96px}.cena{position:relative;order:2;height:360px;margin-top:10px}}
+
 /* animações da cena */
 .onda{animation:onda 6s ease-in-out infinite}.onda.o2{animation-duration:8s;animation-direction:reverse}
 @keyframes onda{50%{transform:translateX(-30px)}}
-.chama,.fumo,.barco{transform-box:fill-box}.chama{transform-origin:50% 100%;animation:chama .9s ease-in-out infinite alternate}
+.chama,.fumo,.barco,.v1,.v2,.v3,.nuvem{transform-box:fill-box}
+.chama{transform-origin:50% 100%;animation:chama .9s ease-in-out infinite alternate}.chama.c2{animation-duration:.6s}
 @keyframes chama{to{transform:scaleY(1.18) scaleX(.92);opacity:.85}}
-.fumo{animation:fumo 5s linear infinite;opacity:0}.fumo.f2{animation-delay:1.7s}.fumo.f3{animation-delay:3.3s}
-@keyframes fumo{0%{transform:translate(0,0) scale(.6);opacity:0}20%{opacity:.6}100%{transform:translate(30px,-120px) scale(1.8);opacity:0}}
-.pa{transition:transform .55s cubic-bezier(.6,0,.3,1)}
-nav:not(.solid){color:#16483D}
 .barco{animation:barco 7s ease-in-out infinite}
 @keyframes barco{50%{transform:translateY(5px) rotate(-1.5deg)}}
+.nuvem{animation:nuvem 40s linear infinite alternate}.nuvem.n2{animation-duration:55s}
+@keyframes nuvem{to{transform:translateX(120px)}}
+.sol{transform-box:fill-box;transform-origin:center;animation:sol 4s ease-in-out infinite alternate}
+@keyframes sol{to{transform:scale(1.15);opacity:.4}}
+.v1,.v2,.v3{animation:vapor 2.4s ease-out infinite;opacity:0}.v2{animation-delay:.8s}.v3{animation-delay:1.6s}
+@keyframes vapor{0%{opacity:0;transform:translateY(6px)}30%{opacity:.9}100%{opacity:0;transform:translateY(-22px)}}
+.paG{transition:transform .7s cubic-bezier(.6,0,.3,1)}
+.chef.forno .paG{transform:translateX(96px)}
 
-/* história */
-.hist{background:var(--areia)}
-.hist .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px)}
-.hist .fixo{position:sticky;top:96px;height:min(76vh,680px);border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(20,70,58,.6)}
-.hist .fixo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity .9s ease,transform 1.6s ease}
-.hist .fixo img.on{opacity:1;transform:scale(1)}
-.hist .fixo .pin{position:absolute;left:18px;bottom:18px;background:var(--fundo);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px}
-.cap{min-height:70vh;display:flex;flex-direction:column;justify-content:center;padding:20px 0;opacity:.35;transition:opacity .6s}
-.cap.on{opacity:1}
-.cap .n{font-family:'Kaushan Script',cursive;color:var(--tomate);font-size:24px;margin-bottom:6px}
-.cap h3{font-size:clamp(30px,3.6vw,42px);color:var(--mar);margin-bottom:16px}
-:root[data-theme=dark] .cap h3{color:#8FCBB9}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cap h3{color:#8FCBB9}}
-.cap p{margin:0 0 14px;max-width:34em;color:var(--suave)}
-.cap p b{color:var(--ink)}
-.cap .mob{display:none;border-radius:20px;margin-bottom:18px;aspect-ratio:4/3;object-fit:cover;width:100%}
-.hist .intro{grid-column:1/-1;max-width:760px}
-.hist .intro p{color:var(--suave);font-size:19px}
-@media(max-width:860px){.hist .w{grid-template-columns:1fr}.hist .fixo{display:none}.cap{min-height:auto;opacity:1;padding:26px 0}.cap .mob{display:block}}
-
+/* história: um percurso pela marina */
+.hist{background:#DDF1EA;background-image:radial-gradient(circle at 20% 10%,#fff8 0 120px,transparent 121px),repeating-radial-gradient(circle at 100% 0,transparent 0 22px,#C9E8DD 23px 24px);position:relative}
+.hist .intro{max-width:760px;margin:0 auto 40px;text-align:center}
+.hist .intro p{color:#3B4A45;font-size:19px}
+.rota{list-style:none;margin:0 auto;padding:0;position:relative;max-width:1100px}
+.rota .linha{position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:repeating-linear-gradient(180deg,#93597F55 0 12px,transparent 12px 22px);border-radius:3px}
+.rota .linha span{position:absolute;left:0;top:0;width:100%;height:0;background:#93597F;border-radius:3px;transition:height .2s linear}
+.etapa{display:grid;grid-template-columns:minmax(0,1fr) 96px minmax(0,1fr);align-items:center;padding:34px 0;position:relative}
+.etapa .pol{grid-column:1;margin:0;justify-self:end;width:min(100%,420px);background:#fff;padding:12px 12px 16px;border-radius:6px;box-shadow:0 24px 40px -22px rgba(20,70,58,.55);transform:rotate(-3deg) translateX(-40px);opacity:0;transition:transform .9s cubic-bezier(.2,.9,.25,1.1),opacity .7s}
+.etapa .pol img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:3px}
+.etapa .pol figcaption{font-family:'Kaushan Script',cursive;font-size:20px;color:#93597F;text-align:center;margin-top:8px}
+.etapa .no{grid-column:2;justify-self:center;width:76px;height:76px;border-radius:50%;background:#2C8C74;color:#F6DCC3;--no:#2C8C74;display:grid;place-items:center;box-shadow:0 0 0 8px #DDF1EA,0 12px 24px -10px #14463B;transform:scale(.3);opacity:0;transition:transform .6s cubic-bezier(.3,1.6,.5,1) .15s,opacity .3s .15s;z-index:1}
+.etapa .tx{grid-column:3;max-width:460px;opacity:0;transform:translateY(24px);transition:opacity .8s .2s,transform .8s .2s}
+.etapa:nth-child(odd) .pol{grid-column:3;justify-self:start;transform:rotate(3deg) translateX(40px)}
+.etapa:nth-child(odd) .tx{grid-column:1;grid-row:1;justify-self:end;text-align:right}
+.etapa.visto .pol{opacity:1;transform:rotate(-2deg)}.etapa.visto:nth-child(odd) .pol{transform:rotate(2deg)}
+.etapa.visto .no{opacity:1;transform:none}.etapa.visto .tx{opacity:1;transform:none}
+.etapa .n{font-family:'Kaushan Script',cursive;color:#93597F;font-size:24px}
+.etapa h3{font-size:clamp(28px,3.2vw,38px);color:#1D5F50;margin:4px 0 12px}
+.etapa p{margin:0 0 12px;color:#3B4A45}
+.etapa p b{color:#16483D}
+@media(max-width:860px){.rota .linha{left:38px}.etapa,.etapa:nth-child(odd){grid-template-columns:76px minmax(0,1fr);gap:0 18px;padding:22px 0}
+ .etapa .no,.etapa:nth-child(odd) .no{grid-column:1;grid-row:1;align-self:start}
+ .etapa .pol,.etapa:nth-child(odd) .pol{grid-column:2;grid-row:1;justify-self:stretch;width:100%}
+ .etapa .tx,.etapa:nth-child(odd) .tx{grid-column:2;grid-row:2;text-align:left;justify-self:stretch;margin-top:18px}}
 /* números */
 .factos{background:var(--mar);color:#fff}
 .factos .w{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
@@ -141,12 +148,13 @@ nav:not(.solid){color:#16483D}
 .cat .cab .nv{display:flex;gap:8px;flex:none}
 .cat .cab .nv button{width:44px;height:44px;border-radius:50%;border:2px solid var(--linha);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
 .destaques{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-width:thin}
-.dq{flex:none;width:200px;margin:0;scroll-snap-align:start}
-.dq .ft{width:200px;height:200px;border-radius:22px;overflow:hidden;background:var(--areia)}
-.dq img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
-.dq:hover img{transform:scale(1.07) rotate(4deg)}
-.dq figcaption{display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-weight:700;font-size:15px;line-height:1.3}
-.dq figcaption span{color:var(--mar);white-space:nowrap}
+.dq{flex:none;width:230px;height:300px;margin:0;scroll-snap-align:start;position:relative;border-radius:26px;overflow:hidden;box-shadow:0 18px 30px -18px rgba(20,70,58,.6);transition:transform .35s}
+.dq:hover{transform:translateY(-6px) rotate(-1deg)}
+.dq .ft{position:absolute;inset:0;background:#E8D4C0}
+.dq img{width:100%;height:100%;object-fit:cover;transition:transform 1s}
+.dq:hover img{transform:scale(1.08)}
+.dq figcaption{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 16px;background:linear-gradient(180deg,transparent,rgba(16,40,34,.85));color:#fff;font-weight:700;font-size:16px;line-height:1.25;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.dq figcaption span{background:#F6DCC3;color:#1D5F50;border-radius:999px;padding:4px 10px;font-size:14px;white-space:nowrap}
 .carta{columns:2 360px;column-gap:64px;margin-top:6px}
 .it{break-inside:avoid;padding:14px 0;border-bottom:1px solid var(--linha)}
 .it .l{display:flex;align-items:baseline;gap:10px}
@@ -170,10 +178,22 @@ nav:not(.solid){color:#16483D}
 .vis address{font-style:normal;font-size:20px;margin:18px 0 24px}
 .vis .acts{display:flex;flex-wrap:wrap;gap:12px}
 .vis .btn.o{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--linha)}
-.vis .foto{border-radius:28px;overflow:hidden;aspect-ratio:5/4}
-.vis .foto img{width:100%;height:100%;object-fit:cover}
+.filme{position:relative;margin:0 auto;width:min(100%,380px);aspect-ratio:9/16;max-height:80vh;border-radius:34px;overflow:hidden;background:#1D5F50;box-shadow:0 0 0 8px #fff,0 40px 70px -30px rgba(20,70,58,.75);transform:rotate(2deg)}
+.filme.rv.visto{transform:rotate(2deg)}
+.filme video{width:100%;height:100%;object-fit:cover;display:block}
+.som{position:absolute;right:14px;bottom:14px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#1D5F50;display:grid;place-items:center;cursor:pointer}
+.selo-h{position:absolute;left:-2px;top:22px;background:#93597F;color:#fff;font:700 12px 'DM Sans',sans-serif;padding:8px 14px 8px 16px;border-radius:0 999px 999px 0;line-height:1.1;text-align:center}
+.selo-h b{display:block;font-family:'Kaushan Script',cursive;font-weight:400;font-size:20px}
 @media(max-width:860px){.vis .w{grid-template-columns:1fr}}
 .hh{font-size:24px;margin:0 0 10px}.horario{list-style:none;padding:0;margin:0 0 26px;max-width:460px}.horario li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--linha)}.horario span{color:var(--suave);text-align:right}
+.divisor{display:block;width:100%;height:clamp(36px,5vw,72px);margin:-1px 0}
+.factos{background:#93597F;background-image:radial-gradient(#ffffff1a 2px,transparent 2.5px);background-size:22px 22px;color:#fff}
+.factos b{color:#F6DCC3!important}.factos span{color:#F3E2EC!important}
+.menu{background:#FFF1E2;background-image:radial-gradient(#F3B98E55 2px,transparent 2.5px);background-size:26px 26px}
+.menu .tabs{background:#FFF1E2}
+.hist,.menu,.vis{--ink:#1E2A27;--suave:#56635F;--card:#fff;--linha:#EAD9C6;--fundo:#FFFBF6;color:#1E2A27}
+.gal{background:#1D5F50!important}
+.vis{background:linear-gradient(180deg,#FCE3CF,#F8C9A6)}
 footer{background:#14463B;color:#BFD8D0;padding:36px max(5vw,18px);font-size:14px}
 footer .w{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
 footer .marca{font-family:'Fraunces',serif;font-weight:800;color:#fff;font-size:22px}
@@ -184,13 +204,13 @@ footer .marca{font-family:'Fraunces',serif;font-weight:800;color:#fff;font-size:
 @keyframes fade{from{opacity:0}}
 .res .fechar{position:fixed;top:14px;right:14px;z-index:3;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#1D5F50;font-size:22px;font-weight:700;cursor:pointer}
 .res .palco{position:relative;max-width:560px;margin:0 auto;padding:22px 16px 40px}
-.res .forno{position:relative;height:230px;margin:0 auto;max-width:460px}
+.res .forno{position:relative;height:280px;margin:0 auto;max-width:520px}
+.res .pz{opacity:0;transition:opacity .25s}.res.serve .pz{opacity:1}.res.voa .pz{opacity:0;transition:none}
+.res .vap{opacity:0;transition:opacity .4s}.res.serve .vap{opacity:1}.res.voa .vap{opacity:0}
+.res.cozinha .paG{transform:translateX(100px)}
+.clarao{opacity:0;transition:opacity .4s;mix-blend-mode:screen}.res.cozinha .clarao{opacity:.75;animation:clarao .25s ease-in-out infinite alternate}
+@keyframes clarao{to{opacity:.4}}
 .res .forno svg{width:100%;height:100%;overflow:visible}
-.res.cozinha .pa{transform:translateX(-128px)}
-.res.serve .pa{transform:translateX(0)}
-.res .pa .pz{opacity:0;transition:opacity .2s .5s}
-.res.serve .pa .pz{opacity:1;transition-delay:0s}
-.res.voa .pa .pz{opacity:0;transition:none}
 .ficha{position:relative;background:var(--card);color:var(--ink);border-radius:30px;padding:84px 22px 24px;margin-top:70px;box-shadow:0 30px 70px -30px #000;transform:translateY(110vh);transition:transform .7s cubic-bezier(.2,.9,.25,1.1)}
 .res.abre .ficha{transform:none}
 .prato-r{position:absolute;left:50%;top:-74px;width:148px;height:148px;margin-left:-74px;border-radius:50%;background:#fff;box-shadow:0 18px 30px -14px rgba(0,0,0,.55),inset 0 0 0 9px #F6DCC3;display:grid;place-items:center}
@@ -229,7 +249,7 @@ footer .marca{font-family:'Fraunces',serif;font-weight:800;color:#fff;font-size:
 .demo{font-size:12.5px;background:#F6DCC3;color:#5A3550;border-radius:12px;padding:8px 12px;margin-top:12px;text-align:center}
 
 .rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
-.rv.vis{opacity:1;transform:none}
+.rv.visto{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
@@ -242,24 +262,118 @@ footer .marca{font-family:'Fraunces',serif;font-weight:800;color:#fff;font-size:
 </nav>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-          <clipPath id="cp"><circle cx="0" cy="0" r="44"/></clipPath>
-          <radialGradient id="boca" cx="50%" cy="70%" r="70%"><stop offset="0" stop-color="#FFB347"/><stop offset=".45" stop-color="#C2410C"/><stop offset="1" stop-color="#2A0F06"/></radialGradient>
-          <linearGradient id="cupula" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9B58A"/><stop offset="1" stop-color="#B9774A"/></linearGradient>
-          <symbol id="pizzaiolo" viewBox="0 0 200 330">
-            <ellipse cx="100" cy="322" rx="70" ry="8" fill="#14463B" opacity=".35"/>
-            <path d="M66 210h68l6 108h-26l-14-80-14 80H60z" fill="#2B3A36"/>
-            <path d="M52 120q48-26 96 0l8 98H44z" fill="#FFFFFF"/>
-            <path d="M70 128h60l4 96H66z" fill="#2C8C74"/>
-            <path d="M74 134h52v8H74z" fill="#1D5F50"/>
-            <circle cx="100" cy="84" r="34" fill="#E8B48C"/>
-            <path d="M66 74q34-46 68 0q-6-34-34-34t-34 34z" fill="#3A2418"/>
-            <path d="M62 66q38-36 76 0l-6 10q-32-20-64 0z" fill="#93597F"/>
-            <circle cx="88" cy="88" r="3.2" fill="#2A1A10"/><circle cx="112" cy="88" r="3.2" fill="#2A1A10"/>
-            <path d="M90 102q10 8 20 0" stroke="#7A3B22" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <path d="M84 96q16 8 32 0" stroke="#3A2418" stroke-width="5" fill="none" stroke-linecap="round"/>
-          </symbol>
-        </defs></svg>
+  <linearGradient id="crosta" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4C27A"/><stop offset="1" stop-color="#C9792F"/></linearGradient>
+  <radialGradient id="molho" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#E5533A"/><stop offset="1" stop-color="#B52E1C"/></radialGradient>
+  <radialGradient id="boca" cx="50%" cy="75%" r="75%"><stop offset="0" stop-color="#FFD27A"/><stop offset=".35" stop-color="#F08A24"/><stop offset=".75" stop-color="#8A2A0B"/><stop offset="1" stop-color="#2A0F06"/></radialGradient>
+  <linearGradient id="cupula" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1C49C"/><stop offset=".55" stop-color="#D79A6B"/><stop offset="1" stop-color="#A9683F"/></linearGradient>
+  <radialGradient id="brilho" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFB347" stop-opacity=".55"/><stop offset="1" stop-color="#FFB347" stop-opacity="0"/></radialGradient>
+  <linearGradient id="jaleca" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E4EAE7"/><stop offset=".35" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F3F6F4"/></linearGradient>
+  <linearGradient id="madeira" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2B47E"/><stop offset="1" stop-color="#B98149"/></linearGradient>
+
+  <!-- pizza vista em perspetiva (centro 0,0) -->
+  <g id="pizzaV">
+    <ellipse cx="0" cy="4" rx="47" ry="13" fill="#000" opacity=".18"/>
+    <ellipse cx="0" cy="0" rx="46" ry="15" fill="url(#crosta)"/>
+    <ellipse cx="0" cy="-1.5" rx="38" ry="11" fill="url(#molho)"/>
+    <g fill="#FFF4D9"><ellipse cx="-18" cy="-3" rx="9" ry="3.6"/><ellipse cx="6" cy="-6" rx="10" ry="3.4"/><ellipse cx="20" cy="1" rx="8" ry="3.2"/><ellipse cx="-4" cy="3" rx="9" ry="3.4"/><ellipse cx="-27" cy="2" rx="5" ry="2.4"/></g>
+    <g fill="#3F8F3A"><ellipse cx="-10" cy="-7" rx="5" ry="2.2" transform="rotate(-20 -10 -7)"/><ellipse cx="14" cy="-4" rx="5" ry="2.1" transform="rotate(25 14 -4)"/><ellipse cx="-20" cy="4" rx="4.5" ry="2" transform="rotate(10 -20 4)"/><ellipse cx="25" cy="-6" rx="4" ry="1.8"/></g>
+    <g fill="#7A3B12" opacity=".7"><ellipse cx="-40" cy="4" rx="3" ry="1.4"/><ellipse cx="33" cy="9" rx="3.4" ry="1.4"/><ellipse cx="-12" cy="13" rx="3" ry="1.2"/><ellipse cx="40" cy="-4" rx="2.2" ry="1"/><ellipse cx="10" cy="-13" rx="2.6" ry="1"/></g>
+    <ellipse cx="-14" cy="-10" rx="14" ry="2" fill="#fff" opacity=".35"/>
+  </g>
+
+  <!-- forno a lenha: origem = topo do pedestal (o pedestal desce 150 até ao chão); largura ~300 -->
+  <g id="forno">
+    <ellipse cx="150" cy="-30" rx="150" ry="22" fill="url(#brilho)"/>
+    <rect x="196" y="-300" width="40" height="96" rx="6" fill="#8C4E2A"/><rect x="190" y="-306" width="52" height="14" rx="4" fill="#6E3B1E"/>
+    <path d="M0 -40V-150Q0 -282 150 -282T300 -150V-40z" fill="url(#cupula)"/>
+    <path d="M24 -150Q24 -262 150 -262" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".25"/>
+    <g transform="translate(0 -128)"><path d="M6 0h288" stroke="#2C8C74" stroke-width="16"/><path d="M6 0h288" stroke="#F6DCC3" stroke-width="16" stroke-dasharray="12 12"/><path d="M6 0h288" stroke="#93597F" stroke-width="5" stroke-dasharray="12 12" stroke-dashoffset="12"/></g>
+    <text x="150" y="-176" text-anchor="middle" font-family="Kaushan Script, cursive" font-size="30" fill="#6B3A1C" opacity=".75">Beach Pizza</text>
+    <path d="M78 -40v-50q0-62 72-62t72 62v50" fill="none" stroke="#A4532B" stroke-width="22" stroke-dasharray="15 3"/>
+    <path d="M86 -40v-50q0-54 64-54t64 54v50z" fill="url(#boca)"/>
+    <g class="lenha"><rect x="104" y="-58" width="70" height="10" rx="5" fill="#5A2E14" transform="rotate(-8 140 -53)"/><rect x="120" y="-56" width="66" height="10" rx="5" fill="#6E3B1E" transform="rotate(10 152 -51)"/></g>
+    <g transform="translate(160 -56)"><path class="chama" d="M-34 6q-8-34 12-54q0 22 12 28q-6-30 16-50q2 30 16 40q8-14 6-28q20 24 12 64z" fill="#FFB020"/><path class="chama c2" d="M-20 6q-4-22 8-34q2 14 10 18q-2-18 12-30q2 20 10 26q4-8 2-16q12 16 6 36z" fill="#FFE28A"/></g>
+    <path d="M-16 -40h332v40H-16z" fill="#7C4A2A"/><path d="M-16 -40h332v8H-16z" fill="#93583A"/>
+    <path d="M-6 0h312v150H-6z" fill="#C98E63"/>
+    <g stroke="#B47A50" stroke-width="3"><path d="M-6 38h312M-6 76h312M-6 114h312"/><path d="M40 0v38M120 0v38M200 0v38M280 0v38M80 38v38M160 38v38M240 38v38M40 76v38M260 76v38M80 114v36M240 114v36"/></g>
+    <path d="M90 150v-50q0-36 60-36t60 36v50z" fill="#4A2A16"/>
+    <g fill="#8C5A35"><circle cx="126" cy="134" r="13"/><circle cx="152" cy="134" r="13"/><circle cx="178" cy="134" r="13"/><circle cx="139" cy="112" r="13"/><circle cx="165" cy="112" r="13"/></g>
+    <g fill="#D8A472"><circle cx="126" cy="134" r="6"/><circle cx="152" cy="134" r="6"/><circle cx="178" cy="134" r="6"/><circle cx="139" cy="112" r="6"/><circle cx="165" cy="112" r="6"/></g>
+  </g>
+
+  <!-- chef (pés em ~0,0; virado para a direita) -->
+  <g id="chefCorpo">
+    <ellipse cx="0" cy="0" rx="74" ry="9" fill="#14463B" opacity=".25"/>
+    <path d="M-36 -128h32l-2 120h-30zM6 -128h32l4 120H10z" fill="#22302C"/>
+    <path d="M-40 -6q0-10 16-10h18q6 0 6 8v8h-40zM8 -6q0-10 14-10h20q8 0 8 10v6H8z" fill="#141B19"/>
+    <path d="M-56 -244q56-26 112 0l10 118H-66z" fill="url(#jaleca)"/>
+    <path d="M-48 -150h96l14 96h-124z" fill="#2B3A36"/>
+    <path d="M-50 -152h100" stroke="#1C2724" stroke-width="5"/>
+    <path d="M44 -152q22 8 24 24" stroke="#1C2724" stroke-width="4" fill="none"/>
+    <circle cx="0" cy="-110" r="11" fill="#2C8C74"/><path d="M-5 -110q5-8 10 0q-5 8-10 0z" fill="#F6DCC3"/>
+    <path d="M-2 -250l22 18v78" stroke="#D5DDDA" stroke-width="2.5" fill="none"/>
+    <g fill="#fff" stroke="#AEB9B5" stroke-width="1.6"><circle cx="-12" cy="-226" r="3.6"/><circle cx="-12" cy="-204" r="3.6"/><circle cx="-12" cy="-182" r="3.6"/><circle cx="28" cy="-226" r="3.6"/><circle cx="28" cy="-204" r="3.6"/><circle cx="28" cy="-182" r="3.6"/></g>
+    <path d="M-22 -262h44v16q-22 10-44 0z" fill="#fff" stroke="#D5DDDA" stroke-width="2"/>
+    <path d="M-14 -252l14 12 14-12-6 14h-16z" fill="#2C8C74"/>
+    <path d="M-10 -276h20v18h-20z" fill="#D69C76"/>
+    <g transform="translate(4 -306)">
+      <path d="M-30 -2q-6 0-6 8t6 9z" fill="#C98A64"/>
+      <ellipse cx="0" cy="0" rx="29" ry="33" fill="#E2A982"/>
+      <path d="M22 -4q12 6 6 14q-4 2-8 0" fill="#D69C76"/>
+      <path d="M-29 4q2 30 29 34q28-2 30-30q-6 14-18 12q-12-6-24 0q-10 2-17-16z" fill="#3B2A20"/>
+      <path d="M-2 22q9 4 16 0" stroke="#E2A982" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M-2 -10q8-5 15-2M18 -12q6-3 11 0" stroke="#2A1A10" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+      <ellipse cx="9" cy="-1" rx="3" ry="3.6" fill="#2A1A10"/><ellipse cx="23" cy="-2" rx="2.6" ry="3.4" fill="#2A1A10"/>
+      <path d="M-29 -6q-2-18 8-24h14q-12 6-14 24z" fill="#3B2A20"/>
+      <rect x="-30" y="-44" width="60" height="18" rx="3" fill="#fff" stroke="#D5DDDA" stroke-width="2"/>
+      <path d="M-18 -44v18M-6 -44v18M6 -44v18M18 -44v18" stroke="#E4EAE7" stroke-width="2"/>
+      <path d="M-30 -42q-16-4-14-22q2-16 20-14q4-18 24-16q20-2 24 16q18-2 20 14q2 18-14 22z" fill="#fff" stroke="#D5DDDA" stroke-width="2"/>
+      <path d="M-12 -70q4 10 0 26M12 -70q-4 10 0 26" stroke="#E4EAE7" stroke-width="2" fill="none"/>
+    </g>
+  </g>
+  <!-- pá de madeira (desliza pelas mãos) -->
+  <g id="pa"><rect x="-20" y="-178" width="290" height="8" rx="4" fill="url(#madeira)"/><path d="M262 -186h92q20 0 20 12v0q0 12-20 12h-92q-6-12 0-24z" fill="url(#madeira)"/></g>
+  <!-- vapor por cima da pizza -->
+  <g id="vapor" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"><path class="v1" d="M-14 0q-8-10 0-20t0-20"/><path class="v2" d="M2 0q-8-10 0-20t0-20"/><path class="v3" d="M18 0q-8-10 0-20t0-20"/></g>
+  <!-- braços -->
+  <g id="chefBracos">
+    <path d="M-46 -236q-22 30-8 62l48-6" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M-46 -236q-22 30-8 62l48-6" stroke="#E4EAE7" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".35"/>
+    <path d="M-10 -180l40-2" stroke="#E2A982" stroke-width="15" stroke-linecap="round"/>
+    <ellipse cx="34" cy="-176" rx="10" ry="9" fill="#E2A982"/>
+    <path d="M50 -238q30 12 40 42" stroke="#fff" stroke-width="26" stroke-linecap="round" fill="none"/>
+    <path d="M88 -196q22 10 46 16" stroke="#E2A982" stroke-width="15" stroke-linecap="round" fill="none"/>
+    <path d="M80 -206l14 14" stroke="#E4EAE7" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="138" cy="-176" rx="10" ry="9" fill="#E2A982"/>
+  </g>
+</defs>
+</svg>
 <header class="hero" id="topo">
+  <div class="cena" id="cena" aria-hidden="true">
+    <svg viewBox="0 0 1400 800" preserveAspectRatio="xMaxYMax slice">
+      <circle class="sol" cx="1240" cy="240" r="120" fill="#FFD27A" opacity=".25"/><circle cx="1240" cy="240" r="72" fill="#FFCF6E"/>
+      <g fill="#fff" opacity=".8"><path class="nuvem" d="M120 150q10-30 44-22q16-22 44-6q34-4 34 28H120z"/><path class="nuvem n2" d="M520 90q8-22 34-16q12-16 34-4q26-4 26 20H520z"/></g>
+      <g transform="translate(962 392) scale(.74)">
+        <path d="M18 228 32 26h44l14 202z" fill="#fff"/>
+        <path d="M22 176h64l3 28H19zM27 114h54l2 28H25zM30 60h48l2 24H28z" fill="#2F5E9E"/>
+        <rect x="38" y="0" width="32" height="26" rx="4" fill="#2F5E9E"/><rect x="44" y="5" width="20" height="16" fill="#FFE29A"/>
+        <path class="luz" d="M54 13l-160-40v80z" fill="#FFF3B0" opacity=".0"/>
+        <path d="M6 228h96l8 18H-2z" fill="#EEF2F0"/>
+      </g>
+      <path class="onda" d="M-200 560q50-16 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V700H-200z" fill="#5FB39C"/>
+      <g class="barco" transform="translate(690 520)"><path d="M0 30h104l-14 18H12z" fill="#fff"/><path d="M50 30v-64l38 58z" fill="#fff"/><path d="M45 30v-50L16 26z" fill="#F3B98E"/><path d="M50 -34h-14l7 6z" fill="#93597F"/></g>
+      <path class="onda o2" d="M-200 604q50-14 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V720H-200z" fill="#3E9A82"/>
+      <path d="M-200 690h1800v300H-200z" fill="#F6DCC3"/><path d="M-200 690h1800" stroke="#E5C3A3" stroke-width="8"/>
+      <g stroke="#EECDB0" stroke-width="3"><path d="M-200 735h1800M-200 785h1800"/></g>
+      <g transform="translate(540 700)"><ellipse cx="90" cy="96" rx="80" ry="9" fill="#14463B" opacity=".14"/><rect x="83" y="18" width="14" height="80" fill="#2B3A36"/><ellipse cx="90" cy="18" rx="90" ry="20" fill="#fff"/><ellipse cx="90" cy="14" rx="34" ry="9" fill="#F6DCC3"/><path d="M38 8l8-34 6 34z" fill="#F3B98E"/><rect x="128" y="-6" width="8" height="24" rx="3" fill="#93597F"/></g>
+      <g transform="translate(1082 630)"><use href="#forno"/></g>
+      <g class="chef" transform="translate(860 780)">
+        <use href="#chefCorpo"/>
+        <g class="paG"><use href="#pa"/><g transform="translate(322 -186)"><use href="#pizzaV"/></g><g class="vap" transform="translate(322 -196)"><use href="#vapor"/></g></g>
+        <use href="#chefBracos"/>
+      </g>
+    </svg>
+  </div>
   <div class="w">
     <div class="txt">
       <span class="kick">Trattoria · Marina de Cascais · <em>desde 1997</em></span>
@@ -267,68 +381,53 @@ footer .marca{font-family:'Fraunces',serif;font-weight:800;color:#fff;font-size:
       <p>Massa leve e bordas tostadas no forno a lenha, servidas na esplanada da Marina de Cascais, com o Farol de Santa Marta ao fundo.</p>
       <div class="acts"><button class="btn t" type="button" data-reservar>Reservar mesa</button><a class="btn b" href="#menu">Ver o menu</a></div>
     </div>
-    <figure class="filme">
-      <video id="filme" autoplay muted loop playsinline preload="auto" poster="img/video-capa.jpg" aria-label="Vídeo do Beach Pizza Cascais: pizzas, cocktails e a marina">
-        <source src="video/beachpizza.mp4" type="video/mp4">
-      </video>
-      <button type="button" class="som" id="som" aria-label="Ligar o som" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="somOn" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" hidden/><path id="somOff" d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-      <span class="selo-h">Desde<b>1997</b></span>
-    </figure>
   </div>
-  <svg class="ondas" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true"><path class="onda" d="M-200 50q60-26 120 0t120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0V140H-200z" fill="#5FB39C"/><path class="onda o2" d="M-200 82q60-22 120 0t120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0V140H-200z" fill="#3E9A82"/><path d="M0 122h1440v18H0z" fill="#F6DCC3"/></svg>
 </header>
 
+<svg class="divisor" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" style="background:#F6DCC3"><path d="M0 40 C240 0 480 80 720 40 S1200 0 1440 40 V80 H0z" fill="#DDF1EA"/></svg>
 <section class="band hist" id="historia" aria-labelledby="h-hist">
   <div class="w">
     <div class="intro rv">
       <h2 id="h-hist">A história do Beach Pizza</h2>
       <p>Uma trattoria de inspiração napolitana, com o mar como vizinho, na Marina de Cascais. Contamo-la como se serve uma pizza: primeiro o lugar, depois o fogo, as mãos, a mesa e, por fim, o pôr-do-sol.</p>
     </div>
-    <div class="fixo" aria-hidden="true">
-      <img src="img/12.webp" alt="" class="on" data-cap="0"><img src="img/17.webp" alt="" data-cap="1"><img src="img/13.webp" alt="" data-cap="2"><img src="img/11.webp" alt="" data-cap="3"><img src="img/02.webp" alt="" data-cap="4">
-      <span class="pin" id="pin">Marina de Cascais</span>
-    </div>
-    <div class="caps">
-      <article class="cap on" data-cap="0" data-pin="Marina de Cascais">
-        <img class="mob" src="img/12-s.webp" alt="Spritz na esplanada do Beach Pizza com os barcos da Marina de Cascais ao fundo" loading="lazy">
-        <div class="n">Capítulo 1</div>
-        <h3>Desde 1997, um lugar entre os barcos e o farol</h3>
-        <p>O logótipo do Beach Pizza Trattoria guarda uma data: <b>1997</b>. São quase três décadas a fazer pizza. Hoje a casa fica na <b>Marina de Cascais</b>, entre os veleiros do porto de recreio e o <b>Farol de Santa Marta</b>, com as suas riscas azuis e brancas. Daqui vê-se o mar e sente-se a maresia.</p>
-        <p>Foi este cenário que deu nome à casa: uma pizzaria de praia, descontraída, para quem acaba o dia na praia ou a passear junto ao mar.</p>
-      </article>
-      <article class="cap" data-cap="1" data-pin="O forno a lenha">
-        <img class="mob" src="img/17-s.webp" alt="Pizzaiolo a colocar uma pizza no forno a lenha do Beach Pizza" loading="lazy">
-        <div class="n">Capítulo 2</div>
-        <h3>O fogo vem primeiro</h3>
-        <p>O coração da cozinha é o <b>forno a lenha</b>. A pizza segue o <b>estilo napolitano</b>: massa macia, bordas altas e tostadas, poucos minutos no calor intenso do forno.</p>
-        <p>A base leva molho de tomate e <b>fior di latte</b>; depois vem o que cada pizza pede, da Margherita tradicional à Marinara com burrata.</p>
-      </article>
-      <article class="cap" data-cap="2" data-pin="Chef Franck Machado">
-        <img class="mob" src="img/13-s.webp" alt="O chef Franck Machado a finalizar um prato na cozinha do Beach Pizza" loading="lazy">
-        <div class="n">Capítulo 3</div>
-        <h3>As mãos do chef Franck</h3>
-        <p>À frente da cozinha está o <b>chef Franck Machado</b>, responsável pelas pizzas desde 1997.</p>
-        <p>Da mesma cozinha saem massas (linguini, gnocchi ou rigatoni), a parmegiana, as saladas e as focaccias recheadas que se comem à mão.</p>
-      </article>
-      <article class="cap" data-cap="3" data-pin="Cocktails na esplanada">
-        <img class="mob" src="img/11-s.webp" alt="Cocktail na esplanada com os barcos da Marina de Cascais ao fundo" loading="lazy">
-        <div class="n">Capítulo 4</div>
-        <h3>Um copo à altura da pizza</h3>
-        <p>Na esplanada, a pizza chega acompanhada. Os <b>spritz</b> são os preferidos para o fim de tarde: o <b>Tradicional</b>, o de <b>Limoncello</b> e o de <b>Campari</b>, sempre bem gelados e com a marina ao fundo.</p>
-        <p>Para quem prefere outros sabores, há <b>Negroni</b>, <b>Amaretto Sour</b>, <b>Midori Sour</b>, <b>Mojito</b> e <b>Caipirinha</b>. No fim, um digestivo: <b>Limoncello</b>, <b>Ginginha</b>, <b>Amarguinha</b>, <b>Licor Beirão</b> ou um <b>Porto</b>.</p>
-      </article>
-      <article class="cap" data-cap="4" data-pin="A equipa">
-        <img class="mob" src="img/02-s.webp" alt="Empregada do Beach Pizza a sorrir enquanto serve uma mesa" loading="lazy">
-        <div class="n">Capítulo 5</div>
-        <h3>Ao pôr-do-sol, na esplanada</h3>
-        <p>A melhor hora é ao fim da tarde: um Spritz na esplanada, uma pizza a meio da mesa para partilhar e a luz a descer sobre a marina.</p>
+    <ol class="rota" id="rota"><span class="linha" aria-hidden="true"><span id="linhaFill"></span></span>
+      <li class="etapa">
+        <figure class="pol"><img src="img/12-s.webp" alt="Spritz na esplanada do Beach Pizza com os barcos da Marina de Cascais ao fundo" loading="lazy"><figcaption>Marina de Cascais</figcaption></figure>
+        <div class="no" aria-hidden="true"><svg viewBox="0 0 64 64" width="34" height="34"><path d="M20 52 24 14h16l4 38z" fill="currentColor"/><path d="M23 40h18M24 28h16" stroke="var(--no)" stroke-width="4"/><rect x="26" y="6" width="12" height="9" rx="2" fill="currentColor"/></svg></div>
+        <div class="tx"><div class="n">Capítulo 1</div><h3>Desde 1997, um lugar entre os barcos e o farol</h3><p>O logótipo do Beach Pizza Trattoria guarda uma data: <b>1997</b>. São quase três décadas a fazer pizza. Hoje a casa fica na <b>Marina de Cascais</b>, entre os veleiros do porto de recreio e o <b>Farol de Santa Marta</b>, com as suas riscas azuis e brancas. Daqui vê-se o mar e sente-se a maresia.</p>
+        <p>Foi este cenário que deu nome à casa: uma pizzaria de praia, descontraída, para quem acaba o dia na praia ou a passear junto ao mar.</p></div>
+      </li>
+      <li class="etapa">
+        <figure class="pol"><img src="img/17-s.webp" alt="Pizzaiolo a colocar uma pizza no forno a lenha do Beach Pizza" loading="lazy"><figcaption>O forno a lenha</figcaption></figure>
+        <div class="no" aria-hidden="true"><svg viewBox="0 0 64 64" width="34" height="34"><path d="M32 54c-11 0-17-7-17-16 0-9 7-13 9-22 4 5 5 9 5 13 2-5 6-9 6-17 9 8 13 17 13 26 0 9-6 16-16 16z" fill="currentColor"/></svg></div>
+        <div class="tx"><div class="n">Capítulo 2</div><h3>O fogo vem primeiro</h3><p>O coração da cozinha é o <b>forno a lenha</b>. A pizza segue o <b>estilo napolitano</b>: massa macia, bordas altas e tostadas, poucos minutos no calor intenso do forno.</p>
+        <p>A base leva molho de tomate e <b>fior di latte</b>; depois vem o que cada pizza pede, da Margherita tradicional à Marinara com burrata.</p></div>
+      </li>
+      <li class="etapa">
+        <figure class="pol"><img src="img/13-s.webp" alt="O chef Franck Machado a finalizar um prato na cozinha do Beach Pizza" loading="lazy"><figcaption>Chef Franck Machado</figcaption></figure>
+        <div class="no" aria-hidden="true"><svg viewBox="0 0 64 64" width="34" height="34"><path d="M18 38h28v12H18z" fill="currentColor"/><path d="M18 38c-8 0-10-6-8-11 2-5 8-6 11-4 1-7 7-10 11-10s10 3 11 10c3-2 9-1 11 4 2 5 0 11-8 11z" fill="currentColor"/></svg></div>
+        <div class="tx"><div class="n">Capítulo 3</div><h3>As mãos do chef Franck</h3><p>À frente da cozinha está o <b>chef Franck Machado</b>, responsável pelas pizzas desde 1997.</p>
+        <p>Da mesma cozinha saem massas (linguine, gnocchi ou rigatoni), a parmegiana, as saladas e as focaccias recheadas que se comem à mão.</p></div>
+      </li>
+      <li class="etapa">
+        <figure class="pol"><img src="img/11-s.webp" alt="Cocktail na esplanada com os barcos da Marina de Cascais ao fundo" loading="lazy"><figcaption>Cocktails na esplanada</figcaption></figure>
+        <div class="no" aria-hidden="true"><svg viewBox="0 0 64 64" width="34" height="34"><path d="M16 12h32l-4 20a12 12 0 0 1-24 0zM32 44v8M22 54h20" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="tx"><div class="n">Capítulo 4</div><h3>Um copo à altura da pizza</h3><p>Na esplanada, a pizza chega acompanhada. Os <b>spritz</b> são os preferidos para o fim de tarde: o <b>Tradicional</b>, o de <b>Limoncello</b> e o de <b>Campari</b>, sempre bem gelados e com a marina ao fundo.</p>
+        <p>Para quem prefere outros sabores, há <b>Negroni</b>, <b>Amaretto Sour</b>, <b>Midori Sour</b>, <b>Mojito</b> e <b>Caipirinha</b>. No fim, um digestivo: <b>Limoncello</b>, <b>Ginginha</b>, <b>Amarguinha</b>, <b>Licor Beirão</b> ou um <b>Porto</b>.</p></div>
+      </li>
+      <li class="etapa">
+        <figure class="pol"><img src="img/02-s.webp" alt="Empregada do Beach Pizza a sorrir enquanto serve uma mesa" loading="lazy"><figcaption>A equipa</figcaption></figure>
+        <div class="no" aria-hidden="true"><svg viewBox="0 0 64 64" width="34" height="34"><circle cx="32" cy="34" r="10" fill="currentColor"/><path d="M32 12v6M32 50v4M10 34h6M48 34h6M17 19l4 4M43 45l4 4M47 19l-4 4M21 45l-4 4" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></div>
+        <div class="tx"><div class="n">Capítulo 5</div><h3>Ao pôr-do-sol, na esplanada</h3><p>A melhor hora é ao fim da tarde: um Spritz na esplanada, uma pizza a meio da mesa para partilhar e a luz a descer sobre a marina.</p>
         <p>A equipa recebe famílias, amigos e quem está só de passagem por Cascais. Guarde a sua mesa e nós tratamos do resto.</p>
-        <p><button class="btn t" type="button" data-reservar>Reservar a minha mesa</button></p>
-      </article>
-    </div>
+        <p><button class="btn t" type="button" data-reservar>Reservar a minha mesa</button></p></div>
+      </li>
+    </ol>
   </div>
 </section>
 
+<svg class="divisor" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" style="background:#DDF1EA"><path d="M0 30 C200 70 520 0 760 34 S1220 72 1440 26 V80 H0z" fill="#93597F"/></svg>
 <section class="band factos" aria-label="Em números">
   <div class="w">
     <div class="rv"><b>Forno a lenha</b><span>Pizzas de estilo napolitano, feitas na hora</span></div>
@@ -337,6 +436,7 @@ footer .marca{font-family:'Fraunces',serif;font-weight:800;color:#fff;font-size:
   </div>
 </section>
 
+<svg class="divisor" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" style="background:#93597F"><path d="M0 40 C240 0 480 80 720 40 S1200 0 1440 40 V80 H0z" fill="#FFF1E2"/></svg>
 <section class="band menu" id="menu" aria-labelledby="h-menu">
   <div class="w">
     <div class="topo rv"><div><h2 id="h-menu">O menu</h2><p>Pizzas do forno a lenha, massas, saladas, sobremesas italianas e cocktails para a esplanada.</p></div>
@@ -347,6 +447,7 @@ footer .marca{font-family:'Fraunces',serif;font-weight:800;color:#fff;font-size:
   </div>
 </section>
 
+<svg class="divisor" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" style="background:#FFF1E2"><path d="M0 30 C200 70 520 0 760 34 S1220 72 1440 26 V80 H0z" fill="#1D5F50"/></svg>
 <section class="band gal" id="galeria" aria-labelledby="h-gal">
   <div class="w">
     <div class="topo"><h2 id="h-gal">À mesa no Beach Pizza</h2><div class="nav"><button type="button" id="gp" aria-label="Anterior">←</button> <button type="button" id="gn" aria-label="Seguinte">→</button></div></div>
@@ -354,6 +455,7 @@ footer .marca{font-family:'Fraunces',serif;font-weight:800;color:#fff;font-size:
   </div>
 </section>
 
+<svg class="divisor" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" style="background:#1D5F50"><path d="M0 40 C240 0 480 80 720 40 S1200 0 1440 40 V80 H0z" fill="#FCE3CF"/></svg>
 <section class="band vis" id="visitar" aria-labelledby="h-vis">
   <div class="w">
     <div class="rv">
@@ -364,10 +466,17 @@ footer .marca{font-family:'Fraunces',serif;font-weight:800;color:#fff;font-size:
       <ul class="horario" id="horario"><li><b>Segunda e terça</b><span>Fechado</span></li><li><b>Quarta a domingo</b><span>12h–23h · cozinha até às 22h</span></li></ul>
       <div class="acts"><button class="btn t" type="button" data-reservar>Reservar mesa</button><a class="btn o" href="https://www.google.com/maps/search/?api=1&amp;query=Beach+Pizza+Marina+de+Cascais" rel="noopener">Abrir no mapa</a><a class="btn o" href="tel:+351964757097">Ligar</a></div>
     </div>
-    <div class="foto rv"><img src="img/06.webp" alt="Pizza com burrata e tomate cherry servida na esplanada" loading="lazy"></div>
+    <figure class="filme rv">
+      <video id="filme" autoplay muted loop playsinline preload="metadata" poster="img/video-capa.jpg" aria-label="Vídeo do Beach Pizza Cascais: pizzas, cocktails e a marina">
+        <source src="video/beachpizza.mp4" type="video/mp4">
+      </video>
+      <button type="button" class="som" id="som" aria-label="Ligar o som" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="somOn" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" hidden/><path id="somOff" d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <span class="selo-h">Desde<b>1997</b></span>
+    </figure>
   </div>
 </section>
 
+<svg class="divisor" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" style="background:#FCE3CF"><path d="M0 30 C200 70 520 0 760 34 S1220 72 1440 26 V80 H0z" fill="#14463B"/></svg>
 <footer><div class="w"><span class="marca" style="display:flex;align-items:center;gap:12px"><img src="img/logo.png" alt="Logótipo Beach Pizza Trattoria" width="56" height="56" style="border-radius:50%">Beach Pizza</span><span>© <span id="ano"></span> Beach Pizza Cascais · Marina de Cascais 45 AB, 2750-800 Cascais · +351 964 757 097</span><span>Reservas geridas com <a href="https://diostock.pt/">Dio’Stock</a></span></div></footer>
 
 <!-- reserva -->
@@ -375,19 +484,12 @@ footer .marca{font-family:'Fraunces',serif;font-weight:800;color:#fff;font-size:
   <button class="fechar" type="button" id="fechar" aria-label="Fechar">✕</button>
   <div class="palco">
     <div class="forno" aria-hidden="true">
-      <svg viewBox="0 0 460 230">
-        <g transform="translate(250 30)">
-          <rect x="60" y="-30" width="28" height="60" rx="4" fill="#9A5B33"/>
-          <path d="M-20 190V100Q-20 0 80 0t100 100v90z" fill="url(#cupula)"/>
-          <path d="M30 190v-52q0-44 50-44t50 44v52z" fill="#3B1B0D"/>
-          <path d="M36 190v-48q0-38 44-38t44 38v48z" fill="url(#boca)"/>
-          <g transform="translate(80 170)"><path class="chama" d="M-34 20q-6-30 12-46q-2 20 10 26q-4-26 16-42q0 26 14 34q8-12 6-26q18 22 12 54z" fill="#FFB020"/></g>
-        </g>
-        <g transform="translate(40 -10) scale(.74)">
-          <g class="pa"><rect x="70" y="148" width="250" height="7" rx="3" fill="#C08A54"/><path d="M302 140h70q14 0 14 12v2q0 12-14 12h-70z" fill="#D8A86E"/>
-            <g class="pz" transform="translate(344 146)"><image id="pzOrig" href="img/pizza.webp" x="-48" y="-26" width="96" height="52" preserveAspectRatio="none"/></g></g>
-          <use href="#pizzaiolo" width="200" height="330"/>
-          <g class="pa"><path d="M140 150q30 6 50 2" stroke="#E8B48C" stroke-width="14" stroke-linecap="round" fill="none"/></g>
+      <svg viewBox="0 -70 760 490">
+        <g transform="translate(392 262)"><use href="#forno"/><ellipse class="clarao" cx="150" cy="-90" rx="90" ry="60" fill="#FFD27A"/></g>
+        <g class="chef" transform="translate(170 412)">
+          <use href="#chefCorpo"/>
+          <g class="paG"><use href="#pa"/><g class="pz" transform="translate(322 -186)"><use href="#pizzaV"/></g><g class="vap" transform="translate(322 -196)"><use href="#vapor"/></g></g>
+          <use href="#chefBracos"/>
         </g>
       </svg>
     </div>
@@ -415,7 +517,7 @@ footer .marca{font-family:'Fraunces',serif;font-weight:800;color:#fff;font-size:
       <div class="conf" id="conf">
         <h2 id="confT">Mesa reservada!</h2>
         <div class="det" id="det"></div>
-        <p style="color:var(--suave);margin:0 0 18px" id="confP">Se precisar de alterar ou cancelar, ligue para o +351 964 757 097. Até já na Marina!</p>
+        <p style="color:var(--suave);margin:0 0 18px" id="confP">Se precisar de alterar ou cancelar, ligue para o +351 964 757 097. Até já na Marina!</p>
         <button class="btn t" type="button" id="ok" style="width:100%;justify-content:center">Fechar</button>
         <p class="demo" id="demo" hidden>Pré-visualização: neste ecrã a reserva não é enviada. No site publicado entra direto na app Dio’Stock.</p>
       </div>
@@ -444,19 +546,15 @@ const navSolid = () => nav.classList.toggle('solid', scrollY > 40);
 addEventListener('scroll', navSolid, { passive: true }); navSolid();
 
 // aparecer ao rolar
-const ioRv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); ioRv.unobserve(e.target); } }), { threshold: .15 });
+const ioRv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); ioRv.unobserve(e.target); } }), { threshold: .15 });
 todos('.rv').forEach(el => ioRv.observe(el));
 
-// capítulos da história: troca a fotografia fixa
-const fotos = todos('.fixo img'), pin = ao('#pin');
-const ioCap = new IntersectionObserver(es => es.forEach(e => {
-  if (!e.isIntersecting) return;
-  const i = e.target.dataset.cap;
-  todos('.cap').forEach(c => c.classList.toggle('on', c === e.target));
-  fotos.forEach(f => f.classList.toggle('on', f.dataset.cap === i));
-  pin.textContent = e.target.dataset.pin;
-}), { rootMargin: '-45% 0px -45% 0px' });
-todos('.cap').forEach(c => ioCap.observe(c));
+// história: cada etapa entra ao chegar e a linha do percurso enche com o scroll
+const ioEt = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); ioEt.unobserve(e.target); } }), { threshold: .25 });
+todos('.etapa').forEach(el => ioEt.observe(el));
+const rota = ao('#rota'), fill = ao('#linhaFill');
+const encher = () => { const r = rota.getBoundingClientRect(), p = Math.min(1, Math.max(0, (innerHeight * .6 - r.top) / r.height)); fill.style.height = (p * 100) + '%'; };
+addEventListener('scroll', encher, { passive: true }); encher();
 
 // menu por categorias
 const tabs = todos('.tabs button'), cats = todos('.cat');
@@ -468,7 +566,7 @@ tabs.forEach(b => b.addEventListener('click', () => mostra(b.dataset.c)));
 mostra('Pizzas');
 todos('.cat').forEach(k => {
   const fx = ao('.destaques', k); if (!fx) return;
-  const anda = d => fx.scrollBy({ left: d * 432, behavior: calmo ? 'auto' : 'smooth' });
+  const anda = d => fx.scrollBy({ left: d * 492, behavior: calmo ? 'auto' : 'smooth' });
   todos('.nv button', k).forEach(b => b.addEventListener('click', () => anda(+b.dataset.d)));
   fx.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); anda(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); anda(-1); } });
 });
@@ -573,10 +671,10 @@ function abrir() {
   document.body.style.overflow = 'hidden'; res.scrollTop = 0;
   const fim = () => { ao('#pzFinal').classList.add('ok'); setTimeout(() => ao('#pm').focus(), 50); };
   if (calmo) { res.classList.add('abre'); fim(); return; }
-  setTimeout(() => res.classList.add('cozinha'), 250);
-  setTimeout(() => { res.classList.remove('cozinha'); res.classList.add('serve'); }, 900);
-  setTimeout(() => { res.classList.add('abre'); }, 1450);
-  setTimeout(() => { res.classList.add('voa'); voar(ao('.res .pz'), ao('#pratoR'), fim); }, 1900);
+  setTimeout(() => res.classList.add('cozinha'), 300);
+  setTimeout(() => { res.classList.remove('cozinha'); res.classList.add('serve'); }, 1250);
+  setTimeout(() => { res.classList.add('abre'); }, 2050);
+  setTimeout(() => { res.classList.add('voa'); voar(ao('.res .pz'), ao('#pratoR'), fim); }, 2450);
 }
 function fechar() {
   res.className = 'res'; document.body.style.overflow = '';
@@ -584,6 +682,7 @@ function fechar() {
 }
 todos('[data-reservar]').forEach(b => b.addEventListener('click', e => {
   e.preventDefault();
+  const ch = ao('#cena .chef'); if (ch && !calmo) { ch.classList.add('forno'); setTimeout(() => ch.classList.remove('forno'), 800); }
   abrir();
 }));
 ao('#fechar').addEventListener('click', fechar); ao('#ok').addEventListener('click', fechar);
@@ -617,7 +716,7 @@ form.addEventListener('submit', async e => {
   const grupo = pessoasEnv > 6;
   ao('#confT').textContent = grupo ? 'Pedido recebido!' : 'Mesa reservada!';
   ao('#selo').textContent = grupo ? 'A confirmar' : 'Reservado ✓';
-  ao('#confP').textContent = grupo ? 'Para grupos com mais de 6 pessoas, a nossa equipa confirma a reserva e liga-lhe para o número que indicou. Dúvidas: +351 964 757 097.' : 'Se precisar de alterar ou cancelar, ligue para o +351 964 757 097. Até já na Marina!';
+  ao('#confP').textContent = grupo ? 'Para grupos com mais de 6 pessoas, a nossa equipa confirma a reserva e liga-lhe para o número que indicou. Dúvidas: +351 964 757 097.' : 'Se precisar de alterar ou cancelar, ligue para o +351 964 757 097. Até já na Marina!';
   ficha.classList.add('feito'); res.scrollTop = 0;
   form.reset(); hora = null;
 });

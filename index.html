@@ -17206,7 +17206,7 @@ var qrcode = function() {
                 <button type="button" onclick="rvHorario()" class="ml-auto px-4 py-2.5 rounded-full text-sm font-black" style="background:#F1F5F9;color:#334155"><i class="fas fa-clock mr-1"></i>Horário do site</button><button type="button" onclick="rvForm()" class="px-4 py-2.5 rounded-full text-sm font-black" style="background:#FBEDE6;color:var(--brand)"><i class="fas fa-plus mr-1"></i>Nova reserva</button></div>
                 <p class="text-sm text-slate-600"><b>${L.filter(r => r.estado !== 'cancelada').length}</b> reserva${L.length === 1 ? '' : 's'} · <b>${pes}</b> pessoas</p>
                 <div class="space-y-2">${L.map(r => { const m = r.mesaId && msLista().find(x => x.id === r.mesaId); const e = est[r.estado] || est.confirmada;
-                    return `<div class="rv ${r.estado}"><span class="h">${escapeHtml(r.hora)}</span><div class="flex-1 min-w-0"><b class="text-slate-900 text-base">${escapeHtml(r.nome)}</b> <span style="${e[1]};font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px">${e[0]}</span>${r.origem === 'site' ? ' <span style="background:#FBEDE6;color:var(--brand);font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px"><i class="fas fa-globe mr-1"></i>Site</span>' : ''}
+                    return `<div class="rv ${r.estado}"><span class="h">${escapeHtml(r.hora)}</span><div class="flex-1 min-w-0"><b class="text-slate-900 text-base">${escapeHtml(r.nome)}</b> <span style="${e[1]};font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px">${e[0]}</span>${r.origem === 'site' ? ' <span style="background:#FBEDE6;color:var(--brand);font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px"><i class="fas fa-globe mr-1"></i>Site</span>' : r.origem === 'thefork' ? ' <span style="background:#E6F4EA;color:#00665C;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px">TheFork</span>' : ''}
                         <span class="block text-sm text-slate-600">${r.pessoas} pessoa${r.pessoas == 1 ? '' : 's'}${m ? ' · ' + escapeHtml(msLabel(m)) : ''}${r.tel ? ' · <a href="tel:' + escapeHtml(r.tel) + '" class="underline">' + escapeHtml(r.tel) + '</a>' : ''}</span>${r.nota ? `<span class="block text-sm text-slate-500">${escapeHtml(r.nota)}</span>` : ''}
                         ${r.estado === 'pendente' ? `<div class="ac"><button type="button" class="ok" onclick="rvEstado('${r.id}','confirmada')"><i class="fas fa-check mr-1"></i>Confirmar</button><button type="button" onclick="rvForm('${r.id}')">Editar</button><button type="button" onclick="rvEstado('${r.id}','cancelada')">Recusar</button></div>` : r.estado === 'confirmada' ? `<div class="ac"><button type="button" class="ok" onclick="rvChegou('${r.id}')"><i class="fas fa-check mr-1"></i>Chegou</button><button type="button" onclick="rvForm('${r.id}')">Editar</button><button type="button" onclick="rvEstado('${r.id}','falta')">Não veio</button><button type="button" onclick="rvEstado('${r.id}','cancelada')">Cancelar</button></div>` : `<div class="ac"><button type="button" onclick="rvEstado('${r.id}','confirmada')">Voltar a confirmada</button></div>`}</div></div>`; }).join('') || '<p class="text-sm text-slate-500 py-6 text-center">Sem reservas neste dia.</p>'}</div></div>`;
         }
@@ -17270,12 +17270,12 @@ var qrcode = function() {
                 const pronto = typeof sb !== 'undefined' && sb && typeof currentUser !== 'undefined' && currentUser && dataOwnerId && appState && cloudOK && lastCloudStamp;
                 if (pronto) {
                     const desde = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-                    const { data, error } = await sb.from('reservas_site').select('id, nome, tel, email, pessoas, data, hora, nota, estado, criado_em').eq('dono_id', dataOwnerId).gte('data', desde).order('criado_em').limit(400);
+                    const { data, error } = await sb.from('reservas_site').select('id, nome, tel, email, pessoas, data, hora, nota, estado, origem, criado_em').eq('dono_id', dataOwnerId).gte('data', desde).order('criado_em').limit(400);
                     if (!error) {
                         const L = rvLista(), tem = new Set(L.map(r => r.id)), novas = [];
                         (data || []).forEach(s => {
                             const id = 'rv_site_' + s.id; if (tem.has(id)) return;
-                            const r = { id, estado: s.estado === 'pendente' ? 'pendente' : 'confirmada', criada: s.criado_em, por: 'Site', origem: 'site', nome: String(s.nome || ''), tel: String(s.tel || ''), email: String(s.email || ''), pessoas: Number(s.pessoas) || 1, data: s.data, hora: String(s.hora || '12:00'), mesaId: '', nota: String(s.nota || '') };
+                            const r = { id, estado: s.estado === 'pendente' ? 'pendente' : 'confirmada', criada: s.criado_em, por: s.origem === 'thefork' ? 'TheFork' : 'Site', origem: s.origem === 'thefork' ? 'thefork' : 'site', nome: String(s.nome || ''), tel: String(s.tel || ''), email: String(s.email || ''), pessoas: Number(s.pessoas) || 1, data: s.data, hora: String(s.hora || '12:00'), mesaId: '', nota: String(s.nota || '') };
                             L.push(r); novas.push(r);
                         });
                         if (novas.length) {
@@ -17283,7 +17283,7 @@ var qrcode = function() {
                             if (rvSiteJa) {
                                 try { onlBeep(); } catch (_) {}
                                 const n = novas[novas.length - 1], dt = n.data.split('-').reverse().slice(0, 2).join('/');
-                                dsToast((n.estado === 'pendente' ? 'Reserva de grupo POR CONFIRMAR: ' : 'Nova reserva pelo site: ') + n.nome + ' · ' + n.pessoas + ' pess. · ' + dt + ' ' + n.hora);
+                                dsToast((n.estado === 'pendente' ? 'Reserva de grupo POR CONFIRMAR: ' : n.origem === 'thefork' ? 'Nova reserva TheFork: ' : 'Nova reserva pelo site: ') + n.nome + ' · ' + n.pessoas + ' pess. · ' + dt + ' ' + n.hora);
                             }
                             const rv = document.getElementById('balcao-reservas'); if (rv && !rv.classList.contains('hidden')) rvPintar();
                         }
