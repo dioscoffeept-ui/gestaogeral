@@ -17223,13 +17223,25 @@ var qrcode = function() {
         function rvGuardar(id) {
             const n = (document.getElementById('rv-n').value || '').trim(); if (!n) return dsToast('Escreva o nome.', true);
             const d = { nome: n, tel: document.getElementById('rv-t').value.trim(), pessoas: parseInt(document.getElementById('rv-p').value) || 1, data: document.getElementById('rv-d').value, hora: document.getElementById('rv-h').value || '12:00', mesaId: document.getElementById('rv-m').value, nota: document.getElementById('rv-o').value.trim() };
-            if (id) Object.assign(rvLista().find(x => x.id === id), d); else rvLista().push(Object.assign({ id: 'rv_' + Date.now(), estado: 'confirmada', criada: new Date().toISOString(), por: rtQuem() }, d));
-            rvDia = d.data; saveStorage(); dsModalFechar('rv-modal'); rvPintar(); dsToast('Reserva guardada');
+            let r;
+            if (id) { r = rvLista().find(x => x.id === id); Object.assign(r, d); }
+            else { const u = (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16))); r = Object.assign({ id: 'rv_site_' + u, estado: 'confirmada', criada: new Date().toISOString(), por: rtQuem(), origem: 'app' }, d); rvLista().push(r); }
+            r.atual = new Date().toISOString();
+            rvDia = d.data; saveStorage(); dsModalFechar('rv-modal'); rvPintar(); dsToast('Reserva guardada'); rvSync(r);
         }
-        function rvEstado(id, e) { const r = rvLista().find(x => x.id === id); if (!r) return; r.estado = e; saveStorage(); rvPintar(); }
+        function rvEstado(id, e) { const r = rvLista().find(x => x.id === id); if (!r) return; r.estado = e; r.atual = new Date().toISOString(); saveStorage(); rvPintar(); rvSync(r); }
+        // todas as reservas (do site e da app) ficam guardadas na base de dados (tabela reservas_site), com o estado atualizado
+        async function rvSync(r) {
+            try {
+                if (!r || !/^rv_site_[0-9a-f-]{36}$/.test(r.id) || typeof sb === 'undefined' || !sb || !dataOwnerId) return;
+                const linha = { id: r.id.slice(8), dono_id: dataOwnerId, nome: String(r.nome || '').slice(0, 60) || 'Sem nome', tel: String(r.tel || '').slice(0, 20), email: r.email || null, pessoas: Number(r.pessoas) || 1, data: r.data, hora: r.hora || '12:00', nota: r.nota || null, estado: r.estado || 'confirmada', origem: r.origem || 'app', mesa: r.mesaId ? String((typeof msLista === 'function' && msLista().find(m => m.id === r.mesaId) && msLabel(msLista().find(m => m.id === r.mesaId))) || r.mesaId) : null };
+                const { error } = await sb.from('reservas_site').upsert(linha, { onConflict: 'id' });
+                if (error) console.error('reserva não guardada na base de dados', error);
+            } catch (e) { console.error(e); }
+        }
         function rvChegou(id) {
             const r = rvLista().find(x => x.id === id); if (!r) return;
-            r.estado = 'chegou'; saveStorage();
+            r.estado = 'chegou'; r.atual = new Date().toISOString(); saveStorage(); rvSync(r);
             if (r.mesaId) { const m = msLista().find(x => x.id === r.mesaId); if (m) { m.pessoas = r.pessoas; if (!m.desc) m.desc = r.nome; saveStorage(); posCart = posMesa ? posCart : []; msAbrir(m.id); setTimeout(() => { try { ppFechar(); } catch (_) {} }, 120); return; } }
             dsToast(r.nome + ' chegou. Escolha a mesa.'); balView('mesas');
         }
@@ -17270,19 +17282,28 @@ var qrcode = function() {
                 const pronto = typeof sb !== 'undefined' && sb && typeof currentUser !== 'undefined' && currentUser && dataOwnerId && appState && cloudOK && lastCloudStamp;
                 if (pronto) {
                     const desde = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-                    const { data, error } = await sb.from('reservas_site').select('id, nome, tel, email, pessoas, data, hora, nota, estado, origem, criado_em').eq('dono_id', dataOwnerId).gte('data', desde).order('criado_em').limit(400);
+                    const { data, error } = await sb.from('reservas_site').select('id, nome, tel, email, pessoas, data, hora, nota, estado, origem, criado_em, atualizado_em').eq('dono_id', dataOwnerId).gte('data', desde).order('criado_em').limit(400);
                     if (!error) {
                         const L = rvLista(), tem = new Set(L.map(r => r.id)), novas = [];
+                        let mudou = false;
                         (data || []).forEach(s => {
-                            const id = 'rv_site_' + s.id; if (tem.has(id)) return;
-                            const r = { id, estado: s.estado === 'pendente' ? 'pendente' : 'confirmada', criada: s.criado_em, por: s.origem === 'thefork' ? 'TheFork' : 'Site', origem: s.origem === 'thefork' ? 'thefork' : 'site', nome: String(s.nome || ''), tel: String(s.tel || ''), email: String(s.email || ''), pessoas: Number(s.pessoas) || 1, data: s.data, hora: String(s.hora || '12:00'), mesaId: '', nota: String(s.nota || '') };
+                            const id = 'rv_site_' + s.id;
+                            if (tem.has(id)) {
+                                // outro aparelho alterou esta reserva: traz o estado mais recente
+                                const r = L.find(x => x.id === id);
+                                if (r && s.atualizado_em && s.atualizado_em > (r.atual || '')) { Object.assign(r, { estado: s.estado || r.estado, nome: s.nome, tel: s.tel, pessoas: s.pessoas, data: s.data, hora: s.hora, nota: s.nota || '', atual: s.atualizado_em }); mudou = true; }
+                                return;
+                            }
+                            const r = { id, estado: ['pendente', 'confirmada', 'chegou', 'falta', 'cancelada'].includes(s.estado) ? s.estado : 'confirmada', atual: s.atualizado_em || '', criada: s.criado_em, por: s.origem === 'thefork' ? 'TheFork' : s.origem === 'app' ? 'Equipa' : 'Site', origem: ['thefork', 'app'].includes(s.origem) ? s.origem : 'site', nome: String(s.nome || ''), tel: String(s.tel || ''), email: String(s.email || ''), pessoas: Number(s.pessoas) || 1, data: s.data, hora: String(s.hora || '12:00'), mesaId: '', nota: String(s.nota || '') };
                             L.push(r); novas.push(r);
                         });
+                        if (mudou && !novas.length) { saveStorage(); const rv = document.getElementById('balcao-reservas'); if (rv && !rv.classList.contains('hidden')) rvPintar(); }
+                        const novasSite = novas.filter(n => n.origem !== 'app');
                         if (novas.length) {
                             saveStorage();
-                            if (rvSiteJa) {
+                            if (rvSiteJa && novasSite.length) {
                                 try { onlBeep(); } catch (_) {}
-                                const n = novas[novas.length - 1], dt = n.data.split('-').reverse().slice(0, 2).join('/');
+                                const n = novasSite[novasSite.length - 1], dt = n.data.split('-').reverse().slice(0, 2).join('/');
                                 dsToast((n.estado === 'pendente' ? 'Reserva de grupo POR CONFIRMAR: ' : n.origem === 'thefork' ? 'Nova reserva TheFork: ' : 'Nova reserva pelo site: ') + n.nome + ' · ' + n.pessoas + ' pess. · ' + dt + ' ' + n.hora);
                             }
                             const rv = document.getElementById('balcao-reservas'); if (rv && !rv.classList.contains('hidden')) rvPintar();
