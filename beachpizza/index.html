@@ -35,7 +35,7 @@
 "foundingDate":"1997","alternateName":"Beach Pizza Trattoria","logo":"https://diostock.pt/beachpizza/img/logo.png","description":"Trattoria e pizzaria de estilo napolitano com forno a lenha na Marina de Cascais, com esplanada e vista para o Farol de Santa Marta. Pizzas, massas, saladas, cocktails e sobremesas italianas.",
 "servesCuisine":["Pizza","Italiana","Mediterrânica"],"priceRange":"€€","acceptsReservations":"https://diostock.pt/beachpizza/#reservar",
 "hasMenu":"https://diostock.pt/beachpizza/#menu",
-"telephone":"+351964757097","address":{"@type":"PostalAddress","streetAddress":"Marina de Cascais, Loja 45 AB","postalCode":"2750-800","addressLocality":"Cascais","addressRegion":"Lisboa","addressCountry":"PT"},
+"telephone":"+351964757097","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"12:00","closes":"23:00"}],"address":{"@type":"PostalAddress","streetAddress":"Marina de Cascais, Loja 45 AB","postalCode":"2750-800","addressLocality":"Cascais","addressRegion":"Lisboa","addressCountry":"PT"},
 "employee":{"@type":"Person","name":"Franck Machado","jobTitle":"Chef"}}
 </script>
 <style>
@@ -173,6 +173,7 @@ nav:not(.solid){color:#16483D}
 .vis .foto{border-radius:28px;overflow:hidden;aspect-ratio:5/4}
 .vis .foto img{width:100%;height:100%;object-fit:cover}
 @media(max-width:860px){.vis .w{grid-template-columns:1fr}}
+.hh{font-size:24px;margin:0 0 10px}.horario{list-style:none;padding:0;margin:0 0 26px;max-width:460px}.horario li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--linha)}.horario span{color:var(--suave);text-align:right}
 footer{background:#14463B;color:#BFD8D0;padding:36px max(5vw,18px);font-size:14px}
 footer .w{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
 footer .marca{font-family:'Fraunces',serif;font-weight:800;color:#fff;font-size:22px}
@@ -358,7 +359,9 @@ footer .marca{font-family:'Fraunces',serif;font-weight:800;color:#fff;font-size:
     <div class="rv">
       <h2 id="h-vis">Onde estamos</h2>
       <address><b>Beach Pizza Cascais</b><br>Marina de Cascais, Loja 45 AB<br>2750-800 Cascais<br>Telefone: <a href="tel:+351964757097">+351 964 757 097</a></address>
-      <p style="color:var(--suave);margin:0 0 24px">A poucos minutos a pé da estação de Cascais, junto ao porto de recreio e ao Farol de Santa Marta.</p>
+      <p style="color:var(--suave);margin:0 0 18px">A poucos minutos a pé da estação de Cascais, junto ao porto de recreio e ao Farol de Santa Marta.</p>
+      <h3 class="hh">Horário</h3>
+      <ul class="horario" id="horario"><li><b>Segunda e terça</b><span>Fechado</span></li><li><b>Quarta a domingo</b><span>12h–23h · cozinha até às 22h</span></li></ul>
       <div class="acts"><button class="btn t" type="button" data-reservar>Reservar mesa</button><a class="btn o" href="https://www.google.com/maps/search/?api=1&amp;query=Beach+Pizza+Marina+de+Cascais" rel="noopener">Abrir no mapa</a><a class="btn o" href="tel:+351964757097">Ligar</a></div>
     </div>
     <div class="foto rv"><img src="img/06.webp" alt="Pizza com burrata e tomate cherry servida na esplanada" loading="lazy"></div>
@@ -392,7 +395,7 @@ footer .marca{font-family:'Fraunces',serif;font-weight:800;color:#fff;font-size:
       <div class="prato-r" id="pratoR"><img id="pzFinal" src="img/pizza.webp" alt="Pizza Margherita"><div class="caixa"><img src="img/logo.png" alt="" style="width:110px;height:110px;border-radius:50%;opacity:1;animation:none"></div><span class="selo" id="selo">Reservado ✓</span></div>
       <form id="form" novalidate>
         <h2 id="h-res">A sua mesa está a sair do forno</h2>
-        <p class="sub">Até 6 pessoas, a mesa fica logo confirmada. Grupos maiores são confirmados pela nossa equipa.</p>
+        <p class="sub">Até 6 pessoas, a mesa fica logo confirmada. Grupos maiores são confirmados pela nossa equipa. Reservas até 30 minutos antes de a cozinha fechar.</p>
         <label>Quantas pessoas?</label>
         <div class="pess"><button type="button" id="pm" aria-label="Menos uma pessoa">−</button><output id="pv" aria-live="polite">2</output><button type="button" id="pp" aria-label="Mais uma pessoa">+</button></div>
         <label>Dia</label>
@@ -426,9 +429,9 @@ const CFG = {
   url: 'https://brisrzuvvxkkzhmhsgro.supabase.co',
   key: 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs',
   token: 'bpd5bc4d576d0827c0bbb36b',
-  // horários de reserva (ajustar ao horário real da casa)
-  turnos: [['Almoço', '12:00', '15:00'], ['Jantar', '19:00', '22:30']],
-  passo: 30, diasMostrar: 14
+  // horário padrão (o gestor altera na app Dio'Stock: Balcão → Reservas → Horário do site; o site lê-o ao abrir)
+  horario: { passo: 30, dias: { 0: [1, '12:00', '23:00', '22:00'], 1: [0, '12:00', '23:00', '22:00'], 2: [0, '12:00', '23:00', '22:00'], 3: [1, '12:00', '23:00', '22:00'], 4: [1, '12:00', '23:00', '22:00'], 5: [1, '12:00', '23:00', '22:00'], 6: [1, '12:00', '23:00', '22:00'] } },
+  diasMostrar: 14
 };
 const ao = (s, r = document) => r.querySelector(s), todos = (s, r = document) => [...r.querySelectorAll(s)];
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -487,6 +490,23 @@ som.addEventListener('click', () => {
 const ioFilme = new IntersectionObserver(es => es.forEach(e => { if (calmo) return; if (e.isIntersecting) filme.play().catch(() => {}); else filme.pause(); }), { threshold: .2 });
 ioFilme.observe(filme);
 
+// horário: texto em "Onde estamos" e, no site publicado, lê o horário gravado pelo gestor
+const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const hTxt = t => t.replace(':00', 'h').replace(':', 'h');
+function pintaHorario() {
+  const el = ao('#horario'); if (!el) return;
+  const ord = [1, 2, 3, 4, 5, 6, 0], grupos = [];
+  ord.forEach(d => { const x = H(d), k = x.aberto ? x.abre + '|' + x.fecha + '|' + x.cozinha : 'f', g = grupos[grupos.length - 1];
+    if (g && g.k === k) g.d.push(d); else grupos.push({ k, d: [d] }); });
+  el.innerHTML = grupos.map(g => { const nome = g.d.length > 2 ? DIAS[g.d[0]] + ' a ' + DIAS[g.d[g.d.length - 1]] : g.d.map(d => DIAS[d]).join(' e ');
+    const x = H(g.d[0]); return `<li><b>${nome.charAt(0).toUpperCase() + nome.slice(1)}</b><span>${x.aberto ? hTxt(x.abre) + '–' + hTxt(x.fecha) + ' · cozinha até às ' + hTxt(x.cozinha) : 'Fechado'}</span></li>`; }).join('');
+}
+pintaHorario();
+if (ao_vivo) fetch(CFG.url + '/rest/v1/rpc/reserva_site_info', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key }, body: JSON.stringify({ p_token: CFG.token }) })
+  .then(r => r.json()).then(j => { const d = j && j.horario && j.horario.dias; if (!d) return;
+    const n = {}; for (let i = 0; i < 7; i++) { const x = d[i] || {}; n[i] = [!!x.aberto, x.abre || '12:00', x.fecha || '23:00', x.cozinha || '22:00']; }
+    CFG.horario = { passo: j.horario.passo || 30, dias: n }; pintaHorario(); }).catch(() => {});
+
 // ---------- reserva ----------
 const res = ao('#res'), ficha = ao('#ficha'), form = ao('#form');
 let pessoas = 2, dia = null, hora = null, aEnviar = false;
@@ -495,28 +515,33 @@ const DSEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], MES = ['jan', '
 const minutos = h => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
 const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 
+// horário: [aberto, abre, fecha, cozinha]; última reserva 30 min antes de a cozinha fechar
+function H(d) { const x = CFG.horario.dias[d]; return { aberto: !!x[0], abre: x[1], fecha: x[2], cozinha: x[3] }; }
+const ultimaRes = d => minutos(H(d).cozinha) - 30;
+const diaDe = iso => new Date(iso + 'T12:00:00').getDay();
+const cheio = iso => { if (iso !== hojeISO()) return false; const a = new Date(); return a.getHours() * 60 + a.getMinutes() + 30 > ultimaRes(diaDe(iso)); };
+const podeDia = iso => H(diaDe(iso)).aberto && !cheio(iso);
+function primeiroDia() { const b = new Date(); b.setHours(12, 0, 0, 0); for (let i = 0; i < CFG.diasMostrar; i++) { const d = new Date(b.getTime() + i * 864e5); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); const iso = d.toISOString().slice(0, 10); if (podeDia(iso)) return iso; } return hojeISO(); }
 function pintaDias() {
   const base = new Date(); base.setHours(12, 0, 0, 0);
   let html = '';
   for (let i = 0; i < CFG.diasMostrar; i++) {
     const d = new Date(base.getTime() + i * 864e5); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
     const iso = d.toISOString().slice(0, 10), dd = new Date(base.getTime() + i * 864e5);
-    const nome = i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : DSEM[dd.getDay()];
-    html += `<button type="button" data-d="${iso}" class="${iso === dia ? 'on' : ''}">${nome}<small>${dd.getDate()} ${MES[dd.getMonth()]}</small></button>`;
+    const nome = i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : DSEM[dd.getDay()], fechado = !H(dd.getDay()).aberto, off = !podeDia(iso);
+    html += `<button type="button" data-d="${iso}" ${off ? 'disabled' : ''} class="${iso === dia ? 'on' : ''}">${nome}<small>${fechado ? 'fechado' : dd.getDate() + ' ' + MES[dd.getMonth()]}</small></button>`;
   }
   ao('#dias').innerHTML = html;
   todos('#dias button').forEach(b => b.addEventListener('click', () => { dia = b.dataset.d; hora = null; pintaDias(); pintaHoras(); }));
 }
 function pintaHoras() {
-  const agora = new Date(), eHoje = dia === hojeISO(), ja = agora.getHours() * 60 + agora.getMinutes() + 30;
+  const agora = new Date(), eHoje = dia === hojeISO(), ja = agora.getHours() * 60 + agora.getMinutes() + 30, x = H(diaDe(dia));
   let html = '';
-  CFG.turnos.forEach(([nome, de, ate]) => {
-    html += `<span class="grupo">${nome}</span>`;
-    for (let m = minutos(de); m <= minutos(ate); m += CFG.passo) {
-      const h = hhmm(m), off = eHoje && m < ja;
-      html += `<button type="button" data-h="${h}" ${off ? 'disabled' : ''} class="${h === hora ? 'on' : ''}">${h}</button>`;
-    }
-  });
+  if (!x.aberto) html = '<span class="grupo">Fechado neste dia.</span>';
+  else for (let m = minutos(x.abre); m <= ultimaRes(diaDe(dia)); m += CFG.horario.passo || 30) {
+    const h = hhmm(m), off = eHoje && m < ja;
+    html += `<button type="button" data-h="${h}" ${off ? 'disabled' : ''} class="${h === hora ? 'on' : ''}">${h}</button>`;
+  }
   ao('#horas').innerHTML = html;
   todos('#horas button').forEach(b => b.addEventListener('click', () => { hora = b.dataset.h; pintaHoras(); }));
 }
@@ -544,7 +569,7 @@ function abrir() {
   ultimoFoco = document.activeElement;
   res.className = 'res on'; ficha.classList.remove('feito'); ao('#pzFinal').classList.remove('ok');
   ao('#erro').textContent = ''; aEnviar = false; ao('#enviar').disabled = false;
-  dia = dia || hojeISO(); pintaDias(); pintaHoras();
+  if (!dia || !podeDia(dia)) dia = primeiroDia(); pintaDias(); pintaHoras();
   document.body.style.overflow = 'hidden'; res.scrollTop = 0;
   const fim = () => { ao('#pzFinal').classList.add('ok'); setTimeout(() => ao('#pm').focus(), 50); };
   if (calmo) { res.classList.add('abre'); fim(); return; }
@@ -565,7 +590,7 @@ ao('#fechar').addEventListener('click', fechar); ao('#ok').addEventListener('cli
 addEventListener('keydown', e => { if (e.key === 'Escape' && res.classList.contains('on')) fechar(); });
 if (location.hash === '#reservar') setTimeout(abrir, 400);
 
-const ERROS = { nome: 'Escreva o seu nome.', tel: 'Verifique o número de telemóvel.', email: 'O e-mail não parece válido.', pessoas: 'Escolha o número de pessoas.', data: 'Escolha um dia (até 4 meses).', hora: 'Escolha uma hora que ainda não tenha passado.', limite: 'Já recebemos várias reservas deste número. Fale connosco, por favor.', site: 'As reservas online estão fechadas de momento.' };
+const ERROS = { fechado: 'Nesse dia estamos fechados. Escolha outro dia.', horario: 'Essa hora está fora do horário de reservas.', nome: 'Escreva o seu nome.', tel: 'Verifique o número de telemóvel.', email: 'O e-mail não parece válido.', pessoas: 'Escolha o número de pessoas.', data: 'Escolha um dia (até 4 meses).', hora: 'Escolha uma hora que ainda não tenha passado.', limite: 'Já recebemos várias reservas deste número. Fale connosco, por favor.', site: 'As reservas online estão fechadas de momento.' };
 form.addEventListener('submit', async e => {
   e.preventDefault(); if (aEnviar) return;
   const erro = ao('#erro'), nome = ao('#fn').value.trim(), tel = ao('#ft').value.trim(), email = ao('#fe').value.trim(), nota = ao('#fo').value.trim();
