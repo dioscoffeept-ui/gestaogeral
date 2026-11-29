@@ -16988,7 +16988,7 @@ var qrcode = function() {
         /* reservas */
         #balcao-reservas .rv { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid #EEE6DA; border-radius: 18px; background: #fff; }
         #balcao-reservas .rv .h { font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 800; color: #24150E; min-width: 62px; }
-        #balcao-reservas .rv.chegou { background: #F0FDF4; border-color: #BBF7D0; } #balcao-reservas .rv.falta, #balcao-reservas .rv.cancelada { opacity: .55; }
+        #balcao-reservas .rv.pendente { background: #FFFBEB; border-color: #FDE68A; } #balcao-reservas .rv.chegou { background: #F0FDF4; border-color: #BBF7D0; } #balcao-reservas .rv.falta, #balcao-reservas .rv.cancelada { opacity: .55; }
         #balcao-reservas .rv .ac { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
         #balcao-reservas .rv .ac button { padding: 7px 11px; border-radius: 10px; font-size: 12.5px; font-weight: 800; background: #F3EFE8; color: #24150E; }
         #balcao-reservas .rv .ac button.ok { background: #15803D; color: #fff; }
@@ -17199,16 +17199,16 @@ var qrcode = function() {
             const hoje = new Date().toISOString().slice(0, 10), am = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
             const L = rvLista().filter(r => r.data === rvDia).sort((a, b) => a.hora.localeCompare(b.hora));
             const pes = L.filter(r => r.estado !== 'cancelada' && r.estado !== 'falta').reduce((a, r) => a + (Number(r.pessoas) || 0), 0);
-            const est = { confirmada: ['Confirmada', 'background:#DBEAFE;color:#1D4ED8'], chegou: ['Chegou', 'background:#DCFCE7;color:#166534'], falta: ['Não veio', 'background:#FEE2E2;color:#991B1B'], cancelada: ['Cancelada', 'background:#F1F5F9;color:#475569'] };
+            const est = { pendente: ['Por confirmar', 'background:#FEF3C7;color:#92400E'], confirmada: ['Confirmada', 'background:#DBEAFE;color:#1D4ED8'], chegou: ['Chegou', 'background:#DCFCE7;color:#166534'], falta: ['Não veio', 'background:#FEE2E2;color:#991B1B'], cancelada: ['Cancelada', 'background:#F1F5F9;color:#475569'] };
             el.innerHTML = `<div class="bal-card space-y-4" style="background:#FBF8F3"><div class="flex items-center gap-2 flex-wrap">
-                <div class="ms-seg">${[[hoje, 'Hoje'], [am, 'Amanhã']].map(([d, t]) => `<button type="button" class="${rvDia === d ? 'on' : ''}" onclick="rvDia='${d}';rvPintar()">${t}${rvLista().filter(r => r.data === d && r.estado === 'confirmada').length ? '<i>' + rvLista().filter(r => r.data === d && r.estado === 'confirmada').length + '</i>' : ''}</button>`).join('')}</div>
+                <div class="ms-seg">${[[hoje, 'Hoje'], [am, 'Amanhã']].map(([d, t]) => `<button type="button" class="${rvDia === d ? 'on' : ''}" onclick="rvDia='${d}';rvPintar()">${t}${rvLista().filter(r => r.data === d && (r.estado === 'confirmada' || r.estado === 'pendente')).length ? '<i>' + rvLista().filter(r => r.data === d && (r.estado === 'confirmada' || r.estado === 'pendente')).length + '</i>' : ''}</button>`).join('')}</div>
                 <input type="date" value="${rvDia}" onchange="rvDia=this.value;rvPintar()" class="rounded-xl border-slate-300 text-sm">
                 <button type="button" onclick="rvForm()" class="ml-auto px-4 py-2.5 rounded-full text-sm font-black" style="background:#FBEDE6;color:var(--brand)"><i class="fas fa-plus mr-1"></i>Nova reserva</button></div>
                 <p class="text-sm text-slate-600"><b>${L.filter(r => r.estado !== 'cancelada').length}</b> reserva${L.length === 1 ? '' : 's'} · <b>${pes}</b> pessoas</p>
                 <div class="space-y-2">${L.map(r => { const m = r.mesaId && msLista().find(x => x.id === r.mesaId); const e = est[r.estado] || est.confirmada;
                     return `<div class="rv ${r.estado}"><span class="h">${escapeHtml(r.hora)}</span><div class="flex-1 min-w-0"><b class="text-slate-900 text-base">${escapeHtml(r.nome)}</b> <span style="${e[1]};font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px">${e[0]}</span>${r.origem === 'site' ? ' <span style="background:#FBEDE6;color:var(--brand);font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px"><i class="fas fa-globe mr-1"></i>Site</span>' : ''}
                         <span class="block text-sm text-slate-600">${r.pessoas} pessoa${r.pessoas == 1 ? '' : 's'}${m ? ' · ' + escapeHtml(msLabel(m)) : ''}${r.tel ? ' · <a href="tel:' + escapeHtml(r.tel) + '" class="underline">' + escapeHtml(r.tel) + '</a>' : ''}</span>${r.nota ? `<span class="block text-sm text-slate-500">${escapeHtml(r.nota)}</span>` : ''}
-                        ${r.estado === 'confirmada' ? `<div class="ac"><button type="button" class="ok" onclick="rvChegou('${r.id}')"><i class="fas fa-check mr-1"></i>Chegou</button><button type="button" onclick="rvForm('${r.id}')">Editar</button><button type="button" onclick="rvEstado('${r.id}','falta')">Não veio</button><button type="button" onclick="rvEstado('${r.id}','cancelada')">Cancelar</button></div>` : `<div class="ac"><button type="button" onclick="rvEstado('${r.id}','confirmada')">Voltar a confirmada</button></div>`}</div></div>`; }).join('') || '<p class="text-sm text-slate-500 py-6 text-center">Sem reservas neste dia.</p>'}</div></div>`;
+                        ${r.estado === 'pendente' ? `<div class="ac"><button type="button" class="ok" onclick="rvEstado('${r.id}','confirmada')"><i class="fas fa-check mr-1"></i>Confirmar</button><button type="button" onclick="rvForm('${r.id}')">Editar</button><button type="button" onclick="rvEstado('${r.id}','cancelada')">Recusar</button></div>` : r.estado === 'confirmada' ? `<div class="ac"><button type="button" class="ok" onclick="rvChegou('${r.id}')"><i class="fas fa-check mr-1"></i>Chegou</button><button type="button" onclick="rvForm('${r.id}')">Editar</button><button type="button" onclick="rvEstado('${r.id}','falta')">Não veio</button><button type="button" onclick="rvEstado('${r.id}','cancelada')">Cancelar</button></div>` : `<div class="ac"><button type="button" onclick="rvEstado('${r.id}','confirmada')">Voltar a confirmada</button></div>`}</div></div>`; }).join('') || '<p class="text-sm text-slate-500 py-6 text-center">Sem reservas neste dia.</p>'}</div></div>`;
         }
         function rvForm(id) {
             const r = id ? rvLista().find(x => x.id === id) : { nome: '', tel: '', pessoas: 2, data: rvDia, hora: '13:00', mesaId: '', nota: '' };
@@ -17243,12 +17243,12 @@ var qrcode = function() {
                 const pronto = typeof sb !== 'undefined' && sb && typeof currentUser !== 'undefined' && currentUser && dataOwnerId && appState && cloudOK && lastCloudStamp;
                 if (pronto) {
                     const desde = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-                    const { data, error } = await sb.from('reservas_site').select('id, nome, tel, email, pessoas, data, hora, nota, criado_em').eq('dono_id', dataOwnerId).gte('data', desde).order('criado_em').limit(400);
+                    const { data, error } = await sb.from('reservas_site').select('id, nome, tel, email, pessoas, data, hora, nota, estado, criado_em').eq('dono_id', dataOwnerId).gte('data', desde).order('criado_em').limit(400);
                     if (!error) {
                         const L = rvLista(), tem = new Set(L.map(r => r.id)), novas = [];
                         (data || []).forEach(s => {
                             const id = 'rv_site_' + s.id; if (tem.has(id)) return;
-                            const r = { id, estado: 'confirmada', criada: s.criado_em, por: 'Site', origem: 'site', nome: String(s.nome || ''), tel: String(s.tel || ''), email: String(s.email || ''), pessoas: Number(s.pessoas) || 1, data: s.data, hora: String(s.hora || '12:00'), mesaId: '', nota: String(s.nota || '') };
+                            const r = { id, estado: s.estado === 'pendente' ? 'pendente' : 'confirmada', criada: s.criado_em, por: 'Site', origem: 'site', nome: String(s.nome || ''), tel: String(s.tel || ''), email: String(s.email || ''), pessoas: Number(s.pessoas) || 1, data: s.data, hora: String(s.hora || '12:00'), mesaId: '', nota: String(s.nota || '') };
                             L.push(r); novas.push(r);
                         });
                         if (novas.length) {
@@ -17256,7 +17256,7 @@ var qrcode = function() {
                             if (rvSiteJa) {
                                 try { onlBeep(); } catch (_) {}
                                 const n = novas[novas.length - 1], dt = n.data.split('-').reverse().slice(0, 2).join('/');
-                                dsToast('Nova reserva pelo site: ' + n.nome + ' · ' + n.pessoas + ' pess. · ' + dt + ' ' + n.hora);
+                                dsToast((n.estado === 'pendente' ? 'Reserva de grupo POR CONFIRMAR: ' : 'Nova reserva pelo site: ') + n.nome + ' · ' + n.pessoas + ' pess. · ' + dt + ' ' + n.hora);
                             }
                             const rv = document.getElementById('balcao-reservas'); if (rv && !rv.classList.contains('hidden')) rvPintar();
                         }
