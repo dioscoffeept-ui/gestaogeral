@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beach Pizza Cascais · Pizzaria napolitana na Marina de Cascais</title>
+<meta name="description" content="Beach Pizza Cascais, trattoria desde 1997: pizza napolitana com farinha 00, massas frescas e cocktails na esplanada da Marina de Cascais, com vista para o Farol de Santa Marta. Reserve a sua mesa online.">
+<link rel="canonical" href="https://diostock.pt/beachpizza/">
+<meta name="theme-color" content="#2C8C74">
+<meta property="og:type" content="restaurant">
+<meta property="og:site_name" content="Beach Pizza Cascais">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:title" content="Beach Pizza Cascais · Pizza napolitana na Marina">
+<meta property="og:description" content="Farinha 00, forno de cobre e o mar à frente. Reserve a sua mesa online.">
+<meta property="og:url" content="https://diostock.pt/beachpizza/">
+<meta property="og:image" content="https://diostock.pt/beachpizza/og.jpg?v=1">
+<meta property="og:image:secure_url" content="https://diostock.pt/beachpizza/og.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pizza napolitana do Beach Pizza Cascais">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Beach Pizza Cascais · Pizza napolitana na Marina">
+<meta name="twitter:description" content="Farinha 00, forno de cobre e o mar à frente. Reserve a sua mesa online.">
+<meta name="twitter:image" content="https://diostock.pt/beachpizza/og.jpg?v=1">
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="apple-touch-icon" href="img/logo.png">
+<link rel="preload" as="image" href="img/fundo-1.webp">
+<link rel="preload" href="fontes/fraunces-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fontes/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Restaurant","legalName":"Infinito Futuro, Lda.","taxID":"PT517890933","name":"Beach Pizza Cascais","url":"https://diostock.pt/beachpizza/",
+"image":["https://diostock.pt/beachpizza/og.jpg","https://diostock.pt/beachpizza/img/01.webp","https://diostock.pt/beachpizza/img/17.webp"],
+"foundingDate":"1997","alternateName":"Beach Pizza Trattoria","logo":"https://diostock.pt/beachpizza/img/logo.png","description":"Trattoria e pizzaria de estilo napolitano na Marina de Cascais, com esplanada e vista para o Farol de Santa Marta. Pizzas, massas, saladas, cocktails e sobremesas italianas.",
+"servesCuisine":["Pizza","Italiana","Mediterrânica"],"priceRange":"€€","acceptsReservations":"https://diostock.pt/beachpizza/#reservar",
+"hasMenu":"https://diostock.pt/beachpizza/#menu",
+"telephone":"+351964757097","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"12:00","closes":"23:00"}],"address":{"@type":"PostalAddress","streetAddress":"Marina de Cascais, Av. Rei Humberto II de Itália, Loja 45 AB","postalCode":"2750-800","addressLocality":"Cascais","addressRegion":"Lisboa","addressCountry":"PT"},
+"employee":{"@type":"Person","name":"Franck Machado","jobTitle":"Chef"}}
+</script>
+<style>
+@font-face{font-family:'Fraunces';font-weight:700;font-display:swap;src:url(fontes/fraunces-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Fraunces';font-weight:800;font-display:swap;src:url(fontes/fraunces-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Kaushan Script';font-weight:400;font-display:swap;src:url(fontes/kaushan-script-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:400;font-display:swap;src:url(fontes/dm-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:500;font-display:swap;src:url(fontes/dm-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:700;font-display:swap;src:url(fontes/dm-sans-latin-700-normal.woff2) format('woff2')}
+
+/* VOICE  sol de fim de tarde na marina: alegre, quente, sem pressa
+   IDEA   a página comporta-se como uma caixa de pizza contada em capítulos: abre no forno, fecha com a mesa reservada
+   PICTURE fotografias da casa a toda a largura no topo, a passar em carrossel
+   COLOUR as do logótipo: verde-água #2C8C74, malva #93597F e pêssego #F6DCC3; o vermelho fica só para o tomate das pizzas
+   TYPE / LAYOUT Fraunces nos títulos (eco das capitulares do logótipo), Kaushan Script nos detalhes como o "Desde 1997", DM Sans no texto */
+:root{color-scheme:light dark;
+ --mar:#2C8C74;--mar2:#1D5F50;--fundo:light-dark(#FFFBF6,#0F1F1B);--areia:light-dark(#F6DCC3,#1A2E29);--ink:light-dark(#1E2A27,#EEF4F1);--suave:light-dark(#56635F,#A9BCB6);
+ --tomate:#93597F;--card:light-dark(#FFFFFF,#183530);--linha:light-dark(#EAD9C6,#2A4C44)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--fundo);color:var(--ink);font:17px/1.6 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(34px,5vw,52px)}
+.w{max-width:1240px;margin:0 auto}
+.band{padding:clamp(56px,8vw,110px) max(5vw,18px)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 24px;border-radius:999px;border:0;font:700 16px 'DM Sans',sans-serif;cursor:pointer;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #F3B98E;outline-offset:3px}
+.btn.t{background:var(--tomate);color:#fff;box-shadow:0 8px 22px -8px #93597F}
+
+/* navegação */
+nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:20px;padding:12px max(5vw,18px);transition:background .3s,box-shadow .3s,padding .3s,transform .35s ease;color:#fff}
+nav.solid{padding-top:8px;padding-bottom:8px;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+nav.escuro{color:#16483D;text-shadow:0 1px 8px rgba(255,255,255,.7)}
+nav.escuro .marca img{box-shadow:0 0 0 2px #16483D}
+nav .marca{display:flex;align-items:center;gap:10px;font-family:'Fraunces',serif;font-weight:800;font-size:22px;text-decoration:none;white-space:nowrap}nav .marca img{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+nav .links{display:flex;gap:22px;margin-left:auto;font-weight:500}
+nav .links a{text-decoration:none;opacity:.9}nav .links a:hover{opacity:1;text-decoration:underline;text-underline-offset:5px}
+nav .btn{min-height:42px;padding:8px 18px}
+@media(max-width:760px){nav .links{display:none}nav .btn{margin-left:auto}}
+
+/* hero: fotografias a toda a largura, a passar em carrossel */
+.hero{position:relative;min-height:min(100svh,960px);background:#16231F;color:#fff;overflow:hidden;display:flex;align-items:flex-end}
+.fundos{position:absolute;inset:0}
+.fundos .fd{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(1.08) saturate(1.05);opacity:0;transform:scale(1.08);transition:opacity 1.4s ease,transform 7s ease-out}
+.fundos .fd.on{opacity:1;transform:scale(1)}
+.fundos::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,26,22,.78) 0%,rgba(10,26,22,.45) 30%,rgba(10,26,22,0) 58%),linear-gradient(90deg,rgba(10,26,22,.4) 0%,rgba(10,26,22,0) 45%),linear-gradient(180deg,rgba(10,26,22,.5),transparent 16%)}
+.hero .w{position:relative;z-index:2;width:100%;padding:120px max(5vw,18px) 64px}
+.hero .txt{max-width:580px;animation:sobeT 1.1s cubic-bezier(.2,.9,.25,1) both}
+@keyframes sobeT{from{opacity:0;transform:translateY(30px)}}
+.hero .kick{display:inline-block;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:700;margin-bottom:20px;color:#1D5F50;background:#F6DCC3}
+.hero .kick em{font-family:'Kaushan Script',cursive;font-style:normal;font-size:16px;color:#93597F}
+.hero h1{font-size:clamp(40px,4.6vw,64px);margin-bottom:20px;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.45),0 4px 26px rgba(0,0,0,.55)}
+.hero p{font-size:19px;max-width:28em;margin:0 0 28px;color:#F3EEE7;text-shadow:0 1px 3px rgba(0,0,0,.55),0 2px 14px rgba(0,0,0,.5)}
+.hero .acts{display:flex;flex-wrap:wrap;gap:12px}
+.btn.b{color:#fff;box-shadow:inset 0 0 0 2px #fff;background:rgba(255,255,255,.08)}
+.cnav{display:flex;align-items:center;gap:14px;margin-top:30px}
+.cnav>button{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.15);color:#fff;font-size:18px;cursor:pointer}
+.pontos{display:flex;gap:8px}
+.pontos button{width:10px;height:10px;padding:0;border-radius:999px;border:0;background:rgba(255,255,255,.45);cursor:pointer;transition:width .4s,background .4s}
+.pontos button.on{width:28px;background:#F6DCC3}
+@media(max-width:860px){.hero{min-height:92svh;align-items:flex-end}.fundos::after{background:linear-gradient(0deg,rgba(10,26,22,.85) 0%,rgba(10,26,22,.55) 42%,rgba(10,26,22,0) 70%),linear-gradient(180deg,rgba(10,26,22,.5),transparent 16%)}.hero .w{padding:96px max(5vw,18px) 48px}.cnav{margin-top:28px}}
+
+/* história: um percurso pela marina */
+.hist{position:relative;overflow:hidden;padding-bottom:clamp(120px,14vw,200px);background:linear-gradient(180deg,#F7EEE2 0%,#F3EBDF 40%,#E8F2EC 70%,#DCEFE8 100%)}
+.hist::before{content:"";position:absolute;left:0;right:0;bottom:0;height:min(46%,620px);pointer-events:none;background:url(img/mar-hist.svg) bottom/100% 100% no-repeat;opacity:.75}
+.hist .w{position:relative;z-index:1}
+.hist .intro{max-width:760px;margin:0 auto 40px;text-align:center}
+.hist .intro p{color:#26332F;font-size:19px;line-height:1.65}
+.rota{list-style:none;margin:0 auto;padding:0;position:relative;max-width:1100px}
+.rota .linha{position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:repeating-linear-gradient(180deg,#93597F55 0 12px,transparent 12px 22px);border-radius:3px}
+.rota .linha span{position:absolute;left:0;top:0;width:100%;height:0;background:#93597F;border-radius:3px;transition:height .2s linear}
+.etapa{display:grid;grid-template-columns:minmax(0,1fr) 96px minmax(0,1fr);align-items:center;padding:34px 0;position:relative}
+.etapa .pol{grid-column:1;margin:0;justify-self:end;width:min(100%,420px);background:#fff;padding:12px 12px 16px;border-radius:6px;box-shadow:0 24px 40px -22px rgba(20,70,58,.55);transform:rotate(-3deg) translateX(-40px);opacity:0;transition:transform .9s cubic-bezier(.2,.9,.25,1.1),opacity .7s}
+.etapa .pol img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:3px}
+.etapa .pol figcaption{font-family:'Kaushan Script',cursive;font-size:20px;color:#93597F;text-align:center;margin-top:8px}
+.etapa .no{grid-column:2;justify-self:center;width:76px;height:76px;border-radius:50%;background:#2C8C74;color:#F6DCC3;--no:#2C8C74;display:grid;place-items:center;box-shadow:0 0 0 8px #F3E9DB,0 12px 24px -10px #14463B;transform:scale(.3);opacity:0;transition:transform .6s cubic-bezier(.3,1.6,.5,1) .15s,opacity .3s .15s;z-index:1}
+.etapa .tx{grid-column:3;max-width:480px;background:rgba(255,255,255,.82);backdrop-filter:blur(6px);border-radius:22px;padding:24px 26px;box-shadow:0 18px 40px -28px rgba(20,70,58,.45);opacity:0;transform:translateY(24px);transition:opacity .8s .2s,transform .8s .2s}
+.etapa:nth-child(odd) .pol{grid-column:3;justify-self:start;transform:rotate(3deg) translateX(40px)}
+.etapa.visto .pol{opacity:1;transform:rotate(-2deg)}.etapa.visto:nth-child(odd) .pol{transform:rotate(2deg)}
+.etapa.visto .no{opacity:1;transform:none}.etapa.visto .tx{opacity:1;transform:none}
+.etapa .n{font-family:'Kaushan Script',cursive;color:#93597F;font-size:24px}
+.etapa h3{font-size:clamp(28px,3.2vw,38px);color:#1D5F50;margin:4px 0 12px}
+.etapa p{margin:0 0 12px;color:#26332F;font-size:17.5px;line-height:1.7}
+.etapa p:last-child{margin-bottom:0}
+.etapa:nth-child(odd) .tx{grid-column:1;grid-row:1;justify-self:end}
+.etapa p b{color:#16483D}
+@media(max-width:860px){.rota .linha{left:24px}.etapa,.etapa:nth-child(odd){grid-template-columns:48px minmax(0,1fr);gap:0 12px;padding:22px 0}.etapa .no{width:48px;height:48px;box-shadow:0 0 0 6px #F3E9DB}.etapa .no svg{width:24px;height:24px}.etapa p{font-size:16.5px}
+ .etapa .no,.etapa:nth-child(odd) .no{grid-column:1;grid-row:1;align-self:start}
+ .etapa .pol,.etapa:nth-child(odd) .pol{grid-column:2;grid-row:1;justify-self:stretch;width:100%}
+ .etapa .tx,.etapa:nth-child(odd) .tx{grid-column:2;grid-row:2;justify-self:stretch;margin-top:18px;padding:20px}}
+/* números */
+.factos{background:var(--mar);color:#fff}
+.factos .w{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.factos b{display:block;font-family:'Fraunces',serif;font-weight:800;font-weight:400;font-size:clamp(34px,4.4vw,52px);line-height:1;color:#F6DCC3}
+.factos span{color:#D4ECE4}
+@media(max-width:640px){.factos .w{grid-template-columns:1fr}}
+
+/* menu: carta com destaques em foto */
+.menu .topo{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:18px;margin-bottom:22px}
+.menu .topo p{margin:8px 0 0;color:var(--suave);max-width:36em}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 12px;scrollbar-width:none}
+.tabs button{flex:none;min-height:44px;padding:10px 18px;border-radius:999px;border:2px solid var(--linha);background:var(--card);color:var(--ink);font:700 15px 'DM Sans',sans-serif;cursor:pointer;transition:.2s}
+.tabs button.on{background:var(--mar);border-color:var(--mar);color:#fff}
+.cat{animation:sobe .5s both}
+.cat[hidden]{display:none}
+@keyframes sobe{from{opacity:0;transform:translateY(14px)}}
+.cat .cab{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:18px 0 12px}
+.cat .cab p{margin:0;color:var(--suave);font-size:15px;max-width:40em}
+.cat .cab .nv{display:flex;gap:8px;flex:none}
+.cat .cab .nv button{width:44px;height:44px;border-radius:50%;border:2px solid var(--linha);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+.destaques{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-width:thin}
+.dq{flex:none;width:230px;height:300px;margin:0;scroll-snap-align:start;position:relative;border-radius:26px;overflow:hidden;box-shadow:0 18px 30px -18px rgba(20,70,58,.6);transition:transform .35s}
+.dq:hover{transform:translateY(-6px) rotate(-1deg)}
+.dq .ft{position:absolute;inset:0;background:#E8D4C0}
+.dq img{width:100%;height:100%;object-fit:cover;transition:transform 1s}
+.dq:hover img{transform:scale(1.08)}
+.dq figcaption{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 16px;background:linear-gradient(180deg,transparent,rgba(16,40,34,.85));color:#fff;font-weight:700;font-size:16px;line-height:1.25;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.dq figcaption span{background:#F6DCC3;color:#1D5F50;border-radius:999px;padding:4px 10px;font-size:14px;white-space:nowrap}
+.carta{columns:2 360px;column-gap:64px;margin-top:6px}
+.it{break-inside:avoid;padding:14px 0;border-bottom:1px solid var(--linha)}
+.it .l{display:flex;align-items:baseline;gap:10px}
+.it h3{font:700 18px/1.3 'DM Sans',sans-serif;margin:0}
+.it .dots{flex:1;border-bottom:2px dotted var(--linha);transform:translateY(-5px);min-width:16px}
+.it .p{font-weight:700;color:var(--mar);white-space:nowrap}
+.it p{margin:4px 0 0;color:var(--suave);font-size:15px;line-height:1.45}
+.nota{margin-top:22px;font-size:14px;color:var(--suave)}
+
+/* galeria */
+.gal{background:var(--mar2);color:#fff}
+.gal .topo{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:24px}
+.gal .nav{display:flex;gap:8px;flex:none}.gal .nav button{width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-size:20px;cursor:pointer}
+.fita{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
+.fita figure{flex:none;width:min(78vw,420px);margin:0;scroll-snap-align:start;border-radius:24px;overflow:hidden;aspect-ratio:4/5;background:#14463B}
+.fita img{width:100%;height:100%;object-fit:cover;transition:transform 1s}
+.fita figure:hover img{transform:scale(1.05)}
+
+/* visitar */
+.vis .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.vis address{font-style:normal;font-size:20px;margin:18px 0 24px}
+.vis .acts{display:flex;flex-wrap:wrap;gap:12px}
+.vis .btn.o{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--linha)}
+.filme{position:relative;margin:0 auto;width:min(100%,380px);aspect-ratio:9/16;max-height:80vh;border-radius:34px;overflow:hidden;background:#1D5F50;box-shadow:0 0 0 8px #fff,0 40px 70px -30px rgba(20,70,58,.75);transform:rotate(2deg)}
+.filme.rv.visto{transform:rotate(2deg)}
+.filme video{width:100%;height:100%;object-fit:cover;display:block}
+.som{position:absolute;right:14px;bottom:14px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#1D5F50;display:grid;place-items:center;cursor:pointer}
+.selo-h{position:absolute;left:-2px;top:22px;background:#93597F;color:#fff;font:700 12px 'DM Sans',sans-serif;padding:8px 14px 8px 16px;border-radius:0 999px 999px 0;line-height:1.1;text-align:center}
+.selo-h b{display:block;font-family:'Kaushan Script',cursive;font-weight:400;font-size:20px}
+@media(max-width:860px){.vis .w{grid-template-columns:1fr}}
+.hh{font-size:24px;margin:0 0 10px}.horario{list-style:none;padding:0;margin:0 0 26px;max-width:460px}.horario li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--linha)}.horario span{color:var(--suave);text-align:right}
+.bbr{background:#F6EDD3;color:#1F3A6E;--ink:#1F3A6E;--suave:#4B5A78}
+.bbr .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,80px);align-items:center}
+.bbf{margin:0;border-radius:28px;overflow:hidden;box-shadow:0 0 0 8px #fff,0 40px 70px -34px rgba(31,58,110,.6);transform:rotate(-1.5deg);max-width:460px;justify-self:center}
+.bbf img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.bbk{font-family:'Kaushan Script',cursive;color:#B2502E;font-size:24px}
+.bbr h2{color:#1F4E9C;margin:6px 0 16px}
+.bbr p{color:#3C4A66;max-width:34em}
+.btn.bbb{background:#1F4E9C;color:#fff;margin-top:8px}
+@media(max-width:860px){.bbr .w{grid-template-columns:1fr}}
+.divisor{display:block;width:100%;height:clamp(36px,5vw,72px);margin:-1px 0}
+.divisor.sobe{position:relative;z-index:3;margin-top:calc(-1 * clamp(36px,5vw,72px))}
+.factos{background:#93597F;background-image:radial-gradient(#ffffff1a 2px,transparent 2.5px);background-size:22px 22px;color:#fff}
+.factos b{color:#F6DCC3!important}.factos span{color:#F3E2EC!important}
+.menu{background:#FFF1E2;background-image:radial-gradient(#F3B98E26 1.5px,transparent 2px);background-size:30px 30px}
+.hist,.menu,.vis{--ink:#1E2A27;--suave:#56635F;--card:#fff;--linha:#EAD9C6;--fundo:#FFFBF6;color:#1E2A27}
+.gal{background:#1D5F50!important}
+.vis{background:linear-gradient(180deg,#FCE3CF,#F8C9A6)}
+footer{background:#14463B;color:#BFD8D0;padding:36px max(5vw,18px);font-size:14px}
+footer .w{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+footer .leg{margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.15);font-size:13.5px;line-height:1.7}
+footer .leg a{color:#E3EFEB}
+footer .lre{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 18px;border-radius:12px;background:#fff;color:#14463B;font-weight:700;text-decoration:none;box-shadow:0 0 0 2px #F6DCC3}
+footer .irma{background:#1D5F50;border-radius:24px;padding:22px 26px;margin-bottom:30px;box-shadow:inset 0 0 0 1px #2C8C74}
+footer .irma .tag{display:block;font-size:13px;color:#BFD8D0}
+footer .irma .bb{display:block;font-family:'Fraunces',serif;font-weight:800;font-size:30px;color:#F6DCC3;line-height:1.1}
+footer .irma .bbtx{color:#E3EFEB;font-size:15px}
+footer .btn.ig{background:#F6DCC3;color:#14463B;white-space:nowrap}
+footer .marca{font-family:'Fraunces',serif;font-weight:800;color:#fff;font-size:22px}
+
+/* reserva: só o formulário */
+.res{position:fixed;inset:0;z-index:50;display:none;overflow-y:auto;background:#0F342C}
+.res::before{content:"";position:fixed;inset:0;background:url(img/fundo-6.webp) center 40%/cover;filter:blur(2px);transform:scale(1.02)}
+.res::after{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(15,52,44,.25) 0%,rgba(15,52,44,.4) 60%,rgba(15,52,44,.6) 100%)}
+.res .palco{position:relative;z-index:2}
+.res.on{display:block;animation:fade .35s both}
+@keyframes fade{from{opacity:0}}
+.res .fechar{position:absolute;top:12px;right:12px;z-index:3;width:44px;height:44px;border-radius:50%;border:2px solid var(--linha);background:var(--card);color:var(--ink);font-size:18px;font-weight:700;cursor:pointer}
+.res .palco{position:relative;max-width:560px;margin:0 auto;padding:22px 16px 40px}
+.ficha{position:relative;background:var(--card);color:var(--ink);border-radius:30px;padding:62px 22px 24px;margin-top:64px;box-shadow:0 30px 70px -30px #000;transform:translateY(40px);opacity:0;transition:transform .6s cubic-bezier(.2,.9,.25,1.05),opacity .4s}
+.logo-r{position:absolute;left:50%;top:-46px;width:92px;height:92px;margin-left:-46px;border-radius:50%;background:#fff;box-shadow:0 14px 30px -14px rgba(0,0,0,.6);display:grid;place-items:center}
+.logo-r img{width:84px;height:84px;border-radius:50%}
+.ok-r{position:absolute;right:-8px;bottom:-4px;width:34px;height:34px;border-radius:50%;background:#2C8C74;color:#fff;display:grid;place-items:center;font-weight:700;transform:scale(0);transition:transform .45s .2s cubic-bezier(.3,1.6,.5,1)}
+.feito .ok-r{transform:scale(1)}
+.res.abre .ficha{transform:none;opacity:1}
+.ficha h2{font-size:32px;text-align:center;color:var(--mar)}
+.ficha .sub{text-align:center;color:var(--suave);margin:6px 0 18px;font-size:15px}
+.ficha label{display:block;font-weight:700;font-size:14px;margin:16px 0 8px}
+.ficha input,.ficha textarea{width:100%;font:16px 'DM Sans',sans-serif;color:var(--ink);background:var(--fundo);border:2px solid var(--linha);border-radius:14px;padding:12px 14px;min-height:48px}
+.ficha textarea{min-height:70px;resize:vertical}
+.ficha .duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.cal{border:2px solid var(--linha);border-radius:18px;padding:10px 12px 12px;background:var(--fundo)}
+.cal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cal-top b{font-family:'Fraunces',serif;font-size:19px;color:var(--mar)}
+.cal-top button{width:44px;height:44px;border-radius:50%;border:2px solid var(--linha);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+.cal-top button:disabled{opacity:.3;cursor:not-allowed}
+.cal-sem,.cal-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal-sem span{font-size:12px;font-weight:700;color:var(--suave);padding:4px 0}
+.cal-dias button{height:42px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:700 15px 'DM Sans',sans-serif;cursor:pointer}
+.cal-dias button:hover:not(:disabled){background:var(--areia)}
+.cal-dias button.hoje{box-shadow:inset 0 0 0 2px var(--linha)}
+.cal-dias button.on{background:var(--mar);color:#fff}
+.cal-dias button:disabled{opacity:.28;cursor:not-allowed}
+.cal-dias button.fechado:disabled{text-decoration:line-through}
+.cal-esc{margin:8px 0 0;font-size:14px;font-weight:700;color:var(--mar);text-align:center;min-height:20px}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.chips button{flex:none;min-height:44px;min-width:48px;padding:8px 14px;border-radius:14px;border:2px solid var(--linha);background:var(--fundo);color:var(--ink);font:700 15px 'DM Sans',sans-serif;cursor:pointer;line-height:1.15}
+.chips button small{display:block;font-weight:500;font-size:12px;color:var(--suave)}
+.chips button.on{background:var(--mar);border-color:var(--mar);color:#fff}.chips button.on small{color:#D4ECE4}
+.chips button:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.chips#horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
+#horas button{padding:8px 4px}
+.chips .grupo{grid-column:1/-1;width:100%;font-size:13px;font-weight:700;color:var(--suave);margin-top:4px}
+.pess{display:flex;align-items:center;gap:14px}
+.pess button{width:48px;height:48px;border-radius:50%;border:2px solid var(--linha);background:var(--fundo);color:var(--ink);font-size:24px;font-weight:700;cursor:pointer}
+.pess output{font-family:'Fraunces',serif;font-weight:800;font-size:34px;min-width:2ch;text-align:center;color:var(--mar)}
+.erro{color:var(--tomate);font-weight:700;font-size:14px;min-height:20px;margin:12px 0 0}
+.ficha .btn.t{width:100%;justify-content:center;margin-top:8px;font-size:17px;min-height:54px}
+.ficha .rgpd{font-size:12.5px;color:var(--suave);margin:12px 0 0;text-align:center}
+.conf{display:none;text-align:center}
+.feito .conf{display:block;animation:sobe .5s .5s both}
+.feito form{display:none}
+.conf .det{background:var(--areia);border-radius:18px;padding:16px;margin:18px 0;font-size:17px}
+.conf .det b{display:block;font-family:'Fraunces',serif;font-weight:800;font-weight:400;font-size:26px;color:var(--mar)}
+.demo{font-size:12.5px;background:#F6DCC3;color:#5A3550;border-radius:12px;padding:8px 12px;margin-top:12px;text-align:center}
+
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+.rv.visto{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<nav id="nav" aria-label="Principal">
+  <a class="marca" href="#topo"><img src="img/logo.png" alt="" width="40" height="40">Beach Pizza</a>
+  <div class="links"><a href="#historia">História</a><a href="#menu">Menu</a><a href="#galeria">Galeria</a><a href="#visitar">Onde estamos</a><a href="#bbrunch">BBrunch</a></div>
+  <button class="btn t" type="button" data-reservar>Reservar</button>
+</nav>
+
+
+<header class="hero" id="topo">
+  <div class="fundos" id="fundos" aria-roledescription="carrossel" aria-label="Fotografias do Beach Pizza"><img class="fd on" src="img/fundo-1.webp" alt="Pizza com burrata, presunto e tomate amarelo, num prato azul" style="object-position:50% 50%" fetchpriority="high"><img class="fd" src="img/fundo-2.webp" alt="Linguine com pesto e molho de iogurte" style="object-position:50% 50%" loading="lazy"><img class="fd" src="img/fundo-3.webp" alt="Mesa com pizza, salada, cocktails e amigos" style="object-position:50% 0%" loading="lazy"><img class="fd" src="img/fundo-4.webp" alt="Salada com burrata e lombo grelhado" style="object-position:50% 50%" loading="lazy"><img class="fd" src="img/fundo-5.webp" alt="Bacio al cioccolato com creme e cacau" style="object-position:50% 40%" loading="lazy"><img class="fd" src="img/fundo-6.webp" alt="Amigas a brindar com spritz numa mesa aos quadrados" style="object-position:50% 42%" loading="lazy"></div>
+  <div class="w">
+    <div class="txt">
+      <span class="kick">Trattoria · Marina de Cascais · <em>desde 1997</em></span>
+      <h1>Pizza napolitana com o mar à frente</h1>
+      <p>Pizza napolitana de farinha 00, massas, saladas e cocktails na esplanada da Marina de Cascais, com o Farol de Santa Marta ao fundo.</p>
+      <div class="acts"><button class="btn t" type="button" data-reservar>Reservar mesa</button><a class="btn b" href="#menu">Ver o menu</a></div>
+      <div class="cnav"><button type="button" id="cAnt" aria-label="Foto anterior">←</button><div class="pontos" id="pontos"><button type="button" aria-label="Foto 1" class="on"></button><button type="button" aria-label="Foto 2" class=""></button><button type="button" aria-label="Foto 3" class=""></button><button type="button" aria-label="Foto 4" class=""></button><button type="button" aria-label="Foto 5" class=""></button><button type="button" aria-label="Foto 6" class=""></button></div><button type="button" id="cSeg" aria-label="Foto seguinte">→</button></div>
+    </div>
+  </div>
+</header>
+
+<svg class="divisor sobe" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C240 0 480 80 720 40 S1200 0 1440 40 V80 H0z" fill="#F7EEE2"/></svg>
+<section class="band hist" id="historia" aria-labelledby="h-hist">
+  <div class="w">
+    <div class="intro rv">
+      <h2 id="h-hist">A história do Beach Pizza</h2>
+      <p>Uma trattoria de inspiração napolitana, com o mar como vizinho, na Marina de Cascais. Contamo-la como se serve uma refeição: primeiro o lugar, depois a cozinha, as mãos, os copos e, por fim, o pôr-do-sol.</p>
+    </div>
+    <ol class="rota" id="rota"><span class="linha" aria-hidden="true"><span id="linhaFill"></span></span>
+      <li class="etapa">
+        <figure class="pol"><img src="img/12-s.webp" alt="Spritz na esplanada do Beach Pizza com os barcos da Marina de Cascais ao fundo" loading="lazy"><figcaption>Marina de Cascais</figcaption></figure>
+        <div class="no" aria-hidden="true"><svg viewBox="0 0 64 64" width="34" height="34"><path d="M20 52 24 14h16l4 38z" fill="currentColor"/><path d="M23 40h18M24 28h16" stroke="var(--no)" stroke-width="4"/><rect x="26" y="6" width="12" height="9" rx="2" fill="currentColor"/></svg></div>
+        <div class="tx"><div class="n">Capítulo 1</div><h3>Desde 1997, um lugar entre os barcos e o farol</h3><p>O logótipo do Beach Pizza Trattoria guarda uma data: <b>1997</b>. São quase três décadas a fazer pizza. Hoje a casa fica na <b>Marina de Cascais</b>, entre os veleiros e o <b>Farol de Santa Marta</b>, com as suas riscas azuis e brancas. Daqui vê-se o mar e sente-se a maresia.</p></div>
+      </li>
+      <li class="etapa">
+        <figure class="pol"><img src="img/17-s.webp" alt="Pizza a entrar no forno elétrico Izzo, de cúpula de cobre, do Beach Pizza" loading="lazy"><figcaption>Farinha 00 e forno Izzo</figcaption></figure>
+        <div class="no" aria-hidden="true"><svg viewBox="0 0 64 64" width="34" height="34"><path d="M32 58V20" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="25" cy="24" rx="5" ry="8" transform="rotate(-25 25 24)"/><ellipse cx="39" cy="24" rx="5" ry="8" transform="rotate(25 39 24)"/><ellipse cx="25" cy="36" rx="5" ry="8" transform="rotate(-25 25 36)"/><ellipse cx="39" cy="36" rx="5" ry="8" transform="rotate(25 39 36)"/><ellipse cx="32" cy="12" rx="4.5" ry="8"/></g></svg></div>
+        <div class="tx"><div class="n">Capítulo 2</div><h3>Tudo começa na farinha</h3><p>A massa é feita com farinha de trigo <b>tipo 00</b>, a mais refinada da classificação italiana. É assada no <b>forno elétrico Izzo</b>, de cúpula em cobre, a uma temperatura superior a <b>300 graus</b>.</p></div>
+      </li>
+      <li class="etapa">
+        <figure class="pol"><img src="img/13-s.webp" alt="O chef Franck Machado a finalizar um prato na cozinha do Beach Pizza" loading="lazy"><figcaption>Chef Franck Machado</figcaption></figure>
+        <div class="no" aria-hidden="true"><svg viewBox="0 0 64 64" width="34" height="34"><path d="M18 38h28v12H18z" fill="currentColor"/><path d="M18 38c-8 0-10-6-8-11 2-5 8-6 11-4 1-7 7-10 11-10s10 3 11 10c3-2 9-1 11 4 2 5 0 11-8 11z" fill="currentColor"/></svg></div>
+        <div class="tx"><div class="n">Capítulo 3</div><h3>As mãos do chef Franck</h3><p>À frente da cozinha está o <b>chef Franck Machado</b>, responsável pelas pizzas desde 1997.</p>
+        <p>A carta vai muito além da pizza. Há massas com <b>linguine, gnocchi ou rigatoni</b>, como a carbonara tradicional com guanciale, saladas frescas como a <b>Camarão Sunset</b>, a <b>parmegiana</b> de lombo e um <b>steak</b> de 220 g.</p></div>
+      </li>
+      <li class="etapa">
+        <figure class="pol"><img src="img/11-s.webp" alt="Cocktail na esplanada com os barcos da Marina de Cascais ao fundo" loading="lazy"><figcaption>Cocktails na esplanada</figcaption></figure>
+        <div class="no" aria-hidden="true"><svg viewBox="0 0 64 64" width="34" height="34"><path d="M16 12h32l-4 20a12 12 0 0 1-24 0zM32 44v8M22 54h20" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="tx"><div class="n">Capítulo 4</div><h3>Um copo à altura da pizza</h3><p>Na esplanada, a pizza chega acompanhada. Os <b>spritz</b> são os preferidos para o fim de tarde: o <b>Tradicional</b>, o de <b>Limoncello</b> e o de <b>Campari</b>, sempre bem gelados e com a marina ao fundo.</p></div>
+      </li>
+      <li class="etapa">
+        <figure class="pol"><img src="img/02-s.webp" alt="Empregada do Beach Pizza a sorrir enquanto serve uma mesa" loading="lazy"><figcaption>A equipa</figcaption></figure>
+        <div class="no" aria-hidden="true"><svg viewBox="0 0 64 64" width="34" height="34"><circle cx="32" cy="34" r="10" fill="currentColor"/><path d="M32 12v6M32 50v4M10 34h6M48 34h6M17 19l4 4M43 45l4 4M47 19l-4 4M21 45l-4 4" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></div>
+        <div class="tx"><div class="n">Capítulo 5</div><h3>Ao pôr-do-sol, na esplanada</h3><p>A melhor hora é ao fim da tarde: um Spritz na esplanada, uma pizza a meio da mesa para partilhar e a luz a descer sobre a marina.</p>
+        <p>A equipa recebe famílias, amigos e quem está só de passagem por Cascais. Guarde a sua mesa e nós tratamos do resto.</p>
+        <p><button class="btn t" type="button" data-reservar>Reservar a minha mesa</button></p></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<svg class="divisor" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" style="background:#5FB39C"><path d="M0 30 C200 70 520 0 760 34 S1220 72 1440 26 V80 H0z" fill="#93597F"/></svg>
+<section class="band factos" aria-label="Em números">
+  <div class="w">
+    <div class="rv"><b>Farinha 00</b><span>A mais fina da classificação italiana, para uma massa leve e aerada</span></div>
+    <div class="rv"><b>27 pizzas</b><span>Das clássicas às da casa, mais massas, saladas e sobremesas</span></div>
+    <div class="rv"><b>9,4 / 10</b><span>Nota dos clientes no TheFork, com mais de 400 avaliações</span></div>
+  </div>
+</section>
+
+<svg class="divisor" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" style="background:#93597F"><path d="M0 40 C240 0 480 80 720 40 S1200 0 1440 40 V80 H0z" fill="#FFF1E2"/></svg>
+<section class="band menu" id="menu" aria-labelledby="h-menu">
+  <div class="w">
+    <div class="topo rv"><div><h2 id="h-menu">O menu</h2><p>Pizzas napolitanas, massas, saladas, sobremesas italianas e cocktails para a esplanada.</p></div>
+      <button class="btn t" type="button" data-reservar>Reservar mesa</button></div>
+    <div class="tabs" role="tablist" aria-label="Categorias do menu"><button type="button" role="tab" data-c="Entradas">Entradas</button><button type="button" role="tab" data-c="Pizzas">Pizzas</button><button type="button" role="tab" data-c="Massas">Massas</button><button type="button" role="tab" data-c="Saladas">Saladas</button><button type="button" role="tab" data-c="Pratos">Pratos</button><button type="button" role="tab" data-c="Sobremesas">Sobremesas</button><button type="button" role="tab" data-c="Cocktails">Cocktails</button><button type="button" role="tab" data-c="Digestivos">Digestivos</button></div>
+    <div class="cat" data-c="Entradas" role="tabpanel"><div class="cab"><p>Para partilhar enquanto o forno trabalha.</p></div><div class="carta"><div class="it"><div class="l"><h3>Pão de Alho</h3><span class="dots"></span><span class="p">6 €</span></div><p>Acabado de sair do forno, para partilhar</p></div><div class="it"><div class="l"><h3>Pãozinho</h3><span class="dots"></span><span class="p">8 €</span></div><p>Massa de pizza, parmesão e manjericão</p></div><div class="it"><div class="l"><h3>Focaccia Margherita</h3><span class="dots"></span><span class="p">8 €</span></div></div><div class="it"><div class="l"><h3>Focaccia Margherita com Pancetta</h3><span class="dots"></span><span class="p">9 €</span></div></div><div class="it"><div class="l"><h3>Camembert</h3><span class="dots"></span><span class="p">10 €</span></div><p>Com pêras, nozes, mel e pão</p></div><div class="it"><div class="l"><h3>Panzanella</h3><span class="dots"></span><span class="p">10 €</span></div><p>Legumes salteados com pão</p></div></div></div><div class="cat" data-c="Pizzas" role="tabpanel"><div class="cab"><p>Todas levam molho de tomate e fior di latte, exceto a À la Frontin e as de base bianca.</p></div><div class="carta"><div class="it"><div class="l"><h3>Marinara Tradicional</h3><span class="dots"></span><span class="p">12 €</span></div><p>Manjericão</p></div><div class="it"><div class="l"><h3>Margherita Tradicional</h3><span class="dots"></span><span class="p">12 €</span></div><p>Mozzarella fresca e manjericão</p></div><div class="it"><div class="l"><h3>Popolare</h3><span class="dots"></span><span class="p">10 €</span></div><p>Pesto, manjericão, tomate e parmesão</p></div><div class="it"><div class="l"><h3>Mozzarella</h3><span class="dots"></span><span class="p">15 €</span></div><p>Molho de tomate e fior di latte</p></div><div class="it"><div class="l"><h3>Margherita Gourmet</h3><span class="dots"></span><span class="p">16 €</span></div><p>Parmesão, manjericão e tomate cherry</p></div><div class="it"><div class="l"><h3>Pepperoni</h3><span class="dots"></span><span class="p">16 €</span></div><p>Pepperoni, molho de tomate e fior di latte</p></div><div class="it"><div class="l"><h3>Calabresa</h3><span class="dots"></span><span class="p">16 €</span></div><p>Calabresa, molho de tomate e fior di latte</p></div><div class="it"><div class="l"><h3>Funghi ao Vinho</h3><span class="dots"></span><span class="p">16 €</span></div><p>Funghi hidratado ao vinho e parmesão</p></div><div class="it"><div class="l"><h3>Maçarico</h3><span class="dots"></span><span class="p">17 €</span></div><p>Calabresa, gorgonzola, azeite de alho e parmesão</p></div><div class="it"><div class="l"><h3>Smoked</h3><span class="dots"></span><span class="p">17 €</span></div><p>Bacon, provolone e azeite fumado</p></div><div class="it"><div class="l"><h3>Pancetta Affumicata</h3><span class="dots"></span><span class="p">17 €</span></div><p>Pancetta, tomate cherry, azeite defumado, mozzarella fresca e pesto de pistácio (base bianca)</p></div><div class="it"><div class="l"><h3>Prosciutto</h3><span class="dots"></span><span class="p">18 €</span></div><p>Prosciutto, rúcula e parmesão</p></div><div class="it"><div class="l"><h3>Quattro Formaggi</h3><span class="dots"></span><span class="p">18 €</span></div><p>Scamorza, gorgonzola e parmesão</p></div><div class="it"><div class="l"><h3>Tre Formaggi</h3><span class="dots"></span><span class="p">18 €</span></div><p>Burrata, creme de parmesão e mascarpone</p></div><div class="it"><div class="l"><h3>Marinara Crispy</h3><span class="dots"></span><span class="p">18 €</span></div><p>Crocante de Parma e creme de burrata</p></div><div class="it"><div class="l"><h3>Franck</h3><span class="dots"></span><span class="p">19 €</span></div><p>Burrata, nozes, pesto e tomate cherry</p></div><div class="it"><div class="l"><h3>Apple Crisp</h3><span class="dots"></span><span class="p">19 €</span></div><p>Presunto de Parma, creme de mascarpone e maçã desidratada</p></div><div class="it"><div class="l"><h3>Lumberjack</h3><span class="dots"></span><span class="p">19 €</span></div><p>Funghi, shiitake, cogumelos-de-paris, grana padano e azeite trufado</p></div><div class="it"><div class="l"><h3>Speck Italiano</h3><span class="dots"></span><span class="p">19 €</span></div><p>Speck italiano e pesto de pistácio</p></div><div class="it"><div class="l"><h3>Festival</h3><span class="dots"></span><span class="p">20 €</span></div><p>Burrata, ragu de Parma e pesto</p></div><div class="it"><div class="l"><h3>Portuguesa</h3><span class="dots"></span><span class="p">20 €</span></div><p>Calabresa, pepperoni, azeitona preta, cebola roxa e ovo</p></div><div class="it"><div class="l"><h3>Veggie</h3><span class="dots"></span><span class="p">20 €</span></div><p>Cenoura e curgete picadas finas, creme de ricota e cogumelos</p></div><div class="it"><div class="l"><h3>À la Frontin</h3><span class="dots"></span><span class="p">22 €</span></div><p>Creme de queijo, pêras desidratadas, mel trufado e gorgonzola</p></div><div class="it"><div class="l"><h3>Marinara Especial</h3><span class="dots"></span><span class="p">22 €</span></div><p>Alho, presunto de Parma e burrata</p></div><div class="it"><div class="l"><h3>Camarão</h3><span class="dots"></span><span class="p">23 €</span></div><p>Camarões e creme de queijo</p></div><div class="it"><div class="l"><h3>Salmão</h3><span class="dots"></span><span class="p">23 €</span></div><p>Salmão fumado, manjericão, creme de queijo, pistácio e raspas de limão (base bianca)</p></div><div class="it"><div class="l"><h3>Tartufo</h3><span class="dots"></span><span class="p">23 €</span></div><p>Mozzarella fresca, parmesão em lascas, ovo, trufa e azeite trufado</p></div></div></div><div class="cat" data-c="Massas" role="tabpanel"><div class="cab"><p>Escolha a massa: linguine, gnocchi ou rigatoni.</p></div><div class="carta"><div class="it"><div class="l"><h3>Molho Branco</h3><span class="dots"></span><span class="p">13 €</span></div></div><div class="it"><div class="l"><h3>Bolognese</h3><span class="dots"></span><span class="p">14 €</span></div></div><div class="it"><div class="l"><h3>Carbonara tradicional com guanciale</h3><span class="dots"></span><span class="p">15 €</span></div></div><div class="it"><div class="l"><h3>Festival</h3><span class="dots"></span><span class="p">15 €</span></div><p>Creme de burrata, pesto e ragu de Parma</p></div><div class="it"><div class="l"><h3>Prosciutto e Limone</h3><span class="dots"></span><span class="p">15 €</span></div><p>Prosciutto, raspas de limão, tomate cherry, manjericão e stracciatella</p></div><div class="it"><div class="l"><h3>Amatriciana</h3><span class="dots"></span><span class="p">15 €</span></div><p>Molho de tomate (sugo), guanciale e pecorino</p></div><div class="it"><div class="l"><h3>Puttanesca</h3><span class="dots"></span><span class="p">15 €</span></div><p>Molho de tomate, azeitonas pretas, alho, alcaparras e manjericão</p></div><div class="it"><div class="l"><h3>Tricolore</h3><span class="dots"></span><span class="p">17 €</span></div><p>Tiras de lombo, molho de tomate e pesto, finalizada com molho branco</p></div><div class="it"><div class="l"><h3>Crema di Pistacchio com Pancetta</h3><span class="dots"></span><span class="p">18 €</span></div></div><div class="it"><div class="l"><h3>Tartufata e Búfala</h3><span class="dots"></span><span class="p">18 €</span></div><p>Molho branco, creme tartufata e mozzarella de búfala</p></div><div class="it"><div class="l"><h3>Camarão</h3><span class="dots"></span><span class="p">19 €</span></div><p>Camarão, alho, molho branco e tomate confitado</p></div></div></div><div class="cat" data-c="Saladas" role="tabpanel"><div class="cab"><p>Frescas, para o almoço ou para acompanhar.</p></div><div class="carta"><div class="it"><div class="l"><h3>Salada Apple Crisp</h3><span class="dots"></span><span class="p">10 €</span></div><p>Folhas, maçã desidratada, mascarpone, nozes e tomate cherry</p></div><div class="it"><div class="l"><h3>Salada Beach Pizza</h3><span class="dots"></span><span class="p">12 €</span></div><p>Folhas, presunto de Parma, tomate cherry, parmesão e azeite fumado</p></div><div class="it"><div class="l"><h3>Caprese Burrata Salad</h3><span class="dots"></span><span class="p">12 €</span></div><p>Burrata, tomate confitado, cebola, folhas e croutons</p></div><div class="it"><div class="l"><h3>Camarão Sunset</h3><span class="dots"></span><span class="p">14 €</span></div><p>Camarões frios, folhas, tomate confitado, croutons, limão e ricota</p></div><div class="it"><div class="l"><h3>Salmão Defumado</h3><span class="dots"></span><span class="p">14 €</span></div><p>Folhas, tomate, mozzarella de búfala e salmão fumado</p></div></div></div><div class="cat" data-c="Pratos" role="tabpanel"><div class="cab"><p>Acompanhamento à escolha: massa ao sugo, legumes salteados, salada ou batata frita.</p></div><div class="carta"><div class="it"><div class="l"><h3>Parmegiana de Frango</h3><span class="dots"></span><span class="p">16 €</span></div><p>Com massa ao sugo, legumes salteados, salada ou batata frita</p></div><div class="it"><div class="l"><h3>Steak 220 g</h3><span class="dots"></span><span class="p">19 €</span></div><p>Com massa ao sugo, legumes salteados, salada ou batata frita</p></div><div class="it"><div class="l"><h3>Parmegiana de Lombo</h3><span class="dots"></span><span class="p">19 €</span></div><p>Com massa ao sugo, legumes salteados, salada ou batata frita</p></div></div></div><div class="cat" data-c="Sobremesas" role="tabpanel"><div class="cab"><p>Doces italianos e duas pizzas doces.</p></div><div class="carta"><div class="it"><div class="l"><h3>Cannoli</h3><span class="dots"></span><span class="p">5 €</span></div><p>Creme de ricota e pedaços de pistácio</p></div><div class="it"><div class="l"><h3>Bacio al Cioccolato</h3><span class="dots"></span><span class="p">8 €</span></div><p>Mascarpone e café numa fina película de chocolate</p></div><div class="it"><div class="l"><h3>Gelato de Limão</h3><span class="dots"></span><span class="p">9 €</span></div><p>Com geleia de frutos vermelhos</p></div><div class="it"><div class="l"><h3>Gelato de Chocolate</h3><span class="dots"></span><span class="p">9 €</span></div><p>Com geleia de frutos vermelhos</p></div><div class="it"><div class="l"><h3>Pizza de Nutella</h3><span class="dots"></span><span class="p">14 €</span></div><p>Com amêndoas e nozes</p></div><div class="it"><div class="l"><h3>Dubai Pizza</h3><span class="dots"></span><span class="p">15 €</span></div><p>Creme de pistácio, Nutella e crocante de pistácio</p></div></div></div><div class="cat" data-c="Cocktails" role="tabpanel"><div class="cab"><p>Spritz e clássicos para o fim de tarde na esplanada.</p></div><div class="carta"><div class="it"><div class="l"><h3>Spritz Tradicional</h3><span class="dots"></span><span class="p">9 €</span></div><p>O clássico italiano, com laranja</p></div><div class="it"><div class="l"><h3>Limoncello Spritz</h3><span class="dots"></span><span class="p">9 €</span></div><p>Limoncello, espumante e água com gás</p></div><div class="it"><div class="l"><h3>Campari Spritz</h3><span class="dots"></span><span class="p">9 €</span></div><p>Mais amargo e mais vermelho</p></div><div class="it"><div class="l"><h3>Mojito</h3><span class="dots"></span><span class="p">9 €</span></div><p>Rum, lima, hortelã e açúcar</p></div><div class="it"><div class="l"><h3>Caipirinha</h3><span class="dots"></span><span class="p">9 €</span></div><p>Cachaça, lima e açúcar</p></div><div class="it"><div class="l"><h3>Caipiroska</h3><span class="dots"></span><span class="p">9 €</span></div><p>Vodka, lima e açúcar</p></div><div class="it"><div class="l"><h3>Villa Massa Tónico</h3><span class="dots"></span><span class="p">10 €</span></div><p>Limoncello Villa Massa com água tónica</p></div><div class="it"><div class="l"><h3>Amaretto Fizz</h3><span class="dots"></span><span class="p">10 €</span></div></div><div class="it"><div class="l"><h3>Midori Sour</h3><span class="dots"></span><span class="p">10 €</span></div></div><div class="it"><div class="l"><h3>Amaretto Sour</h3><span class="dots"></span><span class="p">11 €</span></div></div><div class="it"><div class="l"><h3>Negroni</h3><span class="dots"></span><span class="p">11 €</span></div><p>Gin, Campari e vermute</p></div></div></div><div class="cat" data-c="Digestivos" role="tabpanel"><div class="cab"><p>Para fechar a refeição à portuguesa ou à italiana.</p></div><div class="carta"><div class="it"><div class="l"><h3>Amarguinha</h3><span class="dots"></span><span class="p">4 €</span></div></div><div class="it"><div class="l"><h3>Licor Beirão</h3><span class="dots"></span><span class="p">4 €</span></div></div><div class="it"><div class="l"><h3>Campari</h3><span class="dots"></span><span class="p">5 €</span></div></div><div class="it"><div class="l"><h3>Limoncello</h3><span class="dots"></span><span class="p">5 €</span></div></div><div class="it"><div class="l"><h3>Ginginha</h3><span class="dots"></span><span class="p">5 €</span></div></div><div class="it"><div class="l"><h3>Moscatel</h3><span class="dots"></span><span class="p">5 €</span></div></div><div class="it"><div class="l"><h3>Porto Ruby</h3><span class="dots"></span><span class="p">5 €</span></div></div><div class="it"><div class="l"><h3>Porto Tawny</h3><span class="dots"></span><span class="p">5 €</span></div></div></div></div>
+    <p class="nota">Preços em euros, com IVA incluído. A carta pode mudar com a estação. Informe-nos de alergias ao reservar.</p>
+  </div>
+</section>
+
+<svg class="divisor" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" style="background:#FFF1E2"><path d="M0 30 C200 70 520 0 760 34 S1220 72 1440 26 V80 H0z" fill="#1D5F50"/></svg>
+<section class="band gal" id="galeria" aria-labelledby="h-gal">
+  <div class="w">
+    <div class="topo"><div><h2 id="h-gal">À mesa no Beach Pizza</h2><p style="margin:8px 0 0;color:#D4ECE4">Pizzas, massas, saladas, focaccias, cocktails e sobremesas.</p></div><div class="nav"><button type="button" id="gp" aria-label="Anterior">←</button> <button type="button" id="gn" aria-label="Seguinte">→</button></div></div>
+    <div class="fita" id="fita" tabindex="0" aria-label="Galeria de fotografias"><figure><img src="img/05-s.webp" alt="Pizza com ragu e burrata na mesa da esplanada" loading="lazy"></figure><figure><img src="menu/massas-carbonara-tradicional-com-guanciale.webp" alt="Carbonara tradicional com guanciale" loading="lazy"></figure><figure><img src="img/03-s.webp" alt="Salada com burrata e tomate confitado" loading="lazy"></figure><figure><img src="img/11-s.webp" alt="Cocktail com a marina ao fundo" loading="lazy"></figure><figure><img src="menu/entradas-camembert.webp" alt="Camembert com pêras, nozes e mel" loading="lazy"></figure><figure><img src="img/14-s.webp" alt="Focaccia recheada com presunto e rúcula" loading="lazy"></figure><figure><img src="img/07-s.webp" alt="Cannoli de pistácio" loading="lazy"></figure><figure><img src="menu/massas-prosciutto-e-limone.webp" alt="Massa Prosciutto e Limone com stracciatella" loading="lazy"></figure><figure><img src="img/06-s.webp" alt="Pizza com burrata e tomate cherry" loading="lazy"></figure><figure><img src="menu/saladas-camarao-sunset.webp" alt="Salada Camarão Sunset" loading="lazy"></figure><figure><img src="img/12-s.webp" alt="Spritz na esplanada da marina" loading="lazy"></figure><figure><img src="img/10-s.webp" alt="Pão de alho acabado de sair do forno" loading="lazy"></figure><figure><img src="menu/massas-festival.webp" alt="Massa Festival com burrata e pesto" loading="lazy"></figure><figure><img src="img/20-s.webp" alt="Focaccia recheada em prato azul" loading="lazy"></figure><figure><img src="menu/sobremesas-dubai-pizza.webp" alt="Dubai Pizza com pistácio e Nutella" loading="lazy"></figure><figure><img src="menu/saladas-salada-beach-pizza.webp" alt="Salada Beach Pizza com presunto de Parma" loading="lazy"></figure><figure><img src="img/08-s.webp" alt="Sobremesa servida em frigideira" loading="lazy"></figure><figure><img src="img/17-s.webp" alt="Pizza a entrar no forno Izzo de cobre" loading="lazy"></figure><figure><img src="img/02-s.webp" alt="A equipa do Beach Pizza a servir" loading="lazy"></figure></div>
+  </div>
+</section>
+
+<svg class="divisor" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" style="background:#1D5F50"><path d="M0 40 C240 0 480 80 720 40 S1200 0 1440 40 V80 H0z" fill="#FCE3CF"/></svg>
+<section class="band vis" id="visitar" aria-labelledby="h-vis">
+  <div class="w">
+    <div class="rv">
+      <h2 id="h-vis">Onde estamos</h2>
+      <address><b>Beach Pizza Cascais</b><br>Marina de Cascais, Loja 45 AB<br>2750-800 Cascais<br>Telefone: <a href="tel:+351964757097">+351 964 757 097</a></address>
+      <p style="color:var(--suave);margin:0 0 18px">A poucos minutos a pé da estação de Cascais, junto à marina e ao Farol de Santa Marta.</p>
+      <h3 class="hh">Horário</h3>
+      <ul class="horario" id="horario"><li><b>Segunda e terça</b><span>Fechado</span></li><li><b>Quarta a domingo</b><span>12h–23h · cozinha até às 22h</span></li></ul>
+      <div class="acts"><button class="btn t" type="button" data-reservar>Reservar mesa</button><a class="btn o" href="https://www.google.com/maps/search/?api=1&amp;query=Beach+Pizza+Marina+de+Cascais" rel="noopener">Abrir no mapa</a><a class="btn o" href="tel:+351964757097">Ligar</a></div>
+    </div>
+    <figure class="filme rv">
+      <video id="filme" autoplay muted loop playsinline preload="metadata" poster="img/video-capa.jpg" aria-label="Vídeo do Beach Pizza Cascais: pizzas, cocktails e a marina">
+        <source src="video/beachpizza.mp4" type="video/mp4">
+      </video>
+      <button type="button" class="som" id="som" aria-label="Ligar o som" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="somOn" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" hidden/><path id="somOff" d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <span class="selo-h">Desde<b>1997</b></span>
+    </figure>
+  </div>
+</section>
+
+<svg class="divisor" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" style="background:#F8C9A6"><path d="M0 30 C200 70 520 0 760 34 S1220 72 1440 26 V80 H0z" fill="#F6EDD3"/></svg>
+<section class="band bbr" id="bbrunch" aria-labelledby="h-bb">
+  <div class="w">
+    <figure class="bbf rv"><img src="img/bbrunch.webp" alt="Os logótipos do Beach Pizza Cascais e do BBrunch Cascais, lado a lado" loading="lazy" width="1080" height="1350"></figure>
+    <div class="rv">
+      <span class="bbk">A nossa segunda casa</span>
+      <h2 id="h-bb">BBrunch Cascais</h2>
+      <p>Da mesma família do Beach Pizza nasceu o <b>BBrunch</b>, o brunch da casa em Cascais. Se o Beach Pizza é o fim de tarde na esplanada, o BBrunch é a mesa do brunch, com café e tempo para conversar.</p>
+      <p>Siga o BBrunch no Instagram para ver a carta, as novidades e os horários.</p>
+      <a class="btn bbb" href="https://www.instagram.com/bbrunchcascais/" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg>@bbrunchcascais</a>
+    </div>
+  </div>
+</section>
+<svg class="divisor" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" style="background:#F6EDD3"><path d="M0 30 C200 70 520 0 760 34 S1220 72 1440 26 V80 H0z" fill="#14463B"/></svg>
+<footer>
+  <div class="w">
+    <span class="marca" style="display:flex;align-items:center;gap:12px"><img src="img/logo.png" alt="Logótipo Beach Pizza Trattoria" width="56" height="56" style="border-radius:50%">Beach Pizza</span>
+    <a class="lre" href="https://www.livroreclamacoes.pt/Inicio/" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Livro de Reclamações Eletrónico</a>
+  </div>
+  <div class="w leg">
+    <span>© <span id="ano"></span> Beach Pizza Cascais · Infinito Futuro, Lda. · NIPC 517&nbsp;890&nbsp;933 · Marina de Cascais, Loja 45 AB, 2750-800 Cascais · <a href="tel:+351964757097">+351&nbsp;964&nbsp;757&nbsp;097</a> · <a href="mailto:beachpizzapt@gmail.com">beachpizzapt@gmail.com</a></span>
+    <span><a href="privacidade.html">Política de Privacidade e Cookies</a> · <a href="privacidade.html#litigios">Resolução de litígios</a> · Reservas com <a href="https://diostock.pt/">Dio’Stock</a></span>
+  </div>
+</footer>
+
+<!-- reserva -->
+<div class="res" id="res" role="dialog" aria-modal="true" aria-labelledby="h-res">
+  <div class="palco">
+    <div class="ficha" id="ficha">
+      <button class="fechar" type="button" id="fechar" aria-label="Fechar">✕</button>
+      <div class="logo-r" aria-hidden="true"><img src="img/logo.png" alt="" width="84" height="84"><span class="ok-r">✓</span></div>
+      <form id="form" novalidate>
+        <h2 id="h-res">Reservar mesa</h2>
+        <p class="sub">Até 6 pessoas, a mesa fica logo confirmada. Grupos maiores são confirmados pela nossa equipa. Reservas até 30 minutos antes de a cozinha fechar.</p>
+        <label>Quantas pessoas?</label>
+        <div class="pess"><button type="button" id="pm" aria-label="Menos uma pessoa">−</button><output id="pv" aria-live="polite">2</output><button type="button" id="pp" aria-label="Mais uma pessoa">+</button></div>
+        <label>Dia</label>
+        <div class="cal" id="cal"><div class="cal-top"><button type="button" id="calAnt" aria-label="Mês anterior">←</button><b id="calMes" aria-live="polite"></b><button type="button" id="calSeg" aria-label="Mês seguinte">→</button></div><div class="cal-sem" aria-hidden="true"><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span><span>D</span></div><div class="cal-dias" id="dias"></div><p class="cal-esc" id="calEsc"></p></div>
+        <label>Hora</label>
+        <div class="chips wrap" id="horas"></div>
+        <div class="duas">
+          <div><label for="fn">Nome</label><input id="fn" autocomplete="name" maxlength="60" required></div>
+          <div><label for="ft">Telemóvel</label><input id="ft" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+351 9xx xxx xxx" required></div>
+        </div>
+        <label for="fe">E-mail <small style="font-weight:500;color:var(--suave)">(opcional)</small></label><input id="fe" type="email" autocomplete="email" maxlength="120">
+        <label for="fo">Pedidos especiais <small style="font-weight:500;color:var(--suave)">(opcional)</small></label><textarea id="fo" maxlength="200" placeholder="Aniversário, cadeira de bebé, alergias…"></textarea>
+        <p class="erro" id="erro" role="alert"></p>
+        <button class="btn t" type="submit" id="enviar">Confirmar reserva</button>
+        <p class="rgpd">Usamos estes dados para gerir a sua reserva. Saiba como os tratamos e como exercer os seus direitos na <a href="privacidade.html">Política de Privacidade</a>.</p>
+      </form>
+      <div class="conf" id="conf">
+        <h2 id="confT">Mesa reservada!</h2>
+        <div class="det" id="det"></div>
+        <p style="color:var(--suave);margin:0 0 18px" id="confP">Se precisar de alterar ou cancelar, ligue para o +351 964 757 097. Até já na Marina!</p>
+        <button class="btn t" type="button" id="ok" style="width:100%;justify-content:center">Fechar</button>
+        <p class="demo" id="demo" hidden>Pré-visualização: neste ecrã a reserva não é enviada. No site publicado entra direto na app Dio’Stock.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const CFG = {
+  url: 'https://brisrzuvvxkkzhmhsgro.supabase.co',
+  key: 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs',
+  token: 'bpd5bc4d576d0827c0bbb36b',
+  // horário padrão (o gestor altera na app Dio'Stock: Balcão → Reservas → Horário do site; o site lê-o ao abrir)
+  horario: { passo: 30, dias: { 0: [1, '12:00', '23:00', '22:00'], 1: [0, '12:00', '23:00', '22:00'], 2: [0, '12:00', '23:00', '22:00'], 3: [1, '12:00', '23:00', '22:00'], 4: [1, '12:00', '23:00', '22:00'], 5: [1, '12:00', '23:00', '22:00'], 6: [1, '12:00', '23:00', '22:00'] } },
+  diasMostrar: 120
+};
+const ao = (s, r = document) => r.querySelector(s), todos = (s, r = document) => [...r.querySelectorAll(s)];
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ao_vivo = /(^|\.)diostock\.pt$/.test(location.hostname);
+ao('#ano').textContent = new Date().getFullYear();
+
+// navegação sólida ao descer
+const nav = ao('#nav');
+// cabeçalho sem fundo, sempre visível; o texto escurece sobre as secções claras
+const claras = todos('.hist, .menu, .vis, .bbr');
+const navSolid = () => { nav.classList.toggle('solid', scrollY > 40); const y = nav.offsetHeight / 2; nav.classList.toggle('escuro', claras.some(sec => { const r = sec.getBoundingClientRect(); return r.top <= y && r.bottom >= y; })); };
+addEventListener('scroll', navSolid, { passive: true }); navSolid();
+
+// aparecer ao rolar
+const ioRv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); ioRv.unobserve(e.target); } }), { threshold: .15 });
+todos('.rv').forEach(el => ioRv.observe(el));
+
+// história: cada etapa entra ao chegar e a linha do percurso enche com o scroll
+const ioEt = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); ioEt.unobserve(e.target); } }), { threshold: .25 });
+todos('.etapa').forEach(el => ioEt.observe(el));
+const rota = ao('#rota'), fill = ao('#linhaFill');
+const encher = () => { const r = rota.getBoundingClientRect(), p = Math.min(1, Math.max(0, (innerHeight * .6 - r.top) / r.height)); fill.style.height = (p * 100) + '%'; };
+addEventListener('scroll', encher, { passive: true }); encher();
+
+// menu por categorias
+const tabs = todos('.tabs button'), cats = todos('.cat');
+const mostra = c => {
+  tabs.forEach(b => { const on = b.dataset.c === c; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+  cats.forEach(k => { const v = k.dataset.c === c; if (v && k.hidden) { k.hidden = false; k.style.animation = 'none'; k.offsetWidth; k.style.animation = ''; } else if (!v) k.hidden = true; });
+};
+tabs.forEach(b => b.addEventListener('click', () => mostra(b.dataset.c)));
+mostra('Pizzas');
+todos('.cat').forEach(k => {
+  const fx = ao('.destaques', k); if (!fx) return;
+  const anda = d => fx.scrollBy({ left: d * 492, behavior: calmo ? 'auto' : 'smooth' });
+  todos('.nv button', k).forEach(b => b.addEventListener('click', () => anda(+b.dataset.d)));
+  fx.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); anda(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); anda(-1); } });
+});
+
+// galeria
+const fita = ao('#fita');
+const passoG = d => fita.scrollBy({ left: d * (fita.firstElementChild.offsetWidth + 16), behavior: calmo ? 'auto' : 'smooth' });
+ao('#gp').addEventListener('click', () => passoG(-1)); ao('#gn').addEventListener('click', () => passoG(1));
+fita.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); passoG(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); passoG(-1); } });
+
+// vídeo do topo: som opcional, pausa fora do ecrã
+const filme = ao('#filme'), som = ao('#som');
+if (calmo) { filme.removeAttribute('autoplay'); filme.pause(); filme.controls = true; }
+som.addEventListener('click', () => {
+  filme.muted = !filme.muted; if (!filme.muted) filme.play().catch(() => {});
+  som.setAttribute('aria-pressed', String(!filme.muted)); som.setAttribute('aria-label', filme.muted ? 'Ligar o som' : 'Desligar o som');
+  ao('#somOn').toggleAttribute('hidden', filme.muted); ao('#somOff').toggleAttribute('hidden', !filme.muted);
+});
+const ioFilme = new IntersectionObserver(es => es.forEach(e => { if (calmo) return; if (e.isIntersecting) filme.play().catch(() => {}); else filme.pause(); }), { threshold: .2 });
+ioFilme.observe(filme);
+
+// horário: texto em "Onde estamos" e, no site publicado, lê o horário gravado pelo gestor
+const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const hTxt = t => t.replace(':00', 'h').replace(':', 'h');
+function pintaHorario() {
+  const el = ao('#horario'); if (!el) return;
+  const ord = [1, 2, 3, 4, 5, 6, 0], grupos = [];
+  ord.forEach(d => { const x = H(d), k = x.aberto ? x.abre + '|' + x.fecha + '|' + x.cozinha : 'f', g = grupos[grupos.length - 1];
+    if (g && g.k === k) g.d.push(d); else grupos.push({ k, d: [d] }); });
+  el.innerHTML = grupos.map(g => { const nome = g.d.length > 2 ? DIAS[g.d[0]] + ' a ' + DIAS[g.d[g.d.length - 1]] : g.d.map(d => DIAS[d]).join(' e ');
+    const x = H(g.d[0]); return `<li><b>${nome.charAt(0).toUpperCase() + nome.slice(1)}</b><span>${x.aberto ? hTxt(x.abre) + '–' + hTxt(x.fecha) + ' · cozinha até às ' + hTxt(x.cozinha) : 'Fechado'}</span></li>`; }).join('');
+}
+pintaHorario();
+if (ao_vivo) fetch(CFG.url + '/rest/v1/rpc/reserva_site_info', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key }, body: JSON.stringify({ p_token: CFG.token }) })
+  .then(r => r.json()).then(j => { const d = j && j.horario && j.horario.dias; if (!d) return;
+    const n = {}; for (let i = 0; i < 7; i++) { const x = d[i] || {}; n[i] = [!!x.aberto, x.abre || '12:00', x.fecha || '23:00', x.cozinha || '22:00']; }
+    CFG.horario = { passo: j.horario.passo || 30, dias: n }; pintaHorario(); }).catch(() => {});
+
+// carrossel do topo: as fotos passam a toda a largura (fundo), com setas, pontos e deslizar
+{
+  const fds = todos('#fundos .fd'), pts = todos('#pontos button');
+  let at = 0, tempo = null;
+  const vai = i => { at = (i + fds.length) % fds.length; fds.forEach((e, k) => e.classList.toggle('on', k === at)); pts.forEach((e, k) => e.classList.toggle('on', k === at)); };
+  const auto = () => { clearInterval(tempo); if (!calmo) tempo = setInterval(() => vai(at + 1), 5500); };
+  ao('#cAnt').addEventListener('click', () => { vai(at - 1); auto(); });
+  ao('#cSeg').addEventListener('click', () => { vai(at + 1); auto(); });
+  pts.forEach((b, k) => b.addEventListener('click', () => { vai(k); auto(); }));
+  const hero = ao('.hero'); let x0 = null;
+  hero.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  hero.addEventListener('touchend', e => { if (x0 == null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 50) { vai(at + (d < 0 ? 1 : -1)); auto(); } x0 = null; });
+  document.addEventListener('visibilitychange', () => document.hidden ? clearInterval(tempo) : auto());
+  auto();
+}
+
+// ---------- reserva ----------
+const res = ao('#res'), ficha = ao('#ficha'), form = ao('#form');
+let pessoas = 2, dia = null, hora = null, aEnviar = false;
+const hojeISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const DSEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const minutos = h => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
+const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+
+// horário: [aberto, abre, fecha, cozinha]; última reserva 30 min antes de a cozinha fechar
+function H(d) { const x = CFG.horario.dias[d]; return { aberto: !!x[0], abre: x[1], fecha: x[2], cozinha: x[3] }; }
+const ultimaRes = d => minutos(H(d).cozinha) - 30;
+const diaDe = iso => new Date(iso + 'T12:00:00').getDay();
+const cheio = iso => { if (iso !== hojeISO()) return false; const a = new Date(); return a.getHours() * 60 + a.getMinutes() + 30 > ultimaRes(diaDe(iso)); };
+const podeDia = iso => H(diaDe(iso)).aberto && !cheio(iso);
+function primeiroDia() { const b = new Date(); b.setHours(12, 0, 0, 0); for (let i = 0; i < CFG.diasMostrar; i++) { const d = new Date(b.getTime() + i * 864e5); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); const iso = d.toISOString().slice(0, 10); if (podeDia(iso)) return iso; } return hojeISO(); }
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const DSEML = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const isoDe = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
+let mesVis = null;
+function pintaDias() {
+  const hoje = new Date(); hoje.setHours(12, 0, 0, 0);
+  const limite = new Date(hoje.getTime() + CFG.diasMostrar * 864e5);
+  if (!mesVis) { const d = new Date((dia || hojeISO()) + 'T12:00:00'); mesVis = new Date(d.getFullYear(), d.getMonth(), 1, 12); }
+  const ano = mesVis.getFullYear(), mes = mesVis.getMonth();
+  ao('#calMes').textContent = MESES[mes].charAt(0).toUpperCase() + MESES[mes].slice(1) + ' ' + ano;
+  ao('#calAnt').disabled = ano === hoje.getFullYear() && mes === hoje.getMonth();
+  ao('#calSeg').disabled = new Date(ano, mes + 1, 1, 12) > limite;
+  const desloc = (new Date(ano, mes, 1, 12).getDay() + 6) % 7, nDias = new Date(ano, mes + 1, 0).getDate();
+  let html = '<span></span>'.repeat(desloc);
+  for (let n = 1; n <= nDias; n++) {
+    const d = new Date(ano, mes, n, 12), iso = isoDe(d), fechado = !H(d.getDay()).aberto;
+    const off = d < hoje || d > limite || !podeDia(iso);
+    html += `<button type="button" data-d="${iso}" ${off ? 'disabled' : ''} class="${iso === dia ? 'on' : ''}${iso === hojeISO() ? ' hoje' : ''}${fechado ? ' fechado' : ''}" aria-label="${n} de ${MESES[mes]}${fechado ? ', fechado' : ''}">${n}</button>`;
+  }
+  ao('#dias').innerHTML = html;
+  const ds = new Date(dia + 'T12:00:00');
+  const dTxt = DSEML[ds.getDay()] + ', ' + ds.getDate() + ' de ' + MESES[ds.getMonth()];
+  ao('#calEsc').textContent = dia ? (dia === hojeISO() ? 'Hoje, ' + dTxt : dTxt.charAt(0).toUpperCase() + dTxt.slice(1)) : '';
+  todos('#dias button').forEach(b => b.addEventListener('click', () => { dia = b.dataset.d; hora = null; pintaDias(); pintaHoras(); }));
+}
+function pintaHoras() {
+  const agora = new Date(), eHoje = dia === hojeISO(), ja = agora.getHours() * 60 + agora.getMinutes() + 30, x = H(diaDe(dia));
+  let html = '';
+  if (!x.aberto) html = '<span class="grupo">Fechado neste dia.</span>';
+  else for (let m = minutos(x.abre); m <= ultimaRes(diaDe(dia)); m += CFG.horario.passo || 30) {
+    const h = hhmm(m), off = eHoje && m < ja;
+    html += `<button type="button" data-h="${h}" ${off ? 'disabled' : ''} class="${h === hora ? 'on' : ''}">${h}</button>`;
+  }
+  ao('#horas').innerHTML = html;
+  todos('#horas button').forEach(b => b.addEventListener('click', () => { hora = b.dataset.h; pintaHoras(); }));
+}
+ao('#calAnt').addEventListener('click', () => { mesVis = new Date(mesVis.getFullYear(), mesVis.getMonth() - 1, 1, 12); pintaDias(); });
+ao('#calSeg').addEventListener('click', () => { mesVis = new Date(mesVis.getFullYear(), mesVis.getMonth() + 1, 1, 12); pintaDias(); });
+ao('#pm').addEventListener('click', () => { pessoas = Math.max(1, pessoas - 1); ao('#pv').textContent = pessoas; });
+ao('#pp').addEventListener('click', () => { pessoas = Math.min(30, pessoas + 1); ao('#pv').textContent = pessoas; });
+
+let ultimoFoco = null;
+function abrir() {
+  ultimoFoco = document.activeElement;
+  res.className = 'res on'; ficha.classList.remove('feito');
+  ao('#erro').textContent = ''; aEnviar = false; ao('#enviar').disabled = false;
+  if (!dia || !podeDia(dia)) dia = primeiroDia(); mesVis = null; pintaDias(); pintaHoras();
+  document.body.style.overflow = 'hidden'; res.scrollTop = 0;
+  requestAnimationFrame(() => res.classList.add('abre'));
+  setTimeout(() => ao('#pm').focus(), 350);
+}
+function fechar() {
+  res.className = 'res'; document.body.style.overflow = '';
+  if (ultimoFoco) ultimoFoco.focus();
+}
+todos('[data-reservar]').forEach(b => b.addEventListener('click', e => {
+  e.preventDefault();
+  abrir();
+}));
+ao('#fechar').addEventListener('click', fechar); ao('#ok').addEventListener('click', fechar);
+addEventListener('keydown', e => { if (e.key === 'Escape' && res.classList.contains('on')) fechar(); });
+if (location.hash === '#reservar') setTimeout(abrir, 400);
+
+const ERROS = { fechado: 'Nesse dia estamos fechados. Escolha outro dia.', horario: 'Essa hora está fora do horário de reservas.', nome: 'Escreva o seu nome.', tel: 'Verifique o número de telemóvel.', email: 'O e-mail não parece válido.', pessoas: 'Escolha o número de pessoas.', data: 'Escolha um dia (até 4 meses).', hora: 'Escolha uma hora que ainda não tenha passado.', limite: 'Já recebemos várias reservas deste número. Fale connosco, por favor.', site: 'As reservas online estão fechadas de momento.' };
+form.addEventListener('submit', async e => {
+  e.preventDefault(); if (aEnviar) return;
+  const erro = ao('#erro'), nome = ao('#fn').value.trim(), tel = ao('#ft').value.trim(), email = ao('#fe').value.trim(), nota = ao('#fo').value.trim();
+  if (!hora) return erro.textContent = 'Escolha a hora.';
+  if (nome.length < 2) { ao('#fn').focus(); return erro.textContent = ERROS.nome; }
+  if (!/^\+?[0-9 ()-]{6,20}$/.test(tel)) { ao('#ft').focus(); return erro.textContent = ERROS.tel; }
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { ao('#fe').focus(); return erro.textContent = ERROS.email; }
+  erro.textContent = ''; aEnviar = true; const bt = ao('#enviar'); bt.disabled = true; bt.textContent = 'A enviar…';
+  let ok = false; const pessoasEnv = pessoas;
+  if (ao_vivo) {
+    try {
+      const r = await fetch(CFG.url + '/rest/v1/rpc/reserva_site', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key },
+        body: JSON.stringify({ p_token: CFG.token, p_nome: nome, p_tel: tel, p_email: email || null, p_pessoas: pessoas, p_data: dia, p_hora: hora, p_nota: nota || null, p_idioma: (navigator.language || 'pt').slice(0, 2) }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j && j.ok) ok = true; else erro.textContent = ERROS[j && j.erro] || 'Não foi possível reservar. Tente de novo.';
+    } catch (_) { erro.textContent = 'Sem ligação. Verifique a internet e tente de novo.'; }
+  } else { ok = true; ao('#demo').hidden = false; }
+  bt.disabled = false; bt.textContent = 'Confirmar reserva'; aEnviar = false;
+  if (!ok) return;
+  const d = new Date(dia + 'T12:00:00');
+  const det = ao('#det'); det.textContent = '';
+  const b = document.createElement('b'); b.textContent = `${DSEM[d.getDay()]}, ${d.getDate()} ${MES[d.getMonth()]} · ${hora}`; det.appendChild(b);
+  det.appendChild(document.createTextNode(`${pessoas} pessoa${pessoas === 1 ? '' : 's'} em nome de ${nome}`));
+  const grupo = pessoasEnv > 6;
+  ao('#confT').textContent = grupo ? 'Pedido recebido!' : 'Mesa reservada!';
+  ao('#confP').textContent = grupo ? 'Para grupos com mais de 6 pessoas, a nossa equipa confirma a reserva e liga-lhe para o número que indicou. Dúvidas: +351 964 757 097.' : 'Se precisar de alterar ou cancelar, ligue para o +351 964 757 097. Até já na Marina!';
+  ficha.classList.add('feito'); res.scrollTop = 0;
+  form.reset(); hora = null;
+});
+}
+</script>
+</body>
+</html>

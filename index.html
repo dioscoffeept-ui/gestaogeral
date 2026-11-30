@@ -16988,7 +16988,7 @@ var qrcode = function() {
         /* reservas */
         #balcao-reservas .rv { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid #EEE6DA; border-radius: 18px; background: #fff; }
         #balcao-reservas .rv .h { font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 800; color: #24150E; min-width: 62px; }
-        #balcao-reservas .rv.chegou { background: #F0FDF4; border-color: #BBF7D0; } #balcao-reservas .rv.falta, #balcao-reservas .rv.cancelada { opacity: .55; }
+        #balcao-reservas .rv.pendente { background: #FFFBEB; border-color: #FDE68A; } #balcao-reservas .rv.chegou { background: #F0FDF4; border-color: #BBF7D0; } #balcao-reservas .rv.falta, #balcao-reservas .rv.cancelada { opacity: .55; }
         #balcao-reservas .rv .ac { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
         #balcao-reservas .rv .ac button { padding: 7px 11px; border-radius: 10px; font-size: 12.5px; font-weight: 800; background: #F3EFE8; color: #24150E; }
         #balcao-reservas .rv .ac button.ok { background: #15803D; color: #fff; }
@@ -17199,16 +17199,16 @@ var qrcode = function() {
             const hoje = new Date().toISOString().slice(0, 10), am = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
             const L = rvLista().filter(r => r.data === rvDia).sort((a, b) => a.hora.localeCompare(b.hora));
             const pes = L.filter(r => r.estado !== 'cancelada' && r.estado !== 'falta').reduce((a, r) => a + (Number(r.pessoas) || 0), 0);
-            const est = { confirmada: ['Confirmada', 'background:#DBEAFE;color:#1D4ED8'], chegou: ['Chegou', 'background:#DCFCE7;color:#166534'], falta: ['Não veio', 'background:#FEE2E2;color:#991B1B'], cancelada: ['Cancelada', 'background:#F1F5F9;color:#475569'] };
+            const est = { pendente: ['Por confirmar', 'background:#FEF3C7;color:#92400E'], confirmada: ['Confirmada', 'background:#DBEAFE;color:#1D4ED8'], chegou: ['Chegou', 'background:#DCFCE7;color:#166534'], falta: ['Não veio', 'background:#FEE2E2;color:#991B1B'], cancelada: ['Cancelada', 'background:#F1F5F9;color:#475569'] };
             el.innerHTML = `<div class="bal-card space-y-4" style="background:#FBF8F3"><div class="flex items-center gap-2 flex-wrap">
-                <div class="ms-seg">${[[hoje, 'Hoje'], [am, 'Amanhã']].map(([d, t]) => `<button type="button" class="${rvDia === d ? 'on' : ''}" onclick="rvDia='${d}';rvPintar()">${t}${rvLista().filter(r => r.data === d && r.estado === 'confirmada').length ? '<i>' + rvLista().filter(r => r.data === d && r.estado === 'confirmada').length + '</i>' : ''}</button>`).join('')}</div>
+                <div class="ms-seg">${[[hoje, 'Hoje'], [am, 'Amanhã']].map(([d, t]) => `<button type="button" class="${rvDia === d ? 'on' : ''}" onclick="rvDia='${d}';rvPintar()">${t}${rvLista().filter(r => r.data === d && (r.estado === 'confirmada' || r.estado === 'pendente')).length ? '<i>' + rvLista().filter(r => r.data === d && (r.estado === 'confirmada' || r.estado === 'pendente')).length + '</i>' : ''}</button>`).join('')}</div>
                 <input type="date" value="${rvDia}" onchange="rvDia=this.value;rvPintar()" class="rounded-xl border-slate-300 text-sm">
-                <button type="button" onclick="rvForm()" class="ml-auto px-4 py-2.5 rounded-full text-sm font-black" style="background:#FBEDE6;color:var(--brand)"><i class="fas fa-plus mr-1"></i>Nova reserva</button></div>
+                <button type="button" onclick="rvHorario()" class="ml-auto px-4 py-2.5 rounded-full text-sm font-black" style="background:#F1F5F9;color:#334155"><i class="fas fa-clock mr-1"></i>Horário do site</button><button type="button" onclick="rvForm()" class="px-4 py-2.5 rounded-full text-sm font-black" style="background:#FBEDE6;color:var(--brand)"><i class="fas fa-plus mr-1"></i>Nova reserva</button></div>
                 <p class="text-sm text-slate-600"><b>${L.filter(r => r.estado !== 'cancelada').length}</b> reserva${L.length === 1 ? '' : 's'} · <b>${pes}</b> pessoas</p>
                 <div class="space-y-2">${L.map(r => { const m = r.mesaId && msLista().find(x => x.id === r.mesaId); const e = est[r.estado] || est.confirmada;
-                    return `<div class="rv ${r.estado}"><span class="h">${escapeHtml(r.hora)}</span><div class="flex-1 min-w-0"><b class="text-slate-900 text-base">${escapeHtml(r.nome)}</b> <span style="${e[1]};font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px">${e[0]}</span>
+                    return `<div class="rv ${r.estado}"><span class="h">${escapeHtml(r.hora)}</span><div class="flex-1 min-w-0"><b class="text-slate-900 text-base">${escapeHtml(r.nome)}</b> <span style="${e[1]};font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px">${e[0]}</span>${r.origem === 'site' ? ' <span style="background:#FBEDE6;color:var(--brand);font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px"><i class="fas fa-globe mr-1"></i>Site</span>' : r.origem === 'thefork' ? ' <span style="background:#E6F4EA;color:#00665C;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px">TheFork</span>' : ''}
                         <span class="block text-sm text-slate-600">${r.pessoas} pessoa${r.pessoas == 1 ? '' : 's'}${m ? ' · ' + escapeHtml(msLabel(m)) : ''}${r.tel ? ' · <a href="tel:' + escapeHtml(r.tel) + '" class="underline">' + escapeHtml(r.tel) + '</a>' : ''}</span>${r.nota ? `<span class="block text-sm text-slate-500">${escapeHtml(r.nota)}</span>` : ''}
-                        ${r.estado === 'confirmada' ? `<div class="ac"><button type="button" class="ok" onclick="rvChegou('${r.id}')"><i class="fas fa-check mr-1"></i>Chegou</button><button type="button" onclick="rvForm('${r.id}')">Editar</button><button type="button" onclick="rvEstado('${r.id}','falta')">Não veio</button><button type="button" onclick="rvEstado('${r.id}','cancelada')">Cancelar</button></div>` : `<div class="ac"><button type="button" onclick="rvEstado('${r.id}','confirmada')">Voltar a confirmada</button></div>`}</div></div>`; }).join('') || '<p class="text-sm text-slate-500 py-6 text-center">Sem reservas neste dia.</p>'}</div></div>`;
+                        ${r.estado === 'pendente' ? `<div class="ac"><button type="button" class="ok" onclick="rvEstado('${r.id}','confirmada')"><i class="fas fa-check mr-1"></i>Confirmar</button><button type="button" onclick="rvForm('${r.id}')">Editar</button><button type="button" onclick="rvEstado('${r.id}','cancelada')">Recusar</button></div>` : r.estado === 'confirmada' ? `<div class="ac"><button type="button" class="ok" onclick="rvChegou('${r.id}')"><i class="fas fa-check mr-1"></i>Chegou</button><button type="button" onclick="rvForm('${r.id}')">Editar</button><button type="button" onclick="rvEstado('${r.id}','falta')">Não veio</button><button type="button" onclick="rvEstado('${r.id}','cancelada')">Cancelar</button></div>` : `<div class="ac"><button type="button" onclick="rvEstado('${r.id}','confirmada')">Voltar a confirmada</button></div>`}</div></div>`; }).join('') || '<p class="text-sm text-slate-500 py-6 text-center">Sem reservas neste dia.</p>'}</div></div>`;
         }
         function rvForm(id) {
             const r = id ? rvLista().find(x => x.id === id) : { nome: '', tel: '', pessoas: 2, data: rvDia, hora: '13:00', mesaId: '', nota: '' };
@@ -17223,16 +17223,99 @@ var qrcode = function() {
         function rvGuardar(id) {
             const n = (document.getElementById('rv-n').value || '').trim(); if (!n) return dsToast('Escreva o nome.', true);
             const d = { nome: n, tel: document.getElementById('rv-t').value.trim(), pessoas: parseInt(document.getElementById('rv-p').value) || 1, data: document.getElementById('rv-d').value, hora: document.getElementById('rv-h').value || '12:00', mesaId: document.getElementById('rv-m').value, nota: document.getElementById('rv-o').value.trim() };
-            if (id) Object.assign(rvLista().find(x => x.id === id), d); else rvLista().push(Object.assign({ id: 'rv_' + Date.now(), estado: 'confirmada', criada: new Date().toISOString(), por: rtQuem() }, d));
-            rvDia = d.data; saveStorage(); dsModalFechar('rv-modal'); rvPintar(); dsToast('Reserva guardada');
+            let r;
+            if (id) { r = rvLista().find(x => x.id === id); Object.assign(r, d); }
+            else { const u = (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16))); r = Object.assign({ id: 'rv_site_' + u, estado: 'confirmada', criada: new Date().toISOString(), por: rtQuem(), origem: 'app' }, d); rvLista().push(r); }
+            r.atual = new Date().toISOString();
+            rvDia = d.data; saveStorage(); dsModalFechar('rv-modal'); rvPintar(); dsToast('Reserva guardada'); rvSync(r);
         }
-        function rvEstado(id, e) { const r = rvLista().find(x => x.id === id); if (!r) return; r.estado = e; saveStorage(); rvPintar(); }
+        function rvEstado(id, e) { const r = rvLista().find(x => x.id === id); if (!r) return; r.estado = e; r.atual = new Date().toISOString(); saveStorage(); rvPintar(); rvSync(r); }
+        // todas as reservas (do site e da app) ficam guardadas na base de dados (tabela reservas_site), com o estado atualizado
+        async function rvSync(r) {
+            try {
+                if (!r || !/^rv_site_[0-9a-f-]{36}$/.test(r.id) || typeof sb === 'undefined' || !sb || !dataOwnerId) return;
+                const linha = { id: r.id.slice(8), dono_id: dataOwnerId, nome: String(r.nome || '').slice(0, 60) || 'Sem nome', tel: String(r.tel || '').slice(0, 20), email: r.email || null, pessoas: Number(r.pessoas) || 1, data: r.data, hora: r.hora || '12:00', nota: r.nota || null, estado: r.estado || 'confirmada', origem: r.origem || 'app', mesa: r.mesaId ? String((typeof msLista === 'function' && msLista().find(m => m.id === r.mesaId) && msLabel(msLista().find(m => m.id === r.mesaId))) || r.mesaId) : null };
+                const { error } = await sb.from('reservas_site').upsert(linha, { onConflict: 'id' });
+                if (error) console.error('reserva não guardada na base de dados', error);
+            } catch (e) { console.error(e); }
+        }
         function rvChegou(id) {
             const r = rvLista().find(x => x.id === id); if (!r) return;
-            r.estado = 'chegou'; saveStorage();
+            r.estado = 'chegou'; r.atual = new Date().toISOString(); saveStorage(); rvSync(r);
             if (r.mesaId) { const m = msLista().find(x => x.id === r.mesaId); if (m) { m.pessoas = r.pessoas; if (!m.desc) m.desc = r.nome; saveStorage(); posCart = posMesa ? posCart : []; msAbrir(m.id); setTimeout(() => { try { ppFechar(); } catch (_) {} }, 120); return; } }
             dsToast(r.nome + ' chegou. Escolha a mesa.'); balView('mesas');
         }
+
+        // horário de reservas do site (dias abertos, abertura, fecho da cozinha) — gravado em empresas.site_horario
+        const RV_DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+        async function rvHorario() {
+            if (typeof sb === 'undefined' || !sb || !dataOwnerId) return dsToast('Precisa de estar ligado à internet.', true);
+            const { data, error } = await sb.rpc('site_horario_ler', { p_dono: dataOwnerId });
+            if (error || !data) return dsToast('Não foi possível ler o horário.', true);
+            const h = data.horario || { dias: {} }, ordem = [1, 2, 3, 4, 5, 6, 0];
+            const linha = d => { const x = h.dias[d] || { aberto: false, abre: '12:00', fecha: '23:00', cozinha: '22:00' };
+                return `<div class="rvh" data-d="${d}" style="border:1px solid #E4DCCF;border-radius:14px;padding:10px 12px;margin-top:8px">
+                    <label style="display:flex;align-items:center;gap:10px;font-weight:800"><input type="checkbox" class="rvh-a" ${x.aberto ? 'checked' : ''} style="width:20px;height:20px"> ${RV_DIAS[d]}</label>
+                    <div class="grid grid-cols-3 gap-2 mt-2"><div><p class="sec" style="margin:0 0 4px">Abre</p><input type="time" class="rvh-ab" value="${x.abre}" style="width:100%;border:1px solid #E4DCCF;border-radius:10px;padding:8px"></div>
+                    <div><p class="sec" style="margin:0 0 4px">Cozinha fecha</p><input type="time" class="rvh-co" value="${x.cozinha}" style="width:100%;border:1px solid #E4DCCF;border-radius:10px;padding:8px"></div>
+                    <div><p class="sec" style="margin:0 0 4px">Fecha</p><input type="time" class="rvh-fe" value="${x.fecha}" style="width:100%;border:1px solid #E4DCCF;border-radius:10px;padding:8px"></div></div></div>`; };
+            dsModal('rvh-modal', `<div class="flex items-start justify-between gap-3"><h3>Horário do site</h3><button type="button" class="x" onclick="dsModalFechar('rvh-modal')" aria-label="Fechar"><i class="fas fa-xmark"></i></button></div>
+                <p class="text-sm text-slate-600">Os clientes só podem reservar nos dias abertos, da abertura até 30 minutos antes de a cozinha fechar. O site mostra este horário.</p>
+                ${data.site ? '' : '<p class="text-sm" style="color:#92400E">Esta empresa ainda não tem site ligado às reservas.</p>'}
+                ${ordem.map(linha).join('')}
+                <button type="button" class="bp" onclick="rvHorarioGuardar()">Guardar horário</button>`);
+        }
+        async function rvHorarioGuardar() {
+            const dias = {};
+            document.querySelectorAll('#rvh-modal .rvh').forEach(el => { dias[el.dataset.d] = { aberto: el.querySelector('.rvh-a').checked, abre: el.querySelector('.rvh-ab').value || '12:00', cozinha: el.querySelector('.rvh-co').value || '22:00', fecha: el.querySelector('.rvh-fe').value || '23:00' }; });
+            const { error } = await sb.rpc('site_horario_guardar', { p_dono: dataOwnerId, p_horario: { dias } });
+            if (error) return dsToast(/permiss/.test(error.message) ? 'Só quem pode editar a conta altera o horário.' : 'Verifique as horas: ' + error.message, true);
+            dsModalFechar('rvh-modal'); dsToast('Horário do site guardado');
+        }
+
+        // reservas feitas no site do restaurante (tabela reservas_site) → entram aqui com id fixo (rv_site_…),
+        // por isso nunca duplicam entre aparelhos e voltam a aparecer se outro aparelho gravar uma lista antiga
+        let rvSiteTimer = null, rvSiteJa = false;
+        async function rvSitePoll() {
+            clearTimeout(rvSiteTimer);
+            try {
+                const pronto = typeof sb !== 'undefined' && sb && typeof currentUser !== 'undefined' && currentUser && dataOwnerId && appState && cloudOK && lastCloudStamp;
+                if (pronto) {
+                    const desde = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+                    const { data, error } = await sb.from('reservas_site').select('id, nome, tel, email, pessoas, data, hora, nota, estado, origem, criado_em, atualizado_em').eq('dono_id', dataOwnerId).gte('data', desde).order('criado_em').limit(400);
+                    if (!error) {
+                        const L = rvLista(), tem = new Set(L.map(r => r.id)), novas = [];
+                        let mudou = false;
+                        (data || []).forEach(s => {
+                            const id = 'rv_site_' + s.id;
+                            if (tem.has(id)) {
+                                // outro aparelho alterou esta reserva: traz o estado mais recente
+                                const r = L.find(x => x.id === id);
+                                if (r && s.atualizado_em && s.atualizado_em > (r.atual || '')) { Object.assign(r, { estado: s.estado || r.estado, nome: s.nome, tel: s.tel, pessoas: s.pessoas, data: s.data, hora: s.hora, nota: s.nota || '', atual: s.atualizado_em }); mudou = true; }
+                                return;
+                            }
+                            const r = { id, estado: ['pendente', 'confirmada', 'chegou', 'falta', 'cancelada'].includes(s.estado) ? s.estado : 'confirmada', atual: s.atualizado_em || '', criada: s.criado_em, por: s.origem === 'thefork' ? 'TheFork' : s.origem === 'app' ? 'Equipa' : 'Site', origem: ['thefork', 'app'].includes(s.origem) ? s.origem : 'site', nome: String(s.nome || ''), tel: String(s.tel || ''), email: String(s.email || ''), pessoas: Number(s.pessoas) || 1, data: s.data, hora: String(s.hora || '12:00'), mesaId: '', nota: String(s.nota || '') };
+                            L.push(r); novas.push(r);
+                        });
+                        if (mudou && !novas.length) { saveStorage(); const rv = document.getElementById('balcao-reservas'); if (rv && !rv.classList.contains('hidden')) rvPintar(); }
+                        const novasSite = novas.filter(n => n.origem !== 'app');
+                        if (novas.length) {
+                            saveStorage();
+                            if (rvSiteJa && novasSite.length) {
+                                try { onlBeep(); } catch (_) {}
+                                const n = novasSite[novasSite.length - 1], dt = n.data.split('-').reverse().slice(0, 2).join('/');
+                                dsToast((n.estado === 'pendente' ? 'Reserva de grupo POR CONFIRMAR: ' : n.origem === 'thefork' ? 'Nova reserva TheFork: ' : 'Nova reserva pelo site: ') + n.nome + ' · ' + n.pessoas + ' pess. · ' + dt + ' ' + n.hora);
+                            }
+                            const rv = document.getElementById('balcao-reservas'); if (rv && !rv.classList.contains('hidden')) rvPintar();
+                        }
+                        rvSiteJa = true;
+                    }
+                }
+            } catch (_) {}
+            rvSiteTimer = setTimeout(rvSitePoll, document.hidden ? 60000 : 20000);
+        }
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) rvSitePoll(); });
+        setTimeout(rvSitePoll, 5000);
 
         // atualizações ao abrir abas
         (function () {
