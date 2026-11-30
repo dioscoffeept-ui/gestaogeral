@@ -84,8 +84,8 @@ nav .btn{min-height:42px;padding:8px 18px}
 @keyframes sobeT{from{opacity:0;transform:translateY(30px)}}
 .hero .kick{display:inline-block;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:700;margin-bottom:20px;color:#1D5F50;background:#F6DCC3}
 .hero .kick em{font-family:'Kaushan Script',cursive;font-style:normal;font-size:16px;color:#93597F}
-.hero h1{font-size:clamp(40px,4.6vw,64px);margin-bottom:20px;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.35)}
-.hero p{font-size:19px;max-width:28em;margin:0 0 28px;color:#EDE6DD;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.hero h1{font-size:clamp(40px,4.6vw,64px);margin-bottom:20px;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.45),0 4px 26px rgba(0,0,0,.55)}
+.hero p{font-size:19px;max-width:28em;margin:0 0 28px;color:#F3EEE7;text-shadow:0 1px 3px rgba(0,0,0,.55),0 2px 14px rgba(0,0,0,.5)}
 .hero .acts{display:flex;flex-wrap:wrap;gap:12px}
 .btn.b{color:#fff;box-shadow:inset 0 0 0 2px #fff;background:rgba(255,255,255,.08)}
 .cnav{display:flex;align-items:center;gap:14px;margin-top:30px}
@@ -230,6 +230,20 @@ footer .marca{font-family:'Fraunces',serif;font-weight:800;color:#fff;font-size:
 .ficha textarea{min-height:70px;resize:vertical}
 .ficha .duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.cal{border:2px solid var(--linha);border-radius:18px;padding:10px 12px 12px;background:var(--fundo)}
+.cal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cal-top b{font-family:'Fraunces',serif;font-size:19px;color:var(--mar)}
+.cal-top button{width:44px;height:44px;border-radius:50%;border:2px solid var(--linha);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+.cal-top button:disabled{opacity:.3;cursor:not-allowed}
+.cal-sem,.cal-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal-sem span{font-size:12px;font-weight:700;color:var(--suave);padding:4px 0}
+.cal-dias button{height:42px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:700 15px 'DM Sans',sans-serif;cursor:pointer}
+.cal-dias button:hover:not(:disabled){background:var(--areia)}
+.cal-dias button.hoje{box-shadow:inset 0 0 0 2px var(--linha)}
+.cal-dias button.on{background:var(--mar);color:#fff}
+.cal-dias button:disabled{opacity:.28;cursor:not-allowed}
+.cal-dias button.fechado:disabled{text-decoration:line-through}
+.cal-esc{margin:8px 0 0;font-size:14px;font-weight:700;color:var(--mar);text-align:center;min-height:20px}
 .chips.wrap{flex-wrap:wrap;overflow:visible}
 .chips button{flex:none;min-height:44px;min-width:48px;padding:8px 14px;border-radius:14px;border:2px solid var(--linha);background:var(--fundo);color:var(--ink);font:700 15px 'DM Sans',sans-serif;cursor:pointer;line-height:1.15}
 .chips button small{display:block;font-weight:500;font-size:12px;color:var(--suave)}
@@ -393,7 +407,7 @@ footer .marca{font-family:'Fraunces',serif;font-weight:800;color:#fff;font-size:
         <label>Quantas pessoas?</label>
         <div class="pess"><button type="button" id="pm" aria-label="Menos uma pessoa">−</button><output id="pv" aria-live="polite">2</output><button type="button" id="pp" aria-label="Mais uma pessoa">+</button></div>
         <label>Dia</label>
-        <div class="chips" id="dias"></div>
+        <div class="cal" id="cal"><div class="cal-top"><button type="button" id="calAnt" aria-label="Mês anterior">←</button><b id="calMes" aria-live="polite"></b><button type="button" id="calSeg" aria-label="Mês seguinte">→</button></div><div class="cal-sem" aria-hidden="true"><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span><span>D</span></div><div class="cal-dias" id="dias"></div><p class="cal-esc" id="calEsc"></p></div>
         <label>Hora</label>
         <div class="chips wrap" id="horas"></div>
         <div class="duas">
@@ -425,7 +439,7 @@ const CFG = {
   token: 'bpd5bc4d576d0827c0bbb36b',
   // horário padrão (o gestor altera na app Dio'Stock: Balcão → Reservas → Horário do site; o site lê-o ao abrir)
   horario: { passo: 30, dias: { 0: [1, '12:00', '23:00', '22:00'], 1: [0, '12:00', '23:00', '22:00'], 2: [0, '12:00', '23:00', '22:00'], 3: [1, '12:00', '23:00', '22:00'], 4: [1, '12:00', '23:00', '22:00'], 5: [1, '12:00', '23:00', '22:00'], 6: [1, '12:00', '23:00', '22:00'] } },
-  diasMostrar: 14
+  diasMostrar: 120
 };
 const ao = (s, r = document) => r.querySelector(s), todos = (s, r = document) => [...r.querySelectorAll(s)];
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -530,16 +544,29 @@ const diaDe = iso => new Date(iso + 'T12:00:00').getDay();
 const cheio = iso => { if (iso !== hojeISO()) return false; const a = new Date(); return a.getHours() * 60 + a.getMinutes() + 30 > ultimaRes(diaDe(iso)); };
 const podeDia = iso => H(diaDe(iso)).aberto && !cheio(iso);
 function primeiroDia() { const b = new Date(); b.setHours(12, 0, 0, 0); for (let i = 0; i < CFG.diasMostrar; i++) { const d = new Date(b.getTime() + i * 864e5); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); const iso = d.toISOString().slice(0, 10); if (podeDia(iso)) return iso; } return hojeISO(); }
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const DSEML = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const isoDe = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
+let mesVis = null;
 function pintaDias() {
-  const base = new Date(); base.setHours(12, 0, 0, 0);
-  let html = '';
-  for (let i = 0; i < CFG.diasMostrar; i++) {
-    const d = new Date(base.getTime() + i * 864e5); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-    const iso = d.toISOString().slice(0, 10), dd = new Date(base.getTime() + i * 864e5);
-    const nome = i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : DSEM[dd.getDay()], fechado = !H(dd.getDay()).aberto, off = !podeDia(iso);
-    html += `<button type="button" data-d="${iso}" ${off ? 'disabled' : ''} class="${iso === dia ? 'on' : ''}">${nome}<small>${fechado ? 'fechado' : dd.getDate() + ' ' + MES[dd.getMonth()]}</small></button>`;
+  const hoje = new Date(); hoje.setHours(12, 0, 0, 0);
+  const limite = new Date(hoje.getTime() + CFG.diasMostrar * 864e5);
+  if (!mesVis) { const d = new Date((dia || hojeISO()) + 'T12:00:00'); mesVis = new Date(d.getFullYear(), d.getMonth(), 1, 12); }
+  const ano = mesVis.getFullYear(), mes = mesVis.getMonth();
+  ao('#calMes').textContent = MESES[mes].charAt(0).toUpperCase() + MESES[mes].slice(1) + ' ' + ano;
+  ao('#calAnt').disabled = ano === hoje.getFullYear() && mes === hoje.getMonth();
+  ao('#calSeg').disabled = new Date(ano, mes + 1, 1, 12) > limite;
+  const desloc = (new Date(ano, mes, 1, 12).getDay() + 6) % 7, nDias = new Date(ano, mes + 1, 0).getDate();
+  let html = '<span></span>'.repeat(desloc);
+  for (let n = 1; n <= nDias; n++) {
+    const d = new Date(ano, mes, n, 12), iso = isoDe(d), fechado = !H(d.getDay()).aberto;
+    const off = d < hoje || d > limite || !podeDia(iso);
+    html += `<button type="button" data-d="${iso}" ${off ? 'disabled' : ''} class="${iso === dia ? 'on' : ''}${iso === hojeISO() ? ' hoje' : ''}${fechado ? ' fechado' : ''}" aria-label="${n} de ${MESES[mes]}${fechado ? ', fechado' : ''}">${n}</button>`;
   }
   ao('#dias').innerHTML = html;
+  const ds = new Date(dia + 'T12:00:00');
+  const dTxt = DSEML[ds.getDay()] + ', ' + ds.getDate() + ' de ' + MESES[ds.getMonth()];
+  ao('#calEsc').textContent = dia ? (dia === hojeISO() ? 'Hoje, ' + dTxt : dTxt.charAt(0).toUpperCase() + dTxt.slice(1)) : '';
   todos('#dias button').forEach(b => b.addEventListener('click', () => { dia = b.dataset.d; hora = null; pintaDias(); pintaHoras(); }));
 }
 function pintaHoras() {
@@ -553,6 +580,8 @@ function pintaHoras() {
   ao('#horas').innerHTML = html;
   todos('#horas button').forEach(b => b.addEventListener('click', () => { hora = b.dataset.h; pintaHoras(); }));
 }
+ao('#calAnt').addEventListener('click', () => { mesVis = new Date(mesVis.getFullYear(), mesVis.getMonth() - 1, 1, 12); pintaDias(); });
+ao('#calSeg').addEventListener('click', () => { mesVis = new Date(mesVis.getFullYear(), mesVis.getMonth() + 1, 1, 12); pintaDias(); });
 ao('#pm').addEventListener('click', () => { pessoas = Math.max(1, pessoas - 1); ao('#pv').textContent = pessoas; });
 ao('#pp').addEventListener('click', () => { pessoas = Math.min(30, pessoas + 1); ao('#pv').textContent = pessoas; });
 
@@ -561,7 +590,7 @@ function abrir() {
   ultimoFoco = document.activeElement;
   res.className = 'res on'; ficha.classList.remove('feito');
   ao('#erro').textContent = ''; aEnviar = false; ao('#enviar').disabled = false;
-  if (!dia || !podeDia(dia)) dia = primeiroDia(); pintaDias(); pintaHoras();
+  if (!dia || !podeDia(dia)) dia = primeiroDia(); mesVis = null; pintaDias(); pintaHoras();
   document.body.style.overflow = 'hidden'; res.scrollTop = 0;
   requestAnimationFrame(() => res.classList.add('abre'));
   setTimeout(() => ao('#pm').focus(), 350);
