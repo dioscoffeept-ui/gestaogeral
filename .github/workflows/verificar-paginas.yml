@@ -1,0 +1,18 @@
+name: Verificar pré-visualização (antes de juntar ao main)
+# Corre nos pedidos de alteração (PR) e nos ramos de trabalho: uma página nova sem o banner 1200×630
+# é apanhada ANTES de chegar ao main, em vez de fazer falhar as páginas dos cartões de hora a hora.
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+    paths: ['**.html', 'scripts/verificar-og.mjs', '**.png', '**.jpg']
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm i --no-save --no-package-lock sharp@0.33.5
+      - run: node scripts/verificar-og.mjs
