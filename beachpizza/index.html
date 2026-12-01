@@ -474,7 +474,7 @@ const CFG = {
 };
 const ao = (s, r = document) => r.querySelector(s), todos = (s, r = document) => [...r.querySelectorAll(s)];
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ao_vivo = /(^|\.)diostock\.pt$/.test(location.hostname);
+const ao_vivo = /(^|\.)(diostock\.pt|beachpizzacascais\.pt)$/.test(location.hostname);
 ao('#ano').textContent = new Date().getFullYear();
 
 // navegação sólida ao descer
