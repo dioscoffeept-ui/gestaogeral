@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<!-- Gestão central de todos os sites Dio'Stock. ?site=<slug> abre um site; sem isso, abre o primeiro a que a conta tem acesso. -->
+<meta name="cms-site" content="">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dio’Stock">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:title" content="Dio’Stock · Gestão do site">
+<meta property="og:description" content="Mude os textos, fotos e vídeos do seu site sem pedir a ninguém.">
+<meta property="og:url" content="https://diostock.pt/gestao/">
+<meta property="og:image" content="https://diostock.pt/diostock-og.png?v=3">
+<meta property="og:image:secure_url" content="https://diostock.pt/diostock-og.png?v=3">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dio’Stock — saiba quanto ganha em cada prato e cada bebida">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dio’Stock · Gestão do site">
+<meta name="twitter:description" content="Mude os textos, fotos e vídeos do seu site sem pedir a ninguém.">
+<meta name="twitter:image" content="https://diostock.pt/diostock-og.png?v=3">
+<meta name="twitter:image:alt" content="Dio’Stock — saiba quanto ganha em cada prato e cada bebida">
+
+<title>Gestão do site · Dio'Stock</title>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../fontes/fontes.css">
+<style>
+/* VOICE: colega de balcão, calmo e direto: mudar o site sem pedir a ninguém
+   IDEA: o painel de um balcão: secções à esquerda, o conteúdo ao centro, um só botão para publicar
+   PICTURE: login com painel café chapado e formas em bloco (momento Dio's); o editor é zona calma
+   COLOUR and TYPE: café #983808, preto, branco e creme; Bricolage Grotesque nos títulos, Schibsted Grotesk no resto
+   LAYOUT: login dividido; editor com navegação lateral, cartões por secção e barra fixa de publicação */
+:root{color-scheme:light;--cafe:#983808;--cafe-esc:#87300F;--cafe-suave:#FBEDE6;--cafe-txt:#983808;--preto:#231F20;--fundo:#F6F3F0;--sup:#fff;--linha:#E4DCCF;--txt:#231F20;--txt2:#5B4A40;--txt3:#7A6A60;--ok:#15803D;--ok-f:#DCFCE7;--av:#B45309;--av-f:#FEF3C7;--erro:#B91C1C;--erro-f:#FEE2E2;--f:'Schibsted Grotesk',system-ui,sans-serif;--d:'Bricolage Grotesque','Schibsted Grotesk',system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=claro]){color-scheme:dark;--fundo:#1F130E;--sup:#2A1B14;--linha:#44332A;--txt:#F2ECE4;--txt2:#C9BBAF;--txt3:#B3A397;--cafe-txt:#E0794F;--cafe-suave:#3A2318;--ok:#4ADE80;--ok-f:#16301f;--av:#FBBF24;--av-f:#3a2c0c;--erro:#F87171;--erro-f:#3b1717}}
+:root[data-theme=escuro]{color-scheme:dark;--fundo:#1F130E;--sup:#2A1B14;--linha:#44332A;--txt:#F2ECE4;--txt2:#C9BBAF;--txt3:#B3A397;--cafe-txt:#E0794F;--cafe-suave:#3A2318;--ok:#4ADE80;--ok-f:#16301f;--av:#FBBF24;--av-f:#3a2c0c;--erro:#F87171;--erro-f:#3b1717}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fundo);color:var(--txt);font:16px/1.5 var(--f)}
+h1,h2,h3{font-family:var(--d);letter-spacing:-.02em;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cafe-txt);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--cafe);color:#fff;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--cafe-esc)}.btn:disabled{opacity:.55;cursor:default}
+.btn.sec{background:var(--sup);color:var(--txt);box-shadow:inset 0 0 0 1.5px var(--linha)}.btn.sec:hover{background:var(--cafe-suave)}
+.btn.perigo{background:var(--erro);color:#fff}
+.btn.mini{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.lnk{background:none;border:0;padding:0;color:var(--cafe-txt);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+label{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--txt2)}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--linha);background:var(--sup);font-size:16px;color:var(--txt)}
+textarea{min-height:96px;resize:vertical;line-height:1.45}
+.hidden{display:none!important}
+
+/* login: momento Dio's */
+#login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.lpanel{position:relative;overflow:hidden;background:var(--cafe);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+.lpanel svg.logo{width:200px;height:auto}
+.lpanel h1{font-size:clamp(34px,4.4vw,56px);font-weight:800;max-width:520px}
+.lpanel p{font-size:18px;max-width:420px;opacity:.92;margin:14px 0 0}
+.bloco{position:absolute;background:#ffffff26}
+.b1{width:240px;height:240px;border-radius:50%;right:-80px;top:-80px}.b2{width:96px;height:96px;right:48px;top:190px}
+.lform{display:grid;place-items:center;padding:32px 20px}
+.lcard{width:100%;max-width:400px;display:grid;gap:16px}
+.lcard h2{font-size:28px}
+.lcard .sub{color:var(--txt3);margin:-8px 0 4px}
+.abas{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--sup);border:1px solid var(--linha)}
+.abas button{min-height:44px;border:0;border-radius:10px;background:transparent;font-weight:600;color:var(--txt2);cursor:pointer}
+.abas button[aria-selected=true]{background:var(--cafe);color:#fff}
+.msg{padding:12px 14px;border-radius:12px;font-size:15px}
+.msg.erro{background:var(--erro-f);color:var(--erro)}.msg.ok{background:var(--ok-f);color:var(--ok)}.msg.av{background:var(--av-f);color:var(--av)}
+@media(max-width:820px){#login{grid-template-columns:minmax(0,1fr)}.lpanel{padding:28px 22px;min-height:0}.lpanel h1{font-size:30px;max-width:80%}.b1{width:150px;height:150px;right:-60px;top:-60px}.b2{display:none}}
+
+/* editor: zona calma */
+#app{min-height:100vh;padding-bottom:96px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px max(3vw,14px);background:var(--sup);border-bottom:1px solid var(--linha)}
+.top .ic{width:36px;height:36px;flex:none}
+.top h1{font-size:20px;white-space:nowrap}
+.top .sp{flex:1}
+.top select{width:auto;min-height:40px;padding:6px 10px}
+.top .quem{font-size:13px;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;max-width:1200px;margin:0 auto;padding:24px max(3vw,14px)}
+nav.sec{position:sticky;top:80px;align-self:start;display:grid;gap:2px}
+nav.sec a{padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--txt2);font-weight:500}
+nav.sec a:hover{background:var(--cafe-suave);color:var(--txt)}
+main{display:grid;gap:18px}
+.card{background:var(--sup);border:1px solid var(--linha);border-radius:16px;padding:22px;display:grid;gap:16px;scroll-margin-top:84px}
+.card>h2{font-size:22px}
+.ajuda{color:var(--txt3);font-size:14px;margin:-10px 0 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.item{border:1px solid var(--linha);border-radius:14px;padding:16px;display:grid;gap:12px;background:var(--fundo)}
+.ihead{display:flex;align-items:center;gap:8px}
+.ihead b{flex:1;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--linha);background:var(--sup);cursor:pointer;display:grid;place-items:center;font-size:16px}
+.ib:hover{background:var(--cafe-suave)}.ib.del:hover{background:var(--erro-f);color:var(--erro)}.ib:disabled{opacity:.35;cursor:default}
+.tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:999px;background:var(--cafe-suave);font-weight:500}
+.tag button{width:26px;height:26px;border-radius:50%;border:0;background:transparent;cursor:pointer;font-size:16px;color:var(--txt2)}
+.tags input{width:180px;min-height:40px}
+.media{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
+.mprev{position:relative;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--linha)}
+.mprev video,.mprev img{width:100%;height:100%;object-fit:cover;display:block}
+.mprev .vz{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:13px;text-align:center;padding:8px}
+.minfo{display:grid;gap:8px}
+.minfo small{color:var(--txt3);word-break:break-all}
+.minfo .row{display:flex;flex-wrap:wrap;gap:8px}
+.up{position:relative;overflow:hidden}.up input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:12px;padding:12px max(3vw,14px);background:var(--sup);border-top:1px solid var(--linha)}
+.bar .estado{flex:1;font-size:15px;color:var(--txt2)}
+.bar .estado b{color:var(--av)}.bar .estado .okk{color:var(--ok)}
+.demo{background:var(--av-f);color:var(--av);padding:10px max(3vw,14px);font-size:14px;font-weight:500}
+/* gaveta e cartões de confirmação */
+.veu{position:fixed;inset:0;z-index:50;background:#0008;display:grid;place-items:center;padding:16px}
+.dlg{background:var(--sup);border-radius:16px;padding:24px;max-width:440px;width:100%;display:grid;gap:14px}
+.dlg h3{font-size:22px}.dlg p{margin:0;color:var(--txt2)}
+.dlg .acoes{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.gav{position:fixed;top:0;right:0;bottom:0;z-index:50;width:min(420px,100%);background:var(--sup);border-left:1px solid var(--linha);padding:20px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px;box-shadow:-20px 0 40px #0003}
+.gav .lst{overflow:auto;display:grid;gap:8px;align-content:start}
+.ver{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--linha);border-radius:12px}
+.ver div{flex:1;font-size:14px}.ver small{color:var(--txt3);display:block}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;max-width:min(560px,92vw);padding:12px 16px;border-radius:12px;background:var(--preto);color:#fff;font-weight:500;box-shadow:0 10px 30px #0004}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}#app{padding-bottom:130px}nav.sec{position:sticky;top:57px;z-index:10;display:flex;overflow-x:auto;background:var(--fundo);padding:6px 0;margin:-8px 0 0}nav.sec a{white-space:nowrap;flex:none}.top .quem{display:none}}
+@media(max-width:600px){.top{flex-wrap:wrap;gap:8px}.top h1{flex:1;overflow:hidden;text-overflow:ellipsis}.top .sp{display:none}.top select{order:5;flex:1 1 100%}nav.sec{position:static;margin:0}.bar{flex-wrap:wrap;gap:8px}.bar .estado{flex:1 1 100%}.bar .btn{flex:1}.grid2{grid-template-columns:minmax(0,1fr)}.media{grid-template-columns:90px minmax(0,1fr)}.top h1{font-size:17px}.card{padding:16px}.bar .estado{font-size:13px}}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <div class="lpanel">
+    <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 -955.0 5956 1250" role="img" aria-label="Dio'Stock"><g transform="translate(0 -955.0) scale(2.4414)"><rect width="512" height="512" rx="110" fill="#FFFFFF"/><path fill="#983808" fill-rule="evenodd" transform="translate(-310.56 -358.57) scale(2.0901)" d="M285.94,221.79h-71.81v144.01h104.27l9.08-55.02-41.54-89ZM275.92,336.73h-31.92v-51.88h31.92v51.88Z"/></g><g fill-rule="nonzero" transform="translate(0 0)" fill="#FFFFFF"><path transform="translate(0 0)" d="M1672 0V-117H1864Q1920 -117 1957 -141.5Q1994 -166 2013 -213Q2032 -260 2032 -328Q2032 -384 2020 -424.5Q2008 -465 1984.5 -491Q1961 -517 1925.5 -530Q1890 -543 1842 -543H1672V-660H1837Q1957 -660 2033 -621Q2109 -582 2145 -509.5Q2181 -437 2181 -336Q2181 -260 2163 -204Q2145 -148 2114.5 -109Q2084 -70 2044 -46Q2004 -22 1959 -11Q1914 0 1868 0ZM1603 0V-660H1747V0Z M2276 0V-525H2420V0ZM2349 -604Q2307 -604 2284.5 -621.5Q2262 -639 2262 -673Q2262 -708 2284.5 -726Q2307 -744 2349 -744Q2392 -744 2414.5 -726Q2437 -708 2437 -673Q2437 -640 2414.5 -622Q2392 -604 2349 -604Z M2771 14Q2692 14 2632 -17.5Q2572 -49 2538 -110.5Q2504 -172 2504 -264Q2504 -356 2538.5 -417Q2573 -478 2633.5 -508.5Q2694 -539 2771 -539Q2850 -539 2910.5 -508Q2971 -477 3005.5 -415.5Q3040 -354 3040 -262Q3040 -169 3004.5 -107.5Q2969 -46 2908.5 -16Q2848 14 2771 14ZM2776 -93Q2815 -93 2841.5 -111Q2868 -129 2881.5 -165.5Q2895 -202 2895 -254Q2895 -309 2880.5 -347.5Q2866 -386 2838 -406.5Q2810 -427 2767 -427Q2730 -427 2703 -409.5Q2676 -392 2662 -355.5Q2648 -319 2648 -266Q2648 -181 2682 -137Q2716 -93 2776 -93Z"/><path d="M3549 14Q3484 14 3432.5 1.5Q3381 -11 3344.5 -36.5Q3308 -62 3287.5 -100.5Q3267 -139 3264 -189L3390 -230Q3392 -185 3412.5 -155Q3433 -125 3471 -111Q3509 -97 3556 -97Q3601 -97 3632 -108Q3663 -119 3679 -137.5Q3695 -156 3695 -178Q3695 -204 3675 -220Q3655 -236 3620.5 -247Q3586 -258 3542 -268Q3493 -279 3445.5 -293Q3398 -307 3359.5 -329Q3321 -351 3298.5 -386Q3276 -421 3276 -474Q3276 -535 3306.5 -579.5Q3337 -624 3396 -649Q3455 -674 3538 -674Q3622 -674 3681.5 -649.5Q3741 -625 3774 -580.5Q3807 -536 3810 -475L3680 -439Q3680 -470 3670 -493Q3660 -516 3642 -531.5Q3624 -547 3597.5 -555Q3571 -563 3537 -563Q3498 -563 3469.5 -553Q3441 -543 3426.5 -526Q3412 -509 3412 -486Q3412 -459 3434.5 -441.5Q3457 -424 3494.5 -413Q3532 -402 3577 -392Q3620 -383 3664.5 -369.5Q3709 -356 3747.5 -334.5Q3786 -313 3809.5 -276.5Q3833 -240 3833 -185Q3833 -125 3801 -80Q3769 -35 3705.5 -10.5Q3642 14 3549 14Z M4114 12Q4026 12 3984.5 -34.5Q3943 -81 3943 -183V-412H3867L3869 -525H3922Q3953 -525 3968 -534Q3983 -543 3986 -567L3999 -642H4081V-525H4214V-408H4081V-189Q4081 -153 4098 -137Q4115 -121 4150 -121Q4169 -121 4186.5 -125Q4204 -129 4217 -138V-4Q4186 6 4160 9Q4134 12 4114 12Z M4534 14Q4455 14 4395 -17.5Q4335 -49 4301 -110.5Q4267 -172 4267 -264Q4267 -356 4301.5 -417Q4336 -478 4396.5 -508.5Q4457 -539 4534 -539Q4613 -539 4673.5 -508Q4734 -477 4768.5 -415.5Q4803 -354 4803 -262Q4803 -169 4767.5 -107.5Q4732 -46 4671.5 -16Q4611 14 4534 14ZM4539 -93Q4578 -93 4604.5 -111Q4631 -129 4644.5 -165.5Q4658 -202 4658 -254Q4658 -309 4643.5 -347.5Q4629 -386 4601 -406.5Q4573 -427 4530 -427Q4493 -427 4466 -409.5Q4439 -392 4425 -355.5Q4411 -319 4411 -266Q4411 -181 4445 -137Q4479 -93 4539 -93Z M5128 14Q5060 14 5009 -6Q4958 -26 4924 -62Q4890 -98 4873 -147.5Q4856 -197 4856 -256Q4856 -318 4873.5 -369.5Q4891 -421 4925 -459Q4959 -497 5009 -518Q5059 -539 5123 -539Q5187 -539 5234.5 -518Q5282 -497 5311.5 -459.5Q5341 -422 5352 -371L5219 -328Q5216 -359 5202.5 -381.5Q5189 -404 5166.5 -415.5Q5144 -427 5116 -427Q5087 -427 5066 -415.5Q5045 -404 5030.5 -382.5Q5016 -361 5008.5 -330.5Q5001 -300 5001 -262Q5001 -208 5015.5 -170.5Q5030 -133 5058.5 -113.5Q5087 -94 5129 -94Q5169 -94 5193 -109.5Q5217 -125 5228.5 -149.5Q5240 -174 5243 -200L5369 -172Q5364 -133 5347.5 -99Q5331 -65 5301 -40Q5271 -15 5228.5 -0.5Q5186 14 5128 14Z M5431 0V-715H5573V-318Q5604 -339 5632.5 -363.5Q5661 -388 5684.5 -415Q5708 -442 5726.5 -470Q5745 -498 5758 -525H5923Q5908 -487 5883.5 -448.5Q5859 -410 5825.5 -377.5Q5792 -345 5748 -322Q5704 -299 5651 -291V-274Q5718 -286 5762 -272Q5806 -258 5834.5 -227.5Q5863 -197 5880 -157.5Q5897 -118 5911 -78L5934 0H5777L5764 -49Q5750 -98 5733 -135Q5716 -172 5688.5 -192.5Q5661 -213 5613 -213H5573V0Z"/></g><rect x="3096.0" y="-660.0" width="75" height="270" fill="#FFFFFF"/></svg>
+    <div>
+      <h1>Mude o site sem pedir a ninguém.</h1>
+      <p>Textos, fotos e vídeos do seu site, num só sítio. O que guardar aparece no site logo a seguir.</p>
+    </div>
+    <span class="bloco b1"></span><span class="bloco b2"></span>
+  </div>
+  <div class="lform">
+    <form class="lcard" id="fLogin" novalidate>
+      <div class="abas" role="tablist" aria-label="Tipo de acesso"><button type="button" role="tab" id="aEntrar" aria-selected="true">Entrar</button><button type="button" role="tab" id="aNovo" aria-selected="false">Primeiro acesso</button></div>
+      <h2>Entrar na gestão</h2>
+      <p class="sub">Use o email e a palavra-passe da sua conta Dio'Stock.</p>
+      <label>Email<input id="lEmail" type="email" autocomplete="username" inputmode="email" required></label>
+      <label id="lPassWrap">Palavra-passe<input id="lPass" type="password" autocomplete="current-password" required></label>
+      <label id="lPass2Wrap" class="hidden">Repetir palavra-passe<input id="lPass2" type="password" autocomplete="new-password"></label>
+      <div id="lMsg" class="msg hidden" aria-live="polite"></div>
+      <button class="btn" id="lBtn" type="submit">Entrar</button>
+      <button class="lnk" id="lEsq" type="button">Esqueci a palavra-passe</button>
+      <button class="btn sec hidden" id="lDemo" type="button">Ver demonstração</button>
+    </form>
+  </div>
+</section>
+
+<section id="app" class="hidden">
+  <div class="demo hidden" id="demoBar">Demonstração: as alterações ficam só neste navegador e não são publicadas. Fotos e vídeos carregados aqui só aparecem nesta página.</div>
+  <header class="top">
+    <svg class="ic" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="110" fill="#983808"/><path fill="#FFFFFF" fill-rule="evenodd" transform="translate(-310.56 -358.57) scale(2.0901)" d="M285.94,221.79h-71.81v144.01h104.27l9.08-55.02-41.54-89ZM275.92,336.73h-31.92v-51.88h31.92v51.88Z"/></svg>
+    <h1 id="tNome">Gestão do site</h1>
+    <select id="tSites" class="hidden" aria-label="Escolher site"></select>
+    <span class="sp"></span>
+    <span class="quem" id="tQuem"></span>
+    <a class="btn sec mini" id="tVer" href="#" target="_blank" rel="noopener">Ver site</a>
+    <button class="btn sec mini" id="tHist" type="button">Histórico</button>
+    <button class="btn sec mini hidden" id="tAcess" type="button">Acessos</button>
+    <a class="btn sec mini hidden" id="tPainel" href="../gestor/">Painel</a>
+    <button class="btn sec mini" id="tSair" type="button">Sair</button>
+  </header>
+  <div class="wrap">
+    <nav class="sec" id="nav" aria-label="Secções"></nav>
+    <main id="ed"></main>
+  </div>
+  <div class="bar">
+    <div class="estado" id="estado"><span class="okk">Tudo publicado.</span></div>
+    <button class="btn sec" id="bDesf" type="button" disabled>Desfazer alterações</button>
+    <button class="btn" id="bGuardar" type="button" disabled>Guardar e publicar</button>
+  </div>
+</section>
+
+<div id="camada"></div>
+
+<script src="../gestor/supabase.js"></script>
+<script>
+{
+const CFG = { url: 'https://brisrzuvvxkkzhmhsgro.supabase.co', key: 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs', bucket: 'sites', maxMB: 50 };
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+let sb = null, demo = false, user = null, site = null, esquema = [], dados = {}, publicado = '';
+try { sb = window.supabase.createClient(CFG.url, CFG.key, {auth: {persistSession: true, storageKey: 'ds-gestor-auth'}}); } catch (e) { sb = null; }
+const slugPedido = new URLSearchParams(location.search).get('site') || document.querySelector('meta[name=cms-site]').content;
+
+/* ---------- avisos (sem janelas nativas) ---------- */
+let tt;
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; d.setAttribute('role', 'status'); $('camada').querySelectorAll('.toast').forEach(x => x.remove()); $('camada').appendChild(d); clearTimeout(tt); tt = setTimeout(() => d.remove(), 4200); }
+function confirmar(titulo, texto, sim, perigo) {
+  return new Promise(res => {
+    const v = document.createElement('div'); v.className = 'veu';
+    v.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><h3>${esc(titulo)}</h3><p>${esc(texto)}</p><div class="acoes"><button class="btn sec" data-r="0" type="button">Cancelar</button><button class="btn ${perigo ? 'perigo' : ''}" data-r="1" type="button">${esc(sim)}</button></div></div>`;
+    v.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b || e.target === v) { v.remove(); res(b ? b.dataset.r === '1' : false); } });
+    $('camada').appendChild(v); v.querySelector('[data-r="1"]').focus();
+  });
+}
+function lmsg(t, k) { const m = $('lMsg'); m.className = 'msg ' + (k || 'erro'); m.textContent = t; m.classList.toggle('hidden', !t); }
+
+/* ---------- login ---------- */
+let modo = 'entrar';
+const TXT = {
+  entrar: ['Entrar na gestão', "Use o email e a palavra-passe da sua conta Dio'Stock.", 'Entrar'],
+  esq: ['Recuperar palavra-passe', 'Indique o seu email. Enviamos um link para criar uma palavra-passe nova.', 'Enviar link'],
+  novo: ['Primeiro acesso', 'Use o email que deu à Dio\'Stock e escolha uma palavra-passe com pelo menos 8 caracteres.', 'Criar acesso']
+};
+function setModo(m) {
+  modo = m; lmsg('');
+  const [h, sub, b] = TXT[m];
+  document.querySelector('#fLogin h2').textContent = h;
+  document.querySelector('#fLogin .sub').textContent = sub;
+  $('lBtn').textContent = b;
+  $('lPassWrap').classList.toggle('hidden', m === 'esq');
+  $('lPass2Wrap').classList.toggle('hidden', m !== 'novo');
+  $('lPass').autocomplete = m === 'novo' ? 'new-password' : 'current-password';
+  $('lEsq').textContent = m === 'esq' ? 'Voltar a entrar' : 'Esqueci a palavra-passe';
+  $('aEntrar').setAttribute('aria-selected', m !== 'novo'); $('aNovo').setAttribute('aria-selected', m === 'novo');
+  $('lEsq').classList.toggle('hidden', m === 'novo');
+}
+$('lEsq').addEventListener('click', () => setModo(modo === 'esq' ? 'entrar' : 'esq'));
+$('aEntrar').addEventListener('click', () => setModo('entrar'));
+$('aNovo').addEventListener('click', () => setModo('novo'));
+if (new URLSearchParams(location.search).has('primeiro')) setModo('novo');
+const semLigacao = e => !sb || /fetch|network|load failed|NetworkError/i.test(String(e && (e.message || e)));
+$('fLogin').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('lEmail').value.trim(), pass = $('lPass').value;
+  if (!/^\S+@\S+\.\S+$/.test(email)) return lmsg('Indique um email válido.');
+  $('lBtn').disabled = true;
+  try {
+    if (modo === 'esq') {
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split('#')[0] });
+      if (error) throw error;
+      lmsg('Se este email tiver conta, recebe um link em poucos minutos. Veja também o spam.', 'ok');
+    } else if (modo === 'novo') {
+      if (pass.length < 8) { lmsg('Use pelo menos 8 caracteres.'); return; }
+      if (pass !== $('lPass2').value) { lmsg('As duas palavras-passe não são iguais.'); return; }
+      const { data, error } = await sb.auth.signUp({ email, password: pass, options: { emailRedirectTo: location.href.split('#')[0] } });
+      if (error) {
+        if (/registered|already/i.test(error.message)) { setModo('entrar'); $('lEmail').value = email; lmsg('Este email já tem conta. Entre com a palavra-passe ou use "Esqueci a palavra-passe".', 'av'); return; }
+        throw error;
+      }
+      if (data.session) await entrar(data.user);
+      else { setModo('entrar'); $('lEmail').value = email; lmsg('Enviámos um email para confirmar o endereço. Abra o link e depois entre aqui.', 'ok'); }
+    } else {
+      if (!pass) { lmsg('Indique a palavra-passe.'); return; }
+      const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+      if (error) throw error;
+      await entrar(data.user);
+    }
+  } catch (err) {
+    if (semLigacao(err)) { lmsg('Sem ligação ao servidor. Verifique a internet e tente de novo.', 'av'); $('lDemo').classList.remove('hidden'); }
+    else lmsg(/invalid/i.test(err.message) ? 'Email ou palavra-passe errados.' : 'Não foi possível entrar: ' + err.message);
+  } finally { $('lBtn').disabled = false; }
+});
+$('lDemo').addEventListener('click', abrirDemo);
+$('tSair').addEventListener('click', async () => {
+  if (sujo() && !(await confirmar('Sair sem guardar?', 'Tem alterações que ainda não foram publicadas. Se sair agora, perdem-se.', 'Sair na mesma', true))) return;
+  if (!demo && sb) await sb.auth.signOut();
+  location.reload();
+});
+
+/* ---------- carregar site ---------- */
+async function entrar(u) {
+  user = u;
+  const { data: sites, error } = await sb.from('site_sites').select('slug,nome,url,esquema').order('nome');
+  if (error) throw error;
+  const meus = [];
+  for (const s of sites) { const { data: ok } = await sb.rpc('pode_editar_site', { p_slug: s.slug }); if (ok) meus.push(s); }
+  if (!meus.length) { await sb.auth.signOut(); return lmsg('Esta conta ainda não tem acesso a nenhum site. Peça acesso à Dio\'Stock.'); }
+  $('tQuem').textContent = u.email;
+  try { const { data: adm } = await sb.rpc('is_admin'); $('tAcess').classList.toggle('hidden', !adm); $('tPainel').classList.toggle('hidden', !adm); } catch (e) {}
+  const sel = $('tSites');
+  sel.innerHTML = meus.map(s => `<option value="${esc(s.slug)}">${esc(s.nome)}</option>`).join('');
+  sel.classList.toggle('hidden', meus.length < 2);
+  sel.onchange = async () => {
+    if (sujo() && !(await confirmar('Trocar de site?', 'As alterações por publicar deste site perdem-se.', 'Trocar', true))) { sel.value = site.slug; return; }
+    abrirSite(meus.find(s => s.slug === sel.value));
+  };
+  const ini = meus.find(s => s.slug === slugPedido) || meus[0];
+  sel.value = ini.slug;
+  await abrirSite(ini);
+  $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+}
+async function abrirSite(s) {
+  site = s; esquema = s.esquema || [];
+  const { data } = await sb.from('site_conteudo').select('dados').eq('site_slug', s.slug).maybeSingle();
+  dados = (data && data.dados) || {};
+  publicado = JSON.stringify(dados);
+  pintar();
+}
+async function abrirDemo() {
+  try {
+    const r = await fetch('demo.json'); const j = await r.json();
+    demo = true; site = j.site; esquema = j.esquema;
+    let guardado = null; try { guardado = JSON.parse(localStorage.getItem('cms-demo-' + site.slug) || 'null'); } catch (e) {}
+    dados = guardado || j.dados; publicado = JSON.stringify(dados);
+    $('tQuem').textContent = 'demonstração'; $('demoBar').classList.remove('hidden');
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+    pintar();
+  } catch (e) { lmsg('A demonstração não está disponível aqui.'); }
+}
+
+/* ---------- editor ---------- */
+const get = p => p.reduce((o, k) => (o == null ? undefined : o[k]), dados);
+function set(p, v) { let o = dados; for (let i = 0; i < p.length - 1; i++) { if (o[p[i]] == null) o[p[i]] = typeof p[i + 1] === 'number' ? [] : {}; o = o[p[i]]; } o[p[p.length - 1]] = v; estado(); }
+const sujo = () => JSON.stringify(dados) !== publicado;
+function estado() {
+  const s = sujo();
+  $('estado').innerHTML = s ? '<b>Alterações por publicar.</b> Guarde para aparecerem no site.' : '<span class="okk">Tudo publicado.</span>';
+  $('bGuardar').disabled = !s; $('bDesf').disabled = !s;
+}
+const abs = p => !p ? '' : /^(https?:|blob:|data:)/.test(p) ? p : new URL(p, demo ? location.href : (site.url || location.href) + '/').href;
+
+function pintar() {
+  $('tNome').textContent = site.nome;
+  $('tVer').href = demo ? 'index.html' : (site.url || '#');
+  $('nav').innerHTML = esquema.map(s => `<a href="#s-${esc(s.k)}">${esc(s.titulo)}</a>`).join('');
+  $('ed').innerHTML = '';
+  for (const s of esquema) {
+    const c = document.createElement('section'); c.className = 'card'; c.id = 's-' + s.k;
+    c.innerHTML = `<h2>${esc(s.titulo)}</h2>${s.ajuda ? `<p class="ajuda">${esc(s.ajuda)}</p>` : ''}`;
+    if (s.t === 'tags') c.appendChild(tags([s.k]));
+    else if (s.t === 'list') c.appendChild(lista(s, [s.k]));
+    else { if (get([s.k]) == null) dados[s.k] = {}; c.appendChild(campos(s.campos, [s.k])); }
+    $('ed').appendChild(c);
+  }
+  estado();
+}
+function campos(defs, base) {
+  const g = document.createElement('div'); g.className = 'grid2';
+  for (const f of defs) {
+    const p = base.concat(f.k), v = get(p);
+    if (f.t === 'video' || f.t === 'image') { const m = media(f, p); m.style.gridColumn = '1/-1'; g.appendChild(m); continue; }
+    const l = document.createElement('label'); l.textContent = f.label || f.k;
+    let el;
+    if (f.t === 'textarea') { el = document.createElement('textarea'); l.style.gridColumn = '1/-1'; }
+    else if (f.t === 'select') { el = document.createElement('select'); el.innerHTML = f.opcoes.map(([val, nome]) => `<option value="${esc(val)}">${esc(nome)}</option>`).join(''); }
+    else { el = document.createElement('input'); el.type = 'text'; }
+    el.value = v == null ? '' : v;
+    el.addEventListener('input', () => { set(p, el.value); const h = el.closest('.item'); if (h && f === defs[0]) h.querySelector('.ihead b').textContent = el.value || 'Sem título'; });
+    l.appendChild(el); g.appendChild(l);
+  }
+  return g;
+}
+function lista(s, p) {
+  const w = document.createElement('div'); w.style.display = 'grid'; w.style.gap = '12px';
+  const arr = get(p) || []; if (!get(p)) set(p, arr);
+  arr.forEach((it, i) => {
+    const d = document.createElement('div'); d.className = 'item';
+    const nome = it[s.campos[0].k] || 'Sem título';
+    d.innerHTML = `<div class="ihead"><b>${esc(nome)}</b><button class="ib" data-a="up" type="button" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button><button class="ib" data-a="down" type="button" aria-label="Descer" ${i < arr.length - 1 ? '' : 'disabled'}>↓</button><button class="ib del" data-a="del" type="button" aria-label="Apagar">✕</button></div>`;
+    d.appendChild(campos(s.campos, p.concat(i)));
+    d.querySelector('.ihead').addEventListener('click', async e => {
+      const b = e.target.closest('[data-a]'); if (!b) return;
+      if (b.dataset.a === 'del') { if (!(await confirmar(`Apagar ${s.item || 'item'}?`, `"${nome}" sai do site quando publicar. Pode recuperar no Histórico.`, 'Apagar', true))) return; arr.splice(i, 1); }
+      else { const j = b.dataset.a === 'up' ? i - 1 : i + 1; [arr[i], arr[j]] = [arr[j], arr[i]]; }
+      estado(); refazer(w, () => lista(s, p));
+    });
+    w.appendChild(d);
+  });
+  const add = document.createElement('button'); add.type = 'button'; add.className = 'btn sec'; add.textContent = '+ Adicionar ' + (s.item || 'item');
+  add.addEventListener('click', () => {
+    const n = {}; s.campos.forEach(f => n[f.k] = f.t === 'video' || f.t === 'image' ? { src: '', poster: '' } : f.t === 'select' ? f.opcoes[0][0] : '');
+    arr.push(n); estado(); const nw = refazer(w, () => lista(s, p)); const last = nw.querySelectorAll('.item'); last[last.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' }); last[last.length - 1].querySelector('input,textarea')?.focus();
+  });
+  w.appendChild(add);
+  return w;
+}
+function refazer(velho, fn) { const n = fn(); velho.replaceWith(n); return n; }
+function tags(p) {
+  const w = document.createElement('div'); w.className = 'tags';
+  const arr = get(p) || []; if (!get(p)) set(p, arr);
+  const draw = () => {
+    w.innerHTML = arr.map((t, i) => `<span class="tag">${esc(t)}<button type="button" data-i="${i}" aria-label="Tirar ${esc(t)}">×</button></span>`).join('') + '<input type="text" placeholder="Escreva e carregue Enter" aria-label="Acrescentar">';
+    const inp = w.querySelector('input');
+    inp.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ',') && inp.value.trim()) { e.preventDefault(); arr.push(inp.value.trim()); estado(); draw(); w.querySelector('input').focus(); } });
+  };
+  w.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { arr.splice(+b.dataset.i, 1); estado(); draw(); } });
+  draw(); return w;
+}
+
+/* ---------- fotos e vídeos ---------- */
+function media(f, p) {
+  const v = get(p) || { src: '', poster: '' };
+  const isV = f.t === 'video';
+  const w = document.createElement('div'); w.className = 'media';
+  const prev = !v.src ? `<div class="vz">Sem ${isV ? 'vídeo' : 'foto'}</div>` : isV ? `<video src="${esc(abs(v.src))}" poster="${esc(abs(v.poster))}" muted loop playsinline preload="metadata"></video>` : `<img src="${esc(abs(v.src))}" alt="">`;
+  w.innerHTML = `<div class="mprev">${prev}</div><div class="minfo"><b>${esc(f.label || f.k)}</b><small>${esc(v.src ? v.src.split('/').pop() : (isV ? 'MP4 ou MOV do telemóvel, até ' + CFG.maxMB + ' MB' : 'JPG ou PNG'))}</small><div class="row"><span class="btn sec mini up">${v.src ? 'Trocar' : 'Carregar'}<input type="file" accept="${isV ? 'video/mp4,video/quicktime,video/webm' : 'image/*'}" aria-label="${esc(f.label || f.k)}"></span>${v.src && isV ? '<button class="btn sec mini" type="button" data-a="play">Ver</button>' : ''}</div><div class="msg av hidden" aria-live="polite"></div></div>`;
+  const vid = w.querySelector('video');
+  w.querySelector('[data-a=play]')?.addEventListener('click', e => { if (vid.paused) { vid.play(); e.target.textContent = 'Parar'; } else { vid.pause(); e.target.textContent = 'Ver'; } });
+  w.querySelector('input[type=file]').addEventListener('change', async e => {
+    const file = e.target.files[0]; if (!file) return;
+    const msg = w.querySelector('.msg');
+    const mb = file.size / 1048576;
+    if (mb > CFG.maxMB) { msg.className = 'msg erro'; msg.textContent = `Este ficheiro tem ${mb.toFixed(0)} MB. O máximo é ${CFG.maxMB} MB: corte o vídeo ou grave em 1080p.`; return; }
+    msg.className = 'msg av'; msg.textContent = `A enviar ${mb.toFixed(1).replace('.', ',')} MB…`;
+    try {
+      const poster = isV ? await capa(file) : null;
+      const r = await enviar(file, poster);
+      set(p, r); w.replaceWith(media(f, p)); toast(`${isV ? 'Vídeo' : 'Foto'} carregado. Guarde para publicar.`);
+    } catch (err) { msg.className = 'msg erro'; msg.textContent = 'Não foi possível enviar: ' + (err.message || err) + '. Tente de novo.'; }
+  });
+  return w;
+}
+async function enviar(file, poster) {
+  if (demo) return { src: URL.createObjectURL(file), poster: poster ? URL.createObjectURL(poster) : '' };
+  const nome = file.name.toLowerCase().replace(/\.[^.]+$/, '').normalize('NFD').replace(/[^a-z0-9]+/g, '-').slice(0, 40) || 'ficheiro';
+  const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const base = `${site.slug}/${Date.now()}-${nome}`;
+  const up = async (path, body, type) => {
+    const { error } = await sb.storage.from(CFG.bucket).upload(path, body, { contentType: type, upsert: false, cacheControl: '31536000' });
+    if (error) throw error;
+    return sb.storage.from(CFG.bucket).getPublicUrl(path).data.publicUrl;
+  };
+  const src = await up(`${base}.${ext}`, file, file.type || 'video/mp4');
+  const pst = poster ? await up(`${base}-capa.jpg`, poster, 'image/jpeg') : '';
+  return { src, poster: pst };
+}
+function capa(f) {
+  return new Promise(res => {
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(f);
+    const done = () => { try { const k = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight)); const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); c.toBlob(b => res(b), 'image/jpeg', .85); } catch (e) { res(null); } };
+    v.addEventListener('loadeddata', () => { v.currentTime = Math.min(1, (v.duration || 2) / 3); }, { once: true });
+    v.addEventListener('seeked', done, { once: true });
+    v.addEventListener('error', () => res(null), { once: true });
+    setTimeout(() => res(null), 10000);
+  });
+}
+
+/* ---------- guardar, desfazer, histórico ---------- */
+$('bGuardar').addEventListener('click', async () => {
+  $('bGuardar').disabled = true; $('bGuardar').textContent = 'A publicar…';
+  try {
+    if (demo) { try { localStorage.setItem('cms-demo-' + site.slug, JSON.stringify(dados)); } catch (e) {} }
+    else { const { error } = await sb.from('site_conteudo').upsert({ site_slug: site.slug, dados }); if (error) throw error; }
+    publicado = JSON.stringify(dados); estado();
+    toast(demo ? 'Guardado neste navegador. Abra "Ver site" para ver o resultado.' : 'Publicado. O site já mostra as alterações.');
+  } catch (err) { toast('Não foi possível publicar: ' + err.message + '. As alterações continuam aqui; tente de novo.'); estado(); }
+  finally { $('bGuardar').textContent = 'Guardar e publicar'; }
+});
+$('bDesf').addEventListener('click', async () => {
+  if (!(await confirmar('Desfazer alterações?', 'Volta ao que está publicado no site agora.', 'Desfazer', true))) return;
+  dados = JSON.parse(publicado); pintar(); toast('Alterações desfeitas.');
+});
+$('tHist').addEventListener('click', async () => {
+  const g = document.createElement('div'); g.className = 'veu'; g.style.placeItems = 'stretch end'; g.style.padding = '0';
+  g.innerHTML = `<aside class="gav" role="dialog" aria-label="Histórico"><div style="display:flex;align-items:center;gap:10px"><h3 style="flex:1;font-size:22px">Histórico</h3><button class="btn sec mini" type="button" data-x>Fechar</button></div><div class="lst"><p style="color:var(--txt3)">A carregar…</p></div></aside>`;
+  g.addEventListener('click', e => { if (e.target === g || e.target.closest('[data-x]')) g.remove(); });
+  $('camada').appendChild(g);
+  const lst = g.querySelector('.lst');
+  if (demo) { lst.innerHTML = '<p style="color:var(--txt3)">Na demonstração não há histórico. No site real, cada publicação guarda a versão anterior (as últimas 50).</p>'; return; }
+  const { data, error } = await sb.from('site_historico').select('id,guardado_em,por').eq('site_slug', site.slug).order('guardado_em', { ascending: false }).limit(50);
+  if (error || !data.length) { lst.innerHTML = `<p style="color:var(--txt3)">${error ? 'Não foi possível ler o histórico.' : 'Ainda sem versões anteriores. Aparecem aqui depois da primeira publicação.'}</p>`; return; }
+  const fmt = d => new Date(d).toLocaleString('pt-PT', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  lst.innerHTML = data.map(h => `<div class="ver"><div>${esc(fmt(h.guardado_em))}<small>${esc(h.por || '')}</small></div><button class="btn sec mini" type="button" data-id="${h.id}">Repor</button></div>`).join('');
+  lst.addEventListener('click', async e => {
+    const b = e.target.closest('[data-id]'); if (!b) return;
+    const { data: v } = await sb.from('site_historico').select('dados,guardado_em').eq('id', b.dataset.id).single();
+    dados = v.dados; g.remove(); pintar(); toast(`Versão de ${fmt(v.guardado_em)} carregada. Guarde para a publicar.`);
+  });
+});
+
+/* acessos (só administradores Dio'Stock) */
+$('tAcess').addEventListener('click', async () => {
+  const g = document.createElement('div'); g.className = 'veu'; g.style.placeItems = 'stretch end'; g.style.padding = '0';
+  g.innerHTML = `<aside class="gav" role="dialog" aria-label="Acessos"><div style="display:grid;gap:12px"><div style="display:flex;align-items:center;gap:10px"><h3 style="flex:1;font-size:22px">Acessos · ${esc(site.nome)}</h3><button class="btn sec mini" type="button" data-x>Fechar</button></div><p style="margin:0;color:var(--txt3);font-size:14px">Administradores Dio'Stock entram em todos os sites. Aqui juntam-se as pessoas do cliente: entram em gestao.html, tocam em "Primeiro acesso" e criam a palavra-passe com este email.</p><form style="display:flex;gap:8px" novalidate><input type="email" placeholder="email@cliente.pt" aria-label="Email a autorizar"><button class="btn" type="submit">Dar acesso</button></form><div class="msg hidden"></div></div><div class="lst"></div></aside>`;
+  g.addEventListener('click', e => { if (e.target === g || e.target.closest('[data-x]')) g.remove(); });
+  $('camada').appendChild(g);
+  const lst = g.querySelector('.lst'), m = g.querySelector('.msg'), inp = g.querySelector('input');
+  const ler = async () => {
+    const { data, error } = await sb.from('site_editores').select('email,criado_em').eq('site_slug', site.slug).order('criado_em');
+    if (error) { lst.innerHTML = '<p style="color:var(--txt3)">Não foi possível ler os acessos.</p>'; return; }
+    lst.innerHTML = data.length ? data.map(x => `<div class="ver"><div>${esc(x.email)}<small>desde ${esc(new Date(x.criado_em).toLocaleDateString('pt-PT'))}</small></div><button class="btn sec mini" type="button" data-e="${esc(x.email)}">Tirar acesso</button></div>`).join('') : '<p style="color:var(--txt3)">Ainda ninguém do cliente tem acesso a este site.</p>';
+  };
+  g.querySelector('form').addEventListener('submit', async e => {
+    e.preventDefault(); const em = inp.value.trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(em)) { m.className = 'msg erro'; m.textContent = 'Indique um email válido.'; return; }
+    const { error } = await sb.from('site_editores').insert({ site_slug: site.slug, email: em });
+    if (error && !/duplicate/i.test(error.message)) { m.className = 'msg erro'; m.textContent = 'Não foi possível dar acesso: ' + error.message; return; }
+    inp.value = ''; const link = (site.url ? site.url.replace(/\/$/, '') + '/gestao.html' : location.href.split('?')[0]) + '?primeiro';
+    m.className = 'msg ok'; m.innerHTML = `${esc(em)} já pode entrar. Envie-lhe este link, que abre no "Primeiro acesso":<br><b style="word-break:break-all">${esc(link)}</b>`; ler();
+  });
+  lst.addEventListener('click', async e => {
+    const b = e.target.closest('[data-e]'); if (!b) return;
+    if (!(await confirmar('Tirar acesso?', `${b.dataset.e} deixa de poder editar ${site.nome}. A conta dele não é apagada.`, 'Tirar acesso', true))) return;
+    const { error } = await sb.from('site_editores').delete().eq('site_slug', site.slug).eq('email', b.dataset.e);
+    if (error) { m.className = 'msg erro'; m.textContent = 'Não foi possível tirar o acesso: ' + error.message; return; }
+    m.className = 'msg ok'; m.textContent = 'Acesso retirado.'; ler();
+  });
+  ler(); inp.focus();
+});
+
+/* link de recuperação: pedir a palavra-passe nova */
+if (sb) sb.auth.onAuthStateChange((ev) => {
+  if (ev !== 'PASSWORD_RECOVERY') return;
+  const v = document.createElement('div'); v.className = 'veu';
+  v.innerHTML = `<form class="dlg" novalidate><h3>Nova palavra-passe</h3><p>Escolha uma palavra-passe com pelo menos 8 caracteres.</p><label>Palavra-passe nova<input type="password" autocomplete="new-password" minlength="8"></label><div class="msg erro hidden"></div><div class="acoes"><button class="btn" type="submit">Guardar palavra-passe</button></div></form>`;
+  v.querySelector('form').addEventListener('submit', async e => {
+    e.preventDefault(); const pw = v.querySelector('input').value, m = v.querySelector('.msg');
+    if (pw.length < 8) { m.textContent = 'Use pelo menos 8 caracteres.'; m.classList.remove('hidden'); return; }
+    const { data, error } = await sb.auth.updateUser({ password: pw });
+    if (error) { m.textContent = 'Não foi possível guardar: ' + error.message; m.classList.remove('hidden'); return; }
+    v.remove(); toast('Palavra-passe alterada.'); try { await entrar(data.user); } catch (err) {}
+  });
+  $('camada').appendChild(v); v.querySelector('input').focus();
+});
+
+/* sessão guardada: entra direto */
+(async () => {
+  if (/claudeusercontent|claude\.ai|localhost|127\.0\.0\.1/.test(location.hostname)) $('lDemo').classList.remove('hidden');
+  if (!sb) { $('lDemo').classList.remove('hidden'); return; }
+  try { const { data } = await sb.auth.getSession(); if (data.session) await entrar(data.session.user); }
+  catch (e) { if (semLigacao(e)) $('lDemo').classList.remove('hidden'); }
+})();
+}
+</script>
+</body>
+</html>
