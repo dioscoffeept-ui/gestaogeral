@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Dio’Stock · Questionário do seu site</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dio’Stock">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:title" content="Dio’Stock · Questionário do seu site">
+<meta property="og:description" content="Tudo o que precisamos para criar o seu site, numa só vez. Leva cerca de 10 minutos.">
+<meta property="og:url" content="https://diostock.pt/questionario/">
+<meta property="og:image" content="https://diostock.pt/diostock-og.png?v=3">
+<meta property="og:image:secure_url" content="https://diostock.pt/diostock-og.png?v=3">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dio’Stock — saiba quanto ganha em cada prato e cada bebida">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dio’Stock · Questionário do seu site">
+<meta name="twitter:description" content="Tudo o que precisamos para criar o seu site, numa só vez. Leva cerca de 10 minutos.">
+<meta name="twitter:image" content="https://diostock.pt/diostock-og.png?v=3">
+<meta name="twitter:image:alt" content="Dio’Stock — saiba quanto ganha em cada prato e cada bebida">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../fontes/fontes.css">
+<style>
+/* VOICE: colega de balcão, direto: tudo de uma vez, sem idas e voltas
+   IDEA: a ficha de cliente em papel, por secções numeradas por nome, que se entrega preenchida
+   PICTURE: o próprio formulário, com uma barra de progresso por secção
+   COLOUR and TYPE: café #983808 só na ação e no progresso; creme e branco; Bricolage Grotesque + Schibsted Grotesk
+   LAYOUT: cabeçalho calmo, índice lateral no computador, uma coluna de cartões, botão final de envio */
+:root{color-scheme:light;--cafe:#983808;--cafe-esc:#87300F;--cafe-suave:#FBEDE6;--cafe-txt:#983808;--fundo:#F6F3F0;--sup:#fff;--linha:#E4DCCF;--txt:#231F20;--txt2:#5B4A40;--txt3:#7A6A60;--ok:#15803D;--ok-f:#DCFCE7;--av:#B45309;--av-f:#FEF3C7;--erro:#B91C1C;--erro-f:#FEE2E2;--f:'Schibsted Grotesk',system-ui,sans-serif;--d:'Bricolage Grotesque','Schibsted Grotesk',system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--fundo:#1F130E;--sup:#2A1B14;--linha:#44332A;--txt:#F2ECE4;--txt2:#C9BBAF;--txt3:#B3A397;--cafe-txt:#E0794F;--cafe-suave:#3A2318;--ok:#4ADE80;--ok-f:#16301f;--av:#FBBF24;--av-f:#3a2c0c;--erro:#F87171;--erro-f:#3b1717}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--fundo);color:var(--txt);font:16px/1.5 var(--f)}
+h1,h2{font-family:var(--d);letter-spacing:-.02em;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cafe-txt);outline-offset:2px}
+.top{position:sticky;top:0;z-index:10;background:var(--sup);border-bottom:1px solid var(--linha)}
+.top .in{max-width:1080px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px}
+.top svg{width:34px;height:34px;flex:none}
+.top b{font-family:var(--d);font-size:18px}
+.top .sp{flex:1}
+.top small{color:var(--txt3);font-size:13px}
+.prog{height:4px;background:var(--linha)}.prog i{display:block;height:100%;width:0;background:var(--cafe);transition:width .3s}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 120px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px}
+.intro{grid-column:1/-1;display:grid;gap:8px}
+.intro h1{font-size:clamp(28px,4vw,40px)}
+.intro p{margin:0;color:var(--txt2);max-width:640px}
+nav{position:sticky;top:96px;align-self:start;display:grid;gap:2px}
+nav a{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;text-decoration:none;color:var(--txt2);font-weight:500;font-size:15px}
+nav a:hover{background:var(--cafe-suave)}
+nav a i{width:18px;height:18px;border-radius:50%;border:2px solid var(--linha);flex:none;display:grid;place-items:center;font-style:normal;font-size:11px;color:#fff}
+nav a.ok i{background:var(--ok);border-color:var(--ok)}nav a.ok i::after{content:"✓"}
+main{display:grid;gap:16px}
+.card{background:var(--sup);border:1px solid var(--linha);border-radius:16px;padding:22px;display:grid;gap:16px}
+.card h2{font-size:22px}
+.card>p{margin:-8px 0 0;color:var(--txt3);font-size:14px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.g3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px}
+.full{grid-column:1/-1}
+label{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--txt2)}
+label .o{font-weight:400;color:var(--txt3)}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--linha);background:var(--sup);font-size:16px}
+textarea{min-height:92px;resize:vertical}
+input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--erro)}
+.dica{font-weight:400;font-size:13px;color:var(--txt3)}
+.ops{display:flex;flex-wrap:wrap;gap:8px}
+.ops label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--linha);background:var(--sup);cursor:pointer;font-weight:500;color:var(--txt)}
+.ops input{width:auto;min-height:0;accent-color:var(--cafe)}
+.ops label:has(input:checked){background:var(--cafe-suave);border-color:var(--cafe)}
+.drop{position:relative;display:grid;place-items:center;gap:4px;min-height:120px;border:2px dashed var(--linha);border-radius:14px;text-align:center;padding:16px;cursor:pointer}
+.drop:hover{border-color:var(--cafe)}.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.drop b{color:var(--cafe-txt)}.drop span{font-size:13px;color:var(--txt3)}
+.fl{display:grid;gap:6px}
+.fl div{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--linha);border-radius:10px;font-size:14px}
+.fl div span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl em{font-style:normal;font-size:13px;color:var(--txt3)}.fl em.ok{color:var(--ok)}.fl em.e{color:var(--erro)}
+.fl button{border:0;background:none;cursor:pointer;font-size:18px;color:var(--txt3);width:32px;height:32px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;color:var(--txt)}.chk input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--cafe)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:12px;border:0;background:var(--cafe);color:#fff;font-weight:700;cursor:pointer;font-size:16px}
+.btn:hover{background:var(--cafe-esc)}.btn:disabled{opacity:.6;cursor:default}
+.msg{padding:12px 14px;border-radius:12px;font-size:15px}.msg.e{background:var(--erro-f);color:var(--erro)}.msg.ok{background:var(--ok-f);color:var(--ok)}.msg.av{background:var(--av-f);color:var(--av)}
+.fim{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--sup);border-top:1px solid var(--linha)}
+.fim .in{max-width:1080px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px}
+.fim .in span{flex:1;font-size:14px;color:var(--txt3)}
+.feito{max-width:640px;margin:48px auto;padding:0 18px;display:grid;gap:14px}
+.feito h1{font-size:34px}.feito .ref{font-family:var(--d);font-size:28px;color:var(--cafe-txt)}
+.hidden{display:none!important}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}nav{display:none}}
+@media(max-width:600px){.g2,.g3{grid-template-columns:minmax(0,1fr)}.card{padding:16px}.top small{display:none}.fim .in span{display:none}.fim .btn{flex:1}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="110" fill="#983808"/><path fill="#FFFFFF" fill-rule="evenodd" transform="translate(-310.56 -358.57) scale(2.0901)" d="M285.94,221.79h-71.81v144.01h104.27l9.08-55.02-41.54-89ZM275.92,336.73h-31.92v-51.88h31.92v51.88Z"/></svg>
+    <b>Questionário do seu site</b><span class="sp"></span><small id="guard">Rascunho guardado neste aparelho</small>
+  </div>
+  <div class="prog"><i id="prog"></i></div>
+</header>
+
+<div id="form" class="wrap">
+  <div class="intro">
+    <h1>Tudo o que precisamos para criar o seu site</h1>
+    <p>Preencha de uma vez, em cerca de 10 minutos. Os campos com <b>*</b> são obrigatórios; o resto ajuda-nos a fazer melhor. Se fechar a página, o que já escreveu fica guardado neste aparelho.</p>
+  </div>
+  <nav id="idx" aria-label="Secções"></nav>
+  <main id="secs"></main>
+</div>
+
+<div id="feito" class="feito hidden" aria-live="polite"></div>
+
+<div class="fim" id="fim"><div class="in"><span id="falta">Faltam campos obrigatórios.</span><button class="btn" id="enviar" type="button">Enviar questionário</button></div></div>
+
+<script src="../gestor/supabase.js"></script>
+<script>
+{
+const SB = window.supabase.createClient('https://brisrzuvvxkkzhmhsgro.supabase.co', 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs', { auth: { persistSession: false } });
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RASC = 'ds-questionario';
+const PASTA = (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
+
+/* As perguntas: [secção, título, ajuda, campos]; campo = [chave, rótulo, tipo, obrigatório, opções/dica, largura] */
+const S = [
+ ['empresa', 'A empresa', 'Os dados legais servem para registar o domínio em seu nome e para o contrato.', [
+  ['nome_comercial', 'Nome comercial', 'text', 1, 'Como os clientes conhecem a empresa'],
+  ['tipo', 'Tipo de empresa', 'radio', 1, ['Empresário em nome individual', 'Sociedade (Lda., S.A., Unipessoal)']],
+  ['firma', 'Nome legal (firma ou nome do titular)', 'text', 1, 'Igual ao que aparece nas Finanças'],
+  ['nif', 'NIF / NIPC', 'nif', 1, '9 algarismos'],
+  ['atividade', 'O que a empresa faz', 'textarea', 1, 'Em poucas palavras: serviços ou produtos principais', 'full'],
+  ['rua', 'Rua (morada fiscal)', 'text', 1, '', 'r'], ['porta', 'N.º e andar', 'text', 1, '', 'p'], ['cp', 'Código postal', 'cp', 1, '1234-567', 'c'],
+  ['localidade', 'Localidade', 'text', 1]
+ ]],
+ ['responsavel', 'A pessoa responsável', 'Quem decide sobre o site e com quem falamos.', [
+  ['nome', 'Nome', 'text', 1], ['apelido', 'Apelido', 'text', 1],
+  ['telemovel', 'Telemóvel', 'tel', 1], ['email', 'Email', 'email', 1, 'Recebe a confirmação e as faturas'],
+  ['cargo', 'Função na empresa', 'text', 0, 'Ex.: dono, gerente']
+ ]],
+ ['publico', 'O que aparece no site', 'Contactos e informação que os seus clientes vão ver.', [
+  ['telefone', 'Telefone para o botão "Ligar"', 'tel', 1], ['whatsapp', 'WhatsApp', 'tel', 0, 'Se for outro número'],
+  ['mostrar_numero', 'Mostrar o número escrito no site?', 'radio', 1, ['Sim, escrito e nos botões', 'Não, só botões']],
+  ['email', 'Email público', 'email', 0],
+  ['morada', 'Morada para os clientes', 'text', 0, 'Se tiver loja ou atendimento ao público', 'full'],
+  ['horario', 'Horário', 'textarea', 0, 'Ex.: seg. a sex. 8h–18h; sáb. por marcação'],
+  ['zonas', 'Zonas onde trabalha', 'textarea', 0, 'Ex.: Lisboa, Cascais, Oeiras'],
+  ['servicos', 'Serviços ou produtos a destacar', 'textarea', 1, 'Um por linha, do mais importante para o menos', 'full'],
+  ['sobre', 'A sua história em poucas linhas', 'textarea', 0, 'Desde quando, o que vos distingue', 'full'],
+  ['pedidos', 'O que o cliente pode fazer no site', 'checks', 0, ['Pedir orçamento', 'Reservar mesa', 'Encomendar', 'Marcar visita', 'Só contactar'], 'full']
+ ]],
+ ['redes', 'Redes sociais', 'Endereços completos ou o nome de utilizador.', [
+  ['instagram', 'Instagram', 'text', 0], ['facebook', 'Facebook', 'text', 0], ['tiktok', 'TikTok', 'text', 0], ['google', 'Perfil no Google Maps', 'text', 0]
+ ]],
+ ['dominio', 'Domínio e email', 'O domínio é o endereço do site (ex.: asuaempresa.pt). Fica registado em nome da empresa.', [
+  ['ja_tem', 'Já tem domínio?', 'radio', 1, ['Não', 'Sim']],
+  ['atual', 'Qual, e onde está registado?', 'text', 0, 'Ex.: asuaempresa.pt na PTisp', 'full'],
+  ['desejado', 'Domínio que gostava de ter', 'text', 0, 'Ex.: asuaempresa.pt'], ['alternativas', 'Duas alternativas', 'text', 0, 'Caso o primeiro esteja ocupado'],
+  ['email_desejado', 'Email com o domínio', 'text', 0, 'Ex.: geral@asuaempresa.pt', 'full']
+ ]],
+ ['conteudos', 'Logótipo, fotos e vídeos', 'Envie o que tiver. Vídeos do telemóvel servem; até 50 MB cada.', [
+  ['ficheiros', 'Ficheiros', 'files', 0, '', 'full'],
+  ['drive', 'Link de uma pasta (Google Drive, WeTransfer…)', 'text', 0, 'Para ficheiros maiores', 'full'],
+  ['cores', 'Cores da marca', 'text', 0, 'Ex.: preto e dourado'], ['referencias', 'Sites de que gosta', 'text', 0, 'Links, separados por vírgula']
+ ]],
+ ['acessos', 'Quem vai gerir o site', 'Estas pessoas entram na página de gestão para mudar textos, fotos e vídeos.', [
+  ['emails', 'Emails com acesso', 'textarea', 1, 'Um por linha', 'full']
+ ]],
+ ['legal', 'Obrigações legais', 'Necessário para sites de empresas em Portugal.', [
+  ['livro', 'Tem o Livro de Reclamações Eletrónico?', 'radio', 1, ['Sim', 'Não', 'Não sei']],
+  ['arbitragem', 'Aderiu a um centro de arbitragem de consumo?', 'radio', 0, ['Sim', 'Não', 'Não sei']],
+  ['arbitragem_qual', 'Se sim, qual?', 'text', 0, '', 'full']
+ ]]
+];
+
+/* desenhar */
+let R = {}; try { R = JSON.parse(localStorage.getItem(RASC) || '{}'); } catch (e) { R = {}; }
+const ficheiros = []; // {nome, tipo, tamanho, caminho, estado}
+const campo = (s, f) => {
+  const [k, rot, t, ob, op, lar] = f, id = `${s}.${k}`, v = (R[s] || {})[k];
+  const L = `${esc(rot)}${ob ? ' *' : ' <span class="o">(opcional)</span>'}`;
+  const cls = lar === 'full' ? ' class="full"' : '';
+  const dica = typeof op === 'string' && op ? `<span class="dica">${esc(op)}</span>` : '';
+  if (t === 'radio' || t === 'checks') {
+    const tp = t === 'radio' ? 'radio' : 'checkbox', arr = Array.isArray(v) ? v : [v];
+    return `<div${lar === 'full' ? ' class="full"' : ''} style="display:grid;gap:8px"><span style="font-weight:600;font-size:14px;color:var(--txt2)">${L}</span><div class="ops" data-id="${id}" data-ob="${ob}" role="${t === 'radio' ? 'radiogroup' : 'group'}">${op.map(o => `<label><input type="${tp}" name="${id}" value="${esc(o)}" ${arr.includes(o) ? 'checked' : ''}>${esc(o)}</label>`).join('')}</div></div>`;
+  }
+  if (t === 'files') return `<div class="full" style="display:grid;gap:10px"><label class="drop"><input type="file" id="fx" multiple accept="image/*,video/*,application/pdf"><b>+ Juntar logótipo, fotos ou vídeos</b><span>Toque para escolher do telemóvel ou do computador</span></label><div class="fl" id="fl"></div></div>`;
+  const tag = t === 'textarea' ? 'textarea' : 'input';
+  const tipo = { email: 'email', tel: 'tel' }[t] || 'text';
+  const extra = t === 'nif' ? ' inputmode="numeric" maxlength="9"' : t === 'cp' ? ' inputmode="numeric" maxlength="8" placeholder="1234-567"' : t === 'tel' ? ' inputmode="tel" autocomplete="tel"' : t === 'email' ? ' autocomplete="email"' : '';
+  const el = tag === 'textarea' ? `<textarea data-id="${id}" data-ob="${ob}" data-t="${t}">${esc(v || '')}</textarea>` : `<input type="${tipo}" data-id="${id}" data-ob="${ob}" data-t="${t}" value="${esc(v || '')}"${extra}>`;
+  return `<label${cls}>${L}${el}${dica}</label>`;
+};
+$('secs').innerHTML = S.map(([s, tit, aj, fs]) => {
+  const regular = fs.filter(f => !['r', 'p', 'c'].includes(f[5]));
+  const morada = fs.filter(f => ['r', 'p', 'c'].includes(f[5]));
+  return `<section class="card" id="s-${s}"><h2>${esc(tit)}</h2><p>${esc(aj)}</p><div class="g2">${regular.filter(f => f[0] !== 'localidade').map(f => campo(s, f)).join('')}</div>${morada.length ? `<div class="g3">${morada.map(f => campo(s, f)).join('')}</div><div class="g2">${campo(s, fs.find(f => f[0] === 'localidade'))}</div>` : ''}</section>`;
+}).join('') + `<section class="card" id="s-fim"><h2>Confirmar</h2><label class="chk"><input type="checkbox" id="consent" ${R.consentimento ? 'checked' : ''}><span>Autorizo a Dio’Stock a usar estes dados, fotos e vídeos para criar e manter o site da empresa e para registar o domínio em nome da empresa. *</span></label><div id="erro" class="msg e hidden" aria-live="polite"></div></section>`;
+$('idx').innerHTML = S.map(([s, t]) => `<a href="#s-${s}" data-s="${s}"><i></i>${esc(t)}</a>`).join('');
+
+/* ler, validar, guardar rascunho */
+const valor = el => el.classList.contains('ops') ? (el.querySelector('input').type === 'radio' ? (el.querySelector('input:checked') || {}).value || '' : [...el.querySelectorAll('input:checked')].map(i => i.value)) : el.value.trim();
+function recolher() {
+  const d = {};
+  document.querySelectorAll('[data-id]').forEach(el => { const [s, k] = el.dataset.id.split('.'); (d[s] = d[s] || {})[k] = valor(el); });
+  d.consentimento = $('consent').checked;
+  return d;
+}
+function valido(el) {
+  const v = valor(el), t = el.dataset.t, ob = el.dataset.ob === '1';
+  if (ob && (!v || (Array.isArray(v) && !v.length))) return false;
+  if (!v) return true;
+  if (t === 'email') return /^\S+@\S+\.\S+$/.test(v);
+  if (t === 'nif') return /^\d{9}$/.test(v);
+  if (t === 'cp') return /^\d{4}-\d{3}$/.test(v);
+  if (t === 'tel') return v.replace(/\D/g, '').length >= 9;
+  if (el.dataset.id === 'acessos.emails') return v.split(/[\s,;]+/).filter(Boolean).every(e => /^\S+@\S+\.\S+$/.test(e));
+  return true;
+}
+function estado() {
+  let tot = 0, ok = 0;
+  for (const [s] of S) {
+    const els = [...document.querySelectorAll(`[data-id^="${s}."]`)].filter(e => e.dataset.ob === '1');
+    const bons = els.filter(valido).length; tot += els.length; ok += bons;
+    document.querySelector(`#idx a[data-s="${s}"]`).classList.toggle('ok', bons === els.length && [...document.querySelectorAll(`[data-id^="${s}."]`)].every(valido));
+  }
+  const total = tot + 1, feitos = ok + ($('consent').checked ? 1 : 0);
+  $('prog').style.width = Math.round(feitos / total * 100) + '%';
+  const falta = total - feitos;
+  $('falta').textContent = falta ? `Faltam ${falta} campo${falta > 1 ? 's' : ''} obrigatório${falta > 1 ? 's' : ''}.` : 'Tudo pronto para enviar.';
+}
+let tg;
+function guardar() { try { localStorage.setItem(RASC, JSON.stringify(recolher())); $('guard').textContent = 'Rascunho guardado neste aparelho'; } catch (e) {} }
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset && el.dataset.t === 'cp') { const d = el.value.replace(/\D/g, '').slice(0, 7); el.value = d.length > 4 ? d.slice(0, 4) + '-' + d.slice(4) : d; }
+  if (el.dataset && el.dataset.t === 'nif') el.value = el.value.replace(/\D/g, '').slice(0, 9);
+  if (el.getAttribute && el.getAttribute('aria-invalid') === 'true' && el.dataset.id && valido(el)) el.removeAttribute('aria-invalid');
+  estado(); clearTimeout(tg); tg = setTimeout(guardar, 400);
+});
+document.addEventListener('change', () => { estado(); guardar(); });
+document.addEventListener('focusout', e => { const el = e.target; if (el.dataset && el.dataset.id && el.value && !valido(el)) el.setAttribute('aria-invalid', 'true'); });
+
+/* ficheiros: enviados logo, para uma pasta privada */
+function pintarFicheiros() {
+  $('fl').innerHTML = ficheiros.map((f, i) => `<div><span>${esc(f.nome)}</span><em class="${f.estado === 'ok' ? 'ok' : f.estado === 'erro' ? 'e' : ''}">${f.estado === 'ok' ? 'Enviado' : f.estado === 'erro' ? 'Falhou' : 'A enviar…'}</em><button type="button" data-i="${i}" aria-label="Tirar ${esc(f.nome)}">×</button></div>`).join('');
+}
+$('fx').addEventListener('change', async e => {
+  for (const file of e.target.files) {
+    if (ficheiros.length >= 30) break;
+    const f = { nome: file.name, tipo: file.type, tamanho: file.size, estado: 'a enviar' };
+    if (file.size > 50 * 1048576) { f.estado = 'erro'; f.nome += ' (mais de 50 MB: use o link de pasta)'; ficheiros.push(f); pintarFicheiros(); continue; }
+    ficheiros.push(f); pintarFicheiros();
+    const nome = file.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9.]+/g, '-').slice(-60);
+    f.caminho = `${PASTA}/${Date.now()}-${nome}`;
+    const { error } = await SB.storage.from('fichas').upload(f.caminho, file, { contentType: file.type || 'application/octet-stream' });
+    f.estado = error ? 'erro' : 'ok'; pintarFicheiros();
+  }
+  e.target.value = '';
+});
+$('fl').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { ficheiros.splice(+b.dataset.i, 1); pintarFicheiros(); } });
+
+/* enviar */
+$('enviar').addEventListener('click', async () => {
+  const maus = [...document.querySelectorAll('[data-id]')].filter(el => !valido(el));
+  maus.forEach(el => el.setAttribute('aria-invalid', 'true'));
+  const er = $('erro');
+  if (maus.length || !$('consent').checked) {
+    er.classList.remove('hidden');
+    er.textContent = maus.length ? `Há ${maus.length} campo${maus.length > 1 ? 's' : ''} por preencher ou com erro. Mostramos o primeiro.` : 'Falta confirmar a autorização no fim.';
+    (maus[0] || $('consent')).scrollIntoView({ behavior: 'smooth', block: 'center' }); (maus[0] || $('consent')).focus && setTimeout(() => (maus[0] || $('consent')).focus(), 400);
+    return;
+  }
+  if (ficheiros.some(f => f.estado === 'a enviar')) { er.classList.remove('hidden'); er.textContent = 'Ainda há ficheiros a enviar. Espere uns segundos e tente de novo.'; return; }
+  er.classList.add('hidden');
+  const b = $('enviar'); b.disabled = true; b.textContent = 'A enviar…';
+  const d = recolher();
+  const { data: ref, error } = await SB.rpc('ficha_enviar', { p_dados: d, p_ficheiros: ficheiros.filter(f => f.estado === 'ok').map(({ nome, tipo, tamanho, caminho }) => ({ nome, tipo, tamanho, caminho })) });
+  if (error) {
+    b.disabled = false; b.textContent = 'Enviar questionário'; er.classList.remove('hidden');
+    er.textContent = /demasiados/.test(error.message) ? 'Já recebemos vários envios deste email na última hora. Se precisar de corrigir algo, fale connosco.' : 'Não conseguimos enviar. Verifique a ligação e tente de novo; o que escreveu continua aqui.';
+    return;
+  }
+  try { localStorage.removeItem(RASC); } catch (e) {}
+  $('form').classList.add('hidden'); $('fim').classList.add('hidden');
+  $('feito').classList.remove('hidden');
+  $('feito').innerHTML = `<h1>Recebemos o seu questionário</h1><div class="ref">${esc(ref)}</div><p>Guarde este código. Vamos rever tudo e entramos em contacto com ${esc(d.responsavel.nome)} pelo ${esc(d.responsavel.telemovel)} ou por ${esc(d.responsavel.email)} para combinar os próximos passos.</p><p style="color:var(--txt3)">Recebemos ${ficheiros.filter(f => f.estado === 'ok').length} ficheiro(s). Se se lembrar de mais alguma coisa, responda ao nosso contacto ou escreva para diostockpt@gmail.com com este código.</p>`;
+  window.scrollTo(0, 0);
+});
+estado();
+}
+</script>
+</body>
+</html>

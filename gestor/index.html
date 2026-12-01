@@ -239,10 +239,10 @@ function classificar(e) {
 }
 function pintar() {
   const nm = D.mensagens.filter(m => m.estado === 'nova').length, nf = FM.filter(m => !m.lida).length;
-  const T = [['geral', 'Visão geral'], ['clientes', 'Clientes'], ['mensagens', 'Mensagens' + (nm ? ` <span class="bd">${nm}</span>` : '')], ['cartoes', 'Cartões' + (nf ? ` <span class="bd">${nf}</span>` : '')], ['cancel', 'Cancelamentos'], ['pag', 'Pagamentos'], ['def', 'Definições']];
+  const T = [['geral', 'Visão geral'], ['clientes', 'Clientes'], ['mensagens', 'Mensagens' + (nm ? ` <span class="bd">${nm}</span>` : '')], ['cartoes', 'Cartões' + (nf ? ` <span class="bd">${nf}</span>` : '')], ['cancel', 'Cancelamentos'], ['pag', 'Pagamentos'], ['sites', 'Sites'], ['def', 'Definições']];
   $('#tabs').innerHTML = T.map(([k, t]) => `<button class="${k === tab ? 'on' : ''}" data-t="${k}">${t}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; pintar(); });
-  ({ geral: vGeral, clientes: vClientes, mensagens: vMensagens, cartoes: vCartoes, cancel: vCancel, pag: vPag, def: vDef })[tab]();
+  ({ geral: vGeral, clientes: vClientes, mensagens: vMensagens, cartoes: vCartoes, cancel: vCancel, pag: vPag, sites: vSites, def: vDef })[tab]();
 }
 // ---------- cartões de fidelidade: dúvidas que os clientes das empresas enviam
 let FM = [], fmFiltro = '';
@@ -258,6 +258,47 @@ function vCartoes() {
   ${L.length ? L.map(m => `<div class="row" style="align-items:flex-start"><div style="flex:1;min-width:0"><b>${esc(m.empresa)}</b> <span class="sub" style="display:inline">· ${esc(m.cartao || 'Cartão')} · ${esc(FM_A[m.assunto] || 'Dúvida')} · ${new Date(m.criado_em).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}${m.lida ? '' : ' · <b style="color:#B45309">por ler</b>'}</span><p style="margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere">${esc(m.texto)}</p></div></div>`).join('') : '<p class="vazio">Sem mensagens.</p>'}</div>`;
   $('#mn').querySelectorAll('[data-fm]').forEach(r => r.onclick = () => { fmFiltro = r.dataset.fm; vCartoes(); });
   const x = $('#fm-x'); if (x) x.onclick = () => { fmFiltro = ''; vCartoes(); };
+}
+// ---------- sites dos clientes: páginas de gestão, acessos e questionários
+const FICHA_EST = { 'nova': 'Nova', 'em curso': 'Em curso', 'site criado': 'Site criado', 'arquivada': 'Arquivada' };
+const FICHA_SEC = { empresa: 'Empresa', responsavel: 'Responsável', publico: 'No site', redes: 'Redes sociais', dominio: 'Domínio e email', conteudos: 'Conteúdos', acessos: 'Acessos', legal: 'Legal' };
+async function vSites() {
+  $('#mn').innerHTML = '<p class="vazio">A carregar…</p>';
+  const [st, ed, fc] = await Promise.all([
+    sb.from('site_sites').select('slug,nome,url,criado_em').order('nome'),
+    sb.from('site_editores').select('site_slug,email'),
+    sb.from('site_fichas').select('id,ref,criado_em,estado,nome,email,site_slug').order('criado_em', { ascending: false })
+  ]);
+  if (st.error || fc.error) { $('#mn').innerHTML = '<p class="vazio">Não foi possível ler os sites. Atualize a página.</p>'; return; }
+  const S = st.data, E = ed.data || [], F = fc.data;
+  const link = location.origin + '/questionario/';
+  $('#mn').innerHTML = `<div class="grid k4">${kpi('Sites', S.length, 'com página de gestão')}${kpi('Pessoas com acesso', E.length, 'dos clientes')}${kpi('Questionários', F.length, F.filter(f => f.estado === 'nova').length + ' por ver')}${kpi('Gestão', '<a href="../gestao/" style="color:inherit">Abrir</a>', 'todos os sites')}</div>
+  <div class="grid k2" style="margin-top:14px">
+   <div class="card"><h2>Sites</h2>${S.length ? S.map(x => { const ps = E.filter(e => e.site_slug === x.slug); return `<div class="row"><div style="flex:1;min-width:0"><b>${esc(x.nome)}</b><span class="sub">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(x.url.replace(/^https?:\/\//, ''))}</a>` : 'sem endereço'} · ${ps.length ? esc(ps.map(p => p.email).join(', ')) : 'só administradores'}</span></div><a class="btn" href="../gestao/?site=${encodeURIComponent(x.slug)}">Gerir</a></div>`; }).join('') : '<p class="vazio">Ainda sem sites.</p>'}</div>
+   <div class="card"><h2>Cliente novo</h2><p style="margin:0 0 12px;color:var(--ink3)">Envie este link ao cliente. Ele preenche tudo de uma vez e a ficha aparece aqui.</p><div class="row" style="border:0"><code style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(link)}</code><button class="btn" id="q-cp">Copiar</button></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h2>Questionários recebidos</h2>${F.length ? F.map(f => `<div class="row" data-fc="${f.id}" style="cursor:pointer"><div style="flex:1;min-width:0"><b>${esc(f.nome)}</b><span class="sub">${esc(f.ref)} · ${esc(f.email)} · ${dia(f.criado_em)}</span></div><span class="sub">${esc(FICHA_EST[f.estado] || f.estado)}</span></div>`).join('') : '<p class="vazio">Ainda sem questionários. Quando um cliente enviar, aparece aqui.</p>'}</div>`;
+  $('#q-cp').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Link copiado.'); } catch (e) { toast('Não foi possível copiar: selecione o link.'); } };
+  $('#mn').querySelectorAll('[data-fc]').forEach(r => r.onclick = () => abrirFicha(r.dataset.fc));
+}
+async function abrirFicha(id) {
+  const { data: f, error } = await sb.from('site_fichas').select('*').eq('id', id).single();
+  if (error) return toast('Não foi possível abrir a ficha.');
+  const bloco = (k, o) => `<div class="card" style="margin-top:12px"><h2 style="font-size:17px">${esc(FICHA_SEC[k] || k)}</h2>${Object.entries(o).filter(([, v]) => v && (!Array.isArray(v) || v.length)).map(([kk, v]) => `<div class="row"><span class="sub" style="width:120px;flex:none">${esc(kk.replace(/_/g, ' '))}</span><div style="flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere">${esc(Array.isArray(v) ? v.join(', ') : v)}</div></div>`).join('') || '<p class="vazio" style="padding:8px">Sem respostas.</p>'}</div>`;
+  const fx = f.ficheiros || [];
+  const links = await Promise.all(fx.map(async x => { const { data } = await sb.storage.from('fichas').createSignedUrl(x.caminho, 3600); return { ...x, url: data && data.signedUrl }; }));
+  $('#gvp').innerHTML = `<div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1;min-width:0"><h2 style="font-size:24px">${esc(f.nome)}</h2><p style="margin:4px 0 0;color:var(--ink3)">${esc(f.ref)} · recebida ${dia(f.criado_em)}</p></div><button class="btn" id="gx" aria-label="Fechar">✕</button></div>
+   <div class="card" style="margin-top:12px"><label style="display:grid;gap:6px;font-weight:700">Estado<select id="fc-es">${Object.entries(FICHA_EST).map(([k, t]) => `<option value="${k}" ${k === f.estado ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label style="display:grid;gap:6px;font-weight:700;margin-top:10px">Notas<textarea id="fc-no" rows="3">${esc(f.notas || '')}</textarea></label><button class="btn" id="fc-gu" style="margin-top:10px">Guardar</button></div>
+   ${Object.entries(f.dados || {}).filter(([k]) => k !== 'consentimento').map(([k, o]) => typeof o === 'object' ? bloco(k, o) : '').join('')}
+   <div class="card" style="margin-top:12px"><h2 style="font-size:17px">Ficheiros (${fx.length})</h2>${links.length ? links.map(x => `<div class="row"><div style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(x.nome)}</div>${x.url ? `<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">Abrir</a>` : ''}</div>`).join('') : '<p class="vazio" style="padding:8px">Sem ficheiros.</p>'}<p class="sub" style="margin-top:8px">Os links valem 1 hora.</p></div>
+   <p class="sub" style="margin-top:12px">Consentimento RGPD: ${f.dados && f.dados.consentimento ? 'dado no envio' : 'não registado'}.</p>`;
+  $('#gx').onclick = fechar;
+  $('#fc-gu').onclick = async () => {
+    const { error: e2 } = await sb.from('site_fichas').update({ estado: $('#fc-es').value, notas: $('#fc-no').value || null }).eq('id', id);
+    if (e2) return toast('Não guardou: ' + e2.message);
+    toast('Ficha guardada.'); fechar(); vSites();
+  };
+  $('#gv').classList.add('on');
 }
 // ---------- visão geral
 function vGeral() {
