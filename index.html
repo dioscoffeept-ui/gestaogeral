@@ -1357,7 +1357,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 27/11/2026 16:05</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 01/12/2026 10:55</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -7572,6 +7572,9 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             const d = ' ' + String(desc).toLowerCase().replace(/(\d),(\d)/g, '$1.$2').replace(/[()\[\]]/g, ' ') + ' ';
             let m = d.match(/(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*(kg|gr|g|lt|l|ml|cl)\b/);
             if (m) return { mult: +m[1], amount: +m[2], unit: m[3] };
+            // "5DUZIAS", "2 dúzias" = 60 / 24 ovos
+            m = d.match(/(\d+)\s*d[uú]zias?\b/);
+            if (m) return { mult: +m[1] * 12, amount: 1, unit: 'un' };
             // "5X20U" (5 rolos de 20) = 100 un
             m = d.match(/(\d+)\s*x\s*(\d+)\s*(?:u|un|und|unid|uds)\b/);
             if (m) return { mult: +m[1] * +m[2], amount: 1, unit: 'un' };
@@ -7590,8 +7593,9 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                 const v = d.match(/(\d+(?:\.\d+)?)\s*(kg|gr|g|lt|l|ml|cl)\b/);
                 return v ? { mult: +per[1], amount: +v[1], unit: v[2] } : { mult: +per[1], amount: 1, unit: 'un' };
             }
-            m = d.match(/(\d+(?:\.\d+)?)\s*(kg|gr|g|lt|l|ml|cl)\b/);
-            if (m) return { mult: 1, amount: +m[1], unit: m[2] };
+            // peso / volume: se houver vários ("salada 4g 500g": 4.ª gama + 500 g), conta o último; "1k", "2.5k" = kg
+            const todos = [...d.matchAll(/(\d+(?:\.\d+)?)\s*(kg|gr|g|lt|l|ml|cl|k)\b/g)];
+            if (todos.length) { const u = todos[todos.length - 1]; return { mult: 1, amount: +u[1], unit: u[2] === 'k' ? 'kg' : u[2] }; }
             m = d.match(/(?:^|\s|\/)(kg|lt|l)(?:\s|$)/);
             if (m) return { mult: 1, amount: 1, unit: m[1] };
             return null;
@@ -20789,7 +20793,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1795795346';
+        const DS_BUILD = '1796121669';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -20939,8 +20943,42 @@ var qrcode = function() {
                     qty: caucao ? null : packToItemQty(pack, best.qty, item), caucao };
             }
 
+            // ---------- Makro (e faturas com as mesmas colunas): Código · Descrição · PACK · PR Unit/KG · Unit/KG · Preço U.V. · Quant · Valor total · código do IVA
+            // ex.: "018614 LT UHT GORDO 1LT*6 GRESSO BX 6,820 1 6,82 2 13,64 4"  → 2 caixas × 6,82 € (IVA código 4)
+            //      "090254 MC PEITO FRANGO VACUO FR KG 5,990 2,698 16,16 1 16,16 4" → 2,698 kg × 5,99 €/kg
+            const RE_MAKRO = /^\s*(?:[A-Z*]\s+)?(\d{5,7})\s+(.+?)\s+([A-Z]{2})\s+(\d+,\d{3})\s+(\d+(?:,\d{1,3})?)\s+(\d+,\d{2})\s+(\d+)\s+(-?\d+,\d{2})\s+(\d)\b/;
+            const nPt = v => parseFloat(String(v).replace(/\./g, '').replace(',', '.'));
+            function ehMakro(text) { return /makro/i.test(text) && /pre[cç]o\s*u\.?\s*v/i.test(text); }
+            function ivaCodigos(text) {   // "56,11 2=23,00% 12,91" → { 2: 23 }
+                const m = {}; let x; const re = /(\d)\s*=\s*(\d{1,2})(?:[.,]\d+)?\s*%/g;
+                while ((x = re.exec(text))) m[x[1]] = +x[2];
+                return m;
+            }
+            function linhaMakro(l, ivas) {
+                const m = RE_MAKRO.exec(l); if (!m) return null;
+                const [, code, descRaw, tipo, prS, uS, uvS, qS, totS, ivC] = m;
+                const pr = nPt(prS), un = nPt(uS), uv = nPt(uvS), qt = +qS, total = nPt(totS);
+                if (!(total !== 0) || Math.abs(uv * qt - total) > 0.05) return null;     // a conta tem de bater
+                const desc = descRaw.replace(/\s{2,}/g, ' ').trim();
+                const kg = tipo === 'KG';
+                // ao peso: quantidade = kg × nº de vezes; preço = €/kg. Nos outros: nº de embalagens × preço de cada embalagem
+                const units = kg ? Math.round(un * qt * 1000) / 1000 : qt;
+                const unitPrice = kg ? pr : uv;
+                const pack = kg ? { mult: 1, amount: 1, unit: 'kg' } : packFromDesc(desc);
+                const sug = bestInvFor(desc), item = sug ? appState.inventory.find(i => i.id === sug.id) : null;
+                const iva = ivas[ivC] != null ? ivas[ivC] : (item ? itemIva(item) : 23);
+                return { desc, code, lote: '', units, unitPrice, disc: 0, iva, total: Math.round(total * 100) / 100, pack,
+                    itemId: sug ? sug.id : '', sure: !!(sug && sug.sure), weak: false, qty: packToItemQty(pack, units, item), caucao: false };
+            }
+            window.dsLinhaMakro = l => linhaMakro(l, { 2: 23, 4: 6, 5: 13 });
+
             const antigo = parseInvoiceLines;
             parseInvoiceLines = function (text) {
+                if (ehMakro(text)) {
+                    const ivas = ivaCodigos(text), rows = [];
+                    String(text).split(/\n/).forEach(l => { const r = linhaMakro(l, ivas); if (r) rows.push(r); });
+                    if (rows.length) return rows;
+                }
                 const rows = [];
                 preparar(text).forEach(l => {
                     const r = linhaNova(l);
