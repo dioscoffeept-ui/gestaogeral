@@ -264,22 +264,30 @@ const FICHA_EST = { 'nova': 'Nova', 'em curso': 'Em curso', 'site criado': 'Site
 const FICHA_SEC = { empresa: 'Empresa', responsavel: 'Responsável', publico: 'No site', redes: 'Redes sociais', dominio: 'Domínio e email', conteudos: 'Conteúdos', acessos: 'Acessos', legal: 'Legal' };
 async function vSites() {
   $('#mn').innerHTML = '<p class="vazio">A carregar…</p>';
-  const [st, ed, fc] = await Promise.all([
+  const [st, ed, eq, fc] = await Promise.all([
     sb.from('site_sites').select('slug,nome,url,criado_em').order('nome'),
     sb.from('site_editores').select('site_slug,email'),
+    sb.from('site_equipa').select('email'),
     sb.from('site_fichas').select('id,ref,criado_em,estado,nome,email,site_slug').order('criado_em', { ascending: false })
   ]);
   if (st.error || fc.error) { $('#mn').innerHTML = '<p class="vazio">Não foi possível ler os sites. Atualize a página.</p>'; return; }
-  const S = st.data, E = ed.data || [], F = fc.data;
+  const S = st.data, E = ed.data || [], Q = (eq && eq.data) || [], F = fc.data;
   const link = location.origin + '/questionario/';
-  $('#mn').innerHTML = `<div class="grid k4">${kpi('Sites', S.length, 'com página de gestão')}${kpi('Pessoas com acesso', E.length, 'dos clientes')}${kpi('Questionários', F.length, F.filter(f => f.estado === 'nova').length + ' por ver')}${kpi('Gestão', '<a href="../gestao/" style="color:inherit">Abrir</a>', 'todos os sites')}</div>
+  $('#mn').innerHTML = `<div class="grid k4">${kpi('Sites', S.length, 'com página de gestão')}${kpi('Pessoas com acesso', E.length + Q.length, Q.length + ' da equipa · ' + E.length + ' dos clientes')}${kpi('Questionários', F.length, F.filter(f => f.estado === 'nova').length + ' por ver')}${kpi('Editar', `<a href="#" data-ed="${S[0] ? esc(S[0].slug) : ''}" style="color:inherit">Abrir</a>`, 'textos, fotos e vídeos')}</div>
   <div class="grid k2" style="margin-top:14px">
-   <div class="card"><h2>Sites</h2>${S.length ? S.map(x => { const ps = E.filter(e => e.site_slug === x.slug); return `<div class="row"><div style="flex:1;min-width:0"><b>${esc(x.nome)}</b><span class="sub">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(x.url.replace(/^https?:\/\//, ''))}</a>` : 'sem endereço'} · ${ps.length ? esc(ps.map(p => p.email).join(', ')) : 'só administradores'}</span></div><a class="btn" href="../gestao/?site=${encodeURIComponent(x.slug)}">Gerir</a></div>`; }).join('') : '<p class="vazio">Ainda sem sites.</p>'}</div>
+   <div class="card"><h2>Sites</h2>${S.length ? S.map(x => { const ps = E.filter(e => e.site_slug === x.slug); return `<div class="row"><div style="flex:1;min-width:0"><b>${esc(x.nome)}</b><span class="sub">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(x.url.replace(/^https?:\/\//, ''))}</a>` : 'sem endereço'} · ${ps.length ? esc(ps.map(p => p.email).join(', ')) : 'só administradores'}</span></div><button class="btn" data-ed="${esc(x.slug)}">Editar site</button></div>`; }).join('') : '<p class="vazio">Ainda sem sites.</p>'}</div>
    <div class="card"><h2>Cliente novo</h2><p style="margin:0 0 12px;color:var(--ink3)">Envie este link ao cliente. Ele preenche tudo de uma vez e a ficha aparece aqui.</p><div class="row" style="border:0"><code style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(link)}</code><button class="btn" id="q-cp">Copiar</button></div></div>
   </div>
   <div class="card" style="margin-top:14px"><h2>Questionários recebidos</h2>${F.length ? F.map(f => `<div class="row" data-fc="${f.id}" style="cursor:pointer"><div style="flex:1;min-width:0"><b>${esc(f.nome)}</b><span class="sub">${esc(f.ref)} · ${esc(f.email)} · ${dia(f.criado_em)}</span></div><span class="sub">${esc(FICHA_EST[f.estado] || f.estado)}</span></div>`).join('') : '<p class="vazio">Ainda sem questionários. Quando um cliente enviar, aparece aqui.</p>'}</div>`;
   $('#q-cp').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Link copiado.'); } catch (e) { toast('Não foi possível copiar: selecione o link.'); } };
   $('#mn').querySelectorAll('[data-fc]').forEach(r => r.onclick = () => abrirFicha(r.dataset.fc));
+  $('#mn').querySelectorAll('[data-ed]').forEach(b => b.onclick = e => { e.preventDefault(); editarSite(b.dataset.ed); });
+}
+// editor dos sites dentro do painel (mesma sessão: a gestão partilha o login com este painel)
+function editarSite(slug) {
+  $('#mn').innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><button class="btn" id="ed-volta">← Sites</button><span class="sub" style="flex:1">Textos, fotos e vídeos. Carregue em "Guardar e publicar" para o site mudar.</span><a class="btn" href="../gestao/?site=${encodeURIComponent(slug)}" target="_blank" rel="noopener">Abrir em ecrã inteiro</a></div>
+  <iframe id="ed-fr" title="Editor do site" src="../gestao/?site=${encodeURIComponent(slug)}&embutido=1" style="width:100%;height:calc(100vh - 190px);min-height:520px;border:1px solid var(--line, #e5e5e5);border-radius:14px;background:#fff"></iframe>`;
+  $('#ed-volta').onclick = () => vSites();
 }
 async function abrirFicha(id) {
   const { data: f, error } = await sb.from('site_fichas').select('*').eq('id', id).single();

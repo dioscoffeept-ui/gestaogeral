@@ -121,6 +121,7 @@ main{display:grid;gap:18px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;max-width:min(560px,92vw);padding:12px 16px;border-radius:12px;background:var(--preto);color:#fff;font-weight:500;box-shadow:0 10px 30px #0004}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}#app{padding-bottom:130px}nav.sec{position:sticky;top:57px;z-index:10;display:flex;overflow-x:auto;background:var(--fundo);padding:6px 0;margin:-8px 0 0}nav.sec a{white-space:nowrap;flex:none}.top .quem{display:none}}
 @media(max-width:600px){.top{flex-wrap:wrap;gap:8px}.top h1{flex:1;overflow:hidden;text-overflow:ellipsis}.top .sp{display:none}.top select{order:5;flex:1 1 100%}nav.sec{position:static;margin:0}.bar{flex-wrap:wrap;gap:8px}.bar .estado{flex:1 1 100%}.bar .btn{flex:1}.grid2{grid-template-columns:minmax(0,1fr)}.media{grid-template-columns:90px minmax(0,1fr)}.top h1{font-size:17px}.card{padding:16px}.bar .estado{font-size:13px}}
+.embutido .quem{display:none}
 </style>
 </head>
 <body>
@@ -186,6 +187,8 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const clone = o => JSON.parse(JSON.stringify(o));
 let sb = null, demo = false, user = null, site = null, esquema = [], dados = {}, publicado = '';
 try { sb = window.supabase.createClient(CFG.url, CFG.key, {auth: {persistSession: true, storageKey: 'ds-gestor-auth'}}); } catch (e) { sb = null; }
+const embutido = new URLSearchParams(location.search).has('embutido') && window.top !== window;
+if (embutido) document.documentElement.classList.add('embutido');
 const slugPedido = new URLSearchParams(location.search).get('site') || document.querySelector('meta[name=cms-site]').content;
 
 /* ---------- avisos (sem janelas nativas) ---------- */
@@ -274,7 +277,8 @@ async function entrar(u) {
   for (const s of sites) { const { data: ok } = await sb.rpc('pode_editar_site', { p_slug: s.slug }); if (ok) meus.push(s); }
   if (!meus.length) { await sb.auth.signOut(); return lmsg('Esta conta ainda não tem acesso a nenhum site. Peça acesso à Dio\'Stock.'); }
   $('tQuem').textContent = u.email;
-  try { const { data: adm } = await sb.rpc('is_admin'); $('tAcess').classList.toggle('hidden', !adm); $('tPainel').classList.toggle('hidden', !adm); } catch (e) {}
+  try { const { data: adm } = await sb.rpc('is_admin'); $('tAcess').classList.toggle('hidden', !adm); $('tPainel').classList.toggle('hidden', !adm || embutido); } catch (e) {}
+  if (embutido) $('tSair').classList.add('hidden');
   const sel = $('tSites');
   sel.innerHTML = meus.map(s => `<option value="${esc(s.slug)}">${esc(s.nome)}</option>`).join('');
   sel.classList.toggle('hidden', meus.length < 2);
@@ -315,7 +319,7 @@ function estado() {
   $('estado').innerHTML = s ? '<b>Alterações por publicar.</b> Guarde para aparecerem no site.' : '<span class="okk">Tudo publicado.</span>';
   $('bGuardar').disabled = !s; $('bDesf').disabled = !s;
 }
-const abs = p => !p ? '' : /^(https?:|blob:|data:)/.test(p) ? p : new URL(p, demo ? location.href : (site.url || location.href) + '/').href;
+const abs = p => !p ? '' : /^(https?:|blob:|data:)/.test(p) ? p : new URL(p, demo ? location.href : (site.url || location.href).replace(/\/?$/, '/')).href;
 
 function pintar() {
   $('tNome').textContent = site.nome;
