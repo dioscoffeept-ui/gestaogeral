@@ -575,6 +575,7 @@ body{background:#F6F3F0}
   .ad-sec{height:auto}.ad-pin{position:relative;height:auto;padding:72px 0}
 }
 </style>
+<script src="../cms.js" data-site="diostock"></script>
 </head>
 <body>
 
@@ -596,13 +597,13 @@ body{background:#F6F3F0}
 <section class="hero">
   <div class="wrap">
     <div>
-      <h1>Saiba quanto ganha em cada prato e cada bebida.</h1>
-      <p class="lead">O Dio’Stock junta as fichas técnicas, a margem, o stock, os fornecedores e a equipa do seu restaurante, café ou bar. As vendas do dia descontam o que gastou e mostram o que sobra.</p>
+      <h1 data-cms="topo.titulo">Saiba quanto ganha em cada prato e cada bebida.</h1>
+      <p class="lead" data-cms="topo.texto">O Dio’Stock junta as fichas técnicas, a margem, o stock, os fornecedores e a equipa do seu restaurante, café ou bar. As vendas do dia descontam o que gastou e mostram o que sobra.</p>
       <div class="ctas">
         <a class="btn btn-main" href="../#criar-conta">Experimentar 14 dias grátis</a>
         <a class="btn btn-line" href="#planos">Ver planos</a>
       </div>
-      <p class="nota">14 dias com o plano PRO completo, sem cartão. Funciona no telemóvel, tablet e computador.</p>
+      <p class="nota" data-cms="topo.nota">14 dias com o plano PRO completo, sem cartão. Funciona no telemóvel, tablet e computador.</p>
     </div>
 
     <div class="ficha" aria-label="Calculadora de ficha técnica">
@@ -755,16 +756,16 @@ body{background:#F6F3F0}
 <section class="fid-sec" id="fidelidade">
   <div class="wrap fid-g">
     <div>
-      <h2>Clientes que voltam, com um cartão no telemóvel.</h2>
-      <p class="lead">O cartão de fidelidade digital com as cores e o logótipo da sua casa. Sem papel, sem cartões perdidos e sem app para o cliente instalar.</p>
-      <ul class="fid-l">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>O cartão que quiser:</b> carimbos, desconto em % ou em € ou outra vantagem. Pode ter vários ao mesmo tempo.</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>O cliente cria-o em 30 segundos,</b> pelo QR no balcão ou por um link no WhatsApp.</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Carimbo num toque</b> ao balcão. O cartão do cliente atualiza na hora.</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Fica no ecrã do telemóvel</b> do cliente, com o seu Instagram ao lado para ganhar seguidores.</span></li>
+      <h2 data-cms="fidelidade.titulo">Clientes que voltam, com um cartão no telemóvel.</h2>
+      <p class="lead" data-cms="fidelidade.texto">O cartão de fidelidade digital com as cores e o logótipo da sua casa. Sem papel, sem cartões perdidos e sem app para o cliente instalar.</p>
+      <ul class="fid-l" data-cms-list="fidelidadeLista">
+        <li data-cms-item><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-cms="texto"><b>O cartão que quiser:</b> carimbos, desconto em % ou em € ou outra vantagem. Pode ter vários ao mesmo tempo.</span></li>
+        <li data-cms-item><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-cms="texto"><b>O cliente cria-o em 30 segundos,</b> pelo QR no balcão ou por um link no WhatsApp.</span></li>
+        <li data-cms-item><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-cms="texto"><b>Carimbo num toque</b> ao balcão. O cartão do cliente atualiza na hora.</span></li>
+        <li data-cms-item><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-cms="texto"><b>Fica no ecrã do telemóvel</b> do cliente, com o seu Instagram ao lado para ganhar seguidores.</span></li>
       </ul>
       <a class="btn btn-main" href="../#criar-conta">Criar o meu cartão</a>
-      <p class="nota">Incluído nos planos Café e PRO. Os dados dos clientes ficam na União Europeia e só com a autorização deles.</p>
+      <p class="nota" data-cms="fidelidade.nota">Incluído nos planos Café e PRO. Os dados dos clientes ficam na União Europeia e só com a autorização deles.</p>
     </div>
     <div class="fid-demo">
       <canvas id="fid-fogo" aria-hidden="true"></canvas>
@@ -825,15 +826,15 @@ body{background:#F6F3F0}
 <section class="bloco" id="como">
   <div class="wrap">
     <div class="cab">
-      <h2>Do grão ao fim do dia, tudo ligado.</h2>
-      <p class="lead">Faz uma vez as fichas. Depois, cada venda trata do resto.</p>
+      <h2 data-cms="como.titulo">Do grão ao fim do dia, tudo ligado.</h2>
+      <p class="lead" data-cms="como.texto">Faz uma vez as fichas. Depois, cada venda trata do resto.</p>
     </div>
-    <ol class="fluxo">
-      <li><span class="n">1</span><h3>Crie as fichas</h3><p>Ingredientes, doses e fotos de cada bebida e prato. O custo calcula-se sozinho.</p></li>
-      <li><span class="n">2</span><h3>Registe o estoque</h3><p>O que tem em casa, em quilos, litros ou unidades, e o mínimo de cada coisa.</p></li>
-      <li><span class="n">3</span><h3>Junte as vendas</h3><p>No fim do dia: SumUp, foto do relatório, SAF-T ou contadas à mão. Tudo numa lista.</p></li>
-      <li><span class="n">4</span><h3>Veja a margem</h3><p>O stock desconta pelas fichas e sabe quanto ganhou em cada produto.</p></li>
-      <li><span class="n">5</span><h3>Encomende</h3><p>O que está a acabar vira uma lista por fornecedor, pronta a enviar por WhatsApp.</p></li>
+    <ol class="fluxo" data-cms-list="passos">
+      <li data-cms-item><span class="n" data-cms-index="">1</span><h3 data-cms="titulo">Crie as fichas</h3><p data-cms="texto">Ingredientes, doses e fotos de cada bebida e prato. O custo calcula-se sozinho.</p></li>
+      <li data-cms-item><span class="n" data-cms-index="">2</span><h3 data-cms="titulo">Registe o estoque</h3><p data-cms="texto">O que tem em casa, em quilos, litros ou unidades, e o mínimo de cada coisa.</p></li>
+      <li data-cms-item><span class="n" data-cms-index="">3</span><h3 data-cms="titulo">Junte as vendas</h3><p data-cms="texto">No fim do dia: SumUp, foto do relatório, SAF-T ou contadas à mão. Tudo numa lista.</p></li>
+      <li data-cms-item><span class="n" data-cms-index="">4</span><h3 data-cms="titulo">Veja a margem</h3><p data-cms="texto">O stock desconta pelas fichas e sabe quanto ganhou em cada produto.</p></li>
+      <li data-cms-item><span class="n" data-cms-index="">5</span><h3 data-cms="titulo">Encomende</h3><p data-cms="texto">O que está a acabar vira uma lista por fornecedor, pronta a enviar por WhatsApp.</p></li>
     </ol>
   </div>
 </section>
@@ -841,50 +842,50 @@ body{background:#F6F3F0}
 <section class="bloco" id="funcionalidades">
   <div class="wrap">
     <div class="cab">
-      <h2>O que o Dio’Stock faz por si.</h2>
-      <p class="lead">O trabalho chato do dia a dia, feito sozinho. Fica com tempo para a sala, o balcão e a equipa.</p>
+      <h2 data-cms="func.titulo">O que o Dio’Stock faz por si.</h2>
+      <p class="lead" data-cms="func.texto">O trabalho chato do dia a dia, feito sozinho. Fica com tempo para a sala, o balcão e a equipa.</p>
     </div>
     <div class="bento">
 
       <article class="bx bx-fichas">
         <div class="tx">
           <span class="eti">Fichas técnicas</span>
-          <h3>O custo certo de cada prato e bebida</h3>
-          <p>Cada receita mostra quanto custa a fazer, quanto lhe sobra e o preço mínimo para a margem que quer. Quando o fornecedor sobe a carne ou o leite, todas as fichas se atualizam.</p>
+          <h3 data-cms="func.fichas_titulo">O custo certo de cada prato e bebida</h3>
+          <p data-cms="func.fichas_texto">Cada receita mostra quanto custa a fazer, quanto lhe sobra e o preço mínimo para a margem que quer. Quando o fornecedor sobe a carne ou o leite, todas as fichas se atualizam.</p>
           <ul class="chk"><li>Bebidas, pratos, brunch e bases</li><li>Foto e modo de preparo</li><li>Alergénios em cada ficha</li><li>Simulador de margem e lucro</li></ul>
-          <span class="plano">Desde 5 € por mês</span>
+          <span class="plano" data-cms="func.fichas_plano">Desde 5 € por mês</span>
         </div>
         <div class="vis"><figure class="fc-tel"><img src="img/ficha.webp?v=3" width="390" height="686" alt="Ficha técnica da Lasanha à bolonhesa no Dio’Stock: custo dos ingredientes 2,55 €, preço de venda 12,50 €, IVA a entregar 1,44 €, lucro líquido de 8,66 € e margem de 78,2%" loading="lazy" decoding="async"><figcaption>Uma ficha real da app: o custo, o IVA e o que sobra de cada lasanha</figcaption></figure></div>
       </article>
 
       <article class="bx bx-stock escuro">
         <span class="eti">Stock</span>
-        <h3>Desconta sozinho a cada venda</h3>
+        <h3 data-cms="func.stock_titulo">Desconta sozinho a cada venda</h3>
         <p class="big num">412,30 €</p><small class="sb">em stock hoje, contado pelas fichas</small>
         <div class="mini">
           <div><b>Leite meio-gordo</b><span class="pill cr">pedir hoje</span><span class="barra"><i class="cr" style="width:14%"></i></span></div>
           <div><b>Copos 12 oz</b><span class="pill al">a acabar</span><span class="barra"><i class="al" style="width:28%"></i></span></div>
           <div><b>Café em grão</b><span class="num">2,4 kg</span><span class="barra"><i style="width:62%"></i></span></div>
         </div>
-        <span class="plano">Plano Café · alertas, validades e desperdício</span>
+        <span class="plano" data-cms="func.stock_plano">Plano Café · alertas, validades e desperdício</span>
       </article>
 
       <article class="bx bx-vendas cafe">
         <span class="eti">Vendas do dia</span>
-        <h3>Fecho do dia em um minuto</h3>
+        <h3 data-cms="func.vendas_titulo">Fecho do dia em um minuto</h3>
         <div class="fontes"><span>SumUp</span><span>Foto do relatório</span><span>SAF-T</span><span>Dinheiro</span></div>
         <div class="seta" aria-hidden="true">↓</div>
         <div class="lista1"><b>Uma só lista</b><small>Corrija o que quiser. O stock desconta pelas fichas, sem contar duas vezes.</small></div>
-        <span class="plano">Plano Café</span>
+        <span class="plano" data-cms="func.vendas_plano">Plano Café</span>
       </article>
 
       <article class="bx bx-enc">
         <div class="tx">
           <span class="eti">Encomendas</span>
-          <h3>Ao fornecedor, num toque</h3>
-          <p>O que está abaixo do mínimo vira uma lista por fornecedor, com o valor estimado e a mensagem já escrita com o nome da sua empresa. Só carrega em enviar.</p>
+          <h3 data-cms="func.enc_titulo">Ao fornecedor, num toque</h3>
+          <p data-cms="func.enc_texto">O que está abaixo do mínimo vira uma lista por fornecedor, com o valor estimado e a mensagem já escrita com o nome da sua empresa. Só carrega em enviar.</p>
           <ul class="chk"><li>Valor de cada encomenda e do total</li><li>Faturas de compra lidas por foto</li><li>O que falta pagar a cada fornecedor</li></ul>
-          <span class="plano">Plano PRO</span>
+          <span class="plano" data-cms="func.enc_plano">Plano PRO</span>
         </div>
         <div class="vis wa-bg"><div class="zap">
           <b>Para: Lacticínios do Vale</b>
@@ -900,10 +901,10 @@ body{background:#F6F3F0}
       <article class="bx bx-form">
         <div class="tx">
           <span class="eti">Equipa e formação</span>
-          <h3>A equipa aprende o menu a jogar</h3>
-          <p>Cursos feitos a partir das suas fichas, com vidas, XP e níveis. Cada pessoa entra com a sua conta e o responsável vê a evolução de todos.</p>
+          <h3 data-cms="func.form_titulo">A equipa aprende o menu a jogar</h3>
+          <p data-cms="func.form_texto">Cursos feitos a partir das suas fichas, com vidas, XP e níveis. Cada pessoa entra com a sua conta e o responsável vê a evolução de todos.</p>
           <ul class="chk"><li>Quiz automático de 8 perguntas num toque</li><li>Liga da semana e evolução da equipa</li><li>Convite por WhatsApp ou e-mail</li><li>Escala, faltas e tips na mesma aba</li></ul>
-          <span class="plano">Plano PRO</span>
+          <span class="plano" data-cms="func.form_plano">Plano PRO</span>
         </div>
         <figure class="fm-tel"><img src="img/quiz.webp" width="390" height="660" alt="Quiz da Formação no Dio’Stock: pergunta sobre o Mojito com a resposta certa e +10 XP" loading="lazy" decoding="async"><figcaption>O quiz no telemóvel</figcaption></figure>
         <figure class="fm-pnl"><img src="img/painel.webp" width="366" height="679" alt="Painel da Formação: liga da semana e evolução da equipa por semana" loading="lazy" decoding="async"><figcaption>O painel do responsável</figcaption></figure>
@@ -917,8 +918,8 @@ body{background:#F6F3F0}
   <div class="wrap">
     <div class="cab">
       <div>
-        <h2>Planos simples. Experimente 14 dias grátis.</h2>
-        <p class="lead" style="margin-top:14px">Mude de plano ou cancele quando quiser, a partir da própria app.</p>
+        <h2 data-cms="planos.titulo">Planos simples. Experimente 14 dias grátis.</h2>
+        <p class="lead" style="margin-top:14px" data-cms="planos.texto">Mude de plano ou cancele quando quiser, a partir da própria app.</p>
       </div>
       <div class="toggle" role="group" aria-label="Pagamento">
         <button type="button" aria-pressed="true" data-p="mes">Mensal</button>
@@ -927,11 +928,11 @@ body{background:#F6F3F0}
     </div>
     <div class="planos">
       <div class="pl">
-        <h3>Expresso</h3>
-        <p class="para">Para fazer as contas às suas bebidas.</p>
-        <p class="val num" data-mes="0,16 €" data-ano="0,14 €">0,16 €<small> /dia</small></p>
-        <p class="eq num" data-mes="5 € por mês · ou 50 € por ano" data-ano="50 € por ano · equivale a 4,17 € por mês">5 € por mês · ou 50 € por ano</p>
-        <ul>
+        <h3 data-cms="plano1.nome">Expresso</h3>
+        <p class="para" data-cms="plano1.para">Para fazer as contas às suas bebidas.</p>
+        <p class="val num" data-mes="0,16 €" data-ano="0,14 €" data-cms-attr="data-mes:plano1.dia_mes;data-ano:plano1.dia_ano"><span data-cms="plano1.dia_mes">0,16 €</span><small> /dia</small></p>
+        <p class="eq num" data-mes="5 € por mês · ou 50 € por ano" data-ano="50 € por ano · equivale a 4,17 € por mês" data-cms-attr="data-mes:plano1.eq_mes;data-ano:plano1.eq_ano" data-cms="plano1.eq_mes">5 € por mês · ou 50 € por ano</p>
+        <ul data-cms-lines="plano1.itens">
           <li>Simulador de margem e lucro líquido</li>
           <li>Até 10 fichas técnicas do bar, com foto</li>
           <li>Custos e margem calculados sozinhos</li>
@@ -940,12 +941,12 @@ body{background:#F6F3F0}
         <a class="btn btn-line" href="../#criar-conta">Experimentar 14 dias grátis</a>
       </div>
       <div class="pl dest">
-        <span class="rot">O mais escolhido</span>
-        <h3>Café</h3>
-        <p class="para">Para um café, uma banca ou um bar que quer saber o que ganha e o que tem.</p>
-        <p class="val num" data-mes="0,49 €" data-ano="0,41 €">0,49 €<small> /dia</small></p>
-        <p class="eq num" data-mes="15 € por mês · ou 149 € por ano" data-ano="149 € por ano · equivale a 12,42 € por mês">15 € por mês · ou 149 € por ano</p>
-        <ul>
+        <span class="rot" data-cms="plano2.destaque">O mais escolhido</span>
+        <h3 data-cms="plano2.nome">Café</h3>
+        <p class="para" data-cms="plano2.para">Para um café, uma banca ou um bar que quer saber o que ganha e o que tem.</p>
+        <p class="val num" data-mes="0,49 €" data-ano="0,41 €" data-cms-attr="data-mes:plano2.dia_mes;data-ano:plano2.dia_ano"><span data-cms="plano2.dia_mes">0,49 €</span><small> /dia</small></p>
+        <p class="eq num" data-mes="15 € por mês · ou 149 € por ano" data-ano="149 € por ano · equivale a 12,42 € por mês" data-cms-attr="data-mes:plano2.eq_mes;data-ano:plano2.eq_ano" data-cms="plano2.eq_mes">15 € por mês · ou 149 € por ano</p>
+        <ul data-cms-lines="plano2.itens">
           <li>Até 60 fichas do bar, com foto e custo</li>
           <li>Stock, porções prontas e validades</li>
           <li>Vendas do dia: SumUp, foto do relatório, SAF-T ou à mão</li>
@@ -957,11 +958,11 @@ body{background:#F6F3F0}
         <a class="btn btn-main" href="../#criar-conta">Experimentar 14 dias grátis</a>
       </div>
       <div class="pl">
-        <h3>PRO</h3>
-        <p class="para">Para restaurantes e brunch com cozinha, equipa e fornecedores.</p>
-        <p class="val num" data-mes="1,05 €" data-ano="0,88 €">1,05 €<small> /dia</small></p>
-        <p class="eq num" data-mes="32 € por mês · ou 320 € por ano" data-ano="320 € por ano · equivale a 26,67 € por mês">32 € por mês · ou 320 € por ano</p>
-        <ul>
+        <h3 data-cms="plano3.nome">PRO</h3>
+        <p class="para" data-cms="plano3.para">Para restaurantes e brunch com cozinha, equipa e fornecedores.</p>
+        <p class="val num" data-mes="1,05 €" data-ano="0,88 €" data-cms-attr="data-mes:plano3.dia_mes;data-ano:plano3.dia_ano"><span data-cms="plano3.dia_mes">1,05 €</span><small> /dia</small></p>
+        <p class="eq num" data-mes="32 € por mês · ou 320 € por ano" data-ano="320 € por ano · equivale a 26,67 € por mês" data-cms-attr="data-mes:plano3.eq_mes;data-ano:plano3.eq_ano" data-cms="plano3.eq_mes">32 € por mês · ou 320 € por ano</p>
+        <ul data-cms-lines="plano3.itens">
           <li><b>Tudo o que o plano Café inclui, mais:</b></li>
           <li>Fichas do bar sem limite</li>
           <li>Fichas da cozinha e do brunch</li>
@@ -974,7 +975,7 @@ body{background:#F6F3F0}
         <a class="btn btn-line" href="../#criar-conta">Experimentar 14 dias grátis</a>
       </div>
     </div>
-    <p class="pl-nota">Todas as contas começam com 14 dias do plano PRO completo, sem cartão. No fim escolhe o plano; se não escolher, os dados ficam guardados. Preços finais, sem IVA a acrescentar. O Dio’Stock não é programa de faturação: as faturas continuam no seu POS.</p>
+    <p class="pl-nota" data-cms="planos.nota">Todas as contas começam com 14 dias do plano PRO completo, sem cartão. No fim escolhe o plano; se não escolher, os dados ficam guardados. Preços finais, sem IVA a acrescentar. O Dio’Stock não é programa de faturação: as faturas continuam no seu POS.</p>
   </div>
 </section>
 
@@ -995,13 +996,13 @@ body{background:#F6F3F0}
 <section class="bloco" id="perguntas" style="padding-top:0">
   <div class="wrap">
     <div class="cab"><h2>Perguntas frequentes</h2></div>
-    <div class="faq">
-      <details><summary>Preciso de instalar alguma coisa?</summary><p>Não. O Dio’Stock abre no navegador do telemóvel, tablet ou computador. Se quiser, adicione-o ao ecrã principal e passa a abrir como uma app.</p></details>
-      <details><summary>Os meus dados ficam guardados?</summary><p>Sim. Cada empresa tem o seu login e os seus dados, guardados na nuvem. Entre noutro aparelho e encontra tudo como deixou. Pode ainda descarregar uma cópia de segurança quando quiser.</p></details>
-      <details><summary>Posso pôr a minha equipa a usar?</summary><p>Sim, no plano PRO. Cada colaborador entra com o seu acesso e vê só o que precisa, por exemplo o stock sem os custos.</p></details>
-      <details><summary>O Dio’Stock emite faturas?</summary><p>Não. As faturas continuam no seu POS ou programa de faturação certificado. O Dio’Stock lê as vendas de lá (SumUp, SAF-T ou foto do relatório) para descontar o stock e mostrar a margem.</p></details>
-      <details><summary>Serve para uma banca em feiras?</summary><p>Serve. Foi feito numa. No fim do dia importa as vendas da SumUp e conta à mão o que vendeu em dinheiro.</p></details>
-      <details><summary>Como cancelo?</summary><p>Na própria app, em Planos. Não há fidelização: no plano mensal paga mês a mês; no anual, paga uma vez por ano.</p></details>
+    <div class="faq" data-cms-list="perguntas">
+      <details data-cms-item><summary data-cms="pergunta">Preciso de instalar alguma coisa?</summary><p data-cms="resposta">Não. O Dio’Stock abre no navegador do telemóvel, tablet ou computador. Se quiser, adicione-o ao ecrã principal e passa a abrir como uma app.</p></details>
+      <details data-cms-item><summary data-cms="pergunta">Os meus dados ficam guardados?</summary><p data-cms="resposta">Sim. Cada empresa tem o seu login e os seus dados, guardados na nuvem. Entre noutro aparelho e encontra tudo como deixou. Pode ainda descarregar uma cópia de segurança quando quiser.</p></details>
+      <details data-cms-item><summary data-cms="pergunta">Posso pôr a minha equipa a usar?</summary><p data-cms="resposta">Sim, no plano PRO. Cada colaborador entra com o seu acesso e vê só o que precisa, por exemplo o stock sem os custos.</p></details>
+      <details data-cms-item><summary data-cms="pergunta">O Dio’Stock emite faturas?</summary><p data-cms="resposta">Não. As faturas continuam no seu POS ou programa de faturação certificado. O Dio’Stock lê as vendas de lá (SumUp, SAF-T ou foto do relatório) para descontar o stock e mostrar a margem.</p></details>
+      <details data-cms-item><summary data-cms="pergunta">Serve para uma banca em feiras?</summary><p data-cms="resposta">Serve. Foi feito numa. No fim do dia importa as vendas da SumUp e conta à mão o que vendeu em dinheiro.</p></details>
+      <details data-cms-item><summary data-cms="pergunta">Como cancelo?</summary><p data-cms="resposta">Na própria app, em Planos. Não há fidelização: no plano mensal paga mês a mês; no anual, paga uma vez por ano.</p></details>
     </div>
   </div>
 </section>
@@ -1010,8 +1011,8 @@ body{background:#F6F3F0}
   <div class="wrap">
     <div class="fim">
       <div>
-        <h2>Experimente 14 dias, sem cartão.</h2>
-        <p>Crie a conta, faça as primeiras fichas e veja a margem de cada uma. Durante 14 dias tem o PRO completo; depois escolhe o plano, a partir de 5 € por mês.</p>
+        <h2 data-cms="fim.titulo">Experimente 14 dias, sem cartão.</h2>
+        <p data-cms="fim.texto">Crie a conta, faça as primeiras fichas e veja a margem de cada uma. Durante 14 dias tem o PRO completo; depois escolhe o plano, a partir de 5 € por mês.</p>
       </div>
       <a class="btn" href="../#criar-conta">Experimentar 14 dias grátis</a>
     </div>
@@ -1150,7 +1151,7 @@ body{background:#F6F3F0}
 </script>
 
 <script>
-(function(){ // as secções aparecem ao descer
+(window.cmsPronto || Promise.resolve()).then(function(){ // as secções aparecem ao descer
   if(!('IntersectionObserver' in window)) return;
   try{ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; }catch(e){}
   const els=document.querySelectorAll('.func, .bx, .fluxo li, .pl, .int > div, .fim, section.bloco .cab, .faq details');
@@ -1158,7 +1159,7 @@ body{background:#F6F3F0}
   const ver=()=>document.querySelectorAll('.rv:not(.on)').forEach(el=>{ if(el.getBoundingClientRect().top < innerHeight*0.95) el.classList.add('on'); });
   addEventListener('scroll',ver,{passive:true}); addEventListener('resize',ver);
   els.forEach((el,i)=>{ if(el.getBoundingClientRect().top < innerHeight) return; el.classList.add('rv'); const sib=[...el.parentNode.children].indexOf(el); el.style.transitionDelay=(el.matches('.fluxo li, .pl, .int > div, .faq details, .bx')? Math.min(sib,5)*80 : 0)+'ms'; io.observe(el); });
-})();
+});
 </script>
 <script>
 /* Antes e depois: a barra desce pela tabela; o que o papel esqueceu fica a vermelho e conta-se quanto se perde.

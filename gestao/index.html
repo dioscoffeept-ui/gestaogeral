@@ -121,6 +121,7 @@ main{display:grid;gap:18px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;max-width:min(560px,92vw);padding:12px 16px;border-radius:12px;background:var(--preto);color:#fff;font-weight:500;box-shadow:0 10px 30px #0004}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}#app{padding-bottom:130px}nav.sec{position:sticky;top:57px;z-index:10;display:flex;overflow-x:auto;background:var(--fundo);padding:6px 0;margin:-8px 0 0}nav.sec a{white-space:nowrap;flex:none}.top .quem{display:none}}
 @media(max-width:600px){.top{flex-wrap:wrap;gap:8px}.top h1{flex:1;overflow:hidden;text-overflow:ellipsis}.top .sp{display:none}.top select{order:5;flex:1 1 100%}nav.sec{position:static;margin:0}.bar{flex-wrap:wrap;gap:8px}.bar .estado{flex:1 1 100%}.bar .btn{flex:1}.grid2{grid-template-columns:minmax(0,1fr)}.media{grid-template-columns:90px minmax(0,1fr)}.top h1{font-size:17px}.card{padding:16px}.bar .estado{font-size:13px}}
+.embutido .quem{display:none}
 </style>
 </head>
 <body>
@@ -186,6 +187,8 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const clone = o => JSON.parse(JSON.stringify(o));
 let sb = null, demo = false, user = null, site = null, esquema = [], dados = {}, publicado = '';
 try { sb = window.supabase.createClient(CFG.url, CFG.key, {auth: {persistSession: true, storageKey: 'ds-gestor-auth'}}); } catch (e) { sb = null; }
+const embutido = new URLSearchParams(location.search).has('embutido') && window.top !== window;
+if (embutido) document.documentElement.classList.add('embutido');
 const slugPedido = new URLSearchParams(location.search).get('site') || document.querySelector('meta[name=cms-site]').content;
 
 /* ---------- avisos (sem janelas nativas) ---------- */
@@ -240,10 +243,11 @@ $('fLogin').addEventListener('submit', async e => {
       if (pass.length < 8) { lmsg('Use pelo menos 8 caracteres.'); return; }
       if (pass !== $('lPass2').value) { lmsg('As duas palavras-passe não são iguais.'); return; }
       const { data, error } = await sb.auth.signUp({ email, password: pass, options: { emailRedirectTo: location.href.split('#')[0] } });
-      if (error) {
-        if (/registered|already/i.test(error.message)) { setModo('entrar'); $('lEmail').value = email; lmsg('Este email já tem conta. Entre com a palavra-passe ou use "Esqueci a palavra-passe".', 'av'); return; }
-        throw error;
-      }
+      // Com confirmação por email ativa, o Supabase não dá erro para um email que já existe:
+      // devolve um utilizador sem "identities" e não envia email nenhum. Tratar como conta existente.
+      const jaExiste = (error && /registered|already/i.test(error.message)) || (!error && data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0);
+      if (jaExiste) { setModo('entrar'); $('lEmail').value = email; lmsg('Este email já tem conta Dio\'Stock (a mesma do painel). Entre com essa palavra-passe ou use "Esqueci a palavra-passe".', 'av'); return; }
+      if (error) throw error;
       if (data.session) await entrar(data.user);
       else { setModo('entrar'); $('lEmail').value = email; lmsg('Enviámos um email para confirmar o endereço. Abra o link e depois entre aqui.', 'ok'); }
     } else {
@@ -254,7 +258,7 @@ $('fLogin').addEventListener('submit', async e => {
     }
   } catch (err) {
     if (semLigacao(err)) { lmsg('Sem ligação ao servidor. Verifique a internet e tente de novo.', 'av'); $('lDemo').classList.remove('hidden'); }
-    else lmsg(/invalid/i.test(err.message) ? 'Email ou palavra-passe errados.' : 'Não foi possível entrar: ' + err.message);
+    else lmsg(/invalid/i.test(err.message) ? 'Email ou palavra-passe errados. Se não se lembra, use "Esqueci a palavra-passe".' : 'Não foi possível entrar: ' + err.message);
   } finally { $('lBtn').disabled = false; }
 });
 $('lDemo').addEventListener('click', abrirDemo);
@@ -273,7 +277,8 @@ async function entrar(u) {
   for (const s of sites) { const { data: ok } = await sb.rpc('pode_editar_site', { p_slug: s.slug }); if (ok) meus.push(s); }
   if (!meus.length) { await sb.auth.signOut(); return lmsg('Esta conta ainda não tem acesso a nenhum site. Peça acesso à Dio\'Stock.'); }
   $('tQuem').textContent = u.email;
-  try { const { data: adm } = await sb.rpc('is_admin'); $('tAcess').classList.toggle('hidden', !adm); $('tPainel').classList.toggle('hidden', !adm); } catch (e) {}
+  try { const { data: adm } = await sb.rpc('is_admin'); $('tAcess').classList.toggle('hidden', !adm); $('tPainel').classList.toggle('hidden', !adm || embutido); } catch (e) {}
+  if (embutido) $('tSair').classList.add('hidden');
   const sel = $('tSites');
   sel.innerHTML = meus.map(s => `<option value="${esc(s.slug)}">${esc(s.nome)}</option>`).join('');
   sel.classList.toggle('hidden', meus.length < 2);
@@ -314,7 +319,7 @@ function estado() {
   $('estado').innerHTML = s ? '<b>Alterações por publicar.</b> Guarde para aparecerem no site.' : '<span class="okk">Tudo publicado.</span>';
   $('bGuardar').disabled = !s; $('bDesf').disabled = !s;
 }
-const abs = p => !p ? '' : /^(https?:|blob:|data:)/.test(p) ? p : new URL(p, demo ? location.href : (site.url || location.href) + '/').href;
+const abs = p => !p ? '' : /^(https?:|blob:|data:)/.test(p) ? p : new URL(p, demo ? location.href : (site.url || location.href).replace(/\/?$/, '/')).href;
 
 function pintar() {
   $('tNome').textContent = site.nome;
@@ -465,34 +470,48 @@ $('tHist').addEventListener('click', async () => {
   });
 });
 
-/* acessos (só administradores Dio'Stock) */
+/* acessos (só administradores Dio'Stock)
+   - Equipa: colaboradores da Dio'Stock que editam TODOS os sites (tabela site_equipa).
+   - Cliente: pessoas do cliente que editam só o site aberto (tabela site_editores). */
 $('tAcess').addEventListener('click', async () => {
   const g = document.createElement('div'); g.className = 'veu'; g.style.placeItems = 'stretch end'; g.style.padding = '0';
-  g.innerHTML = `<aside class="gav" role="dialog" aria-label="Acessos"><div style="display:grid;gap:12px"><div style="display:flex;align-items:center;gap:10px"><h3 style="flex:1;font-size:22px">Acessos · ${esc(site.nome)}</h3><button class="btn sec mini" type="button" data-x>Fechar</button></div><p style="margin:0;color:var(--txt3);font-size:14px">Administradores Dio'Stock entram em todos os sites. Aqui juntam-se as pessoas do cliente: entram em gestao.html, tocam em "Primeiro acesso" e criam a palavra-passe com este email.</p><form style="display:flex;gap:8px" novalidate><input type="email" placeholder="email@cliente.pt" aria-label="Email a autorizar"><button class="btn" type="submit">Dar acesso</button></form><div class="msg hidden"></div></div><div class="lst"></div></aside>`;
+  const bloco = (k, titulo, texto, ph, btn) => `<section data-k="${k}" style="display:grid;gap:10px"><h4 style="margin:6px 0 0;font-size:16px">${titulo}</h4><p style="margin:0;color:var(--txt3);font-size:14px">${texto}</p><form style="display:flex;gap:8px" novalidate><input type="email" placeholder="${ph}" aria-label="${btn}" style="flex:1;min-width:0"><button class="btn" type="submit">${btn}</button></form><div class="msg hidden"></div><div class="lst"></div></section>`;
+  g.innerHTML = `<aside class="gav" role="dialog" aria-label="Acessos" style="grid-template-rows:auto minmax(0,1fr)"><div style="display:flex;align-items:center;gap:10px"><h3 style="flex:1;font-size:22px">Acessos</h3><button class="btn sec mini" type="button" data-x>Fechar</button></div><div style="overflow:auto;display:grid;gap:22px;align-content:start">`
+    + bloco('equipa', "Equipa Dio'Stock · todos os sites", 'Colaboradores que editam todos os sites, os de agora e os que vierem. Não entram no Painel de administração.', 'email@colaborador.pt', 'Juntar à equipa')
+    + bloco('cliente', 'Cliente · só ' + esc(site.nome), 'Pessoas do cliente que editam apenas este site.', 'email@cliente.pt', 'Dar acesso')
+    + `<p style="margin:0;color:var(--txt3);font-size:13px">Quem receber acesso entra em ${esc(location.origin + location.pathname)}, toca em "Primeiro acesso" e cria a palavra-passe com o email indicado. Se já tiver conta Dio'Stock, entra logo com ela.</p></div></aside>`;
   g.addEventListener('click', e => { if (e.target === g || e.target.closest('[data-x]')) g.remove(); });
   $('camada').appendChild(g);
-  const lst = g.querySelector('.lst'), m = g.querySelector('.msg'), inp = g.querySelector('input');
-  const ler = async () => {
-    const { data, error } = await sb.from('site_editores').select('email,criado_em').eq('site_slug', site.slug).order('criado_em');
-    if (error) { lst.innerHTML = '<p style="color:var(--txt3)">Não foi possível ler os acessos.</p>'; return; }
-    lst.innerHTML = data.length ? data.map(x => `<div class="ver"><div>${esc(x.email)}<small>desde ${esc(new Date(x.criado_em).toLocaleDateString('pt-PT'))}</small></div><button class="btn sec mini" type="button" data-e="${esc(x.email)}">Tirar acesso</button></div>`).join('') : '<p style="color:var(--txt3)">Ainda ninguém do cliente tem acesso a este site.</p>';
+  const linkPrimeiro = location.origin + location.pathname + '?site=' + encodeURIComponent(site.slug) + '&primeiro';
+  const cfg = {
+    equipa: { tab: 'site_equipa', filtro: q => q, novo: em => ({ email: em, adicionado_por: user && user.email }), vazio: 'Ainda não há colaboradores.', tirar: em => `${em} deixa de poder editar os sites. A conta não é apagada.` },
+    cliente: { tab: 'site_editores', filtro: q => q.eq('site_slug', site.slug), novo: em => ({ site_slug: site.slug, email: em }), vazio: 'Ainda ninguém do cliente tem acesso a este site.', tirar: em => `${em} deixa de poder editar ${site.nome}. A conta não é apagada.` }
   };
-  g.querySelector('form').addEventListener('submit', async e => {
-    e.preventDefault(); const em = inp.value.trim().toLowerCase();
-    if (!/^\S+@\S+\.\S+$/.test(em)) { m.className = 'msg erro'; m.textContent = 'Indique um email válido.'; return; }
-    const { error } = await sb.from('site_editores').insert({ site_slug: site.slug, email: em });
-    if (error && !/duplicate/i.test(error.message)) { m.className = 'msg erro'; m.textContent = 'Não foi possível dar acesso: ' + error.message; return; }
-    inp.value = ''; const link = (site.url ? site.url.replace(/\/$/, '') + '/gestao.html' : location.href.split('?')[0]) + '?primeiro';
-    m.className = 'msg ok'; m.innerHTML = `${esc(em)} já pode entrar. Envie-lhe este link, que abre no "Primeiro acesso":<br><b style="word-break:break-all">${esc(link)}</b>`; ler();
-  });
-  lst.addEventListener('click', async e => {
-    const b = e.target.closest('[data-e]'); if (!b) return;
-    if (!(await confirmar('Tirar acesso?', `${b.dataset.e} deixa de poder editar ${site.nome}. A conta dele não é apagada.`, 'Tirar acesso', true))) return;
-    const { error } = await sb.from('site_editores').delete().eq('site_slug', site.slug).eq('email', b.dataset.e);
-    if (error) { m.className = 'msg erro'; m.textContent = 'Não foi possível tirar o acesso: ' + error.message; return; }
-    m.className = 'msg ok'; m.textContent = 'Acesso retirado.'; ler();
-  });
-  ler(); inp.focus();
+  for (const k of Object.keys(cfg)) {
+    const c = cfg[k], sec = g.querySelector(`[data-k="${k}"]`), lst = sec.querySelector('.lst'), m = sec.querySelector('.msg'), inp = sec.querySelector('input');
+    const ler = async () => {
+      const { data, error } = await c.filtro(sb.from(c.tab).select('email,criado_em')).order('criado_em');
+      if (error) { lst.innerHTML = '<p style="color:var(--txt3)">Não foi possível ler os acessos.</p>'; return; }
+      lst.innerHTML = data.length ? data.map(x => `<div class="ver"><div>${esc(x.email)}<small>desde ${esc(new Date(x.criado_em).toLocaleDateString('pt-PT'))}</small></div><button class="btn sec mini" type="button" data-e="${esc(x.email)}">Tirar acesso</button></div>`).join('') : `<p style="color:var(--txt3);margin:0">${c.vazio}</p>`;
+    };
+    sec.querySelector('form').addEventListener('submit', async e => {
+      e.preventDefault(); const em = inp.value.trim().toLowerCase();
+      if (!/^\S+@\S+\.\S+$/.test(em)) { m.className = 'msg erro'; m.textContent = 'Indique um email válido.'; return; }
+      const { error } = await sb.from(c.tab).insert(c.novo(em));
+      if (error && !/duplicate/i.test(error.message)) { m.className = 'msg erro'; m.textContent = 'Não foi possível dar acesso: ' + error.message; return; }
+      inp.value = '';
+      m.className = 'msg ok'; m.innerHTML = `${esc(em)} já pode entrar. Envie-lhe este link:<br><b style="word-break:break-all">${esc(linkPrimeiro)}</b>`; ler();
+    });
+    lst.addEventListener('click', async e => {
+      const b = e.target.closest('[data-e]'); if (!b) return;
+      if (!(await confirmar('Tirar acesso?', c.tirar(b.dataset.e), 'Tirar acesso', true))) return;
+      const { error } = await sb.from(c.tab).delete().eq('email', b.dataset.e).match(k === 'cliente' ? { site_slug: site.slug } : {});
+      if (error) { m.className = 'msg erro'; m.textContent = 'Não foi possível tirar o acesso: ' + error.message; return; }
+      m.className = 'msg ok'; m.textContent = 'Acesso retirado.'; ler();
+    });
+    ler();
+  }
+  g.querySelector('[data-k="equipa"] input').focus();
 });
 
 /* link de recuperação: pedir a palavra-passe nova */
