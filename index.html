@@ -1357,7 +1357,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 01/12/2026 10:55</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 04/12/2026 09:31</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -8268,11 +8268,11 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                 // estoque e preços
                 appState.purchaseAliases = appState.purchaseAliases || {};
                 const lines = [];
-                purchaseRows.filter(r => r.total > 0).forEach(r => {
+                purchaseRows.filter(r => Number(r.total) > 0 || (Number(r.total) < 0 && (r.caucao || !r.itemId || r.itemId === '__new'))).forEach(r => {
                     const f = 1 + (Number(r.iva) || 0) / 100;
                     const net = mode === 'gross' ? r.total / f : r.total, gross = mode === 'gross' ? r.total : r.total * f;
                     const item = r.itemId ? appState.inventory.find(i => i.id === r.itemId) : null;
-                    if (item && r.qty > 0) {
+                    if (item && r.qty > 0 && r.total > 0) {
                         item.price = Math.round(net * 10000) / 10000; item.priceQty = r.qty; item.priceHasIva = false; item.iva = Number(r.iva) || 0; item.priceDate = date;
                         if (addStock) item.stock = Math.round(((Number(item.stock) || 0) + r.qty) * 100) / 100;
                         if (r.lote) item.validade = r.lote;
@@ -20793,7 +20793,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1796121669';
+        const DS_BUILD = '1796376666';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -27305,6 +27305,486 @@ async function dsTrPreparar() {
                     cell.insertAdjacentHTML('beforeend', `<span class="block text-[10px] text-slate-500 font-semibold">${fmtQ(c.q)} ${escapeHtml(c.u)} cada · ${txt}</span>`);
                 });
                 return r;
+            };
+        })();
+    </script>
+
+    <script>
+        // ======================================================= FATURAS E ESTOQUE MAIS INTELIGENTES (04/12/2026)
+        // Leitura das faturas (Makro e outras), embalagens, ligação aos itens, recálculo das linhas e mudança de unidade no estoque.
+        (function () {
+            const N = v => Number(v) || 0;
+            const r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000, r4 = v => Math.round(v * 10000) / 10000;
+            const nPt = v => parseFloat(String(v).replace(/\./g, '').replace(',', '.'));
+            const low = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/(\d),(\d)/g, '$1.$2');
+            const UN = u => ({ gr: 'g', lt: 'l', k: 'kg', cl: 'cl' }[String(u || '').toLowerCase()] || String(u || '').toLowerCase());
+            // utensílios: a capacidade (balde 10 L, caixa 1,65 L) não é o conteúdo, conta-se à unidade
+            const UTENS = /\b(baldes?|esfregona|vileda|hermetic\w*|contentor|caixote|jarros?|recipiente|tupper\w*|doseador|pulverizador|termo|tabuleiro|frigideira|tacho|panela|regador|bacia|alguidar|garrafao vazio|lancheira|cesto)\b/;
+            // descartáveis e consumíveis contados à unidade
+            const DESCART = /\b(sacos?|s\.?\s?congel\w*|lixo|luvas?|copos?|tampas?|palh\w*|guardanap\w*|etiq\w*|eti|film|pelicula|toalhetes?|talheres?|garfos?|facas?|colheres?|pratos? (?:papel|plast|cartao)|cuvetes?|caixas? (?:take|pizza|hamb)|mexedores?|espetos?|palitos?)\b/;
+            const DEP = /\b(deposito|vasilhame|vasilh|caucao|caucion|descaucion|tara|grades?|volta|barril prop|gfa ret)\b/;
+
+            // ---------------------------------------------------------------- 1) embalagem lida na descrição
+            const oPack = packFromDesc;
+            packFromDesc = function (desc) {
+                let d = ' ' + low(desc) + ' ';
+                let m = d.match(/(\d+)\s*eti\w*/);                                         // "1000ETI" = 1000 etiquetas
+                if (m && +m[1] > 1) return { mult: +m[1], amount: 1, unit: 'un' };
+                m = d.match(/\bpk\.?\s*(\d+)\s*x\s*(\d+)\b(?!\s*(?:g|gr|kg|ml|cl|l|lt|cm|mm|m)\b)/);   // "PK.200X3" = 600
+                if (m) return { mult: +m[1] * +m[2], amount: 1, unit: 'un' };
+                const ut = UTENS.test(d), desc2 = DESCART.test(d);
+                d = d.replace(/\b\d+(?:\.\d+)?\s*x\s*\d+(?:\.\d+)?\s*x\s*\d+(?:\.\d+)?\s*(?:cm|mm|m)?(?=\s|$|\D)/g, ' ')   // medidas 350x500x0,03
+                    .replace(/\b\d+\s*\/\s*\d+\s*(?:kg|g)?(?=[\s.]|$)/g, ' ')                       // calibres 30/40, 3/6kg
+                    .replace(/\b\d+\s*-\s*\d+(?=\s|$)/g, ' ')                                        // 130-150
+                    .replace(/\b\d+\+/g, ' ')                                                         // 60+
+                    .replace(/\bv\d+(?:\.\d+)?\b/g, ' ')                                              // V11, V4.5
+                    .replace(/\b\d+(?:\.\d+)?\s*(?:mm|cm)\b/g, ' ')                                   // 6MM
+                    .replace(/\b4\s?g\b/g, ' ')                                                       // 4.ª gama
+                    .replace(/\b5\s?g\b(?=.*\b\d+(?:\.\d+)?\s*(?:kg|gr|g)\b)/, ' ');                  // 5.ª gama com peso a seguir
+                m = d.match(/\bfr\.\s*(\d+)\b(?!\s*(?:g|gr|kg|ml|cl|l|lt)\b)/);                    // "FR.500" = frasco de 500 g
+                if (m) d = d.replace(m[0], ' ' + m[1] + 'g ');
+                if (ut || /\b(sacos?|lixo|s\.?\s?congel\w*)\b/.test(d)) {
+                    d = d.replace(/\b(\d+)\s*x\s*\d+(?:\.\d+)?\s*(?:lt|l|ml|cl)\b/g, ' $1u ')        // "10X100LT" = 10 sacos
+                        .replace(/\b\d+(?:\.\d+)?\s*(?:lt|l|ml|cl)\b/g, ' ');                        // capacidade, não conteúdo
+                }
+                let r = oPack(d);
+                if ((!r || (r.mult === 1 && UN(r.unit) === 'un')) && (desc2 || ut)) {               // "... 100" no fim de sacos/descartáveis
+                    const t = d.match(/[\s\-.](\d{2,5})\s*(?:p|u|un|uds)?\.?\s*$/);
+                    if (t && +t[1] > 1) r = { mult: +t[1], amount: 1, unit: 'un' };
+                }
+                if (r) { const dz = d.match(/(\d+)\s*d[uú]zias?\b/); if (dz) r.dz = +dz[1]; if (ut) r.ut = true; }
+                else if (ut) r = { mult: 1, amount: 1, unit: 'un', ut: true };
+                return r;
+            };
+            window.dsPack = packFromDesc;
+
+            // ---------------------------------------------------------------- 2) ligação ao item do estoque: só quando é mesmo o mesmo produto
+            const STOP = new Set(['mc', 'aro', 'mpro', 'horeca', 'metro', 'chef', 'gresso', 'int', 'emb', 'pc', 'bx', 'sw', 'bg', 'ca', 'fr', 'kg', 'gr', 'lt', 'ml', 'cl', 'und', 'pack', 'cx', 'caixa', 'com', 'para', 'tipo', 'extra', 'classe', 'cat', 'fj', 've', 'nat', 'natur', 'ind', 'eur', 'unid', 'unidades', 'des', 'dos', 'das']);
+            const ABREV = { iog: 'iogurte', cog: 'cogumelo', bat: 'batata', beb: 'bebida', frang: 'frango', perni: 'perninha', mleg: 'microlegumes', palh: 'palhinha', uht: 'leite', azeit: 'azeite', choc: 'chocolate', quei: 'queijo', fiamb: 'fiambre' };
+            const sing = t => t.replace(/(oes|aes)$/, 'ao').replace(/s$/, '').replace(/a$/, 'o');
+            const CORES = new Set(['amarelo', 'vermelho', 'verde', 'roxo', 'branco', 'preto', 'rosa', 'dourado', 'cinzento', 'azul'].map(sing));
+            // palavras que mudam o produto: "Leite" não é "Leite de coco"
+            const MUDA = new Set(['coco', 'aveia', 'soja', 'amendoa', 'arroz', 'condensado', 'evaporado', 'po', 'chocolate', 'morango', 'baunilha', 'caramelo', 'zero', 'light', 'magro', 'meio', 'integral', 'fumado', 'picante', 'ralado', 'congelado', 'exotico', 'tropical', 'manteiga', 'branco', 'preto', 'roxo', 'vermelho', 'amarelo', 'verde', 'descafeinado', 'sem'].map(sing));
+            function sig(s) {
+                return normTxt(String(s || '').replace(/\./g, ' ')).split(' ').map(t => ABREV[t] || t)
+                    .filter(t => t.length >= 3 && !STOP.has(t) && !/\d/.test(t));
+            }
+            function okMatch(desc, item) {
+                if (!item) return false;
+                const ds = sig(desc), is = sig(item.name);
+                if (!is.length || !ds.length) return false;
+                const hit = is.filter(t => ds.some(u => tokMatch(t, u)));
+                const sd = ds.map(sing), si = is.map(sing);
+                const cd = sd.filter(t => CORES.has(t)), ci = si.filter(t => CORES.has(t));
+                if (cd.length && ci.length && !cd.some(c => ci.includes(c))) return false;
+                if (sd.some(t => MUDA.has(t) && !si.some(u => tokMatch(u, t)))) return false;
+                if (si.some(t => MUDA.has(t) && !sd.some(u => tokMatch(t, u)))) return false;
+                if (hit.length === is.length) return hit.some(t => t.length >= 4) ? 'sure' : false;
+                if (is.length >= 3 && hit.length >= is.length - 1) {
+                    const miss = si.filter((t, k) => !hit.includes(is[k]));
+                    if (miss.some(t => CORES.has(t) || MUDA.has(t))) return false;
+                    return 'maybe';
+                }
+                return false;
+            }
+            function bestMatch(desc, code) {
+                const inv = appState.inventory || [];
+                const byCode = code && appState.purchaseCodes && appState.purchaseCodes[code];
+                if (byCode && inv.some(i => i.id === byCode)) return { id: byCode, sure: true };
+                const learned = appState.purchaseAliases && appState.purchaseAliases[normTxt(desc)];
+                if (learned && inv.some(i => i.id === learned)) return { id: learned, sure: true };
+                let best = null, bs = -1;
+                inv.forEach(i => {
+                    const ok = okMatch(desc, i); if (!ok) return;
+                    const sc = (ok === 'sure' ? 100 : 0) + sig(i.name).length * 10 - Math.abs(sig(i.name).length - sig(desc).length);
+                    if (sc > bs) { bs = sc; best = { id: i.id, sure: ok === 'sure' }; }
+                });
+                return best;
+            }
+            bestInvFor = function (desc) { return bestMatch(desc, ''); };
+            window.dsMatchItem = (desc, nome) => okMatch(desc, { name: nome });
+
+            // ---------------------------------------------------------------- 3) Makro: todas as linhas, caixas BX com várias unidades, depósitos, descontos
+            const RE_MK = /^\s*(?:[A-Z*]{1,2}\s+)?(\d{5,14})\s+(.+?)\s+([A-Z]{2})\s+(-?\d+,\d{3})\s+(-?\d+(?:,\d{1,3})?)\s+(-?\d+,\d{2})\s+(-?\d+)\s+(-?\d+,\d{2})\s+(\d)\b(.*)$/;
+            const RE_MK2 = /^\s*(?:[A-Z*]{1,2}\s+)?(\d{3,14})\s+(.+?)\s+(-?\d+,\d{2})\s+(-?\d+)\s+(-?\d+,\d{2})\s+(\d)\b(.*)$/;
+            const RE_DESC = /^\s*(leve\s+mais\s+pague\s+menos.*?|desconto.*?|promo\w*.*?|campanha.*?)\s+(-?\d+,\d{2})\s+(\d)\b\s*(\d+)?/i;
+            const ehMakro = t => /makro/i.test(t) && /pre[cç]o\s*u\.?\s*v/i.test(t);
+            function ivaCod(text) { const m = {}; let x; const re = /(\d)\s*=\s*(\d{1,2})(?:[.,]\d+)?\s*%/g; while ((x = re.exec(text))) m[x[1]] = +x[2]; return m; }
+            function makroRows(text) {
+                const ivas = ivaCod(text), rows = [], descontos = [];
+                String(text).split(/\n/).forEach(l => {
+                    if (/taxa\s*iec|iec\s+beb|incl\.?\s*p\.?\s*u\.?\s*v/i.test(l)) return;                // imposto já incluído no preço
+                    const dm = l.match(RE_DESC);
+                    if (dm && !/^\s*\d{5,}/.test(l)) { descontos.push({ desc: dm[1].trim(), val: Math.abs(nPt(dm[2])), ivC: dm[3], ref: dm[4] || '' }); return; }
+                    let m = RE_MK.exec(l), code, desc, tipo = '', pr = 0, un = 1, uv, qt, total, ivC, rest;
+                    if (m) { code = m[1]; desc = m[2]; tipo = m[3]; pr = nPt(m[4]); un = nPt(m[5]); uv = nPt(m[6]); qt = +m[7]; total = nPt(m[8]); ivC = m[9]; rest = m[10]; }
+                    else if ((m = RE_MK2.exec(l)) && DEP.test(low(m[2]))) { code = m[1]; desc = m[2].replace(/\s+[A-Z]{2}\s+[\d,]+(\s+[\d,]+)?$/, ''); uv = nPt(m[3]); qt = +m[4]; total = nPt(m[5]); ivC = m[6]; rest = m[7]; }
+                    else return;
+                    if (!total || Math.abs(Math.abs(uv * qt) - Math.abs(total)) > 0.05) return;           // a conta tem de bater
+                    desc = desc.replace(/\s{2,}/g, ' ').trim();
+                    const dep = DEP.test(low(desc)), kg = tipo === 'KG';
+                    let units, unitPrice, pack;
+                    if (kg) { units = r3(un * qt); unitPrice = pr; pack = { mult: 1, amount: 1, unit: 'kg' }; }
+                    else {
+                        units = qt; unitPrice = uv;
+                        const dp = packFromDesc(desc);
+                        if (un > 1 && Number.isInteger(un)) {
+                            // "OLEO 5L BX 8,590 2 17,18 1": a caixa traz 2 garrafões de 5 L
+                            if (dp && dp.mult > 1 && (dp.mult === un || dp.dz === un)) pack = dp;
+                            else { const fis = dp && UN(dp.unit) !== 'un'; pack = { mult: un, amount: fis ? dp.amount : 1, unit: fis ? dp.unit : 'un' }; }
+                        } else pack = dp;                                                         // Unit/KG = 1: só o que a descrição diz
+                    }
+                    const iva = dep ? 0 : (ivas[ivC] != null ? ivas[ivC] : 23);
+                    rows.push({ desc, code, lote: '', units, unitPrice, disc: 0, iva, total: r2(total), pack, itemId: '', sure: false, weak: false, qty: null,
+                        caucao: dep, byKg: kg, _mkUn: un > 1, docTotal: true, _ref: ' ' + String(rest || '') + ' ' });
+                });
+                descontos.forEach(dc => {
+                    const alvo = dc.ref && rows.find(r => r._ref.includes(' ' + dc.ref + ' ') && r.total > 0);
+                    if (alvo) {
+                        const g = N(alvo.units) * N(alvo.unitPrice);
+                        alvo.discEur = r2((alvo.discEur || 0) + dc.val); alvo.discMode = 'eur';
+                        alvo.total = r2(alvo.total - dc.val); alvo.disc = g > 0 ? r2(alvo.discEur / g * 100) : 0;
+                    } else rows.push({ desc: 'Desconto: ' + dc.desc, code: '', lote: '', units: 1, unitPrice: -dc.val, disc: 0, iva: ivas[dc.ivC] != null ? ivas[dc.ivC] : 23,
+                        total: -dc.val, pack: null, itemId: '', sure: true, qty: null, caucao: true, docTotal: true });
+                });
+                return rows;
+            }
+            window.dsMakroRows = makroRows;
+            const oParse = parseInvoiceLines;
+            parseInvoiceLines = function (text) {
+                if (ehMakro(text)) { const rows = makroRows(text); if (rows.length) return rows; }
+                return oParse.apply(this, arguments).filter(r => !/taxa\s*iec|iec\s+beb|incl\.?\s*p\.?\s*u\.?\s*v/i.test(r.desc || ''));
+            };
+            function docTotals(text) {
+                const t = String(text), g = re => { const m = t.match(re); return m ? nPt(m[1]) : 0; };
+                const M = '\\s*:?\\s*(-?[\\d.]*\\d,\\d{2})';
+                return { sem_iva: g(new RegExp('total\\s*s\\s*\\/\\s*iva' + M, 'i')) || g(new RegExp('total\\s+sem\\s+iva' + M, 'i')) || g(new RegExp('total\\s+l[ií]quido' + M, 'i')),
+                    total: g(new RegExp('valor\\s+total' + M, 'i')) || g(new RegExp('total\\s+a\\s+pagar' + M, 'i')) || g(new RegExp('total\\s+(?:do\\s+)?documento' + M, 'i')) };
+            }
+            window.dsDocTotals = docTotals;
+
+            // ---------------------------------------------------------------- 4) cada linha: conta certa, embalagem, unidade, item, quantidade para o estoque
+            const isKg = r => !!r.byKg || (r.pack && UN(r.pack.unit) === 'kg' && N(r.pack.amount) === 1 && N(r.pack.mult) <= 1 && (!Number.isInteger(N(r.units)) || /\bkg\b/i.test(r.desc || '')));
+            function prefUnit(dim) {
+                const c = {}; (appState.inventory || []).forEach(i => { const u = String(i.unit); c[u] = (c[u] || 0) + 1; });
+                return dim === 'm' ? ((c.g || 0) > (c.kg || 0) ? 'g' : 'kg') : ((c.ml || 0) > (c.L || 0) + (c.l || 0) ? 'ml' : 'L');
+            }
+            function smartUnit(r) {
+                const d = low(r.desc), p = r.pack, pu = p ? UN(p.unit) : '';
+                if ((p && p.ut) || UTENS.test(d) || DESCART.test(d) || /\bovos?\b/.test(d)) return 'un';
+                if (isKg(r)) return prefUnit('m');
+                const beb = typeof window.dsTipoProduto === 'function' && window.dsTipoProduto(r.desc) === 'bebida';
+                if (pu === 'kg' || pu === 'g') return prefUnit('m');
+                if (pu === 'l' || pu === 'ml' || pu === 'cl') {
+                    const ml = convertQty(N(p.amount), pu, 'ml');
+                    return beb && ml && ml <= 2000 ? 'un' : prefUnit('v');
+                }
+                return 'un';
+            }
+            // quantidade para o estoque, na unidade do item, sem multiplicar duas vezes pelo mesmo peso
+            function stockQty(r, unit, item) {
+                const u = String(unit || '').toLowerCase(), units = N(r.units);
+                if (!u || !(units > 0)) return null;
+                const p = r.pack, pu = p ? UN(p.unit) : '';
+                const conv = (q, de) => { const c = convertQty(q, de, unit); if (c !== null) return c; return item && typeof convItem === 'function' ? convItem(q, de, item) : null; };
+                if (u === 'un') return r3(units * (p ? Math.max(1, N(p.mult)) : 1));
+                if (isKg(r)) { const c = conv(units, 'kg'); return c === null ? null : r3(c); }
+                if (p && pu && pu !== 'un') { const c = conv(N(p.amount) * Math.max(1, N(p.mult)) * units, pu); return c === null ? null : r3(c); }
+                if (item && item.packSize > 0) return r3(units * Math.max(1, p ? N(p.mult) : 1) * item.packSize);
+                return null;
+            }
+            window.dsStockQty = stockQty;
+            const NOMES = { iog: 'Iogurte', cog: 'Cogumelo', bat: 'Batata', beb: 'Bebida', frang: 'Frango', perni: 'Perninhas', mleg: 'Microlegumes', palh: 'Palhinhas', 'congel': 'Congelação', ve: 'Virgem Extra', azeit: 'Azeite', choc: 'Chocolate', quei: 'Queijo', fiamb: 'Fiambre', polyst: 'Poliestireno', cinz: 'Cinzento', pret: 'Preto' };
+            function cleanName(s, fallback) {
+                let n = String(s || '').replace(/^\s*(mc|aro|mpro|horeca|metro chef|chef)\s+/i, '')
+                    .replace(/\bpk\.?\s*\d+(?:\s*x\s*\d+)?/ig, ' ').replace(/\bfr\.\s*\d+\b/ig, ' ')
+                    .replace(/\d+(?:[.,]\d+)?\s*x\s*\d+(?:[.,]\d+)?(?:\s*x\s*\d+(?:[.,]\d+)?)?(?:\s*(?:u|un|lt|l|g|gr|kg|ml|cl)\b)?/ig, ' ').replace(/-?\b\d+[a-z]?-/ig, ' ')
+                    .replace(/\b\d+\s*(?:\/\s*\d+|-\s*\d+|\+)\s*(?:kg|g)?/ig, ' ')
+                    .replace(/\d+(?:[.,]\d+)?\s*(?:kg|gr|g|lt|l|ml|cl|k|mm|cm)\b(\s*\*\s*\d+)?/ig, ' ')
+                    .replace(/\b\d+\s*(?:u|un|uds|duzias?|dúzias?|eti\w*)\b/ig, ' ')
+                    .replace(/\b\w{1,2}\/\w{1,4}\b/g, ' ').replace(/[<>*+]/g, ' ')
+                    .replace(/\b(?:i|ii|iii|4g|5g|int|emb|bx|pc|sw|bg|ca|fj|v\d+)\b/ig, ' ')
+                    .replace(/\b\d+(?:[.,]\d+)?\b/g, ' ')
+                    .replace(/([a-zA-ZÀ-ÿ])\.(?=[a-zA-ZÀ-ÿ])/g, '$1 ').replace(/\b[sS]\s+(?=congel)/i, 'Saco ');
+                n = n.split(/\s+/).map(w => { const k = normTxt(w); return NOMES[k] || w; }).join(' ');
+                if ((n.match(/\(/g) || []).length !== (n.match(/\)/g) || []).length) n = n.replace(/[()]/g, ' ');
+                n = n.replace(/\(\s*\)/g, ' ').replace(/\s+([.,;:])/g, '$1').replace(/\s{2,}/g, ' ').replace(/^[\s.,;:\-()\/]+|[\s.,;:\-(\/]+$/g, '').trim();
+                if ((n.match(/[a-zA-ZÀ-ÿ]/g) || []).length < 3) n = String(fallback || s || '').trim();
+                if (n === n.toUpperCase() || /^[A-ZÀ-Ý][a-zà-ÿ]/.test(n) === false) n = n.toLowerCase().replace(/(^|\s|\(|-)([a-zà-ÿ])/g, (a, b, c) => b + c.toUpperCase()).replace(/\b(De|Do|Da|Dos|Das|E|Com|Sem|Em|P)\b/g, x => x.toLowerCase());
+                else n = n.split(' ').map(w => w === w.toUpperCase() && w.length > 2 ? w.charAt(0) + w.slice(1).toLowerCase() : w).join(' ');
+                return n.slice(0, 60);
+            }
+            window.dsNomeItem = cleanName;
+            const CAT_REGRAS = [
+                [/\b(paprika|paprka|em po|moido|especiaria|caril|cominhos)\b|\bfr\s*\d/, /mercearia|seca|despensa|especiar/],
+                [/\b(fruta|banana|morango|laranja|limao|lima|abacate|tomate|alface|legum|cebola|alho|mac[ae]|manga|ananas|frutos|mirtilo|framboesa|kiwi|pera|uva|batata|cenoura|pepino|rucula|espinafre|salada|quiabo|coentro|hortela|salsa|cebolinho|manjericao|abobora|cogumelo|beterraba|ervilha|microlegumes|couve|brocolo|curgete|beringela|pimento|pimentao|gengibre|lima|romazeira|figo|melao|melancia)\b/, /fruta|legum|horti|fresc/],
+                [/\b(frango|peito|perninha|carne|porco|vaca|novilho|peru|tilapia|salmao|bacalhau|atum fresco|peixe|filete|camarao|polvo|lula|hamburguer)\b/, /carne|peixe|talho|prote/],
+                [/\b(leite|natas|iogurte|queijo|mantei|lactic|mozzarel|burrata|ricotta|mascarpone|bebida vegetal|bebida aveia)\b/, /latic|frio/],
+                [/\b(farinha|acucar|arroz|massa|spaghetti|esparguete|azeite|oleo|vinagre|sal|cacau|aveia|flocos|mel|xarope|compota|coco|feijao|grao|lentilha|chia|sesamo|sementes?|frutos secos|amendoa|noz|caju|especiaria|pimentao doce|paprika|canela|oregaos|caldo)\b/, /mercearia|seca|despensa/],
+                [/\b(sacos?|lixo|luvas|copos?|tampas?|palhinhas?|guardanap|etiqueta|film|aluminio|congelacao)\b/, /embal|descart/],
+                [/\b(detergen|lixivia|limpez|desinfet|esfreg|balde|vileda|panos?)\b/, /limpez|higien/]];
+            function catPadrao(r) {
+                let c = purchaseGuessCat(r);
+                if (c) return c;
+                const d = normTxt(cleanName(r.desc || '') + ' ' + (r.desc || ''));
+                for (const [re, cre] of CAT_REGRAS) if (re.test(d)) { c = (appState.inventoryCategories || []).find(x => cre.test(normTxt(x))); if (c) return c; }
+                c = (appState.inventoryCategories || []).find(x => /outro|divers|geral/.test(normTxt(x)));
+                return c || 'Outros';
+            }
+            function normRow(r, ai) {
+                if (!r) return r;
+                const d = r.desc || '';
+                if (r.total !== null && r.total !== undefined && r.total !== '') r.docTotal = true;
+                if (/taxa\s*iec|iec\s+beb|incl\.?\s*p\.?\s*u\.?\s*v/i.test(d)) { r._fora = true; return r; }
+                if (DEP.test(low(d)) || N(r.total) < 0 && !r.itemId) { if (DEP.test(low(d))) r.iva = 0; r.caucao = true; r.itemId = ''; r.newItem = null; r.qty = null; return r; }
+                // a conta da linha: quantidade × preço × (1 − desconto) = total
+                let u = N(r.units), p = N(r.unitPrice), t = N(r.total), ds = N(r.disc);
+                if (t > 0) {
+                    const tol = Math.max(0.03, t * 0.01), ok = (q, pp, dd) => Math.abs(q * pp * (1 - dd / 100) - t) <= tol;
+                    if (u > 0 && p > 0 && ds > 0 && ok(u, p, 0)) ds = 0;                                    // "1%" que não existe
+                    if (u > 0 && p > 0 && !ok(u, p, ds)) {
+                        let fixed = false;
+                        for (const rate of [6, 13, 23]) {                                               // preço com IVA no lugar do preço sem IVA
+                            const g = t * (1 + rate / 100);
+                            if (Math.abs(u * p * (1 - ds / 100) - g) <= tol * 1.5 || Math.abs(p - g) <= Math.max(0.03, g * 0.005)) { p = t / u / (1 - ds / 100); r.iva = rate; fixed = true; break; }
+                        }
+                        if (!fixed && u > 1 && Math.abs(p * (1 - ds / 100) - t) <= tol) { u = 1; fixed = true; }  // "15 dúzias": 1 caixa, não 15
+                        if (!fixed && !ds) { const q = t / p; if (q > 0 && Math.abs(q * 1000 - Math.round(q * 1000)) < 0.02 && (Number.isInteger(Math.round(q * 1000) / 1000) || isKg(r))) { u = r3(q); fixed = true; } }
+                        if (!fixed) p = t / u / (1 - ds / 100);
+                    }
+                    if (!(u > 0) && p > 0) u = r3(t / p / (1 - ds / 100));
+                    if (!(p > 0) && u > 0) p = t / u / (1 - ds / 100);
+                    // quantidade e preço trocados: "Qtd. 19,9 × 1 €" é 1 × 19,90 €
+                    if (p === 1 && !Number.isInteger(u) && Math.abs(u - t) <= 0.01 && !isKg(r)) { p = u; u = 1; }
+                    r.units = u; r.unitPrice = r4(p); r.disc = ds;
+                    if (!ds) { r.discEur = 0; r.discMode = r.discMode === 'eur' ? 'pct' : r.discMode; }
+                }
+                // embalagem: a descrição manda; um peso (500G) nunca é "unidades por embalagem"
+                const dp = packFromDesc(d);
+                if (dp && dp.mult > 1) r.pack = Object.assign({}, dp);
+                else if (r.pack && N(r.pack.mult) > 1 && !r.byKg && !r._mkUn) {
+                    const nums = (low(d).match(/\d+(?:\.\d+)?/g) || []).map(Number);
+                    if (nums.includes(N(r.pack.mult)) && dp && UN(dp.unit) !== 'un') r.pack = Object.assign({}, dp, { mult: 1 });
+                    else if (dp && UN(dp.unit) !== 'un' && UN(r.pack.unit) === 'un') r.pack = Object.assign({}, dp, { mult: r.pack.mult });
+                } else if (!r.pack && dp) r.pack = dp;
+                // item do estoque
+                if (!r._userItem && !(N(r.total) <= 0)) {
+                    const inv = appState.inventory || [];
+                    const cur = r.itemId && r.itemId !== '__auto' && r.itemId !== '__new' ? inv.find(i => i.id === r.itemId) : null;
+                    const m = bestMatch(d, r.code);
+                    if (cur && !(m && m.id === cur.id) && !okMatch(d, cur) && !okMatch(r.newItem && r.newItem.name || '', cur)) {
+                        r.newItem = { name: cleanName(d), category: '', unit: '', qty: null, catAi: true }; r.itemId = '__auto';
+                    }
+                    if (cur && m && m.id === cur.id) r.sure = m.sure || r.sure;
+                    if ((!r.itemId || r.itemId === '__auto') && m && (m.sure || !r.itemId)) { r.itemId = m.id; r.sure = m.sure; r.newItem = null; }
+                    if (!r.itemId && d.trim()) r.newItem = { name: cleanName(d), category: '', unit: '', qty: null, catAi: true }, r.itemId = '__auto';
+                }
+                if (r.itemId === '__auto' && r.newItem && !r.newItem._user) {
+                    const nm = cleanName(r.newItem.name || d, d);
+                    r.newItem.name = nm;
+                    r.newItem.unit = smartUnit(r);
+                    if (!r.newItem.category) { r.newItem.category = catPadrao(r); r.newItem.catAi = true; }
+                    const p = r.pack, pu = p ? UN(p.unit) : '';
+                    if (r.newItem.unit === 'un' && p && pu && pu !== 'un' && !p.ut && N(p.amount) > 0 && !isKg(r)) r.newItem.conteudo = { q: N(p.amount), u: { l: 'L', kg: 'kg', g: 'g', ml: 'ml', cl: 'ml' }[pu] || pu };
+                    if (r.newItem.conteudo && pu === 'cl') r.newItem.conteudo.q = N(p.amount) * 10;
+                }
+                if (!r.qtyManual) {
+                    const it = r.itemId === '__auto' && r.newItem ? { unit: r.newItem.unit } : (appState.inventory || []).find(i => i.id === r.itemId);
+                    const eu = r.unitSel || (it && it.unit);
+                    const q = it ? stockQty(r, eu, it) : null;
+                    if (q !== null && q > 0) { r.qty = q; if (r.newItem && r.itemId === '__auto') r.newItem.qty = q; }
+                }
+                return r;
+            }
+            function normAll(ai) {
+                if (!Array.isArray(purchaseRows)) return;
+                purchaseRows.forEach(r => { try { normRow(r, ai); } catch (e) { console.warn(e); } });
+                for (let i = purchaseRows.length - 1; i >= 0; i--) if (purchaseRows[i] && purchaseRows[i]._fora) purchaseRows.splice(i, 1);
+            }
+            window.dsNormRow = normRow;
+            // IVA somado por taxa (como na fatura), para o total bater ao cêntimo
+            purchaseTotals = function () {
+                const mode = document.getElementById('purchase-mode').value, por = {};
+                (purchaseRows || []).forEach(r => { const k = Number(r.iva) || 0; por[k] = (por[k] || 0) + (Number(r.total) || 0); });
+                let net = 0, gross = 0;
+                Object.keys(por).forEach(k => { const f = 1 + k / 100, v = por[k]; if (mode === 'gross') { gross += v; net += Math.round(v / f * 100) / 100; } else { net += v; gross += v + Math.round(v * k) / 100; } });
+                return { net, gross, iva: gross - net };
+            };
+
+            const oRev = startPurchaseReview;
+            startPurchaseReview = function (text, qr) {
+                const x = oRev.apply(this, arguments);
+                try {
+                    normAll(false);
+                    const numEl = document.getElementById('purchase-number');
+                    if (numEl && !numEl.value) { const fm = String(text).match(/fa(?:c|t)tura\s*n[ºo°.]*\s*([A-Z]{2,4}\s?[A-Z0-9]*[\d\/-]{4,})/i); if (fm) numEl.value = fm[1].trim(); }
+                    const tot = docTotals(text), net = purchaseRows.reduce((a, r) => a + N(r.total), 0);
+                    const temDep = purchaseRows.some(r => r.caucao && N(r.total));
+                    if (tot.sem_iva || tot.total) purchaseHead.aiTot = { sem_iva: !temDep || Math.abs(net - tot.sem_iva) <= 0.05 ? tot.sem_iva : 0, total: tot.total };
+                    renderPurchaseRows();
+                } catch (e) { console.warn(e); }
+                return x;
+            };
+            const oAi = startPurchaseFromAi;
+            startPurchaseFromAi = function () {
+                const x = oAi.apply(this, arguments);
+                try { normAll(true); renderPurchaseRows(); } catch (e) { console.warn(e); }
+                return x;
+            };
+
+            // ---------------------------------------------------------------- 5) mexer numa linha: o total da fatura não muda; "Para estoque" acompanha
+            function recalcQty(r) {
+                if (!r || r.qtyManual) return;
+                const it = purchaseRowItem(r); const eu = purchaseEffUnit(r);
+                const q = it ? stockQty(r, eu, it) : null;
+                if (q !== null && q > 0) { r.qty = q; if (r.newItem && r.itemId === '__auto') r.newItem.qty = q; }
+            }
+            const oSet = purchaseSet;
+            purchaseSet = function (i, field, val) {
+                const r = purchaseRows[i]; if (!r) return oSet.apply(this, arguments);
+                if (field === 'qty') { r.qtyManual = true; return oSet.apply(this, arguments); }
+                if (field === 'itemId') { r._userItem = true; r.qtyManual = false; }
+                if (['per', 'unit', 'units', 'unitPrice'].includes(field)) r.qtyManual = false;
+                if ((field === 'units' || field === 'unitPrice') && r.docTotal && N(r.total) > 0) {
+                    const v = pnum(val), f = 1 - N(r.disc) / 100;
+                    if (v > 0 && f > 0) {
+                        if (field === 'units') { r.units = v; r.unitPrice = r4(r.total / v / f); }
+                        else { r.unitPrice = v; r.units = r3(r.total / v / f); }
+                        recalcQty(r); renderPurchaseRows(); return;
+                    }
+                }
+                if (field === 'total') r.docTotal = true;
+                const keep = field === 'per' ? r.total : null;
+                const x = oSet.apply(this, arguments);
+                if (keep !== null && keep !== undefined) r.total = keep;
+                if (field === 'itemId' && r.itemId !== '__new') recalcQty(r);
+                else if (field !== 'itemId') recalcQty(r);
+                renderPurchaseRows();
+                return x;
+            };
+            const oNew = purchaseNewItem;
+            purchaseNewItem = function (i) {
+                const x = oNew.apply(this, arguments); const r = purchaseRows[i];
+                if (r && r.newItem) { r.newItem.name = cleanName(r.newItem.name, r.desc); r.newItem.unit = smartUnit(r); if (!r.newItem.category) { r.newItem.category = catPadrao(r); r.newItem.catAi = true; } r.qtyManual = false; recalcQty(r); renderPurchaseRows(); }
+                return x;
+            };
+            const oNewSet = purchaseNewSet;
+            purchaseNewSet = function (i, field) { const r = purchaseRows[i]; if (r && r.newItem && field !== 'category') r.newItem._user = true; return oNewSet.apply(this, arguments); };
+            // ao guardar: lembra o código do artigo e o conteúdo das unidades novas
+            const oApply = purchaseApply;
+            purchaseApply = async function () {
+                const rows = (purchaseRows || []).slice(), n0 = (appState.purchases || []).length, tt = purchaseTotals();
+                const x = await oApply.apply(this, arguments);
+                if ((appState.purchases || []).length > n0) {
+                    const pc = appState.purchases[0];
+                    if (pc && Math.abs(N(pc.net) - tt.net) < 0.02) { pc.total = r2(tt.gross); pc.iva = r2(tt.gross - tt.net); }
+                    appState.purchaseCodes = appState.purchaseCodes || {};
+                    rows.forEach(r => {
+                        const it = r.itemId && (appState.inventory || []).find(i => i.id === r.itemId); if (!it) return;
+                        if (r.code && String(r.code).length >= 5) appState.purchaseCodes[r.code] = it.id;
+                        if (r.created && r.newItem && r.newItem.conteudo && it.unit === 'un' && !it.conteudo) it.conteudo = r.newItem.conteudo;
+                    });
+                    saveStorage();
+                }
+                return x;
+            };
+
+            // ---------------------------------------------------------------- 6) PDF com texto: Makro e faturas que batem certo leem-se logo, sem IA
+            const oPdf = purchaseFromPdf;
+            purchaseFromPdf = async function (input) {
+                const file = input && input.files && input.files[0];
+                if (!file) return oPdf.apply(this, arguments);
+                try { input.value = ''; } catch (_) {}
+                try {
+                    purchaseProgress('A abrir o PDF…', 5);
+                    await loadScriptOnce('vendor/pdfjs/pdf.min.js');
+                    pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdfjs/pdf.worker.min.js';
+                    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+                    let text = '';
+                    for (let p = 1; p <= Math.min(pdf.numPages, 10); p++) {
+                        const tc = await (await pdf.getPage(p)).getTextContent(), lines = {};
+                        tc.items.forEach(it => { if (!it.str.trim()) return; const y = Math.round(it.transform[5] / 3); (lines[y] = lines[y] || []).push({ x: it.transform[4], s: it.str }); });
+                        text += Object.keys(lines).sort((a, b) => b - a).map(y => lines[y].sort((a, b) => a.x - b.x).map(o => o.s).join(' ')).join('\n') + '\n';
+                    }
+                    if (text.replace(/\s/g, '').length > 200) {
+                        const rows = parseInvoiceLines(text), tot = docTotals(text);
+                        const net = rows.reduce((a, r) => a + N(r.total), 0), gross = rows.reduce((a, r) => a + N(r.total) * (1 + N(r.iva) / 100), 0);
+                        const dep = rows.filter(r => r.caucao).reduce((a, r) => a + N(r.total), 0);
+                        const bate = rows.length && ((tot.sem_iva && (Math.abs(net - tot.sem_iva) <= 0.05 || Math.abs(net - dep - tot.sem_iva) <= 0.05)) || (tot.total && Math.abs(gross - tot.total) <= 0.05));
+                        if (bate) {
+                            purchaseFile = { blob: file, type: 'application/pdf', ext: 'pdf' };
+                            let qr = null;
+                            for (let p = pdf.numPages; p >= Math.max(1, pdf.numPages - 2) && !qr; p--) {
+                                try { const page = await pdf.getPage(p), vp = page.getViewport({ scale: 2 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; qr = parseAtQr(await findQr(c)); } catch (_) {}
+                            }
+                            purchaseProgress(null);
+                            return startPurchaseReview(text, qr);
+                        }
+                    }
+                } catch (e) { console.warn('PDF', e); }
+                purchaseProgress(null);
+                return oPdf.call(this, { files: [file], value: '' });
+            };
+        })();
+
+        // ======================================================= MUDAR A UNIDADE DE UM ITEM (g ↔ kg, ml ↔ L, kg ↔ L, un ↔ kg…): os números acompanham
+        (function () {
+            const sel = document.getElementById('inv-unit'); if (!sel) return;
+            const el = id => document.getElementById(id);
+            const num = id => { const e = el(id); if (!e || e.value === '') return null; const v = parseFloat(String(e.value).replace(',', '.')); return isFinite(v) ? v : null; };
+            const put = (id, v) => { const e = el(id); if (e) e.value = String(Math.round(v * 1e6) / 1e6); };
+            function fator(a, b) {
+                const c = convertQty(1, a, b); if (c !== null) return { f: c };
+                const A = unitInfo(a), B = unitInfo(b);
+                if (A && B && ((A[0] === 'g' && B[0] === 'ml') || (A[0] === 'ml' && B[0] === 'g'))) return { f: A[1] / B[1], dens: true };   // 1 kg ≈ 1 L
+                return null;
+            }
+            sel.addEventListener('focus', () => { sel.dataset.prev = sel.value; });
+            sel.addEventListener('pointerdown', () => { sel.dataset.prev = sel.value; });
+            const marca = () => { sel.dataset.prev = sel.value; window._invDens = false; };
+            ['openInventoryModal', 'editInventoryItem'].forEach(fn => { const o = window[fn]; window[fn] = function () { const r = o.apply(this, arguments); marca(); return r; }; });
+            sel.addEventListener('change', () => {
+                const de = sel.dataset.prev, para = sel.value; sel.dataset.prev = para;
+                if (!de || de === para) return;
+                const st0 = num('inv-stock');
+                let f = fator(de, para), cont = null;
+                if (!f && de === 'un') {                    // 20 un de 330 ml → 6,6 L
+                    const q = num('inv-cont-q'), cu = el('inv-cont-u') ? el('inv-cont-u').value : '';
+                    const g = q > 0 ? fator(cu, para) : null; if (g) f = { f: q * g.f, dens: g.dens };
+                }
+                if (!f && para === 'un') {                  // 3000 g em sacos de 1000 g → 3 un de 1000 g cada
+                    const ps = num('inv-pack');
+                    if (ps > 0) { f = { f: 1 / ps }; cont = { q: ps, u: de }; }
+                }
+                if (!f) { dsToast('Não sei passar ' + de + ' para ' + para + ' sozinho. Confira o estoque, o mínimo e o preço.', true); return; }
+                ['inv-stock', 'inv-min-stock', 'inv-price-qty', 'inv-pack-loose'].forEach(id => { const v = num(id); if (v !== null) put(id, v * f.f); });
+                const pk = num('inv-pack');
+                if (cont) { if (el('inv-pack')) el('inv-pack').value = ''; if (el('inv-cont-q')) el('inv-cont-q').value = cont.q; if (el('inv-cont-u')) el('inv-cont-u').value = { L: 'L', l: 'L' }[cont.u] || cont.u; }
+                else if (pk !== null && para !== 'un') put('inv-pack', pk * f.f);
+                else if (pk !== null && de === 'un') { if (el('inv-pack')) el('inv-pack').value = ''; }
+                if (f.dens) window._invDens = true;
+                const st1 = num('inv-stock');
+                if (st0 !== null && st1 !== null) dsToast(fmtQ(st0) + ' ' + de + ' = ' + fmtQ(st1) + ' ' + para + (f.dens ? '. Contei 1 kg = 1 L: confira se o produto é mais leve ou mais pesado que a água.' : '. Mínimo e preço também convertidos.'));
+                ['inv-stock', 'inv-price', 'inv-price-qty'].forEach(id => { const e = el(id); if (e) e.dispatchEvent(new Event('input')); });
+            }, true);
+            const oSave = saveInventoryItem;
+            saveInventoryItem = function (e) {
+                const id = el('inv-id').value, before = new Set(appState.inventory.map(i => i.id)), dens = window._invDens;
+                const r = oSave.apply(this, arguments);
+                const it = id ? appState.inventory.find(i => i.id === id) : appState.inventory.find(i => !before.has(i.id));
+                if (it && dens && !(it.dens > 0)) { it.dens = 1; saveStorage(); }
+                window._invDens = false;
+                return r;
+            };
+            // fichas em g num item em L (ou ml num item em kg): 1 g = 1 ml quando o item mudou de peso para volume
+            const oConv = convItem;
+            convItem = function (q, from, it) {
+                const r = oConv.apply(this, arguments); if (r !== null && r !== undefined) return r;
+                if (!it || !(it.dens > 0)) return null;
+                const a = unitInfo(from), b = unitInfo(it.unit);
+                if (!a || !b || !((a[0] === 'g' && b[0] === 'ml') || (a[0] === 'ml' && b[0] === 'g'))) return null;
+                const base = q * a[1];
+                return (a[0] === 'g' ? base / it.dens : base * it.dens) / b[1];
             };
         })();
     </script>
