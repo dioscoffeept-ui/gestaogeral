@@ -244,6 +244,7 @@ $('fLogin').addEventListener('submit', async e => {
         if (/registered|already/i.test(error.message)) { setModo('entrar'); $('lEmail').value = email; lmsg('Este email já tem conta. Entre com a palavra-passe ou use "Esqueci a palavra-passe".', 'av'); return; }
         throw error;
       }
+      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) { setModo('entrar'); $('lEmail').value = email; lmsg('Este email já tem conta. Entre com a palavra-passe ou use "Esqueci a palavra-passe".', 'av'); return; }
       if (data.session) await entrar(data.user);
       else { setModo('entrar'); $('lEmail').value = email; lmsg('Enviámos um email para confirmar o endereço. Abra o link e depois entre aqui.', 'ok'); }
     } else {
@@ -468,24 +469,36 @@ $('tHist').addEventListener('click', async () => {
 /* acessos (só administradores Dio'Stock) */
 $('tAcess').addEventListener('click', async () => {
   const g = document.createElement('div'); g.className = 'veu'; g.style.placeItems = 'stretch end'; g.style.padding = '0';
-  g.innerHTML = `<aside class="gav" role="dialog" aria-label="Acessos"><div style="display:grid;gap:12px"><div style="display:flex;align-items:center;gap:10px"><h3 style="flex:1;font-size:22px">Acessos · ${esc(site.nome)}</h3><button class="btn sec mini" type="button" data-x>Fechar</button></div><p style="margin:0;color:var(--txt3);font-size:14px">Administradores Dio'Stock entram em todos os sites. Aqui juntam-se as pessoas do cliente: entram em gestao.html, tocam em "Primeiro acesso" e criam a palavra-passe com este email.</p><form style="display:flex;gap:8px" novalidate><input type="email" placeholder="email@cliente.pt" aria-label="Email a autorizar"><button class="btn" type="submit">Dar acesso</button></form><div class="msg hidden"></div></div><div class="lst"></div></aside>`;
+  g.innerHTML = `<aside class="gav" role="dialog" aria-label="Acessos"><div style="display:grid;gap:12px"><div style="display:flex;align-items:center;gap:10px"><h3 style="flex:1;font-size:22px">Acessos · ${esc(site.nome)}</h3><button class="btn sec mini" type="button" data-x>Fechar</button></div><p style="margin:0;color:var(--txt3);font-size:14px">Administradores Dio'Stock entram em todos os sites. Aqui juntam-se as pessoas do cliente. "Enviar link" gera um link de entrada direta para mandar por WhatsApp ou email: a pessoa abre, cria a palavra-passe e fica dentro.</p><form style="display:flex;gap:8px" novalidate><input type="email" placeholder="email@cliente.pt" aria-label="Email a autorizar"><button class="btn" type="submit">Dar acesso</button></form><div class="msg hidden"></div></div><div class="lst"></div></aside>`;
   g.addEventListener('click', e => { if (e.target === g || e.target.closest('[data-x]')) g.remove(); });
   $('camada').appendChild(g);
   const lst = g.querySelector('.lst'), m = g.querySelector('.msg'), inp = g.querySelector('input');
   const ler = async () => {
     const { data, error } = await sb.from('site_editores').select('email,criado_em').eq('site_slug', site.slug).order('criado_em');
     if (error) { lst.innerHTML = '<p style="color:var(--txt3)">Não foi possível ler os acessos.</p>'; return; }
-    lst.innerHTML = data.length ? data.map(x => `<div class="ver"><div>${esc(x.email)}<small>desde ${esc(new Date(x.criado_em).toLocaleDateString('pt-PT'))}</small></div><button class="btn sec mini" type="button" data-e="${esc(x.email)}">Tirar acesso</button></div>`).join('') : '<p style="color:var(--txt3)">Ainda ninguém do cliente tem acesso a este site.</p>';
+    lst.innerHTML = data.length ? data.map(x => `<div class="ver"><div>${esc(x.email)}<small>desde ${esc(new Date(x.criado_em).toLocaleDateString('pt-PT'))}</small></div><button class="btn mini" type="button" data-l="${esc(x.email)}">Enviar link</button><button class="btn sec mini" type="button" data-e="${esc(x.email)}">Tirar acesso</button></div>`).join('') : '<p style="color:var(--txt3)">Ainda ninguém do cliente tem acesso a este site.</p>';
   };
   g.querySelector('form').addEventListener('submit', async e => {
     e.preventDefault(); const em = inp.value.trim().toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(em)) { m.className = 'msg erro'; m.textContent = 'Indique um email válido.'; return; }
     const { error } = await sb.from('site_editores').insert({ site_slug: site.slug, email: em });
     if (error && !/duplicate/i.test(error.message)) { m.className = 'msg erro'; m.textContent = 'Não foi possível dar acesso: ' + error.message; return; }
-    inp.value = ''; const link = (site.url ? site.url.replace(/\/$/, '') + '/gestao.html' : location.href.split('?')[0]) + '?primeiro';
-    m.className = 'msg ok'; m.innerHTML = `${esc(em)} já pode entrar. Envie-lhe este link, que abre no "Primeiro acesso":<br><b style="word-break:break-all">${esc(link)}</b>`; ler();
+    inp.value = ''; ler(); gerarLink(em);
   });
+  /* link de acesso direto: entra sem depender do email de confirmação */
+  async function gerarLink(em) {
+    m.className = 'msg'; m.textContent = 'A gerar o link de ' + em + '…';
+    try {
+      const { data, error } = await sb.functions.invoke('acesso-link', { body: { email: em, site_slug: site.slug, redirect: location.href } });
+      if (error) { let t = ''; try { t = (await error.context.json()).erro; } catch (x) {} throw new Error(t || error.message); }
+      const txt = `Olá! Este é o seu link para entrar na gestão do site ${site.nome}:\n${data.link}\n\nAo abrir, crie a sua palavra-passe. Depois entra sempre em ${location.origin}${location.pathname}?site=${site.slug} com o email ${em} e essa palavra-passe. O link só funciona uma vez.`;
+      m.className = 'msg ok';
+      m.innerHTML = `<b>Link de acesso de ${esc(em)}</b><br><span style="font-size:13px">Funciona uma vez e expira pouco tempo depois. Ao abrir, a pessoa cria a palavra-passe e fica dentro.</span><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button class="btn mini" type="button" data-cp>Copiar mensagem</button><a class="btn sec mini" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">WhatsApp</a><a class="btn sec mini" href="mailto:${esc(em)}?subject=${encodeURIComponent('Acesso à gestão do site ' + site.nome)}&body=${encodeURIComponent(txt)}">Email</a></div>`;
+      m.querySelector('[data-cp]').addEventListener('click', async () => { try { await navigator.clipboard.writeText(txt); toast('Mensagem copiada.'); } catch (x) { toast('Não foi possível copiar.'); } });
+    } catch (err) { m.className = 'msg erro'; m.textContent = 'Não foi possível gerar o link: ' + err.message; }
+  }
   lst.addEventListener('click', async e => {
+    const l = e.target.closest('[data-l]'); if (l) return gerarLink(l.dataset.l);
     const b = e.target.closest('[data-e]'); if (!b) return;
     if (!(await confirmar('Tirar acesso?', `${b.dataset.e} deixa de poder editar ${site.nome}. A conta dele não é apagada.`, 'Tirar acesso', true))) return;
     const { error } = await sb.from('site_editores').delete().eq('site_slug', site.slug).eq('email', b.dataset.e);
@@ -495,19 +508,26 @@ $('tAcess').addEventListener('click', async () => {
   ler(); inp.focus();
 });
 
-/* link de recuperação: pedir a palavra-passe nova */
-if (sb) sb.auth.onAuthStateChange((ev) => {
-  if (ev !== 'PASSWORD_RECOVERY') return;
+/* link de recuperação ou link de acesso: pedir a palavra-passe nova */
+let pedindoPass = false;
+function pedirPass(titulo, texto) {
+  if (pedindoPass) return; pedindoPass = true;
   const v = document.createElement('div'); v.className = 'veu';
-  v.innerHTML = `<form class="dlg" novalidate><h3>Nova palavra-passe</h3><p>Escolha uma palavra-passe com pelo menos 8 caracteres.</p><label>Palavra-passe nova<input type="password" autocomplete="new-password" minlength="8"></label><div class="msg erro hidden"></div><div class="acoes"><button class="btn" type="submit">Guardar palavra-passe</button></div></form>`;
+  v.innerHTML = `<form class="dlg" novalidate><h3>${esc(titulo)}</h3><p>${esc(texto)}</p><label>Palavra-passe<input type="password" autocomplete="new-password" minlength="8"></label><div class="msg erro hidden"></div><div class="acoes"><button class="btn" type="submit">Guardar palavra-passe</button></div></form>`;
   v.querySelector('form').addEventListener('submit', async e => {
     e.preventDefault(); const pw = v.querySelector('input').value, m = v.querySelector('.msg');
     if (pw.length < 8) { m.textContent = 'Use pelo menos 8 caracteres.'; m.classList.remove('hidden'); return; }
     const { data, error } = await sb.auth.updateUser({ password: pw });
-    if (error) { m.textContent = 'Não foi possível guardar: ' + error.message; m.classList.remove('hidden'); return; }
-    v.remove(); toast('Palavra-passe alterada.'); try { await entrar(data.user); } catch (err) {}
+    if (error && !/different from the old|same/i.test(error.message)) { m.textContent = 'Não foi possível guardar: ' + error.message; m.classList.remove('hidden'); return; }
+    v.remove(); pedindoPass = false; toast('Palavra-passe guardada. Da próxima vez entre com o email e esta palavra-passe.');
+    try { await entrar((data && data.user) || (await sb.auth.getUser()).data.user); } catch (err) {}
   });
   $('camada').appendChild(v); v.querySelector('input').focus();
+}
+const linkDefinir = new URLSearchParams(location.search).has('definir');
+if (linkDefinir) { const u = new URL(location.href); u.searchParams.delete('definir'); history.replaceState(null, '', u.pathname + u.search); }
+if (sb) sb.auth.onAuthStateChange((ev, sess) => {
+  if (ev === 'PASSWORD_RECOVERY' || (linkDefinir && sess)) pedirPass('Crie a sua palavra-passe', 'Escolha uma palavra-passe com pelo menos 8 caracteres. É com ela e com o seu email que entra daqui para a frente.');
 });
 
 /* sessão guardada: entra direto */
