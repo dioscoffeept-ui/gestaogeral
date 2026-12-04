@@ -255,6 +255,7 @@ $('fLogin').addEventListener('submit', async e => {
     }
   } catch (err) {
     if (semLigacao(err)) { lmsg('Sem ligação ao servidor. Verifique a internet e tente de novo.', 'av'); $('lDemo').classList.remove('hidden'); }
+    else if (/security purposes|rate limit|after \d+ second/i.test(err.message)) lmsg(modo === 'esq' ? 'Já pedimos um link há instantes. Use o link mais recente que recebeu; cada pedido novo anula o anterior.' : 'Espere uns segundos e tente de novo.', 'av');
     else lmsg(/invalid/i.test(err.message) ? 'Email ou palavra-passe errados.' : 'Não foi possível entrar: ' + err.message);
   } finally { $('lBtn').disabled = false; }
 });
