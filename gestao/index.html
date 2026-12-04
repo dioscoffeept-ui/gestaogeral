@@ -240,10 +240,11 @@ $('fLogin').addEventListener('submit', async e => {
       if (pass.length < 8) { lmsg('Use pelo menos 8 caracteres.'); return; }
       if (pass !== $('lPass2').value) { lmsg('As duas palavras-passe não são iguais.'); return; }
       const { data, error } = await sb.auth.signUp({ email, password: pass, options: { emailRedirectTo: location.href.split('#')[0] } });
-      if (error) {
-        if (/registered|already/i.test(error.message)) { setModo('entrar'); $('lEmail').value = email; lmsg('Este email já tem conta. Entre com a palavra-passe ou use "Esqueci a palavra-passe".', 'av'); return; }
-        throw error;
-      }
+      // Com confirmação por email ativa, o Supabase não dá erro para um email que já existe:
+      // devolve um utilizador sem "identities" e não envia email nenhum. Tratar como conta existente.
+      const jaExiste = (error && /registered|already/i.test(error.message)) || (!error && data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0);
+      if (jaExiste) { setModo('entrar'); $('lEmail').value = email; lmsg('Este email já tem conta Dio\'Stock (a mesma do painel). Entre com essa palavra-passe ou use "Esqueci a palavra-passe".', 'av'); return; }
+      if (error) throw error;
       if (data.session) await entrar(data.user);
       else { setModo('entrar'); $('lEmail').value = email; lmsg('Enviámos um email para confirmar o endereço. Abra o link e depois entre aqui.', 'ok'); }
     } else {
@@ -254,7 +255,7 @@ $('fLogin').addEventListener('submit', async e => {
     }
   } catch (err) {
     if (semLigacao(err)) { lmsg('Sem ligação ao servidor. Verifique a internet e tente de novo.', 'av'); $('lDemo').classList.remove('hidden'); }
-    else lmsg(/invalid/i.test(err.message) ? 'Email ou palavra-passe errados.' : 'Não foi possível entrar: ' + err.message);
+    else lmsg(/invalid/i.test(err.message) ? 'Email ou palavra-passe errados. Se não se lembra, use "Esqueci a palavra-passe".' : 'Não foi possível entrar: ' + err.message);
   } finally { $('lBtn').disabled = false; }
 });
 $('lDemo').addEventListener('click', abrirDemo);
