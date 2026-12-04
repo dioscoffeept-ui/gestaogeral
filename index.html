@@ -1357,7 +1357,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 04/12/2026 09:31</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 04/12/2026 09:36</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -20793,7 +20793,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1796376666';
+        const DS_BUILD = '1796376982';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -27444,6 +27444,7 @@ async function dsTrPreparar() {
                         const g = N(alvo.units) * N(alvo.unitPrice);
                         alvo.discEur = r2((alvo.discEur || 0) + dc.val); alvo.discMode = 'eur';
                         alvo.total = r2(alvo.total - dc.val); alvo.disc = g > 0 ? r2(alvo.discEur / g * 100) : 0;
+                        alvo.promo = { nome: dc.desc.replace(/\s+/g, ' '), val: dc.val };
                     } else rows.push({ desc: 'Desconto: ' + dc.desc, code: '', lote: '', units: 1, unitPrice: -dc.val, disc: 0, iva: ivas[dc.ivC] != null ? ivas[dc.ivC] : 23,
                         total: -dc.val, pack: null, itemId: '', sure: true, qty: null, caucao: true, docTotal: true });
                 });
@@ -27617,7 +27618,7 @@ async function dsTrPreparar() {
                 try {
                     normAll(false);
                     const numEl = document.getElementById('purchase-number');
-                    if (numEl && !numEl.value) { const fm = String(text).match(/fa(?:c|t)tura\s*n[ºo°.]*\s*([A-Z]{2,4}\s?[A-Z0-9]*[\d\/-]{4,})/i); if (fm) numEl.value = fm[1].trim(); }
+                    if (numEl && !numEl.value) { const fm = String(text).match(/(?:nota\s+de\s+cr[eé]dito|fa(?:c|t)tura)\s*n[ºo°.]*\s*:?\s*([A-Z]{2,4}\s?[A-Z0-9]*[\d\/-]{4,})/i); if (fm) numEl.value = fm[1].trim(); }
                     const tot = docTotals(text), net = purchaseRows.reduce((a, r) => a + N(r.total), 0);
                     const temDep = purchaseRows.some(r => r.caucao && N(r.total));
                     if (tot.sem_iva || tot.total) purchaseHead.aiTot = { sem_iva: !temDep || Math.abs(net - tot.sem_iva) <= 0.05 ? tot.sem_iva : 0, total: tot.total };
@@ -27639,6 +27640,7 @@ async function dsTrPreparar() {
                 const q = it ? stockQty(r, eu, it) : null;
                 if (q !== null && q > 0) { r.qty = q; if (r.newItem && r.itemId === '__auto') r.newItem.qty = q; }
             }
+            window.dsRecalcLinha = recalcQty;
             const oSet = purchaseSet;
             purchaseSet = function (i, field, val) {
                 const r = purchaseRows[i]; if (!r) return oSet.apply(this, arguments);
@@ -27785,6 +27787,142 @@ async function dsTrPreparar() {
                 if (!a || !b || !((a[0] === 'g' && b[0] === 'ml') || (a[0] === 'ml' && b[0] === 'g'))) return null;
                 const base = q * a[1];
                 return (a[0] === 'g' ? base / it.dens : base * it.dens) / b[1];
+            };
+        })();
+    </script>
+
+    <script>
+        // ======================================================= NOTAS DE CRÉDITO E PROMOÇÕES NAS FATURAS (04/12/2026)
+        (function () {
+            const N = v => Number(v) || 0, r2 = v => Math.round(v * 100) / 100;
+            const ehNC = t => /nota\s+de\s+cr[eé]dito|\bcredit\s+note\b|^\s*(?:NC|CRN)\b/im.test(String(t || ''));
+            // equipamento e material de escritório: não entram no estoque (a linha conta na mesma para o total)
+            const EQUIP = /\b(banc|bancada|mesa|mesas|cadeiras?|bancos?|quadro|agrafador|agrafos|canetas?|esferog\w*|notas a\d|tabua|maquina|frigorifico|arca|vitrine|prateleira|estante|candeeiro|ventoinha|aquecedor|carrinho)\b/;
+
+            function anulada(text) {          // "Anulação da factura: FAC 09053202601/019870"
+                const m = String(text || '').match(/anula[cç][aã]o\s+da\s+fa(?:c|t)tura\s*:?\s*([A-Z]{2,4}\s?[A-Z0-9]*[\d\/-]{4,})/i);
+                return m ? m[1].trim() : '';
+            }
+            function ligarNC(text, numero) {
+                purchaseHead.credito = true;
+                purchaseHead.anula = anulada(text) || purchaseHead.anula || '';
+                const orig = purchaseHead.anula && (appState.purchases || []).find(p => normTxt(p.number) === normTxt(purchaseHead.anula));
+                purchaseHead.anulaId = orig ? orig.id : '';
+                // por defeito tira do estoque só se a fatura anulada tinha somado ao estoque
+                const cb = document.getElementById('purchase-addstock');
+                if (cb) cb.checked = !!(orig && (orig.lines || []).some(l => l.stocked));
+                (purchaseRows || []).forEach(r => { r.total = Math.abs(N(r.total)); r.unitPrice = Math.abs(N(r.unitPrice)); r.units = Math.abs(N(r.units)); if (r.itemId === '__auto') { r.itemId = ''; r.newItem = null; } });
+            }
+            window.purchaseMarcarNC = function (on) {
+                if (on) ligarNC('', ''); else { purchaseHead.credito = false; const cb = document.getElementById('purchase-addstock'); if (cb) cb.checked = true; }
+                renderPurchaseRows();
+            };
+            function equipamento() {
+                (purchaseRows || []).forEach(r => { if (r.itemId === '__auto' && !r._userItem && EQUIP.test(normTxt(r.desc))) { r.itemId = ''; r.newItem = null; r.equip = true; } });
+            }
+
+            const oRev = startPurchaseReview;
+            startPurchaseReview = function (text) {
+                const x = oRev.apply(this, arguments);
+                try { equipamento(); if (ehNC(text)) ligarNC(text); renderPurchaseRows(); } catch (e) { console.warn(e); }
+                return x;
+            };
+            const oAi = startPurchaseFromAi;
+            startPurchaseFromAi = function (f) {
+                const x = oAi.apply(this, arguments);
+                try {
+                    equipamento();
+                    const doc = (f && f.documento) || {}, linhas = (f && f.linhas) || [];
+                    const neg = linhas.length && linhas.every(l => N(l.total_linha) <= 0);
+                    if (/^(NC|CRN)\b/i.test(String(doc.numero || '')) || neg || ehNC(f && f.notas)) ligarNC(f && f.notas);
+                    renderPurchaseRows();
+                } catch (e) { console.warn(e); }
+                return x;
+            };
+
+            // promoção abatida no produto ↔ linha à parte
+            window.purchasePromo = function (i) {
+                const r = purchaseRows[i]; if (!r || !r.promo) return;
+                const v = N(r.promo.val);
+                if (!r.promo.sep) {
+                    r.total = r2(N(r.total) + v); r.discEur = r2(Math.max(0, N(r.discEur) - v)); r.disc = r.discEur ? r2(r.discEur / (N(r.units) * N(r.unitPrice)) * 100) : 0; if (!r.discEur) r.discMode = 'pct';
+                    r.promo.sep = true;
+                    purchaseRows.splice(i + 1, 0, { desc: 'Promoção: ' + r.promo.nome + ' (' + r.desc + ')', code: '', lote: '', units: 1, unitPrice: -v, disc: 0, iva: r.iva, total: -v, pack: null, itemId: '', sure: true, qty: null, caucao: true, docTotal: true, promoLinha: true });
+                } else {
+                    const j = purchaseRows.findIndex((x, k) => k > i && x.promoLinha);
+                    if (j > i) purchaseRows.splice(j, 1);
+                    r.discEur = r2(N(r.discEur) + v); r.discMode = 'eur'; r.total = r2(N(r.total) - v); r.disc = r2(r.discEur / (N(r.units) * N(r.unitPrice)) * 100);
+                    r.promo.sep = false;
+                }
+                if (typeof window.dsRecalcLinha === 'function') window.dsRecalcLinha(r);
+                renderPurchaseRows();
+            };
+
+            const oRender = renderPurchaseRows;
+            renderPurchaseRows = function () {
+                const x = oRender.apply(this, arguments);
+                try {
+                    const nc = !!purchaseHead.credito;
+                    let box = document.getElementById('purchase-nc-box');
+                    if (!box) { const q = document.getElementById('purchase-qr-box'); box = document.createElement('div'); box.id = 'purchase-nc-box'; if (q) q.insertAdjacentElement('afterend', box); }
+                    const t = purchaseTotals();
+                    box.innerHTML = nc
+                        ? `<div class="rounded-xl border px-3 py-2 text-xs" style="border-color:#B45309;background:#FEF3C7;color:#78350F">
+                            <p class="font-black text-sm"><i class="fas fa-rotate-left mr-1"></i>Nota de crédito: ${eur2(t.gross)} a abater</p>
+                            <p class="mt-0.5">Ao guardar, fica com valor negativo e desconta no que deve a este fornecedor.${purchaseHead.anula ? ' Anula a fatura <b>' + escapeHtml(purchaseHead.anula) + '</b>' + (purchaseHead.anulaId ? ' (está registada no Dio’Stock).' : ' (não a encontrei nas faturas registadas).') : ''}</p>
+                            <p class="mt-1">Escolha em baixo se quer <b>tirar estes produtos do estoque</b>. Os preços de custo dos produtos não mudam.</p>
+                            <button type="button" onclick="purchaseMarcarNC(false)" class="mt-1 underline font-bold">Não é nota de crédito</button></div>`
+                        : (purchaseRows && purchaseRows.length ? `<p class="text-[11px] text-slate-500 text-right"><button type="button" onclick="purchaseMarcarNC(true)" class="underline font-semibold"><i class="fas fa-rotate-left mr-1"></i>É uma nota de crédito (devolução)?</button></p>` : '');
+                    const lb = document.getElementById('purchase-addstock'), lab = lb && lb.closest('label');
+                    if (lab) { const txt = nc ? ' Tirar estas quantidades do estoque' : ' Somar as quantidades ao estoque'; if (lab.lastChild && lab.lastChild.nodeType === 3) lab.lastChild.textContent = txt; else lab.appendChild(document.createTextNode(txt)); }
+                    // etiquetas por linha: promoção, equipamento
+                    const trs = document.querySelectorAll('#purchase-rows > tr');
+                    (purchaseRows || []).forEach((r, i) => {
+                        const td = trs[i] && trs[i].querySelector('td'); if (!td) return;
+                        if (r.promo) td.insertAdjacentHTML('beforeend', `<div class="mt-1 flex flex-wrap items-center gap-1 text-[10px]"><span class="px-2 py-0.5 rounded-full font-bold" style="background:#DCFCE7;color:#15803D"><i class="fas fa-tag mr-1"></i>${escapeHtml(r.promo.nome)} −${eur2(r.promo.val)}</span>
+                            <button type="button" onclick="purchasePromo(${i})" class="underline font-semibold text-slate-500">${r.promo.sep ? 'Abater no custo deste produto' : 'Pôr à parte (não baixa o custo)'}</button></div>`);
+                        if (r.equip && !r.itemId) td.insertAdjacentHTML('beforeend', '<p class="mt-1 text-[10px] text-slate-500"><i class="fas fa-toolbox mr-1"></i>Equipamento: conta no total, não entra no estoque (pode escolher um item se quiser).</p>');
+                    });
+                } catch (e) { console.warn(e); }
+                return x;
+            };
+
+            // guardar a nota de crédito: valores negativos, estoque a sair se escolhido, custos intactos
+            const oApply = purchaseApply;
+            purchaseApply = async function () {
+                if (!purchaseHead.credito) return oApply.apply(this, arguments);
+                const cb = document.getElementById('purchase-addstock'), tirar = !!(cb && cb.checked);
+                const n0 = (appState.purchases || []).length;
+                const antes = new Map(appState.inventory.map(i => [i.id, { price: i.price, priceQty: i.priceQty, priceDate: i.priceDate, iva: i.iva, priceHasIva: i.priceHasIva, validade: i.validade, supplierId: i.supplierId }]));
+                (purchaseRows || []).forEach(r => { if (r.itemId === '__auto' || r.itemId === '__new') { r.itemId = ''; r.newItem = null; } });
+                const linhas = (purchaseRows || []).slice();
+                const oAl = window.alert; window.alert = () => {};
+                if (cb) cb.checked = false;
+                let x;
+                try { x = await oApply.apply(this, arguments); } finally { window.alert = oAl; if (cb) cb.checked = tirar; }
+                if ((appState.purchases || []).length <= n0) return x;
+                appState.inventory.forEach(i => { const a = antes.get(i.id); if (a) Object.keys(a).forEach(k => { if (a[k] === undefined) delete i[k]; else i[k] = a[k]; }); });
+                const p = appState.purchases[0];
+                p.credito = true; p.anula = purchaseHead.anula || ''; p.anulaId = purchaseHead.anulaId || '';
+                p.net = -Math.abs(N(p.net)); p.iva = -Math.abs(N(p.iva)); p.total = -Math.abs(N(p.total));
+                let saiu = 0;
+                (p.lines || []).forEach(l => {
+                    l.net = -Math.abs(N(l.net)); l.gross = -Math.abs(N(l.gross)); l.stocked = false;
+                    const it = l.itemId && appState.inventory.find(i => i.id === l.itemId);
+                    if (tirar && it && N(l.qty) > 0) { it.stock = Math.max(0, Math.round((N(it.stock) - N(l.qty)) * 1000) / 1000); l.saiu = true; saiu++; }
+                });
+                saveStorage(); renderInventory();
+                try { renderPurchaseHistory(); } catch (_) {}
+                dsToast('Nota de crédito registada: ' + eur2(p.total) + (p.number ? ' · ' + p.number : '') + (saiu ? '. Tirados do estoque: ' + saiu + ' produto' + (saiu > 1 ? 's' : '') + '.' : '. O estoque não mudou.'));
+                return x;
+            };
+
+            // na lista de faturas: "NOTA DE CRÉDITO"
+            const oRow = invoiceRow;
+            invoiceRow = function (p) {
+                let h = oRow.apply(this, arguments);
+                if (p && p.credito) h = h.replace('<summary class="cursor-pointer px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">', '<summary class="cursor-pointer px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs"><span class="px-2 py-0.5 rounded-full text-[10px] font-black" style="background:#FEF3C7;color:#92400E">NOTA DE CRÉDITO</span>');
+                return h;
             };
         })();
     </script>
