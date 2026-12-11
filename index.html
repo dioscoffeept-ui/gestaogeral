@@ -17393,10 +17393,10 @@ var qrcode = function() {
             el.innerHTML = `<div class="bal-card space-y-4" style="background:#FBF8F3"><div class="flex items-center gap-2 flex-wrap">
                 <div class="ms-seg">${[[hoje, 'Hoje'], [am, 'Amanhã']].map(([d, t]) => `<button type="button" class="${rvDia === d ? 'on' : ''}" onclick="rvDia='${d}';rvPintar()">${t}${rvLista().filter(r => r.data === d && (r.estado === 'confirmada' || r.estado === 'pendente')).length ? '<i>' + rvLista().filter(r => r.data === d && (r.estado === 'confirmada' || r.estado === 'pendente')).length + '</i>' : ''}</button>`).join('')}</div>
                 <input type="date" value="${rvDia}" onchange="rvDia=this.value;rvPintar()" class="rounded-xl border-slate-300 text-sm">
-                <button type="button" onclick="rvHorario()" class="ml-auto px-4 py-2.5 rounded-full text-sm font-black" style="background:#F1F5F9;color:#334155"><i class="fas fa-clock mr-1"></i>Horário do site</button><button type="button" onclick="rvForm()" class="px-4 py-2.5 rounded-full text-sm font-black" style="background:#FBEDE6;color:var(--brand)"><i class="fas fa-plus mr-1"></i>Nova reserva</button></div>
+                <button type="button" onclick="rvLink()" class="ml-auto px-4 py-2.5 rounded-full text-sm font-black" style="background:#F1F5F9;color:#334155"><i class="fab fa-google mr-1"></i>Link de reservas</button><button type="button" onclick="rvHorario()" class="px-4 py-2.5 rounded-full text-sm font-black" style="background:#F1F5F9;color:#334155"><i class="fas fa-clock mr-1"></i>Horário do site</button><button type="button" onclick="rvForm()" class="px-4 py-2.5 rounded-full text-sm font-black" style="background:#FBEDE6;color:var(--brand)"><i class="fas fa-plus mr-1"></i>Nova reserva</button></div>
                 <p class="text-sm text-slate-600"><b>${L.filter(r => r.estado !== 'cancelada').length}</b> reserva${L.length === 1 ? '' : 's'} · <b>${pes}</b> pessoas</p>
                 <div class="space-y-2">${L.map(r => { const m = rvMesas(r).length ? { mesas: rvMesasTxt(r) } : null; const e = est[r.estado] || est.confirmada;
-                    return `<div class="rv ${r.estado}"><span class="h">${escapeHtml(r.hora)}</span><div class="flex-1 min-w-0"><b class="text-slate-900 text-base">${escapeHtml(r.nome)}</b> <span style="${e[1]};font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px">${e[0]}</span>${r.origem === 'site' ? ' <span style="background:#FBEDE6;color:var(--brand);font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px"><i class="fas fa-globe mr-1"></i>Site</span>' : r.origem === 'thefork' ? ' <span style="background:#E6F4EA;color:#00665C;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px">TheFork</span>' : ''}
+                    return `<div class="rv ${r.estado}"><span class="h">${escapeHtml(r.hora)}</span><div class="flex-1 min-w-0"><b class="text-slate-900 text-base">${escapeHtml(r.nome)}</b> <span style="${e[1]};font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px">${e[0]}</span>${r.origem === 'site' ? ' <span style="background:#FBEDE6;color:var(--brand);font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px"><i class="fas fa-globe mr-1"></i>Site</span>' : r.origem === 'google' ? ' <span style="background:#E8F0FE;color:#1A56C4;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px"><i class="fab fa-google mr-1"></i>Google</span>' : r.origem === 'link' ? ' <span style="background:#FBEDE6;color:var(--brand);font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px"><i class="fas fa-link mr-1"></i>Link</span>' : r.origem === 'thefork' ? ' <span style="background:#E6F4EA;color:#00665C;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px">TheFork</span>' : ''}
                         <span class="block text-sm text-slate-600">${r.pessoas} pessoa${r.pessoas == 1 ? '' : 's'}${m ? ' · ' + escapeHtml(m.mesas) : ''}${r.tel ? ' · <a href="tel:' + escapeHtml(r.tel) + '" class="underline">' + escapeHtml(r.tel) + '</a>' : ''}</span>${r.nota ? `<span class="block text-sm text-slate-500">${escapeHtml(r.nota)}</span>` : ''}
                         ${r.estado === 'pendente' ? `<div class="ac"><button type="button" class="ok" onclick="rvEstado('${r.id}','confirmada')"><i class="fas fa-check mr-1"></i>Confirmar</button><button type="button" onclick="rvForm('${r.id}')">Editar</button><button type="button" onclick="rvEstado('${r.id}','cancelada')">Recusar</button></div>` : r.estado === 'confirmada' ? `<div class="ac"><button type="button" class="ok" onclick="rvChegou('${r.id}')"><i class="fas fa-check mr-1"></i>Chegou</button><button type="button" onclick="rvForm('${r.id}')">Editar</button><button type="button" onclick="rvEstado('${r.id}','falta')">Não veio</button><button type="button" onclick="rvEstado('${r.id}','cancelada')">Cancelar</button></div>` : `<div class="ac"><button type="button" onclick="rvEstado('${r.id}','confirmada')">Voltar a confirmada</button></div>`}</div></div>`; }).join('') || '<p class="text-sm text-slate-500 py-6 text-center">Sem reservas neste dia.</p>'}</div></div>`;
         }
@@ -17460,6 +17460,32 @@ var qrcode = function() {
                 ${ordem.map(linha).join('')}
                 <button type="button" class="bp" onclick="rvHorarioGuardar()">Guardar horário</button>`);
         }
+        // link público de reservas (diostock.pt/reservar) — para o botão "Reservar" do Perfil da Empresa no Google, Instagram, WhatsApp
+        async function rvLink() {
+            if (typeof sb === 'undefined' || !sb || !dataOwnerId) return dsToast('Precisa de estar ligado à internet.', true);
+            const { data, error } = await sb.rpc('reserva_link_ativar', { p_dono: dataOwnerId });
+            if (error || !data || !data.token) return dsToast(/permiss/.test((error && error.message) || '') ? 'Só quem pode editar a conta ativa o link de reservas.' : 'Não foi possível ativar o link. Tente de novo.', true);
+            const base = 'https://diostock.pt/reservar/?r=' + encodeURIComponent(data.token);
+            const g = base + '&o=google', l = base + '&o=link';
+            const caixa = (t, u, id) => `<p class="sec" style="margin:14px 0 6px">${t}</p><div style="display:flex;gap:8px"><input id="${id}" readonly value="${u}" style="flex:1;min-width:0;border:1px solid #E4DCCF;border-radius:12px;padding:10px;font-size:13px"><button type="button" onclick="rvLinkCopiar('${id}')" class="px-4 rounded-xl text-sm font-black" style="background:#FBEDE6;color:var(--brand)">Copiar</button></div>`;
+            dsModal('rvl-modal', `<div class="flex items-start justify-between gap-3"><h3>Link de reservas</h3><button type="button" class="x" onclick="dsModalFechar('rvl-modal')" aria-label="Fechar"><i class="fas fa-xmark"></i></button></div>
+                <p class="text-sm text-slate-600">Os clientes escolhem o dia, a hora e quantas pessoas. A reserva entra aqui, no separador Reservas. Até 6 pessoas fica confirmada; acima disso fica pendente para confirmar.</p>
+                ${caixa('Para o botão "Reservar" do Google', g, 'rvl-g')}
+                ${caixa('Para Instagram, WhatsApp e site', l, 'rvl-l')}
+                <div style="background:#F6F3F0;border-radius:14px;padding:12px 14px;margin-top:16px;font-size:13.5px;line-height:1.5">
+                  <b>Pôr no Google (2 minutos)</b><br>
+                  1. Abra <a href="https://business.google.com/" target="_blank" rel="noopener" style="color:var(--brand);font-weight:800">business.google.com</a> com a conta do restaurante.<br>
+                  2. Clique em <b>Editar perfil</b> → <b>Contacto</b> → <b>Links de reserva</b> (ou <b>Reservas</b> → <b>Adicionar link</b>).<br>
+                  3. Cole o primeiro link e guarde. O Google pode levar alguns dias a mostrar o botão.</div>
+                <p class="text-xs text-slate-500 mt-3">O horário das reservas define-se em <b>Horário do site</b>.</p>
+                <button type="button" class="bp" onclick="window.open('${l}','_blank','noopener')">Ver a página de reservas</button>`);
+        }
+        function rvLinkCopiar(id) {
+            const el = document.getElementById(id); if (!el) return;
+            const ok = () => dsToast('Link copiado');
+            if (navigator.clipboard) navigator.clipboard.writeText(el.value).then(ok, () => { el.select(); document.execCommand('copy'); ok(); });
+            else { el.select(); document.execCommand('copy'); ok(); }
+        }
         async function rvHorarioGuardar() {
             const dias = {};
             document.querySelectorAll('#rvh-modal .rvh').forEach(el => { dias[el.dataset.d] = { aberto: el.querySelector('.rvh-a').checked, abre: el.querySelector('.rvh-ab').value || '12:00', cozinha: el.querySelector('.rvh-co').value || '22:00', fecha: el.querySelector('.rvh-fe').value || '23:00' }; });
@@ -17489,7 +17515,7 @@ var qrcode = function() {
                                 if (r && s.atualizado_em && s.atualizado_em > (r.atual || '')) { Object.assign(r, { estado: s.estado || r.estado, nome: s.nome, tel: s.tel, pessoas: s.pessoas, data: s.data, hora: s.hora, nota: s.nota || '', atual: s.atualizado_em }); mudou = true; }
                                 return;
                             }
-                            const r = { id, estado: ['pendente', 'confirmada', 'chegou', 'falta', 'cancelada'].includes(s.estado) ? s.estado : 'confirmada', atual: s.atualizado_em || '', criada: s.criado_em, por: s.origem === 'thefork' ? 'TheFork' : s.origem === 'app' ? 'Equipa' : 'Site', origem: ['thefork', 'app'].includes(s.origem) ? s.origem : 'site', nome: String(s.nome || ''), tel: String(s.tel || ''), email: String(s.email || ''), pessoas: Number(s.pessoas) || 1, data: s.data, hora: String(s.hora || '12:00'), mesaId: '', nota: String(s.nota || '') };
+                            const r = { id, estado: ['pendente', 'confirmada', 'chegou', 'falta', 'cancelada'].includes(s.estado) ? s.estado : 'confirmada', atual: s.atualizado_em || '', criada: s.criado_em, por: s.origem === 'thefork' ? 'TheFork' : s.origem === 'app' ? 'Equipa' : s.origem === 'google' ? 'Google' : s.origem === 'link' ? 'Link de reservas' : 'Site', origem: ['thefork', 'app', 'google', 'link'].includes(s.origem) ? s.origem : 'site', nome: String(s.nome || ''), tel: String(s.tel || ''), email: String(s.email || ''), pessoas: Number(s.pessoas) || 1, data: s.data, hora: String(s.hora || '12:00'), mesaId: '', nota: String(s.nota || '') };
                             L.push(r); novas.push(r);
                         });
                         if (mudou && !novas.length) { saveStorage(); const rv = document.getElementById('balcao-reservas'); if (rv && !rv.classList.contains('hidden')) rvPintar(); }
@@ -17499,7 +17525,7 @@ var qrcode = function() {
                             if (rvSiteJa && novasSite.length) {
                                 try { onlBeep(); } catch (_) {}
                                 const n = novasSite[novasSite.length - 1], dt = n.data.split('-').reverse().slice(0, 2).join('/');
-                                dsToast((n.estado === 'pendente' ? 'Reserva de grupo POR CONFIRMAR: ' : n.origem === 'thefork' ? 'Nova reserva TheFork: ' : 'Nova reserva pelo site: ') + n.nome + ' · ' + n.pessoas + ' pess. · ' + dt + ' ' + n.hora);
+                                dsToast((n.estado === 'pendente' ? 'Reserva de grupo POR CONFIRMAR: ' : n.origem === 'thefork' ? 'Nova reserva TheFork: ' : n.origem === 'google' ? 'Nova reserva pelo Google: ' : n.origem === 'link' ? 'Nova reserva pelo link: ' : 'Nova reserva pelo site: ') + n.nome + ' · ' + n.pessoas + ' pess. · ' + dt + ' ' + n.hora);
                             }
                             const rv = document.getElementById('balcao-reservas'); if (rv && !rv.classList.contains('hidden')) rvPintar();
                         }
