@@ -21069,7 +21069,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1797020820';
+        const DS_BUILD = '1797021711';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -28551,7 +28551,7 @@ async function dsTrPreparar() {
             const h = (appState.salesHistory || []).find(x => x.id === id); if (!h) return;
             const its = (h.items || []).filter(i => cfN(i.qty) > 0);
             dsModal('cf-rec', `<div class="cf-m"><h3>Abate de ${dmy(h.reportDate)}</h3><p class="sub">Escolha os produtos a descontar. Tire os que já acertou à mão no stock. Só se aplica uma vez.</p>
-                ${its.map((i, k) => `<label class="cf-ck"><input type="checkbox" data-k="${k}" checked><span>${cfQ(i.qty)} × ${escapeHtml(i.name)}</span></label>`).join('')}
+                ${its.map((i, k) => `<label class="cf-ck"><input type="checkbox" data-k="${k}" ${(h.abateExcluir || []).includes(i.target) ? '' : 'checked'}><span>${cfQ(i.qty)} × ${escapeHtml(i.name)}</span></label>`).join('')}
                 <div id="cf-rec-prev" class="sub" style="margin-top:10px"></div>
                 <div class="flex gap-2 mt-3"><button type="button" class="eq-b" style="flex:1" onclick="dsModalFechar('cf-rec')">Cancelar</button><button type="button" class="eq-b p" style="flex:1;background:var(--brand);color:#fff" onclick="cfReconcAplicar('${h.id}')">Aplicar o abate</button></div></div>`);
             const prev = () => { const c = cfReconcCalc(h); document.getElementById('cf-rec-prev').innerHTML = Object.keys(c.moves).length ? 'Vai descontar: ' + Object.entries(c.moves).map(([iid, q]) => { const it = appState.inventory.find(x => x.id === iid); return it ? escapeHtml(it.name) + ' ' + cfQ(q, it.unit) : ''; }).filter(Boolean).join(' · ') + (c.unlinked ? ` · ${c.unlinked} sem ficha` : '') + (Object.keys(c.missing).length ? ' · sem item no stock: ' + Object.keys(c.missing).map(escapeHtml).join(', ') : '') : 'Nada a descontar com estes produtos.'; };
@@ -28583,6 +28583,33 @@ async function dsTrPreparar() {
                 if (sem.length || fl.length) setTimeout(() => dsToast((sem.length ? 'Não desconta stock: ' + sem.slice(0, 3).join(', ') + (sem.length > 3 ? '…' : '') + '. ' : '') + (fl.length ? 'Faltou stock de ' + fl.slice(0, 2).map(m => m.name).join(', ') + '.' : ''), true), 600);
             } catch (_) {}
         }
+
+        // ---------- 5b. ABATE AUTOMÁTICO: um dia com vendas e sem abate (vendas lançadas por fora do Balcão) é descontado sozinho, uma vez
+        // Desde 05/12/2026. Os produtos em "abateExcluir" (ex.: acertados à mão) ficam de fora. "Foi assim de propósito" desliga.
+        const CF_AUTO_DESDE = '2026-12-05';
+        function cfAbateAuto() {
+            try {
+                if (!appState || !Array.isArray(appState.salesHistory) || typeof cloudOK === 'undefined' || !cloudOK || !lastCloudStamp) return 0;
+                let n = 0;
+                appState.salesHistory.forEach(h => {
+                    if (!h || String(h.reportDate || '') < CF_AUTO_DESDE || h.semAbateOk || h.abateEm) return;
+                    const its = (h.items || []).filter(i => cfN(i.qty) > 0); if (!its.length) return;
+                    if ((h.moves || []).some(m => cfN(m.amount) > 0 || cfN(m.falta) > 0)) return;
+                    const fora = new Set(h.abateExcluir || []);
+                    const keep = salesRows; salesRows = its.filter(i => !fora.has(i.target)).map(i => ({ name: i.name, qty: i.qty, target: i.target, state: 'manual' }));
+                    let c; try { c = computeConsumption(); } finally { salesRows = keep; }
+                    const moves = [];
+                    Object.entries(c.moves).forEach(([iid, amt]) => { const inv = appState.inventory.find(i => i.id === iid); if (!inv) return; const b = cfN(inv.stock), a = Math.max(0, Math.round((b - amt) * 1000) / 1000); inv.stock = a; const mv = { invId: iid, name: inv.name, unit: inv.unit, amount: Math.round((b - a) * 1000) / 1000 }; const f = Math.round((amt - (b - a)) * 1000) / 1000; if (f > 0) mv.falta = f; moves.push(mv); });
+                    Object.entries(c.prepMoves || {}).forEach(([rid, q]) => { const p = appState.prepStock && appState.prepStock[rid]; if (!p) return; const b = cfN(p.tenho), a = Math.max(0, b - q); p.tenho = a; (h.prepMoves = h.prepMoves || []).push({ recipeId: rid, amount: b - a }); });
+                    h.moves = moves; h.abateEm = new Date().toISOString(); h.abateAuto = true;
+                    dsAudit({ venda: h.id, motivo: 'Abate automático de vendas lançadas sem abate', depois: { insumos: moves.length, fora: [...fora] } });
+                    n++;
+                });
+                if (n) { saveStorage(); try { renderInventory(); renderDashboard(); } catch (_) {} dsToast(n === 1 ? 'Abate de stock aplicado a um dia de vendas que estava sem abate.' : 'Abate de stock aplicado a ' + n + ' dias de vendas.'); }
+                return n;
+            } catch (e) { console.error(e); return 0; }
+        }
+        setInterval(cfAbateAuto, 8000);
 
         // ---------- 6. ESCALA: rascunho ou final (sem nunca mexer nos turnos)
         (function () {

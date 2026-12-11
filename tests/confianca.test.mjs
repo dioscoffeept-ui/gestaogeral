@@ -121,6 +121,21 @@ const r8 = await page.evaluate(() => {
 });
 testar('dia com vendas e zero abate é detetado', r8.includes('sale_ped_2026-12-05'), r8);
 
+// 8b. abate automático: dia lançado por fora é descontado uma vez, sem os produtos excluídos
+const r8b = await page.evaluate(() => {
+    cloudOK = true; lastCloudStamp = 'x';
+    const h = appState.salesHistory.find(x => x.id === 'sale_ped_2026-12-05');
+    h.items.push({ qty: 2, name: 'Pão T', price: 3, target: 'rec:r_pao' }); h.abateExcluir = ['rec:r_pao'];
+    const g = id => appState.inventory.find(i => i.id === id).stock;
+    const cafe0 = g('t_cafe'), far0 = g('t_farinha');
+    const n1 = cfAbateAuto(), cafe1 = g('t_cafe'), n2 = cfAbateAuto(), cafe2 = g('t_cafe');
+    cloudOK = false;
+    return { n1, n2, desceu: Math.round((cafe0 - cafe1) * 1000) / 1000, repetiu: cafe1 !== cafe2, farinhaIgual: g('t_farinha') === far0 };
+});
+testar('dia sem abate é descontado automaticamente (5 lattes = 90 g de café)', r8b.n1 === 1 && r8b.desceu === 90, r8b);
+testar('o abate automático não se repete', r8b.n2 === 0 && !r8b.repetiu, r8b);
+testar('produtos excluídos (acertados à mão) ficam de fora', r8b.farinhaIgual, r8b);
+
 // 9. faltou stock: fica registado
 const r9 = await page.evaluate(() => {
     appState.inventory.find(i => i.id === 't_copo').stock = 0;
