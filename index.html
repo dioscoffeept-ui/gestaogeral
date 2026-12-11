@@ -14823,7 +14823,7 @@ var qrcode = function() {
             <div><label for="ms-ed-desc" class="block text-xs font-bold text-slate-600 mb-1">Descrição <span class="font-semibold text-slate-400">(opcional)</span></label><input id="ms-ed-desc" maxlength="60" class="w-full rounded-xl border-slate-300 text-sm" placeholder="Ex.: Renato e Cátia · junto à janela"></div>
             <div><p class="text-xs font-bold text-slate-600 mb-1.5">Onde fica</p><div id="ms-ed-zona" class="ms-zonas"></div></div>
             <div><p class="text-xs font-bold text-slate-600 mb-1.5">Forma</p><div id="ms-ed-forma" class="ms-ed-formas"></div></div>
-            <div class="flex items-center justify-between gap-3"><p class="text-xs font-bold text-slate-600">Lugares (pessoas que cabem)</p><div class="ms-ed-lug"><button type="button" aria-label="Menos lugares" onclick="msEdLug(-1)"><i class="fas fa-minus"></i></button><input id="ms-ed-lug" type="number" min="1" max="40" inputmode="numeric" aria-label="Lugares"><button type="button" aria-label="Mais lugares" onclick="msEdLug(1)"><i class="fas fa-plus"></i></button></div></div>
+            <div><p class="text-xs font-bold text-slate-600 mb-1.5">Lugares <span class="font-semibold text-slate-400">(pessoas que cabem)</span></p><div class="ms-ed-lug"><button type="button" aria-label="Menos lugares" onclick="msEdLug(-1)"><i class="fas fa-minus"></i></button><input id="ms-ed-lug" type="number" min="1" max="40" inputmode="numeric" aria-label="Lugares"><button type="button" aria-label="Mais lugares" onclick="msEdLug(1)"><i class="fas fa-plus"></i></button></div></div>
             <div class="grid gap-2"><button type="submit" class="w-full py-3.5 rounded-xl text-white font-black" style="background:var(--brand)">Guardar</button>
                 <button type="button" id="ms-ed-apagar" onclick="msEdApagar()" class="w-full py-3 rounded-xl text-sm font-bold text-rose-700 border border-rose-200 hidden"><i class="fas fa-trash mr-1"></i>Apagar mesa</button></div>
         </form>
@@ -17152,7 +17152,7 @@ var qrcode = function() {
             grid.outerHTML = `<div class="flex items-center justify-between gap-2 flex-wrap"><p class="text-sm text-slate-500">${msArrumar ? 'Arraste as mesas para o sítio certo. Toque numa mesa para mudar a forma e os lugares.' : 'Toque numa mesa para abrir a conta.'}</p><button type="button" onclick="msArrumar=!msArrumar;msMulti=false;if(!msArrumar)saveStorage();msRender()" class="px-3 py-2 rounded-xl text-sm font-black ${msArrumar ? 'text-white' : 'bg-slate-100 text-slate-800'}" ${msArrumar ? 'style="background:#24150E"' : ''}><i class="fas ${msArrumar ? 'fa-check' : 'fa-up-down-left-right'} mr-1"></i>${msArrumar ? 'Concluir' : 'Arrumar a planta'}</button></div>
                 ${msArrumar ? '<div id="ms-selbar"></div>' : ''}
                 <div class="ms-planta ${msArrumar ? 'arrumar' : ''}" id="ms-planta">${z.map(m => { const oc = (m.itens || []).length, r = rs.find(x => rvMesas(x).includes(m.id));
-                    return `<div class="pm f-${msForma(m)} ${plSel.has(m.id) ? 'sel' : ''} ${oc ? 'ocup' : r ? 'res' : ''}" data-id="${m.id}" style="left:${m.x}%;top:${m.y}%" role="button" tabindex="0" aria-label="${escapeHtml(msLabel(m))}"><span class="n">${escapeHtml(m.nome)}</span><small>${oc ? eur2(msTotal(m)) : r ? escapeHtml(r.hora) + ' ' + escapeHtml(String(r.nome).split(' ')[0]) : m.pessoas ? m.pessoas + ' pess.' : 'livre'}</small><span class="lug"><i class="fas fa-user" style="font-size:8px"></i> ${msLug(m)}</span></div>`; }).join('')}</div>`;
+                    return `<div class="pm f-${msForma(m)} ${plSel.has(m.id) ? 'sel' : ''} ${oc ? 'ocup' : r ? 'res' : ''}" data-id="${m.id}" style="left:${m.x}%;top:${m.y}%" role="button" tabindex="0" aria-label="${escapeHtml(msLabel(m))}"><span class="n">${escapeHtml(m.nome)}</span><small>${oc ? eur2(msTotal(m)) : r ? escapeHtml(r.hora) + '<br>' + escapeHtml(String(r.nome).split(' ')[0]) : m.pessoas ? m.pessoas + ' pess.' : 'livre'}</small><span class="lug"><i class="fas fa-user" style="font-size:8px"></i> ${msLug(m)}</span></div>`; }).join('')}</div>`;
             const pl = document.getElementById('ms-planta'); if (!pl) return;
             if (!msArrumar) { pl.querySelectorAll('.pm').forEach(el => { el.onclick = () => msAbrir(el.dataset.id); }); return; }
             plSelBar();
@@ -17260,7 +17260,7 @@ var qrcode = function() {
             const oR = msRender;
             msRender = function () {
                 const r = oR.apply(this, arguments);
-                try { document.querySelectorAll('#balcao-mesas .ms-t').forEach(t => { const id = ((t.getAttribute('onclick') || '').match(/ms(?:Abrir|Editor)\('([^']+)'\)/) || [])[1]; const m = id && msLista().find(x => x.id === id); if (m && !t.querySelector('.ms-lug')) t.insertAdjacentHTML('beforeend', `<span class="ms-lug"><i class="fas fa-user"></i> ${msLug(m)}</span>`); }); } catch (_) {}
+                try { document.querySelectorAll('#balcao-mesas .ms-t').forEach(t => { const id = ((t.getAttribute('onclick') || '').match(/ms(?:Abrir|Editor)\('([^']+)'\)/) || [])[1]; const m = id && msLista().find(x => x.id === id); if (m && !t.querySelector('.ms-lug')) { const n = t.querySelector('.n'); (n ? n.parentElement : t).insertAdjacentHTML('beforeend', `<span class="ms-lug"><i class="fas fa-user"></i> ${msLug(m)} lugar${msLug(m) === 1 ? '' : 'es'}</span>`); } }); } catch (_) {}
                 return r;
             };
         })();
@@ -20984,7 +20984,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1796978709';
+        const DS_BUILD = '1796979205';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -28170,11 +28170,15 @@ async function dsTrPreparar() {
         .ms-ed-formas .fm { border: 2px solid currentColor; display: block; width: 18px; height: 18px; border-radius: 4px; }
         .ms-ed-formas .fm.red { border-radius: 50%; } .ms-ed-formas .fm.ret { width: 30px; height: 14px; } .ms-ed-formas .fm.retv { width: 12px; height: 26px; }
         .ms-ed-formas .fm.gq { width: 26px; height: 26px; border-radius: 6px; } .ms-ed-formas .fm.gr { width: 26px; height: 26px; border-radius: 50%; }
-        .ms-ed-lug { display: flex; align-items: center; gap: 6px; }
-        .ms-ed-lug button { width: 38px; height: 38px; border-radius: 12px; border: 1px solid #E4DCCF; background: #fff; font-weight: 900; }
-        .ms-ed-lug input { width: 58px; text-align: center; font-size: 18px; font-weight: 900; border-radius: 12px; border: 1px solid #CBD5E1; padding: 6px; }
+        .ms-ed-lug { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 8px; }
+        .ms-ed-lug button { width: 48px; height: 46px; border-radius: 12px; border: 1px solid #E4DCCF; background: #fff; font-weight: 900; }
+        .ms-ed-lug input { width: 100%; height: 46px; text-align: center; font-size: 18px; font-weight: 900; border-radius: 12px; border: 1px solid #CBD5E1; padding: 6px; }
         #balcao-mesas .ms-t { position: relative; }
-        #balcao-mesas .ms-t .ms-lug { position: absolute; bottom: 14px; right: 14px; font-size: 11px; font-weight: 800; color: #7A6A60; }
+        #balcao-mesas .ms-t .ms-lug { display: block; margin-top: 5px; font-size: 12px; font-weight: 800; color: #7A6A60; }
+        #balcao-mesas .ms-t .ms-lug i { font-size: 10px; margin-right: 2px; }
+        #balcao-mesas .ms-t .d { overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-right: 4px; }
+        #balcao-mesas .ms-t > span:nth-of-type(2), #balcao-mesas .ms-t > span:first-of-type + span { min-width: 0; max-width: 100%; }
+        .ms-planta .pm small { font-size: 10.5px; max-width: 86%; text-align: center; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
         html.dark .ms-ed-formas button, html.dark .ms-ed-lug button { background: #2A1B14; border-color: #44332A; color: #F2ECE4; }
         html.dark .ms-ed-formas button.on { background: #F2ECE4; color: #24150E; }
     </style>
