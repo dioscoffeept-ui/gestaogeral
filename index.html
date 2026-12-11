@@ -14822,6 +14822,8 @@ var qrcode = function() {
             <div><label for="ms-ed-nome" class="block text-xs font-bold text-slate-600 mb-1">Número ou nome</label><input id="ms-ed-nome" maxlength="30" class="w-full rounded-xl border-slate-300 text-lg font-bold" placeholder="Ex.: 5"></div>
             <div><label for="ms-ed-desc" class="block text-xs font-bold text-slate-600 mb-1">Descrição <span class="font-semibold text-slate-400">(opcional)</span></label><input id="ms-ed-desc" maxlength="60" class="w-full rounded-xl border-slate-300 text-sm" placeholder="Ex.: Renato e Cátia · junto à janela"></div>
             <div><p class="text-xs font-bold text-slate-600 mb-1.5">Onde fica</p><div id="ms-ed-zona" class="ms-zonas"></div></div>
+            <div><p class="text-xs font-bold text-slate-600 mb-1.5">Forma</p><div id="ms-ed-forma" class="ms-ed-formas"></div></div>
+            <div class="flex items-center justify-between gap-3"><p class="text-xs font-bold text-slate-600">Lugares (pessoas que cabem)</p><div class="ms-ed-lug"><button type="button" aria-label="Menos lugares" onclick="msEdLug(-1)"><i class="fas fa-minus"></i></button><input id="ms-ed-lug" type="number" min="1" max="40" inputmode="numeric" aria-label="Lugares"><button type="button" aria-label="Mais lugares" onclick="msEdLug(1)"><i class="fas fa-plus"></i></button></div></div>
             <div class="grid gap-2"><button type="submit" class="w-full py-3.5 rounded-xl text-white font-black" style="background:var(--brand)">Guardar</button>
                 <button type="button" id="ms-ed-apagar" onclick="msEdApagar()" class="w-full py-3 rounded-xl text-sm font-bold text-rose-700 border border-rose-200 hidden"><i class="fas fa-trash mr-1"></i>Apagar mesa</button></div>
         </form>
@@ -15932,7 +15934,7 @@ var qrcode = function() {
             </div>`;
         };
         // atualiza os minutos das mesas abertas
-        setInterval(() => { try { const b = document.getElementById('balcao-mesas'); if (b && !b.classList.contains('hidden') && !msEditar && !document.querySelector('#pp-modal.on')) msRender(); } catch (_) {} }, 60000);
+        setInterval(() => { try { const b = document.getElementById('balcao-mesas'); if (b && !b.classList.contains('hidden') && !msEditar && !(typeof msArrumar !== 'undefined' && msArrumar) && !document.querySelector('#pp-modal.on')) msRender(); } catch (_) {} }, 60000);
     </script>
 
     <script>
@@ -17222,6 +17224,46 @@ var qrcode = function() {
             saveStorage(); msRender();
         }
         function plSelLug(d) { msLista().filter(m => plSel.has(m.id)).forEach(m => { m.lugares = Math.max(1, Math.min(40, msLug(m) + d)); }); saveStorage(); msRender(); }
+
+
+        // editor da mesa (Nova mesa / Editar): forma e lugares
+        function msEdFormaPintar(k) {
+            const el = document.getElementById('ms-ed-forma'); if (!el) return;
+            el.innerHTML = MS_FORMAS.map(([f, t]) => `<button type="button" data-f="${f}" class="${f === k ? 'on' : ''}" title="${t}" onclick="msEdForma('${f}')"><span class="fm ${f}"></span><small>${t}</small></button>`).join('');
+        }
+        function msEdForma(f) {
+            const ant = document.querySelector('#ms-ed-forma button.on')?.dataset.f || 'qd', li = document.getElementById('ms-ed-lug');
+            const padAnt = (MS_FORMAS.find(x => x[0] === ant) || [0, 0, 2])[2];
+            if (!li.value || Number(li.value) === padAnt) li.value = (MS_FORMAS.find(x => x[0] === f) || [0, 0, 2])[2];
+            msEdFormaPintar(f);
+        }
+        function msEdLug(d) { const li = document.getElementById('ms-ed-lug'); li.value = Math.max(1, Math.min(40, (parseInt(li.value) || 2) + d)); }
+        (function () {
+            const oE = msEditor;
+            msEditor = function (id) {
+                const r = oE.apply(this, arguments);
+                const m = id ? msLista().find(x => x.id === id) : null;
+                msEdFormaPintar(m ? msForma(m) : 'qd');
+                const li = document.getElementById('ms-ed-lug'); if (li) li.value = m ? msLug(m) : 2;
+                return r;
+            };
+            const oG = msEdGuardar;
+            msEdGuardar = function () {
+                const id = document.getElementById('ms-ed').dataset.id, antes = msLista().length;
+                const f = document.querySelector('#ms-ed-forma button.on')?.dataset.f || 'qd', lg = Math.max(1, Math.min(40, parseInt(document.getElementById('ms-ed-lug')?.value) || 2));
+                const r = oG.apply(this, arguments);
+                const m = id ? msLista().find(x => x.id === id) : (msLista().length > antes ? msLista()[msLista().length - 1] : null);
+                if (m) { m.forma = f; m.lugares = lg; saveStorage(); msRender(); }
+                return r;
+            };
+            // vista em lista: mostra os lugares de cada mesa
+            const oR = msRender;
+            msRender = function () {
+                const r = oR.apply(this, arguments);
+                try { document.querySelectorAll('#balcao-mesas .ms-t').forEach(t => { const id = ((t.getAttribute('onclick') || '').match(/ms(?:Abrir|Editor)\('([^']+)'\)/) || [])[1]; const m = id && msLista().find(x => x.id === id); if (m && !t.querySelector('.ms-lug')) t.insertAdjacentHTML('beforeend', `<span class="ms-lug"><i class="fas fa-user"></i> ${msLug(m)}</span>`); }); } catch (_) {}
+                return r;
+            };
+        })();
 
         // ======================================================= PLANTA DAS MESAS
         let msVista = (() => { try { return localStorage.getItem('ds_ms_vista') || 'lista'; } catch (_) { return 'lista'; } })(), msArrumar = false;
@@ -20942,7 +20984,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1796376982';
+        const DS_BUILD = '1796978709';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -28119,6 +28161,22 @@ async function dsTrPreparar() {
         #rv-ms .gr button.on { background: #24150E; color: #fff; border-color: #24150E; } #rv-ms .gr button.on small { color: #E8DDD3; }
         #rv-ms .gr button.ocup { opacity: .45; text-decoration: line-through; }
         html.dark #rv-ms .gr button { background: #2A1B14; border-color: #44332A; color: #F2ECE4; }
+    </style>
+    <style>
+        .ms-ed-formas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .ms-ed-formas button { border: 1.5px solid #E4DCCF; border-radius: 12px; padding: 8px 4px; background: #fff; display: flex; flex-direction: column; align-items: center; gap: 5px; color: #24150E; }
+        .ms-ed-formas button small { font-size: 11px; font-weight: 800; line-height: 1.1; }
+        .ms-ed-formas button.on { border-color: #24150E; background: #24150E; color: #fff; }
+        .ms-ed-formas .fm { border: 2px solid currentColor; display: block; width: 18px; height: 18px; border-radius: 4px; }
+        .ms-ed-formas .fm.red { border-radius: 50%; } .ms-ed-formas .fm.ret { width: 30px; height: 14px; } .ms-ed-formas .fm.retv { width: 12px; height: 26px; }
+        .ms-ed-formas .fm.gq { width: 26px; height: 26px; border-radius: 6px; } .ms-ed-formas .fm.gr { width: 26px; height: 26px; border-radius: 50%; }
+        .ms-ed-lug { display: flex; align-items: center; gap: 6px; }
+        .ms-ed-lug button { width: 38px; height: 38px; border-radius: 12px; border: 1px solid #E4DCCF; background: #fff; font-weight: 900; }
+        .ms-ed-lug input { width: 58px; text-align: center; font-size: 18px; font-weight: 900; border-radius: 12px; border: 1px solid #CBD5E1; padding: 6px; }
+        #balcao-mesas .ms-t { position: relative; }
+        #balcao-mesas .ms-t .ms-lug { position: absolute; bottom: 14px; right: 14px; font-size: 11px; font-weight: 800; color: #7A6A60; }
+        html.dark .ms-ed-formas button, html.dark .ms-ed-lug button { background: #2A1B14; border-color: #44332A; color: #F2ECE4; }
+        html.dark .ms-ed-formas button.on { background: #F2ECE4; color: #24150E; }
     </style>
 </body>
 </html>
