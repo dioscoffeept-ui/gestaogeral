@@ -5445,8 +5445,9 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                 }
                 if (!qRaw) return;
                 let any = false;
+                const rf = typeof dsRendeFator === 'function' ? dsRendeFator(rec) : 1;   // ficha que rende 12 fatias: cada fatia vendida gasta 1/12
                 (rec.ingredients || []).forEach(ing => {
-                    const iq = Number(ing.quantity);
+                    const iq = Number(ing.quantity) * rf;
                     if (ing.quantity === null || ing.quantity === undefined || ing.quantity === '' || isNaN(iq)) return;
                     any = true;
                     // ingrediente que é uma mise en place: sai das produções prontas (e, se faltar, dos ingredientes dela)
@@ -5501,9 +5502,11 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             Object.entries(c.moves).forEach(([id, amt]) => {
                 const inv = appState.inventory.find(i => i.id === id);
                 const before = Number(inv.stock) || 0;
-                const after = Math.max(0, Math.round((before - amt) * 100) / 100);
+                const after = Math.max(0, Math.round((before - amt) * 1000) / 1000);
                 inv.stock = after;
-                moves.push({ invId: id, name: inv.name, unit: inv.unit, amount: Math.round((before - after) * 100) / 100 });
+                const mv = { invId: id, name: inv.name, unit: inv.unit, amount: Math.round((before - after) * 1000) / 1000 };
+                const falta = Math.round((amt - (before - after)) * 1000) / 1000; if (falta > 0) mv.falta = falta;
+                moves.push(mv);
             });
 
             const prepApplied = [];
@@ -8235,7 +8238,10 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                 const usado = appState.recipes.some(rc => (rc.ingredients || []).some(g => normTxt(g.name) === normTxt(it.name)));
                 if (!confirm('"' + it.name + '" está em ' + it.unit + '. Passar a contar em ' + r.unitSel + '?\n\nEstoque atual: ' + fmtQ(it.stock) + ' ' + it.unit + ' → ' + fmtQ(ns) + ' ' + r.unitSel + (f ? '' : ' (não sei converter: confira depois)') + (usado ? '\n\nAtenção: há fichas que usam este item — confira se a unidade nelas continua certa.' : ''))) return;
                 it.stock = ns; it.minStock = f ? Math.round((Number(it.minStock) || 0) * f * 100) / 100 : it.minStock;
-                it.unit = r.unitSel; delete it.price; delete it.priceQty;
+                const antesU = { unit: it.unit, stock: Number(it.stock) || 0, priceQty: it.priceQty };
+                it.unit = r.unitSel;
+                if (f && Number(it.priceQty) > 0) it.priceQty = Math.round(Number(it.priceQty) * f * 1e6) / 1e6; else { delete it.price; delete it.priceQty; }
+                if (typeof dsAudit === 'function') dsAudit({ id: it.id, nome: it.name, motivo: 'Unidade mudada na fatura', antes: antesU, depois: { unit: it.unit, stock: it.stock, priceQty: it.priceQty } });
                 r.unitSel = null;
             }
             const semCat = purchaseRows.filter(r => r.itemId === '__auto' && r.newItem && !r.newItem.category).length;
@@ -10098,8 +10104,10 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             const moves = [];
             Object.entries(cons.moves).forEach(([id, amt]) => {
                 const inv = appState.inventory.find(i => i.id === id); if (!inv) return;
-                const before = Number(inv.stock) || 0, after = Math.max(0, Math.round((before - amt) * 100) / 100);
-                inv.stock = after; moves.push({ invId: id, name: inv.name, unit: inv.unit, amount: Math.round((before - after) * 100) / 100 });
+                const before = Number(inv.stock) || 0, after = Math.max(0, Math.round((before - amt) * 1000) / 1000);
+                inv.stock = after; const mv = { invId: id, name: inv.name, unit: inv.unit, amount: Math.round((before - after) * 1000) / 1000 };
+                const falta = Math.round((amt - (before - after)) * 1000) / 1000; if (falta > 0) mv.falta = falta;   // faltou stock: fica registado
+                moves.push(mv);
             });
             const prepApplied = [];
             Object.entries(cons.prepMoves || {}).forEach(([rid, n]) => { const p = appState.prepStock[rid]; if (!p) return; const b = Number(p.tenho) || 0, a = Math.max(0, b - n); p.tenho = a; prepApplied.push({ recipeId: rid, amount: b - a }); });
@@ -10110,7 +10118,8 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             let day = appState.salesHistory.find(h => h.source === 'pedidos' && h.reportDate === today);
             if (!day) { day = { id: 'sale_ped_' + today, appliedAt: order.at, reportDate: today, source: 'pedidos', items: [], moves: [], prepMoves: [] }; appState.salesHistory.unshift(day); }
             order.items.forEach(it => { const ex = day.items.find(x => x.target === it.target && x.price === it.price); if (ex) ex.qty += it.qty; else day.items.push(Object.assign({}, it)); });
-            moves.forEach(m => { const ex = day.moves.find(x => x.invId === m.invId); if (ex) ex.amount = Math.round((ex.amount + m.amount) * 100) / 100; else day.moves.push(Object.assign({}, m)); });
+            moves.forEach(m => { const ex = day.moves.find(x => x.invId === m.invId); if (ex) { ex.amount = Math.round((ex.amount + m.amount) * 1000) / 1000; if (m.falta) ex.falta = Math.round(((ex.falta || 0) + m.falta) * 1000) / 1000; } else day.moves.push(Object.assign({}, m)); });
+            if (typeof dsSemAbateAviso === 'function') dsSemAbateAviso(order, day, cons, moves);
             prepApplied.forEach(m => { const ex = day.prepMoves.find(x => x.recipeId === m.recipeId); if (ex) ex.amount += m.amount; else day.prepMoves.push(Object.assign({}, m)); });
             saveStorage();
             const total = order.total;
@@ -21060,7 +21069,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1796998543';
+        const DS_BUILD = '1797020820';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -28268,5 +28277,355 @@ async function dsTrPreparar() {
         .rva-op:disabled { opacity: .45; }
         html.dark #balcao-reservas .rv-del { background: #3A1A1A; color: #F87171; } html.dark #balcao-reservas .rv-limpar, html.dark .rva-op { background: #2A1B14; border-color: #44332A; color: #F2ECE4; } html.dark .rva-op b { color: #F2ECE4; }
     </style>
+    <style>
+        /* ===== Confiança dos números: avisos, reconciliação, rendimento ===== */
+        .cf-card { border: 1.5px solid #F3D9C9; background: #FFF8F3; }
+        .cf-card .dh-lin .n small { white-space: normal; }
+        .cf-m h3 { font-weight: 900; font-size: 19px; }
+        .cf-m .sub { font-size: 13px; color: #7A6A60; margin: 2px 0 12px; }
+        .cf-m .sec { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; color: #7A6A60; margin: 16px 0 6px; }
+        .cf-row { border: 1px solid #E4DCCF; border-radius: 14px; padding: 10px 12px; margin-top: 8px; background: #fff; font-size: 13.5px; }
+        .cf-row b { font-weight: 900; color: #231F20; }
+        .cf-row .ac { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .cf-row .ac button { font-size: 12.5px; font-weight: 800; padding: 7px 11px; border-radius: 10px; border: 1px solid #E4DCCF; background: #fff; color: #231F20; }
+        .cf-row .ac button.p { background: var(--brand); border-color: var(--brand); color: #fff; }
+        .cf-row .ac button:disabled { opacity: .5; }
+        .cf-tag { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 8px; margin: 2px 4px 0 0; background: #F1ECE4; color: #5B4A40; }
+        .cf-tag.r { background: #FEE2E2; color: #991B1B; } .cf-tag.a { background: #FEF3C7; color: #92400E; } .cf-tag.g { background: #DCFCE7; color: #166534; }
+        .cf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .cf-chips button { font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 999px; border: 1px solid #E4DCCF; background: #fff; }
+        .cf-chips button.on { background: #231F20; color: #fff; border-color: #231F20; }
+        .cf-ck { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #F1ECE4; font-size: 13px; }
+        .cf-ck input { width: 18px; height: 18px; }
+        #cf-rende-box { border: 1px dashed #E4DCCF; border-radius: 14px; padding: 10px 12px; margin-top: 8px; }
+        #cf-rende-box .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        #cf-rende-hint { font-size: 12px; color: #5B4A40; margin-top: 6px; }
+        .eq-estado { padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 800; border: 1.5px solid #E4DCCF; background: #fff; }
+        .eq-estado.rasc { background: #FEF3C7; border-color: #FDE68A; color: #92400E; }
+        .eq-estado.fin { background: #DCFCE7; border-color: #BBF7D0; color: #166534; }
+        html.dark .cf-card { background: #2A1B14; border-color: #44332A; }
+        html.dark .cf-row, html.dark .cf-row .ac button, html.dark .cf-chips button { background: #1F130E; border-color: #44332A; color: #F2ECE4; }
+        html.dark .cf-row b { color: #F2ECE4; }
+    </style>
+    <script>
+        // ======================================================= CONFIANÇA DOS NÚMEROS (11/12/2026)
+        // Regras: nunca mudar conteúdo do cliente sem confirmação; erros do sistema ficam registados (auditoria).
+
+        // ---------- auditoria: quem, quando, antes, depois, motivo
+        function dsAudit(e) {
+            try {
+                appState.auditoria = Array.isArray(appState.auditoria) ? appState.auditoria : [];
+                appState.auditoria.push(Object.assign({ em: new Date().toISOString(), por: (typeof rtQuem === 'function' ? rtQuem() : '') || (typeof currentUser !== 'undefined' && currentUser && currentUser.email) || '' }, e));
+                if (appState.auditoria.length > 3000) appState.auditoria = appState.auditoria.slice(-3000);
+            } catch (_) {}
+        }
+        const cfN = v => { const n = Number(v); return isFinite(n) ? n : 0; };
+        const cfQ = (v, u) => (Math.round(cfN(v) * 1000) / 1000).toLocaleString('pt-PT', { maximumFractionDigits: 3 }) + (u ? ' ' + u : '');
+        const cfValor = it => { const uc = itemUnitCost(it); return uc === null ? null : cfN(it.stock) * uc; };
+        const CF_FRESCO = /hortifruti|fresco|fruta|legume|verdura/i;
+
+        // ---------- 1. UNIDADES: proteção ao gravar um item do stock
+        (function () {
+            const oSave = saveInventoryItem;
+            let passa = false;
+            const num = id => { const e = document.getElementById(id); if (!e || e.value === '') return null; const v = parseFloat(String(e.value).replace(',', '.')); return isFinite(v) ? v : null; };
+            const put = (id, v) => { const e = document.getElementById(id); if (e && v !== null) e.value = String(Math.round(v * 1e6) / 1e6); };
+            saveInventoryItem = async function (e) {
+                if (passa) return oSave.apply(this, arguments);
+                if (e && e.preventDefault) e.preventDefault();
+                const id = document.getElementById('inv-id').value, old = id ? appState.inventory.find(i => i.id === id) : null;
+                const unit = document.getElementById('inv-unit').value;
+                // (a) mudou a unidade mas os números ficaram iguais: é o erro de 03/12 (15001 g passou a 15001 kg)
+                if (old && old.unit && unit !== old.unit && cfN(old.stock) !== 0 && num('inv-stock') === cfN(old.stock)) {
+                    const f = convertQty(1, old.unit, unit);
+                    if (f !== null && f !== 1) {
+                        const conv = await dsConfirmar(`Mudou a unidade de ${old.unit} para ${unit}, mas o stock continua ${cfQ(old.stock)}. ${cfQ(old.stock, old.unit)} são ${cfQ(old.stock * f, unit)}. Converter o stock, o mínimo e o preço?`);
+                        if (conv) { ['inv-stock', 'inv-min-stock', 'inv-price-qty', 'inv-pack', 'inv-pack-loose'].forEach(k => { const v = num(k); if (v !== null) put(k, v * f); }); }
+                        else if (!(await dsConfirmar(`Gravar ${cfQ(old.stock, unit)} de ${old.name}? O valor em stock vai mudar ${f > 1 ? 'para ' + Math.round(f) + ' vezes mais' : 'para ' + Math.round(1 / f) + ' vezes menos'}.`))) return;
+                    }
+                }
+                // (b) valores absurdos: pede confirmação escrita
+                const novo = { unit, stock: num('inv-stock') || 0, price: num('inv-price'), priceQty: num('inv-price-qty'), iva: num('inv-iva'), priceHasIva: document.getElementById('inv-price-has-iva').value === '1', category: document.getElementById('inv-category').value };
+                const vNovo = cfValor(novo), vOld = old ? cfValor(old) : null, alertas = [];
+                if (vNovo !== null && vOld !== null && vOld > 0.5 && vNovo > 0.5 && (vNovo / vOld >= 100 || vOld / vNovo >= 100)) alertas.push(`o valor deste produto em stock passa de ${eur2(vOld)} para ${eur2(vNovo)}`);
+                if (vNovo !== null && !old && vNovo >= 5000) alertas.push(`este produto fica a valer ${eur2(vNovo)} em stock`);
+                const base = convertQty(novo.stock, unit, unitInfo(unit) && unitInfo(unit)[0] === 'ml' ? 'l' : 'kg');
+                if (base !== null && base > 1000) alertas.push(`o stock fica com ${cfQ(base, unitInfo(unit)[0] === 'ml' ? 'L' : 'kg')}`);
+                const uc = itemUnitCost(novo), pk = uc !== null ? convertQty(1, unitInfo(unit) && unitInfo(unit)[0] === 'ml' ? 'l' : 'kg', unit) : null;
+                if (uc !== null && pk !== null && unitInfo(unit) && unitInfo(unit)[0] === 'g' && CF_FRESCO.test(novo.category + ' ' + document.getElementById('inv-name').value) && uc * pk < 0.10) alertas.push(`o preço fica ${eurU(uc * pk)} por kg`);
+                if (alertas.length) {
+                    const t = await dsPerguntar(`Atenção: ${alertas.join('; ')}. Isto costuma ser um erro de unidade (g ↔ kg). Se está certo, escreva CONFIRMO.`, '');
+                    if (!t || String(t).trim().toUpperCase() !== 'CONFIRMO') { dsToast('Não gravei. Confira a unidade e os números.', true); return; }
+                }
+                const antes = old ? JSON.parse(JSON.stringify(old)) : null, nIds = new Set(appState.inventory.map(i => i.id));
+                passa = true;
+                try { oSave.call(this, { preventDefault() {} }); } finally { passa = false; }
+                const it = id ? appState.inventory.find(i => i.id === id) : appState.inventory.find(i => !nIds.has(i.id));
+                if (!it) return;
+                // (c) converter a unidade não é um preço novo: mantém a data do preço
+                if (antes && antes.priceDate && cfN(antes.price) === cfN(it.price)) { const a = itemUnitCost(antes), b = itemUnitCost(it); const fa = convertQty(1, antes.unit, it.unit); if (a !== null && b !== null && fa && Math.abs(a / fa - b) / Math.max(b, 1e-9) < 0.001) it.priceDate = antes.priceDate; }
+                // (d) auditoria
+                const campos = ['unit', 'stock', 'minStock', 'price', 'priceQty', 'packSize', 'name'];
+                const mud = antes ? campos.filter(k => String(antes[k] ?? '') !== String(it[k] ?? '')) : campos;
+                if (mud.length) { const pick = o => o ? Object.fromEntries(mud.map(k => [k, o[k] ?? null])) : null; dsAudit({ id: it.id, nome: it.name, motivo: antes ? 'Editado no stock' : 'Criado no stock', antes: pick(antes), depois: pick(it) }); saveStorage(); }
+            };
+        })();
+
+        // ---------- 2. RENDIMENTO DAS FICHAS: custo e abate por porção
+        function dsRendeFator(r) { const n = Number(r && r.rende); return n > 1 && !(r && r.vendeLote) ? 1 / n : 1; }
+        (function () {
+            const oC = recipeCost;
+            recipeCost = function (r) {
+                const c = oC.apply(this, arguments);
+                const f = dsRendeFator(r);
+                if (f !== 1) { c.totalLote = c.total; c.grossLote = c.gross; c.total = c.total * f; c.gross = c.gross * f; c.rende = Number(r.rende); }
+                return c;
+            };
+            // margem só com custo completo: ingrediente sem preço nunca conta como zero
+            const oM = recipeMargin;
+            recipeMargin = function (r) { const c = recipeCost(r); if (c.missing) return null; return oM.apply(this, arguments); };
+            const oB = recipeCostBadge;
+            recipeCostBadge = function (r, onPhoto) {
+                const c = recipeCost(r); if (!c.known) return oB.apply(this, arguments);
+                const falta = c.lines.filter(l => !l.skip && l.cost === null).map(l => l.g.name);
+                const por = c.rende ? ` por ${escapeHtml(r.rendeUn || 'porção')} (lote ${eur2(c.totalLote)})` : '';
+                return ` · <span class="${onPhoto ? 'text-white' : ''}" title="Custo dos ingredientes">${falta.length ? '<b style="color:#B45309">custo incompleto</b> · ' : ''}custo ${eur2(c.total)} s/IVA${por}${falta.length ? ' · falta preço: ' + escapeHtml(falta.slice(0, 2).join(', ')) + (falta.length > 2 ? '…' : '') : ''}</span>`;
+            };
+        })();
+        // formulário da ficha: "Rende" e "Vende-se"
+        (function () {
+            const size = document.getElementById('recipe-size'); if (!size) return;
+            const box = size.closest('div');
+            box.insertAdjacentHTML('afterend', `<div class="sm:col-span-2" id="cf-rende-box">
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Esta ficha rende</label>
+                <div class="row"><input type="number" min="1" step="1" inputmode="numeric" id="recipe-rende" placeholder="1" class="w-full rounded-xl border-slate-300 text-sm" aria-label="Quantas porções rende">
+                <input type="text" id="recipe-rende-un" maxlength="20" placeholder="porções (ex.: fatias)" class="w-full rounded-xl border-slate-300 text-sm" aria-label="Nome da porção"></div>
+                <label class="flex items-center gap-2 mt-2 text-xs font-semibold text-slate-600"><input type="checkbox" id="recipe-vende-lote"> Vende-se o lote inteiro (não à porção)</label>
+                <p id="cf-rende-hint">Ex.: um bolo que rende 12 fatias e se vende à fatia. Os ingredientes são do bolo inteiro; o custo e o stock descontam 1/12 por fatia vendida.</p></div>`);
+            const ler = () => { const n = parseInt(document.getElementById('recipe-rende').value) || 0; return { n, un: document.getElementById('recipe-rende-un').value.trim(), lote: document.getElementById('recipe-vende-lote').checked }; };
+            const pinta = () => {
+                const h = document.getElementById('cf-rende-hint'), v = ler(); if (!h) return;
+                const id = document.getElementById('recipe-id').value, r = id && appState.recipes.find(x => x.id === id);
+                if (!r || !(v.n > 1)) { h.textContent = 'Ex.: um bolo que rende 12 fatias e se vende à fatia. Os ingredientes são do bolo inteiro; o custo e o stock descontam 1/12 por fatia vendida.'; return; }
+                const c = recipeCost(Object.assign({}, r, { rende: 1, vendeLote: true }));
+                h.innerHTML = v.lote ? `Vende-se o lote inteiro: custo ${eur2(c.total)} sem IVA.` : `Custo do lote <b>${eur2(c.total)}</b> · por ${escapeHtml((v.un || 'porção').replace(/s$/, ''))} <b>${eur2(c.total / v.n)}</b> sem IVA${c.missing ? ' (incompleto: faltam preços)' : ''}.`;
+            };
+            ['recipe-rende', 'recipe-rende-un', 'recipe-vende-lote'].forEach(k => document.getElementById(k).addEventListener('input', pinta));
+            document.getElementById('recipe-vende-lote').addEventListener('change', pinta);
+            const fill = r => { document.getElementById('recipe-rende').value = r && Number(r.rende) > 1 ? r.rende : ''; document.getElementById('recipe-rende-un').value = (r && r.rendeUn) || ''; document.getElementById('recipe-vende-lote').checked = !!(r && r.vendeLote); pinta(); };
+            const oO = openRecipeModal; openRecipeModal = function () { const x = oO.apply(this, arguments); fill(null); return x; };
+            const oE = editRecipe; editRecipe = function (id) { const x = oE.apply(this, arguments); fill(appState.recipes.find(r => r.id === id)); return x; };
+            const oS = saveRecipe;
+            saveRecipe = function (e) {
+                const id = document.getElementById('recipe-id').value, n0 = appState.recipes.length, v = ler();
+                const old = id ? appState.recipes.find(r => r.id === id) : null, pvp0 = old ? old.pvp : undefined, rende0 = old ? old.rende : undefined;
+                const x = oS.apply(this, arguments);
+                const r = id ? appState.recipes.find(q => q.id === id) : (appState.recipes.length > n0 ? appState.recipes[appState.recipes.length - 1] : null);
+                if (!r) return x;
+                if (v.n > 1) { r.rende = v.n; if (v.un) r.rendeUn = v.un; else delete r.rendeUn; } else { delete r.rende; delete r.rendeUn; }
+                if (v.lote && v.n > 1) r.vendeLote = true; else delete r.vendeLote;
+                if (cfN(pvp0) !== cfN(r.pvp)) { r.pvpHist = (r.pvpHist || []).concat([{ em: new Date().toISOString(), de: pvp0 ?? null, para: r.pvp ?? null }]).slice(-50); dsAudit({ ficha: r.id, nome: r.name, motivo: 'Preço de venda mudado', antes: { pvp: pvp0 ?? null }, depois: { pvp: r.pvp ?? null } }); }
+                if (cfN(rende0) !== cfN(r.rende)) dsAudit({ ficha: r.id, nome: r.name, motivo: 'Rendimento mudado', antes: { rende: rende0 ?? 1 }, depois: { rende: r.rende ?? 1 } });
+                saveStorage(); try { renderBarRecipes(); renderKitchenRecipes(); } catch (_) {}
+                return x;
+            };
+        })();
+
+        // ---------- 3. ANÁLISE: o que falta, o que está estranho (só mostra; nunca muda sem confirmação)
+        function cfFichaMotivos(r) {
+            const m = [], ings = (r.ingredients || []);
+            if (!ings.length) m.push(['sem ingredientes', 'r']);
+            const c = recipeCost(r);
+            const semQ = ings.filter(g => g.quantity === null || g.quantity === undefined || g.quantity === '' || isNaN(Number(g.quantity)));
+            if (ings.length && semQ.length === ings.length) m.push(['ingredientes sem quantidade', 'r']);
+            c.lines.forEach(l => { if (l.skip || l.cost !== null || l.mep) return; if (!l.item) m.push(['sem item no stock: ' + l.g.name, 'a']); else if (itemUnitCost(l.item) === null) m.push(['sem preço: ' + l.g.name, 'a']); else m.push(['unidade não converte: ' + l.g.name + ' (' + l.g.unit + ' → ' + l.item.unit + ')', 'a']); });
+            c.lines.forEach(l => { if (l.mep && l.cost === null) m.push(['mise en place sem custo: ' + l.g.name, 'a']); });
+            if (!(Number(r.pvp) > 0)) m.push(['sem preço de venda', '']);
+            return m;
+        }
+        function cfLotePossivel(r) {
+            if (Number(r.rende) > 1 || r.vendeLote || r.rendeOk) return null;
+            const txt = (r.steps || []).join(' ') + ' ' + (r.size || '') + ' ' + (r.name || '');
+            const m = txt.match(/(\d{1,3})\s*(fatias|porç(?:ões|oes)|porcoes|doses|unidades|copos|pedaços|bolinhos|bolachas|mini)/i);
+            const c = recipeCost(r);
+            const caro = Number(r.pvp) > 0 && c.known && !c.missing && c.total > r.pvp / (1 + (r.ivaVenda ?? ivaVenda()) / 100);
+            if (m && Number(m[1]) > 1) return { n: Number(m[1]), un: m[2].toLowerCase(), porque: `o modo de preparo diz "${m[0]}"`, caro };
+            if (caro) return { n: null, un: '', porque: 'o custo da ficha é maior que o preço de venda', caro };
+            return null;
+        }
+        function cfAnalise() {
+            const R = appState.recipes || [], inv = appState.inventory || [];
+            const fichasInc = R.map(r => ({ r, m: cfFichaMotivos(r) })).filter(x => x.m.some(([, t]) => t));
+            const semPreco = new Map();
+            R.forEach(r => recipeCost(r).lines.forEach(l => { if (!l.skip && l.item && itemUnitCost(l.item) === null) { const a = semPreco.get(l.item.id) || { it: l.item, fichas: [] }; a.fichas.push(r.name); semPreco.set(l.item.id, a); } }));
+            const lote = R.map(r => ({ r, s: cfLotePossivel(r) })).filter(x => x.s);
+            const neg = R.map(r => { const m = recipeMargin(r); return m && m.lucro < 0 && !cfLotePossivel(r) ? { r, m } : null; }).filter(Boolean);
+            const frac = R.map(r => ({ r, g: (r.ingredients || []).filter(g => /^(un|unid|unidade)$/i.test(String(g.unit || '').trim()) && Number(g.quantity) > 0 && Number(g.quantity) < 1) })).filter(x => x.g.length && !x.r.fracOk);
+            // vendas sem abate e faltas
+            const hs = (appState.salesHistory || []).filter(h => (h.items || []).some(i => cfN(i.qty) > 0));
+            const semAbate = hs.filter(h => !(h.moves || []).some(m => cfN(m.amount) > 0 || cfN(m.falta) > 0) && !h.semAbateOk);
+            const faltas = hs.filter(h => (h.moves || []).some(m => cfN(m.falta) > 0));
+            // preços: vendido vs atual (30 dias)
+            const desde = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), pv = new Map();
+            (appState.orders || []).filter(o => String(o.date || o.at || '').slice(0, 10) >= desde).forEach(o => (o.items || []).forEach(i => { const rid = String(i.target || '').replace(/^rec:/, '').split('@')[0]; const r = R.find(x => x.id === rid); if (!r || !(cfN(i.price) > 0)) return; const a = pv.get(rid) || { r, precos: new Map() }; a.precos.set(cfN(i.price), (a.precos.get(cfN(i.price)) || 0) + cfN(i.qty)); pv.set(rid, a); }));
+            const precos = [...pv.values()].filter(a => a.precos.size > 1 || (Number(a.r.pvp) > 0 && [...a.precos.keys()].some(p => Math.abs(p - a.r.pvp) > 0.001)));
+            return { fichasInc, semPreco: [...semPreco.values()], lote, neg, frac, semAbate, faltas, precos, total: R.length };
+        }
+
+        // ---------- 4. PAINEL: bloco "Números por confirmar"
+        (function () {
+            const oD = renderDashboard;
+            renderDashboard = function () {
+                const x = oD.apply(this, arguments);
+                try {
+                    const el = document.getElementById('dash'); if (!el || !appState) return x;
+                    const a = cfAnalise(), L = [];
+                    const lin = (ic, cor, t, s, sec) => `<button type="button" class="dh-lin" onclick="cfAbrir('${sec}')"><span class="ic" style="${cor}"><i class="fas ${ic}"></i></span><span class="n">${t}<small>${s}</small></span><i class="fas fa-chevron-right" style="color:#C9BBAF"></i></button>`;
+                    const pl = (n, s, p) => n + ' ' + (n === 1 ? s : p);
+                    if (a.semAbate.length) L.push(lin('fa-triangle-exclamation', 'background:#FEE2E2;color:#B91C1C', pl(a.semAbate.length, 'dia de vendas sem abate', 'dias de vendas sem abate'), a.semAbate.slice(0, 3).map(h => dmy(h.reportDate)).join(', ') + ' · o stock não desceu', 'abate'));
+                    if (a.faltas.length) L.push(lin('fa-box-open', 'background:#FEF3C7;color:#92400E', pl(a.faltas.length, 'dia em que faltou stock para abater', 'dias em que faltou stock para abater'), 'Vendeu-se mais do que havia em stock', 'abate'));
+                    if (a.lote.length) L.push(lin('fa-cake-candles', 'background:#FEE2E2;color:#B91C1C', pl(a.lote.length, 'ficha pode ser de lote inteiro', 'fichas podem ser de lote inteiro'), a.lote.slice(0, 2).map(q => escapeHtml(q.r.name)).join(', ') + ' · confirme quantas porções rende', 'rende'));
+                    if (a.neg.length) L.push(lin('fa-arrow-trend-down', 'background:#FEE2E2;color:#B91C1C', pl(a.neg.length, 'ficha dá prejuízo', 'fichas dão prejuízo'), a.neg.slice(0, 2).map(q => escapeHtml(q.r.name)).join(', '), 'neg'));
+                    if (a.semPreco.length) L.push(lin('fa-tag', 'background:#FEF3C7;color:#92400E', pl(a.semPreco.length, 'ingrediente sem preço', 'ingredientes sem preço'), a.semPreco.slice(0, 3).map(q => escapeHtml(q.it.name)).join(', ') + ' · as margens destas fichas ficam de fora', 'preco'));
+                    if (a.fichasInc.length) L.push(lin('fa-clipboard-list', 'background:#F3EFE8;color:#5B4A40', `${a.fichasInc.length} de ${a.total} fichas sem custo completo`, 'Veja o que falta em cada uma', 'fichas'));
+                    if (a.precos.length) L.push(lin('fa-receipt', 'background:#F3EFE8;color:#5B4A40', pl(a.precos.length, 'produto com preços diferentes', 'produtos com preços diferentes'), 'Desconto, erro ou preço mudado? (30 dias)', 'precos'));
+                    if (a.frac.length) L.push(lin('fa-divide', 'background:#F3EFE8;color:#5B4A40', pl(a.frac.length, 'ficha com fração de unidade', 'fichas com fração de unidade'), a.frac.slice(0, 2).map(q => escapeHtml(q.r.name)).join(', '), 'frac'));
+                    if (L.length) {
+                        const sec = `<section class="dh-card cf-card" id="cf-card"><h4><span>Números por confirmar</span><button type="button" onclick="cfAbrir('')">Ver tudo</button></h4>${L.join('')}<p class="dh-nota">A app só aponta. Nada é mudado sem a sua confirmação.</p></section>`;
+                        const first = el.querySelector('.dh-card'); if (first) first.insertAdjacentHTML('beforebegin', sec); else el.insertAdjacentHTML('beforeend', sec);
+                    }
+                    // margem média só com cobertura suficiente
+                    const comC = (appState.recipes || []).filter(r => recipeMargin(r)).length, comP = (appState.recipes || []).filter(r => Number(r.pvp) > 0).length;
+                    if (comP && comC < Math.max(3, comP * 0.3)) el.querySelectorAll('.dh-tile').forEach(t => { if (/Margem média/.test(t.textContent)) { t.querySelector('.v').textContent = '—'; t.querySelector('.s').textContent = `só ${comC} de ${comP} fichas com custo completo`; } });
+                } catch (e) { console.error(e); }
+                return x;
+            };
+        })();
+
+        // ---------- 5. MODAL: detalhe, reconciliação e propostas
+        let cfSec = '', cfFiltro = '';
+        function cfAbrir(sec) { cfSec = sec || ''; cfPintar(); }
+        function cfPintar() {
+            const a = cfAnalise(), s = cfSec, mostra = k => !s || s === k;
+            const blocos = [];
+            if (mostra('abate')) {
+                const dias = (appState.salesHistory || []).filter(h => (h.items || []).some(i => cfN(i.qty) > 0)).sort((x, y) => String(y.reportDate).localeCompare(String(x.reportDate))).slice(0, 30);
+                blocos.push(`<p class="sec">Vendas e abate de stock</p>${dias.length ? dias.map(h => {
+                    const q = (h.items || []).reduce((t, i) => t + cfN(i.qty), 0), ab = (h.moves || []).filter(m => cfN(m.amount) > 0), fl = (h.moves || []).filter(m => cfN(m.falta) > 0);
+                    const sem = !ab.length && !fl.length;
+                    return `<div class="cf-row"><b>${dmy(h.reportDate)}</b> · ${cfQ(q)} produtos vendidos · ${sem ? '<span class="cf-tag r">sem abate</span>' : `<span class="cf-tag g">${ab.length} insumos descontados</span>`}${fl.length ? `<span class="cf-tag a">faltou stock: ${fl.slice(0, 3).map(m => escapeHtml(m.name) + ' ' + cfQ(m.falta, m.unit)).join(', ')}</span>` : ''}${h.semAbateOk ? '<span class="cf-tag">marcado sem abate</span>' : ''}${h.abateEm ? `<span class="cf-tag g">abate aplicado ${dmy(String(h.abateEm).slice(0, 10))}</span>` : ''}
+                        ${sem && !h.semAbateOk ? `<div class="ac"><button type="button" class="p" onclick="cfReconc('${h.id}')">Rever e aplicar o abate</button><button type="button" onclick="cfSemAbateOk('${h.id}')">Foi assim de propósito</button></div>` : ''}</div>`;
+                }).join('') : '<p class="sub">Ainda sem vendas registadas.</p>'}`);
+            }
+            if (mostra('rende') && a.lote.length) blocos.push(`<p class="sec">Fichas que podem ser de lote inteiro</p><p class="sub">Se os ingredientes são de um bolo inteiro mas vende à fatia, diga quantas porções rende. A app não muda nada sozinha.</p>${a.lote.map(({ r, s: q }) => { const c = recipeCost(r);
+                return `<div class="cf-row"><b>${escapeHtml(r.name)}</b> · custo ${eur2(c.total)} · preço ${Number(r.pvp) > 0 ? eur2(r.pvp) : '—'}<br><span style="color:#7A6A60">Porque: ${escapeHtml(q.porque)}.</span>${q.n ? `<br>Com ${q.n} ${escapeHtml(q.un)}: ${eur2(c.total / q.n)} por ${escapeHtml(q.un.replace(/s$/, ''))}${Number(r.pvp) > 0 ? ' · margem ' + Math.round((1 - (c.total / q.n) / (r.pvp / (1 + (r.ivaVenda ?? ivaVenda()) / 100))) * 100) + '%' + (c.missing ? ' (custo incompleto)' : '') : ''}` : ''}
+                    <div class="ac">${q.n ? `<button type="button" class="p" onclick="cfRende('${r.id}',${q.n},'${escapeHtml(q.un).replace(/'/g, '')}')">Rende ${q.n} ${escapeHtml(q.un)}</button>` : ''}<button type="button" onclick="cfRendeOutro('${r.id}')">Outro número</button><button type="button" onclick="cfRendeOk('${r.id}')">É uma porção</button></div></div>`; }).join('')}`);
+            if (mostra('neg') && a.neg.length) blocos.push(`<p class="sec">Fichas com prejuízo</p>${a.neg.map(({ r }) => { const c = recipeCost(r), iv = (r.ivaVenda ?? ivaVenda()) / 100, sug = m => eur2(c.total / (1 - m) * (1 + iv));
+                return `<div class="cf-row"><b>${escapeHtml(r.name)}</b> · custo ${eur2(c.total)} sem IVA · vende a ${eur2(r.pvp)}<br>Preço mínimo para não perder: <b>${eur2(c.total * (1 + iv))}</b> · para 60%: ${sug(0.6)} · 70%: ${sug(0.7)} · 80%: ${sug(0.8)}<div class="ac"><button type="button" onclick="editRecipe('${r.id}');dsModalFechar('cf-modal')">Abrir a ficha</button></div></div>`; }).join('')}`);
+            if (mostra('preco') && a.semPreco.length) blocos.push(`<p class="sec">Ingredientes sem preço</p><p class="sub">Não contam como zero: as fichas que os usam ficam com custo incompleto e fora das margens.</p>${a.semPreco.map(q => `<div class="cf-row"><b>${escapeHtml(q.it.name)}</b> · usado em ${q.fichas.length} ficha${q.fichas.length > 1 ? 's' : ''}: ${escapeHtml(q.fichas.slice(0, 4).join(', '))}${q.fichas.length > 4 ? '…' : ''}<div class="ac"><button type="button" onclick="dsModalFechar('cf-modal');switchTab('inventory');setTimeout(()=>editInventoryItem('${q.it.id}'),80)">Pôr preço</button></div></div>`).join('')}`);
+            if (mostra('fichas') && a.fichasInc.length) {
+                const tipos = {}; a.fichasInc.forEach(x => x.m.forEach(([t, k]) => { if (!k) return; const b = t.split(':')[0]; tipos[b] = (tipos[b] || 0) + 1; }));
+                const lst = a.fichasInc.filter(x => !cfFiltro || x.m.some(([t]) => t.startsWith(cfFiltro)));
+                blocos.push(`<p class="sec">Fichas sem custo completo · ${a.fichasInc.length} de ${a.total}</p><div class="cf-chips"><button type="button" class="${!cfFiltro ? 'on' : ''}" onclick="cfFiltro='';cfPintar()">Todas</button>${Object.entries(tipos).map(([t, n]) => `<button type="button" class="${cfFiltro === t ? 'on' : ''}" onclick="cfFiltro='${t}';cfPintar()">${escapeHtml(t)} (${n})</button>`).join('')}</div>
+                    ${lst.slice(0, 80).map(({ r, m }) => `<div class="cf-row"><b>${escapeHtml(r.name)}</b><br>${m.map(([t, k]) => `<span class="cf-tag ${k}">${escapeHtml(t)}</span>`).join('')}<div class="ac"><button type="button" onclick="dsModalFechar('cf-modal');editRecipe('${r.id}')">Completar</button></div></div>`).join('')}`);
+            }
+            if (mostra('precos') && a.precos.length) blocos.push(`<p class="sec">Preço atual e preços vendidos (30 dias)</p>${a.precos.map(q => `<div class="cf-row"><b>${escapeHtml(q.r.name)}</b> · preço atual ${Number(q.r.pvp) > 0 ? eur2(q.r.pvp) : '—'}<br>${[...q.precos.entries()].map(([p, n]) => `<span class="cf-tag ${Number(q.r.pvp) > 0 && Math.abs(p - q.r.pvp) > 0.001 ? 'a' : ''}">${cfQ(n)} × ${eur2(p)}</span>`).join('')}${(q.r.pvpHist || []).length ? `<br><span style="color:#7A6A60;font-size:12px">Mudanças: ${q.r.pvpHist.slice(-3).map(h => dmy(h.em.slice(0, 10)) + ' ' + (h.de != null ? eur2(h.de) : '—') + ' → ' + (h.para != null ? eur2(h.para) : '—')).join(' · ')}</span>` : ''}</div>`).join('')}<p class="sub" style="margin-top:8px">Cada venda guarda o preço praticado nesse momento. A app não muda preços: se foi um desconto ou um preço de outro canal, está certo.</p>`);
+            if (mostra('frac') && a.frac.length) blocos.push(`<p class="sec">Frações de unidade nas fichas</p>${a.frac.map(({ r, g }) => `<div class="cf-row"><b>${escapeHtml(r.name)}</b><br>${g.map(i => `${cfQ(i.quantity)} un de ${escapeHtml(i.name)} = 1/${Math.round(1 / Number(i.quantity))} de uma unidade em cada venda`).join('<br>')}<div class="ac"><button type="button" onclick="cfFracOk('${r.id}')">Está certo</button><button type="button" onclick="dsModalFechar('cf-modal');editRecipe('${r.id}')">Corrigir na ficha</button></div></div>`).join('')}`);
+            dsModal('cf-modal', `<div class="cf-m"><div class="flex items-start justify-between gap-3"><div><h3>Números por confirmar</h3><p class="sub">Erros do sistema, conteúdo por completar e coisas a confirmar. Nada muda sem a sua confirmação.</p></div><button type="button" class="p-2 text-slate-400" onclick="dsModalFechar('cf-modal')" aria-label="Fechar"><i class="fas fa-xmark text-xl"></i></button></div>
+                ${s ? `<button type="button" class="cf-tag" onclick="cfAbrir('')" style="cursor:pointer">Ver tudo</button>` : ''}${blocos.join('') || '<p class="sub">Está tudo em ordem.</p>'}</div>`);
+        }
+        async function cfRende(id, n, un) {
+            const r = appState.recipes.find(x => x.id === id); if (!r) return;
+            const c = recipeCost(r);
+            if (!(await dsConfirmar(`${r.name}: rende ${n} ${un}? Custo por ${un.replace(/s$/, '')}: ${eur2(c.total / n)} (antes ${eur2(c.total)}). Os ingredientes e o preço ficam iguais.`))) return;
+            const antes = r.rende || 1; r.rende = n; if (un) r.rendeUn = un.replace(/s$/, '');
+            dsAudit({ ficha: r.id, nome: r.name, motivo: 'Rendimento confirmado pelo cliente', antes: { rende: antes }, depois: { rende: n } });
+            saveStorage(); cfPintar(); try { renderDashboard(); renderBarRecipes(); renderKitchenRecipes(); } catch (_) {} dsToast(r.name + ': rende ' + n + ' ' + un);
+        }
+        async function cfRendeOutro(id) { const r = appState.recipes.find(x => x.id === id); if (!r) return; const v = await dsPerguntar(`Quantas porções rende "${r.name}"?`, ''); const n = parseInt(v); if (n > 1) cfRende(id, n, 'porções'); }
+        function cfRendeOk(id) { const r = appState.recipes.find(x => x.id === id); if (!r) return; r.rendeOk = true; saveStorage(); cfPintar(); try { renderDashboard(); } catch (_) {} }
+        function cfFracOk(id) { const r = appState.recipes.find(x => x.id === id); if (!r) return; r.fracOk = true; saveStorage(); cfPintar(); try { renderDashboard(); } catch (_) {} }
+        function cfSemAbateOk(id) { const h = (appState.salesHistory || []).find(x => x.id === id); if (!h) return; h.semAbateOk = true; dsAudit({ venda: h.id, motivo: 'Dia marcado como vendido sem abate (decisão do cliente)' }); saveStorage(); cfPintar(); try { renderDashboard(); } catch (_) {} }
+        // reconciliação: aplica o abate de um dia que ficou sem abate, uma única vez, escolhendo os produtos
+        function cfReconc(id) {
+            const h = (appState.salesHistory || []).find(x => x.id === id); if (!h) return;
+            const its = (h.items || []).filter(i => cfN(i.qty) > 0);
+            dsModal('cf-rec', `<div class="cf-m"><h3>Abate de ${dmy(h.reportDate)}</h3><p class="sub">Escolha os produtos a descontar. Tire os que já acertou à mão no stock. Só se aplica uma vez.</p>
+                ${its.map((i, k) => `<label class="cf-ck"><input type="checkbox" data-k="${k}" checked><span>${cfQ(i.qty)} × ${escapeHtml(i.name)}</span></label>`).join('')}
+                <div id="cf-rec-prev" class="sub" style="margin-top:10px"></div>
+                <div class="flex gap-2 mt-3"><button type="button" class="eq-b" style="flex:1" onclick="dsModalFechar('cf-rec')">Cancelar</button><button type="button" class="eq-b p" style="flex:1;background:var(--brand);color:#fff" onclick="cfReconcAplicar('${h.id}')">Aplicar o abate</button></div></div>`);
+            const prev = () => { const c = cfReconcCalc(h); document.getElementById('cf-rec-prev').innerHTML = Object.keys(c.moves).length ? 'Vai descontar: ' + Object.entries(c.moves).map(([iid, q]) => { const it = appState.inventory.find(x => x.id === iid); return it ? escapeHtml(it.name) + ' ' + cfQ(q, it.unit) : ''; }).filter(Boolean).join(' · ') + (c.unlinked ? ` · ${c.unlinked} sem ficha` : '') + (Object.keys(c.missing).length ? ' · sem item no stock: ' + Object.keys(c.missing).map(escapeHtml).join(', ') : '') : 'Nada a descontar com estes produtos.'; };
+            document.querySelectorAll('#cf-rec input[type=checkbox]').forEach(cb => cb.addEventListener('change', prev)); prev();
+        }
+        function cfReconcCalc(h) {
+            const its = (h.items || []).filter(i => cfN(i.qty) > 0), sel = new Set([...document.querySelectorAll('#cf-rec input[type=checkbox]:checked')].map(c => Number(c.dataset.k)));
+            const keep = salesRows; salesRows = its.filter((_, k) => sel.has(k)).map(i => ({ name: i.name, qty: i.qty, target: i.target, state: 'manual' }));
+            try { return computeConsumption(); } finally { salesRows = keep; }
+        }
+        async function cfReconcAplicar(id) {
+            const h = (appState.salesHistory || []).find(x => x.id === id); if (!h) return;
+            if ((h.moves || []).some(m => cfN(m.amount) > 0) || h.abateEm) { dsToast('O abate deste dia já foi aplicado.', true); return; }
+            const c = cfReconcCalc(h); if (!Object.keys(c.moves).length) { dsToast('Nada a descontar.', true); return; }
+            if (!(await dsConfirmar('Descontar do stock o que foi vendido em ' + dmy(h.reportDate) + '? Só se faz uma vez.'))) return;
+            const moves = [];
+            Object.entries(c.moves).forEach(([iid, amt]) => { const inv = appState.inventory.find(i => i.id === iid); if (!inv) return; const b = cfN(inv.stock), a = Math.max(0, Math.round((b - amt) * 1000) / 1000); inv.stock = a; const mv = { invId: iid, name: inv.name, unit: inv.unit, amount: Math.round((b - a) * 1000) / 1000 }; const f = Math.round((amt - (b - a)) * 1000) / 1000; if (f > 0) mv.falta = f; moves.push(mv); });
+            h.moves = moves; h.abateEm = new Date().toISOString();
+            dsAudit({ venda: h.id, motivo: 'Abate aplicado na reconciliação', depois: { insumos: moves.length } });
+            saveStorage(); dsModalFechar('cf-rec'); cfPintar(); try { renderInventory(); renderDashboard(); } catch (_) {}
+            dsToast('Abate aplicado: ' + moves.length + ' insumos descontados.');
+        }
+        // Balcão: produtos que não descontam stock ficam registados e avisados
+        function dsSemAbateAviso(order, day, cons, moves) {
+            try {
+                const sem = [].concat(cons.noQty || [], Object.keys(cons.missing || {}));
+                const fl = moves.filter(m => m.falta);
+                if (sem.length) { order.semAbate = sem; dsAudit({ venda: order.id, motivo: 'Venda sem abate completo', depois: { semAbate: sem } }); }
+                if (sem.length || fl.length) setTimeout(() => dsToast((sem.length ? 'Não desconta stock: ' + sem.slice(0, 3).join(', ') + (sem.length > 3 ? '…' : '') + '. ' : '') + (fl.length ? 'Faltou stock de ' + fl.slice(0, 2).map(m => m.name).join(', ') + '.' : ''), true), 600);
+            } catch (_) {}
+        }
+
+        // ---------- 6. ESCALA: rascunho ou final (sem nunca mexer nos turnos)
+        (function () {
+            const iso = d => d ? new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10) : '';
+            window.eqEstadoSem = () => { const e = eqDados(); e.estadoSemana = e.estadoSemana || {}; return e.estadoSemana[iso(eqSeg)] || 'rascunho'; };
+            window.eqEstadoTrocar = () => { if (!eqPodeEditar()) return; const e = eqDados(); e.estadoSemana = e.estadoSemana || {}; const k = iso(eqSeg); e.estadoSemana[k] = eqEstadoSem() === 'final' ? 'rascunho' : 'final'; eqGuardar(); eqPintar(); };
+            const oP = eqPintar;
+            eqPintar = function () {
+                const r = oP.apply(this, arguments);
+                try {
+                    if (eqVista === 'formacao') return r;
+                    const bar = document.querySelector('#eq-page .eq-semana'); if (!bar || bar.querySelector('.eq-estado')) return r;
+                    const st = eqEstadoSem();
+                    bar.insertAdjacentHTML('beforeend', `<button type="button" class="eq-estado ${st === 'final' ? 'fin' : 'rasc'}" onclick="eqEstadoTrocar()" title="Em rascunho não há avisos. Os turnos nunca mudam sozinhos.">${st === 'final' ? '<i class="fas fa-check mr-1"></i>Escala final' : '<i class="fas fa-pen mr-1"></i>Rascunho'}</button>`);
+                    if (st !== 'final') document.querySelectorAll('#eq-page .eq-aviso').forEach(a => { a.style.background = '#F1ECE4'; a.style.color = '#5B4A40'; a.innerHTML = a.innerHTML.replace('fa-triangle-exclamation', 'fa-circle-info'); });
+                } catch (e) { console.warn(e); }
+                return r;
+            };
+        })();
+
+        // ---------- 7. BBrunch Cascais: reparação aprovada a 11/12 (só aplica se os valores errados ainda lá estiverem)
+        (function () {
+            const DONO = 'b839e2c2-70ed-40e5-85a2-4b9928aa977b';
+            const FIX = { inv_morango: [15001, 0, 1, null, 15.001, 0, 1, null], inv_1796118309066: [8801, 250, 1, 500, 8.801, 0.25, 1, 0.5], inv_1795777899002: [2000, 125, 0.25, null, 2, 0.125, 0.25, null], inv_gengibre: [3674, 300, 2, null, 3.674, 0.3, 2, null], inv_couve: [2401, 600, 1, null, 2.401, 0.6, 1, null], inv_1795778016321: [500, 250, 0.5, null, 0.5, 0.25, 0.5, null], inv_hortela: [1150, 300, 100, null, 1.15, 0.3, 0.1, null], inv_manjericao: [250, 100, 250, 250, 0.25, 0.1, 0.25, 0.25], inv_manga: [5, 500, 975, null, 5, 0.5, 0.975, null], inv_banana: [3, 2000, 2110, null, 3, 2, 2.11, null], inv_espinafre: [1, 400, 500, null, 1, 0.4, 0.5, null] };
+            window.dsRepararBBrunch = function () {
+                try {
+                    if (typeof dataOwnerId === 'undefined' || dataOwnerId !== DONO || !appState || !Array.isArray(appState.inventory)) return 0;
+                    let n = 0;
+                    appState.inventory.forEach(it => {
+                        const f = FIX[it.id]; if (!f || it.unit !== 'kg') return;
+                        if (cfN(it.stock) !== f[0] || cfN(it.minStock) !== f[1] || cfN(it.priceQty) !== f[2] || (f[3] === null ? it.packSize != null && cfN(it.packSize) !== 0 && cfN(it.packSize) !== f[7] : cfN(it.packSize) !== f[3])) return;
+                        const antes = { stock: it.stock, minStock: it.minStock, priceQty: it.priceQty, packSize: it.packSize ?? null };
+                        it.stock = f[4]; it.minStock = f[5]; it.priceQty = f[6]; if (f[7] !== null) it.packSize = f[7];
+                        dsAudit({ id: it.id, nome: it.name, motivo: 'Reparação g→kg aprovada (11/12/2026)', antes, depois: { stock: it.stock, minStock: it.minStock, priceQty: it.priceQty, packSize: it.packSize ?? null } });
+                        n++;
+                    });
+                    if (n) { saveStorage(); try { renderInventory(); } catch (_) {} }
+                    return n;
+                } catch (e) { console.error(e); return 0; }
+            };
+            setInterval(() => { if (typeof dataOwnerId !== 'undefined' && dataOwnerId === DONO) dsRepararBBrunch(); }, 5000);
+        })();
+    </script>
+
 </body>
 </html>
