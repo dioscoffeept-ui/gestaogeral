@@ -17066,6 +17066,163 @@ var qrcode = function() {
             b.innerHTML = `<i class="fas fa-calendar-xmark"></i><span>${n} produto${n === 1 ? '' : 's'} a passar a validade em 3 dias ou menos.</span><button type="button" onclick="switchTab('inventory')">Ver</button>`;
         }
 
+        // ======================================================= MESAS: lugares, formas e várias mesas por reserva
+        const MS_FORMAS = [['qd', 'Quadrada', 2], ['red', 'Redonda', 2], ['ret', 'Comprida', 6], ['retv', 'Comprida (de pé)', 6], ['gq', 'Grande', 4], ['gr', 'Grande redonda', 6]];
+        const msForma = m => MS_FORMAS.some(f => f[0] === m.forma) ? m.forma : 'qd';
+        const msLug = m => Number(m.lugares) > 0 ? Number(m.lugares) : (MS_FORMAS.find(f => f[0] === msForma(m)) || [0, 0, 2])[2];
+        const rvMesas = r => !r ? [] : Array.isArray(r.mesaIds) && r.mesaIds.length ? r.mesaIds : r.mesaId ? [r.mesaId] : [];
+        const msCurto = m => (m.zona === 'eventos' ? 'Evento ' : m.zona === 'esplanada' ? 'Esplanada ' : 'Mesa ') + m.nome;
+        function rvMesasTxt(r) {
+            const ms = rvMesas(r).map(id => msLista().find(x => x.id === id)).filter(Boolean); if (!ms.length) return '';
+            if (ms.length === 1) return msCurto(ms[0]);
+            const z = ms[0].zona; if (ms.every(m => m.zona === z)) return (z === 'eventos' ? 'Eventos ' : z === 'esplanada' ? 'Esplanada ' : 'Mesas ') + ms.map(m => m.nome).join(' + ');
+            return ms.map(msCurto).join(' + ');
+        }
+        // mesas ocupadas por outras reservas à mesma hora (2 horas por reserva)
+        const rvMin = h => { const [a, b] = String(h || '0:0').split(':').map(Number); return (a || 0) * 60 + (b || 0); };
+        function rvOcupadas(data, hora, semId) {
+            const t = rvMin(hora), o = new Map();
+            rvLista().forEach(x => { if (x.id === semId || x.data !== data || !['pendente', 'confirmada', 'chegou'].includes(x.estado)) return; if (Math.abs(rvMin(x.hora) - t) >= 120) return; rvMesas(x).forEach(id => o.set(id, x)); });
+            return o;
+        }
+        // escolhe as mesas livres que chegam para o grupo: primeiro uma só mesa, senão mesas vizinhas da mesma zona
+        function rvAutoMesas(r) {
+            const p = Math.max(1, Number(r.pessoas) || 1), oc = rvOcupadas(r.data, r.hora, r.id);
+            const livres = msLista().filter(m => !oc.has(m.id) && msLug(m) > 0);
+            if (!livres.length) return [];
+            const uma = livres.filter(m => msLug(m) >= p).sort((a, b) => msLug(a) - msLug(b) || (a.zona === 'sala' ? -1 : 1));
+            if (uma.length) return [uma[0].id];
+            let melhor = null;
+            livres.forEach(seed => {
+                const z = livres.filter(m => m.zona === seed.zona && m.id !== seed.id);
+                const d = m => Math.hypot((m.x ?? 50) - (seed.x ?? 50), (m.y ?? 50) - (seed.y ?? 50));
+                const esc = [seed]; let cap = msLug(seed);
+                z.sort((a, b) => d(a) - d(b)).forEach(m => { if (cap < p) { esc.push(m); cap += msLug(m); } });
+                if (cap < p) return;
+                const dist = esc.reduce((a, m) => a + d(m), 0), sc = [esc.length, cap - p, dist];
+                if (!melhor || sc[0] < melhor.sc[0] || (sc[0] === melhor.sc[0] && (sc[1] < melhor.sc[1] || (sc[1] === melhor.sc[1] && sc[2] < melhor.sc[2])))) melhor = { esc, sc };
+            });
+            return melhor ? melhor.esc.map(m => m.id) : [];
+        }
+        // formulário da reserva: escolher uma ou várias mesas
+        let rvSel = [], rvSelId = '';
+        function rvMsPintar() {
+            const el = document.getElementById('rv-ms'); if (!el) return;
+            const p = parseInt(document.getElementById('rv-p')?.value) || 1, data = document.getElementById('rv-d')?.value, hora = document.getElementById('rv-h')?.value;
+            const oc = rvOcupadas(data, hora, rvSelId), L = msLista();
+            if (!L.length) { el.innerHTML = '<p class="text-sm text-slate-500">Ainda não há mesas. Crie as mesas em Balcão → Mesas.</p>'; return; }
+            rvSel = rvSel.filter(id => L.some(m => m.id === id));
+            const cap = rvSel.reduce((a, id) => a + msLug(L.find(m => m.id === id)), 0);
+            const zonas = [['sala', 'Sala'], ['esplanada', 'Esplanada'], ['eventos', 'Eventos']].filter(([z]) => L.some(m => m.zona === z));
+            el.innerHTML = `<div class="tot">${rvSel.length ? `<span class="${cap >= p ? 'ok' : 'falta'}">${cap} lugar${cap === 1 ? '' : 'es'} para ${p} pessoa${p === 1 ? '' : 's'}${cap >= p ? ' ✓' : ' · faltam ' + (p - cap)}</span>` : '<span style="color:#7A6A60">Sem mesa: escolhe à chegada</span>'}<button type="button" onclick="rvMsAuto()"><i class="fas fa-wand-magic-sparkles mr-1"></i>Escolher por mim</button></div>
+                ${zonas.map(([z, t]) => `${zonas.length > 1 ? `<p class="zn">${t}</p>` : ''}<div class="gr">${L.filter(m => m.zona === z).map(m => { const o = oc.get(m.id), on = rvSel.includes(m.id);
+                    return `<button type="button" class="${on ? 'on' : ''} ${o && !on ? 'ocup' : ''}" onclick="rvMsToggle('${m.id}')" title="${o ? 'Reservada: ' + escapeHtml(o.nome) + ' ' + escapeHtml(o.hora) : ''}">${escapeHtml(m.nome)}<small>${o && !on ? escapeHtml(o.hora) + ' reserv.' : msLug(m) + ' lug.'}</small></button>`; }).join('')}</div>`).join('')}`;
+        }
+        function rvMsToggle(id) {
+            const data = document.getElementById('rv-d')?.value, hora = document.getElementById('rv-h')?.value, o = rvOcupadas(data, hora, rvSelId).get(id);
+            const i = rvSel.indexOf(id); if (i >= 0) rvSel.splice(i, 1); else { rvSel.push(id); if (o) dsToast('Atenção: esta mesa já tem a reserva de ' + o.nome + ' às ' + o.hora + '.', true); }
+            rvMsPintar();
+        }
+        function rvMsAuto() {
+            const r = { id: rvSelId, pessoas: parseInt(document.getElementById('rv-p')?.value) || 1, data: document.getElementById('rv-d')?.value, hora: document.getElementById('rv-h')?.value };
+            const a = rvAutoMesas(r); if (!a.length) return dsToast('Não há mesas livres que cheguem para ' + r.pessoas + ' pessoas a essa hora.', true);
+            rvSel = a; rvMsPintar();
+        }
+        // reservas do site já confirmadas e sem mesa: recebem mesas sozinhas
+        (function () {
+            const oP = rvPintar;
+            rvPintar = function () {
+                try {
+                    const hoje = new Date().toISOString().slice(0, 10); let mud = false;
+                    rvLista().forEach(r => { if (r.estado === 'confirmada' && r.origem !== 'app' && !rvMesas(r).length && !r.semAuto && r.data >= hoje) { const a = rvAutoMesas(r); r.semAuto = 1; if (a.length) { r.mesaIds = a; r.mesaId = a[0]; mud = true; } } });
+                    if (mud) saveStorage();
+                } catch (e) { console.warn(e); }
+                return oP.apply(this, arguments);
+            };
+        })();
+
+        // ---------- planta: várias mesas ao mesmo tempo, formas grandes e lugares
+        let plSel = new Set(), msMulti = false;
+        function msPlantaPintar(grid, rs) {
+            const z = msLista().filter(m => m.zona === msZona);
+            z.forEach((m, i) => { if (m.x == null) { m.x = 12 + (i % 4) * 25; m.y = 14 + Math.floor(i / 4) * 24; } });
+            if (!msArrumar) plSel.clear(); else plSel = new Set([...plSel].filter(id => z.some(m => m.id === id)));
+            grid.outerHTML = `<div class="flex items-center justify-between gap-2 flex-wrap"><p class="text-sm text-slate-500">${msArrumar ? 'Arraste as mesas para o sítio certo. Toque numa mesa para mudar a forma e os lugares.' : 'Toque numa mesa para abrir a conta.'}</p><button type="button" onclick="msArrumar=!msArrumar;msMulti=false;if(!msArrumar)saveStorage();msRender()" class="px-3 py-2 rounded-xl text-sm font-black ${msArrumar ? 'text-white' : 'bg-slate-100 text-slate-800'}" ${msArrumar ? 'style="background:#24150E"' : ''}><i class="fas ${msArrumar ? 'fa-check' : 'fa-up-down-left-right'} mr-1"></i>${msArrumar ? 'Concluir' : 'Arrumar a planta'}</button></div>
+                ${msArrumar ? '<div id="ms-selbar"></div>' : ''}
+                <div class="ms-planta ${msArrumar ? 'arrumar' : ''}" id="ms-planta">${z.map(m => { const oc = (m.itens || []).length, r = rs.find(x => rvMesas(x).includes(m.id));
+                    return `<div class="pm f-${msForma(m)} ${plSel.has(m.id) ? 'sel' : ''} ${oc ? 'ocup' : r ? 'res' : ''}" data-id="${m.id}" style="left:${m.x}%;top:${m.y}%" role="button" tabindex="0" aria-label="${escapeHtml(msLabel(m))}"><span class="n">${escapeHtml(m.nome)}</span><small>${oc ? eur2(msTotal(m)) : r ? escapeHtml(r.hora) + ' ' + escapeHtml(String(r.nome).split(' ')[0]) : m.pessoas ? m.pessoas + ' pess.' : 'livre'}</small><span class="lug"><i class="fas fa-user" style="font-size:8px"></i> ${msLug(m)}</span></div>`; }).join('')}</div>`;
+            const pl = document.getElementById('ms-planta'); if (!pl) return;
+            if (!msArrumar) { pl.querySelectorAll('.pm').forEach(el => { el.onclick = () => msAbrir(el.dataset.id); }); return; }
+            plSelBar();
+            pl.onpointerdown = e => {
+                e.preventDefault();
+                const R = pl.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, el = e.target.closest('.pm');
+                const juntar = e.shiftKey || e.ctrlKey || e.metaKey || msMulti;
+                pl.setPointerCapture(e.pointerId);
+                let mexeu = false;
+                if (!el) {
+                    // arrastar num espaço vazio: retângulo para escolher várias mesas
+                    const ls = document.createElement('div'); ls.className = 'ms-lasso'; pl.appendChild(ls);
+                    const base = juntar ? new Set(plSel) : new Set();
+                    pl.onpointermove = ev => {
+                        if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 5) mexeu = true; if (!mexeu) return;
+                        const l = Math.min(x0, ev.clientX) - R.left, t = Math.min(y0, ev.clientY) - R.top, w = Math.abs(ev.clientX - x0), h = Math.abs(ev.clientY - y0);
+                        Object.assign(ls.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px' });
+                        plSel = new Set(base);
+                        pl.querySelectorAll('.pm').forEach(p => { const b = p.getBoundingClientRect(), cx = b.left + b.width / 2 - R.left, cy = b.top + b.height / 2 - R.top; if (cx >= l && cx <= l + w && cy >= t && cy <= t + h) plSel.add(p.dataset.id); });
+                        pl.querySelectorAll('.pm').forEach(p => p.classList.toggle('sel', plSel.has(p.dataset.id)));
+                    };
+                    pl.onpointerup = () => { pl.onpointermove = pl.onpointerup = null; ls.remove(); if (!mexeu && !juntar) plSel.clear(); pl.querySelectorAll('.pm').forEach(p => p.classList.toggle('sel', plSel.has(p.dataset.id))); plSelBar(); };
+                    return;
+                }
+                const id = el.dataset.id, ja = plSel.has(id);
+                if (!juntar && !ja) plSel = new Set([id]);
+                const ini = new Map(); const prep = () => { ini.clear(); (plSel.has(id) ? [...plSel] : [id]).forEach(k => { const m = msLista().find(q => q.id === k); if (m) ini.set(k, [m.x, m.y]); }); };
+                prep();
+                pl.querySelectorAll('.pm').forEach(p => p.classList.toggle('sel', plSel.has(p.dataset.id)));
+                pl.onpointermove = ev => {
+                    if (!mexeu && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return;
+                    if (!mexeu) { mexeu = true; if (!plSel.has(id)) { plSel.add(id); prep(); } }
+                    const dx = (ev.clientX - x0) / R.width * 100, dy = (ev.clientY - y0) / R.height * 100;
+                    ini.forEach(([x, y], k) => {
+                        const m = msLista().find(q => q.id === k); if (!m) return;
+                        m.x = Math.round(Math.min(95, Math.max(5, x + dx)) * 10) / 10; m.y = Math.round(Math.min(93, Math.max(7, y + dy)) * 10) / 10;
+                        const p = pl.querySelector(`.pm[data-id="${k}"]`); if (p) { p.style.left = m.x + '%'; p.style.top = m.y + '%'; }
+                    });
+                };
+                pl.onpointerup = () => {
+                    pl.onpointermove = pl.onpointerup = null;
+                    if (mexeu) saveStorage();
+                    else if (juntar) { if (ja) plSel.delete(id); else plSel.add(id); }
+                    else plSel = new Set([id]);
+                    pl.querySelectorAll('.pm').forEach(p => p.classList.toggle('sel', plSel.has(p.dataset.id)));
+                    plSelBar();
+                };
+            };
+        }
+        function plSelBar() {
+            const el = document.getElementById('ms-selbar'); if (!el) return;
+            const z = msLista().filter(m => m.zona === msZona), S = z.filter(m => plSel.has(m.id));
+            if (!S.length) {
+                el.innerHTML = `<span class="dica">Toque numa mesa para a escolher. Para escolher várias, arraste num espaço vazio da planta ou use "Escolher várias".</span>
+                    <button type="button" class="${msMulti ? 'on' : ''}" onclick="msMulti=!msMulti;plSelBar()"><i class="fas fa-object-group"></i>Escolher várias</button>
+                    <button type="button" onclick="plSel=new Set(msLista().filter(m=>m.zona===msZona).map(m=>m.id));msRender()"><i class="fas fa-check-double"></i>Todas</button>`;
+                return;
+            }
+            const fs = new Set(S.map(msForma)), ls = new Set(S.map(msLug)), tot = S.reduce((a, m) => a + msLug(m), 0);
+            el.innerHTML = `<b>${S.length === 1 ? escapeHtml(msCurto(S[0])) : S.length + ' mesas · ' + tot + ' lugares'}</b>
+                <div class="grp" role="group" aria-label="Forma">${MS_FORMAS.map(([k, t]) => `<button type="button" class="${fs.size === 1 && fs.has(k) ? 'on' : ''}" title="${t}" aria-label="${t}" onclick="plSelForma('${k}')"><span class="fm ${k}"></span></button>`).join('')}</div>
+                <span class="lg">Lugares <button type="button" aria-label="Menos lugares" onclick="plSelLug(-1)"><i class="fas fa-minus"></i></button><span>${ls.size === 1 ? [...ls][0] : '—'}</span><button type="button" aria-label="Mais lugares" onclick="plSelLug(1)"><i class="fas fa-plus"></i></button></span>
+                <button type="button" class="${msMulti ? 'on' : ''}" onclick="msMulti=!msMulti;plSelBar()"><i class="fas fa-object-group"></i>Escolher várias</button>
+                <button type="button" onclick="plSel.clear();msRender()"><i class="fas fa-xmark"></i>Tirar seleção</button>`;
+        }
+        function plSelForma(k) {
+            const f = MS_FORMAS.find(x => x[0] === k);
+            msLista().filter(m => plSel.has(m.id)).forEach(m => { const antes = msLug(m), padraoAntes = !(Number(m.lugares) > 0); m.forma = k; if (padraoAntes) m.lugares = f[2]; else m.lugares = antes; });
+            saveStorage(); msRender();
+        }
+        function plSelLug(d) { msLista().filter(m => plSel.has(m.id)).forEach(m => { m.lugares = Math.max(1, Math.min(40, msLug(m) + d)); }); saveStorage(); msRender(); }
+
         // ======================================================= PLANTA DAS MESAS
         let msVista = (() => { try { return localStorage.getItem('ds_ms_vista') || 'lista'; } catch (_) { return 'lista'; } })(), msArrumar = false;
         const rsHoje = () => { const h = new Date().toISOString().slice(0, 10); return rvLista().filter(r => r.data === h && r.estado === 'confirmada'); };
@@ -17078,22 +17235,9 @@ var qrcode = function() {
                 if (acts && !box.querySelector('.ms-vista')) acts.insertAdjacentHTML('afterbegin', `<span class="ms-vista"><button type="button" class="${msVista === 'lista' ? 'on' : ''}" onclick="msVer('lista')"><i class="fas fa-grip"></i> Lista</button><button type="button" class="${msVista === 'planta' ? 'on' : ''}" onclick="msVer('planta')"><i class="fas fa-map"></i> Planta</button></span>`);
                 // reservas de hoje nas mesas
                 const rs = rsHoje();
-                box.querySelectorAll('.ms-t').forEach(t => { const id = ((t.getAttribute('onclick') || '').match(/msAbrir\('([^']+)'\)/) || [])[1]; const r = id && rs.find(x => x.mesaId === id); if (r && !t.querySelector('.rs')) t.insertAdjacentHTML('beforeend', `<span class="rs"><i class="fas fa-bookmark"></i>${escapeHtml(r.hora)} · ${escapeHtml(r.nome)}</span>`); });
+                box.querySelectorAll('.ms-t').forEach(t => { const id = ((t.getAttribute('onclick') || '').match(/msAbrir\('([^']+)'\)/) || [])[1]; const r = id && rs.find(x => rvMesas(x).includes(id)); if (r && !t.querySelector('.rs')) t.insertAdjacentHTML('beforeend', `<span class="rs"><i class="fas fa-bookmark"></i>${escapeHtml(r.hora)} · ${escapeHtml(r.nome)}</span>`); });
                 const grid = box.querySelector('.ms-grid'); if (!grid || msVista !== 'planta' || msEditar) return;
-                const z = msLista().filter(m => m.zona === msZona);
-                z.forEach((m, i) => { if (m.x == null) { m.x = 12 + (i % 4) * 25; m.y = 14 + Math.floor(i / 4) * 24; } });
-                grid.outerHTML = `<div class="flex items-center justify-between gap-2 flex-wrap"><p class="text-sm text-slate-500">${msArrumar ? 'Arraste as mesas para o sítio certo. Toque no ◐ para mudar a forma.' : 'Toque numa mesa para abrir a conta.'}</p><button type="button" onclick="msArrumar=!msArrumar;if(!msArrumar)saveStorage();msRender()" class="px-3 py-2 rounded-xl text-sm font-black ${msArrumar ? 'text-white' : 'bg-slate-100 text-slate-800'}" ${msArrumar ? 'style="background:#24150E"' : ''}><i class="fas ${msArrumar ? 'fa-check' : 'fa-up-down-left-right'} mr-1"></i>${msArrumar ? 'Concluir' : 'Arrumar a planta'}</button></div>
-                    <div class="ms-planta ${msArrumar ? 'arrumar' : ''}" id="ms-planta">${z.map(m => { const oc = (m.itens || []).length, r = rs.find(x => x.mesaId === m.id);
-                        return `<div class="pm ${m.forma === 'red' ? 'red' : ''} ${oc ? 'ocup' : r ? 'res' : ''}" data-id="${m.id}" style="left:${m.x}%;top:${m.y}%" role="button" tabindex="0" aria-label="${escapeHtml(msLabel(m))}"><span class="n">${escapeHtml(m.nome)}</span><small>${oc ? eur2(msTotal(m)) : r ? escapeHtml(r.hora) : m.pessoas ? m.pessoas + ' pess.' : 'livre'}</small>${msArrumar ? `<span class="fx" data-forma="${m.id}">◐</span>` : ''}</div>`; }).join('')}</div>`;
-                const pl = document.getElementById('ms-planta'); if (!pl) return;
-                pl.querySelectorAll('.pm').forEach(el => {
-                    const id = el.dataset.id;
-                    if (!msArrumar) { el.onclick = () => msAbrir(id); return; }
-                    const fx = el.querySelector('.fx'); if (fx) fx.onpointerdown = e => { e.stopPropagation(); const m = msLista().find(x => x.id === id); m.forma = m.forma === 'red' ? 'qd' : 'red'; saveStorage(); msRender(); };
-                    el.onpointerdown = e => { e.preventDefault(); el.setPointerCapture(e.pointerId); const r = pl.getBoundingClientRect();
-                        el.onpointermove = ev => { const x = Math.min(95, Math.max(5, (ev.clientX - r.left) / r.width * 100)), y = Math.min(93, Math.max(7, (ev.clientY - r.top) / r.height * 100)); el.style.left = x + '%'; el.style.top = y + '%'; const m = msLista().find(q => q.id === id); m.x = Math.round(x * 10) / 10; m.y = Math.round(y * 10) / 10; };
-                        el.onpointerup = () => { el.onpointermove = null; saveStorage(); }; };
-                });
+                msPlantaPintar(grid, rs);
             };
         })();
         function msVer(v) { msVista = v; msArrumar = false; try { localStorage.setItem('ds_ms_vista', v); } catch (_) {} msRender(); }
@@ -17209,9 +17353,9 @@ var qrcode = function() {
                 <input type="date" value="${rvDia}" onchange="rvDia=this.value;rvPintar()" class="rounded-xl border-slate-300 text-sm">
                 <button type="button" onclick="rvHorario()" class="ml-auto px-4 py-2.5 rounded-full text-sm font-black" style="background:#F1F5F9;color:#334155"><i class="fas fa-clock mr-1"></i>Horário do site</button><button type="button" onclick="rvForm()" class="px-4 py-2.5 rounded-full text-sm font-black" style="background:#FBEDE6;color:var(--brand)"><i class="fas fa-plus mr-1"></i>Nova reserva</button></div>
                 <p class="text-sm text-slate-600"><b>${L.filter(r => r.estado !== 'cancelada').length}</b> reserva${L.length === 1 ? '' : 's'} · <b>${pes}</b> pessoas</p>
-                <div class="space-y-2">${L.map(r => { const m = r.mesaId && msLista().find(x => x.id === r.mesaId); const e = est[r.estado] || est.confirmada;
+                <div class="space-y-2">${L.map(r => { const m = rvMesas(r).length ? { mesas: rvMesasTxt(r) } : null; const e = est[r.estado] || est.confirmada;
                     return `<div class="rv ${r.estado}"><span class="h">${escapeHtml(r.hora)}</span><div class="flex-1 min-w-0"><b class="text-slate-900 text-base">${escapeHtml(r.nome)}</b> <span style="${e[1]};font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px">${e[0]}</span>${r.origem === 'site' ? ' <span style="background:#FBEDE6;color:var(--brand);font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px"><i class="fas fa-globe mr-1"></i>Site</span>' : r.origem === 'thefork' ? ' <span style="background:#E6F4EA;color:#00665C;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px">TheFork</span>' : ''}
-                        <span class="block text-sm text-slate-600">${r.pessoas} pessoa${r.pessoas == 1 ? '' : 's'}${m ? ' · ' + escapeHtml(msLabel(m)) : ''}${r.tel ? ' · <a href="tel:' + escapeHtml(r.tel) + '" class="underline">' + escapeHtml(r.tel) + '</a>' : ''}</span>${r.nota ? `<span class="block text-sm text-slate-500">${escapeHtml(r.nota)}</span>` : ''}
+                        <span class="block text-sm text-slate-600">${r.pessoas} pessoa${r.pessoas == 1 ? '' : 's'}${m ? ' · ' + escapeHtml(m.mesas) : ''}${r.tel ? ' · <a href="tel:' + escapeHtml(r.tel) + '" class="underline">' + escapeHtml(r.tel) + '</a>' : ''}</span>${r.nota ? `<span class="block text-sm text-slate-500">${escapeHtml(r.nota)}</span>` : ''}
                         ${r.estado === 'pendente' ? `<div class="ac"><button type="button" class="ok" onclick="rvEstado('${r.id}','confirmada')"><i class="fas fa-check mr-1"></i>Confirmar</button><button type="button" onclick="rvForm('${r.id}')">Editar</button><button type="button" onclick="rvEstado('${r.id}','cancelada')">Recusar</button></div>` : r.estado === 'confirmada' ? `<div class="ac"><button type="button" class="ok" onclick="rvChegou('${r.id}')"><i class="fas fa-check mr-1"></i>Chegou</button><button type="button" onclick="rvForm('${r.id}')">Editar</button><button type="button" onclick="rvEstado('${r.id}','falta')">Não veio</button><button type="button" onclick="rvEstado('${r.id}','cancelada')">Cancelar</button></div>` : `<div class="ac"><button type="button" onclick="rvEstado('${r.id}','confirmada')">Voltar a confirmada</button></div>`}</div></div>`; }).join('') || '<p class="text-sm text-slate-500 py-6 text-center">Sem reservas neste dia.</p>'}</div></div>`;
         }
         function rvForm(id) {
@@ -17220,34 +17364,39 @@ var qrcode = function() {
                 <p class="sec">Nome</p><input id="rv-n" type="text" maxlength="60" value="${escapeHtml(r.nome)}" placeholder="Ex.: Renato e Cátia">
                 <p class="sec">Telefone</p><input id="rv-t" type="text" inputmode="tel" maxlength="20" value="${escapeHtml(r.tel || '')}">
                 <div class="grid grid-cols-3 gap-2"><div><p class="sec">Pessoas</p><input id="rv-p" type="number" min="1" value="${r.pessoas}"></div><div><p class="sec">Dia</p><input id="rv-d" type="date" value="${r.data}" style="width:100%;border:1px solid #E4DCCF;border-radius:12px;padding:10px 8px"></div><div><p class="sec">Hora</p><input id="rv-h" type="time" value="${r.hora}" style="width:100%;border:1px solid #E4DCCF;border-radius:12px;padding:10px 8px"></div></div>
-                <p class="sec">Mesa (opcional)</p><select id="rv-m"><option value="">Escolher à chegada</option>${msLista().map(m => `<option value="${m.id}" ${r.mesaId === m.id ? 'selected' : ''}>${escapeHtml(msLabel(m))}</option>`).join('')}</select>
+                <p class="sec">Mesas (opcional)</p><div id="rv-ms"></div>
                 <p class="sec">Notas</p><input id="rv-o" type="text" maxlength="120" value="${escapeHtml(r.nota || '')}" placeholder="Ex.: aniversário, cadeira de bebé">
                 <button type="button" class="bp" onclick="rvGuardar('${id || ''}')">Guardar reserva</button>`);
+            rvSel = rvMesas(r).slice(); rvSelId = id || ''; rvMsPintar();
+            ['rv-p', 'rv-d', 'rv-h'].forEach(k => { const el = document.getElementById(k); if (el) el.addEventListener('change', rvMsPintar); });
         }
         function rvGuardar(id) {
             const n = (document.getElementById('rv-n').value || '').trim(); if (!n) return dsToast('Escreva o nome.', true);
-            const d = { nome: n, tel: document.getElementById('rv-t').value.trim(), pessoas: parseInt(document.getElementById('rv-p').value) || 1, data: document.getElementById('rv-d').value, hora: document.getElementById('rv-h').value || '12:00', mesaId: document.getElementById('rv-m').value, nota: document.getElementById('rv-o').value.trim() };
+            const d = { nome: n, tel: document.getElementById('rv-t').value.trim(), pessoas: parseInt(document.getElementById('rv-p').value) || 1, data: document.getElementById('rv-d').value, hora: document.getElementById('rv-h').value || '12:00', mesaIds: rvSel.slice(), mesaId: rvSel[0] || '', nota: document.getElementById('rv-o').value.trim() };
             let r;
             if (id) { r = rvLista().find(x => x.id === id); Object.assign(r, d); }
             else { const u = (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16))); r = Object.assign({ id: 'rv_site_' + u, estado: 'confirmada', criada: new Date().toISOString(), por: rtQuem(), origem: 'app' }, d); rvLista().push(r); }
             r.atual = new Date().toISOString();
             rvDia = d.data; saveStorage(); dsModalFechar('rv-modal'); rvPintar(); dsToast('Reserva guardada'); rvSync(r);
         }
-        function rvEstado(id, e) { const r = rvLista().find(x => x.id === id); if (!r) return; r.estado = e; r.atual = new Date().toISOString(); saveStorage(); rvPintar(); rvSync(r); }
+        function rvEstado(id, e) { const r = rvLista().find(x => x.id === id); if (!r) return; r.estado = e; if (e === 'confirmada') { r._conf = Date.now(); if (!rvMesas(r).length) { const auto = rvAutoMesas(r); if (auto.length) { r.mesaIds = auto; r.mesaId = auto[0]; setTimeout(() => dsToast('Reserva confirmada · ' + rvMesasTxt(r)), 50); } } } r.atual = new Date().toISOString(); saveStorage(); rvPintar(); rvSync(r); }
         // todas as reservas (do site e da app) ficam guardadas na base de dados (tabela reservas_site), com o estado atualizado
         async function rvSync(r) {
             try {
                 if (!r || !/^rv_site_[0-9a-f-]{36}$/.test(r.id) || typeof sb === 'undefined' || !sb || !dataOwnerId) return;
-                const linha = { id: r.id.slice(8), dono_id: dataOwnerId, nome: String(r.nome || '').slice(0, 60) || 'Sem nome', tel: String(r.tel || '').slice(0, 20), email: r.email || null, pessoas: Number(r.pessoas) || 1, data: r.data, hora: r.hora || '12:00', nota: r.nota || null, estado: r.estado || 'confirmada', origem: r.origem || 'app', mesa: r.mesaId ? String((typeof msLista === 'function' && msLista().find(m => m.id === r.mesaId) && msLabel(msLista().find(m => m.id === r.mesaId))) || r.mesaId) : null };
+                const linha = { id: r.id.slice(8), dono_id: dataOwnerId, nome: String(r.nome || '').slice(0, 60) || 'Sem nome', tel: String(r.tel || '').slice(0, 20), email: r.email || null, pessoas: Number(r.pessoas) || 1, data: r.data, hora: r.hora || '12:00', nota: r.nota || null, estado: r.estado || 'confirmada', origem: r.origem || 'app', mesa: rvMesas(r).length ? rvMesasTxt(r) : null };
                 const { error } = await sb.from('reservas_site').upsert(linha, { onConflict: 'id' });
                 if (error) console.error('reserva não guardada na base de dados', error);
             } catch (e) { console.error(e); }
         }
         function rvChegou(id) {
             const r = rvLista().find(x => x.id === id); if (!r) return;
+            if (r._conf && Date.now() - r._conf < 900) return; // toque duplo no Confirmar
             r.estado = 'chegou'; r.atual = new Date().toISOString(); saveStorage(); rvSync(r);
-            if (r.mesaId) { const m = msLista().find(x => x.id === r.mesaId); if (m) { m.pessoas = r.pessoas; if (!m.desc) m.desc = r.nome; saveStorage(); posCart = posMesa ? posCart : []; msAbrir(m.id); setTimeout(() => { try { ppFechar(); } catch (_) {} }, 120); return; } }
-            dsToast(r.nome + ' chegou. Escolha a mesa.'); balView('mesas');
+            const ms = rvMesas(r).map(id => msLista().find(x => x.id === id)).filter(Boolean);
+            ms.forEach((m, i) => { if (i === 0) m.pessoas = r.pessoas; if (!m.desc) m.desc = r.nome; });
+            saveStorage(); rvPintar();
+            dsToast(r.nome + ' chegou' + (ms.length ? ' · ' + rvMesasTxt(r) : '. Escolha a mesa em Editar.'));
         }
 
         // horário de reservas do site (dias abertos, abertura, fecho da cozinha) — gravado em empresas.site_horario
@@ -27932,5 +28081,44 @@ async function dsTrPreparar() {
         document.addEventListener('focusin', e => { const i = e.target; if (i && i.tagName === 'INPUT' && i.type === 'number' && i.step !== '1') i.step = 'any'; }, true);
         document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button[type=submit], input[type=submit]'); const f = b && b.form; if (f) f.querySelectorAll('input[type=number]').forEach(i => { if (i.step !== '1') i.step = 'any'; }); }, true);
     </script>
+    <style>
+        /* planta: formas e tamanhos das mesas, seleção de várias */
+        .ms-planta .pm.f-ret { width: 156px; height: 78px; border-radius: 18px; }
+        .ms-planta .pm.f-retv { width: 78px; height: 156px; border-radius: 18px; }
+        .ms-planta .pm.f-gq { width: 118px; height: 118px; border-radius: 24px; }
+        .ms-planta .pm.f-gr { width: 118px; height: 118px; border-radius: 50%; }
+        .ms-planta .pm.f-red { border-radius: 50%; }
+        @media (max-width: 640px) {
+            .ms-planta .pm { width: 62px; height: 62px; } .ms-planta .pm.f-ret { width: 124px; height: 62px; } .ms-planta .pm.f-retv { width: 62px; height: 124px; }
+            .ms-planta .pm.f-gq, .ms-planta .pm.f-gr { width: 94px; height: 94px; } .ms-planta .pm .n { font-size: 18px; }
+        }
+        .ms-planta .pm .lug { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); background: #24150E; color: #fff; font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+        .ms-planta.arrumar .pm.sel { border: 2.5px solid var(--brand); box-shadow: 0 0 0 4px rgba(152,56,8,.18); z-index: 3; }
+        .ms-lasso { position: absolute; border: 2px dashed var(--brand); background: rgba(152,56,8,.08); border-radius: 6px; pointer-events: none; z-index: 5; }
+        #ms-selbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #fff; border: 1px solid #E4DCCF; border-radius: 16px; padding: 10px 12px; margin: 10px 0; font-size: 13px; }
+        #ms-selbar b { font-weight: 900; }
+        #ms-selbar .grp { display: flex; gap: 4px; flex-wrap: wrap; }
+        #ms-selbar button { border: 1px solid #E4DCCF; background: #fff; border-radius: 10px; padding: 6px 9px; font-weight: 800; color: #24150E; display: inline-flex; align-items: center; gap: 6px; }
+        #ms-selbar button.on { background: #24150E; color: #fff; border-color: #24150E; }
+        #ms-selbar .fm { width: 18px; height: 18px; border: 2px solid currentColor; display: inline-block; }
+        #ms-selbar .fm.qd { border-radius: 4px; } #ms-selbar .fm.red { border-radius: 50%; } #ms-selbar .fm.ret { width: 28px; height: 14px; border-radius: 4px; } #ms-selbar .fm.retv { width: 12px; height: 24px; border-radius: 4px; }
+        #ms-selbar .fm.gq { width: 24px; height: 24px; border-radius: 6px; } #ms-selbar .fm.gr { width: 24px; height: 24px; border-radius: 50%; }
+        #ms-selbar .lg { display: inline-flex; align-items: center; gap: 6px; }
+        #ms-selbar .lg span { min-width: 26px; text-align: center; font-weight: 900; font-size: 15px; }
+        #ms-selbar .dica { color: #7A6A60; flex: 1 1 220px; }
+        html.dark #ms-selbar, html.dark #ms-selbar button { background: #2A1B14; border-color: #44332A; color: #F2ECE4; }
+        html.dark #ms-selbar button.on { background: #F2ECE4; color: #24150E; }
+        /* reservas: escolher várias mesas */
+        #rv-ms .tot { font-size: 13px; font-weight: 800; margin: 2px 0 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        #rv-ms .tot .ok { color: #15803D; } #rv-ms .tot .falta { color: #B45309; }
+        #rv-ms .tot button { margin-left: auto; font-size: 12.5px; font-weight: 800; padding: 6px 10px; border-radius: 10px; background: #FBEDE6; color: var(--brand); }
+        #rv-ms .zn { font-size: 11.5px; font-weight: 800; color: #7A6A60; text-transform: uppercase; letter-spacing: .04em; margin: 8px 0 4px; }
+        #rv-ms .gr { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+        #rv-ms .gr button { border: 1.5px solid #E4DCCF; background: #fff; border-radius: 12px; padding: 7px 4px; font-weight: 900; font-size: 14px; color: #24150E; line-height: 1.15; }
+        #rv-ms .gr button small { display: block; font-size: 10.5px; font-weight: 700; color: #7A6A60; }
+        #rv-ms .gr button.on { background: #24150E; color: #fff; border-color: #24150E; } #rv-ms .gr button.on small { color: #E8DDD3; }
+        #rv-ms .gr button.ocup { opacity: .45; text-decoration: line-through; }
+        html.dark #rv-ms .gr button { background: #2A1B14; border-color: #44332A; color: #F2ECE4; }
+    </style>
 </body>
 </html>
