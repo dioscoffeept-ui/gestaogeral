@@ -179,7 +179,7 @@ async function enviarCodigo() {
     : await sb.auth.signInWithOtp({ email: em, options: { shouldCreateUser: false, emailRedirectTo: location.href } }); // Fase 0: o painel não cria contas novas
   $('#lenv').disabled = false;
   if (error && !/signup|not allowed|not found/i.test(error.message)) return msg(/rate|seconds|after/i.test(error.message) ? 'Já enviámos um código há pouco. Espere um minuto e tente outra vez.' : error.message, 'e');
-  irPara('codigo', 'Escreva o código', 'Enviado para ' + em); msg('Se este e-mail tiver acesso, recebe um código. Veja a caixa de entrada (e o Spam). O código vale 1 hora.', 'ok');
+  irPara('codigo', 'Escreva o código', 'Verifique o seu e-mail'); msg('Se este e-mail tiver acesso, recebe um código. Veja a caixa de entrada (e o Spam). O código vale 1 hora.', 'ok');
 }
 $('#lenv').onclick = enviarCodigo;
 $('#lre').onclick = enviarCodigo;
