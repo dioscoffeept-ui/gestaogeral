@@ -208,7 +208,7 @@ let modo = 'entrar';
 const TXT = {
   entrar: ['Entrar na gestão', "Use o email e a palavra-passe da sua conta Dio'Stock.", 'Entrar'],
   esq: ['Recuperar palavra-passe', 'Indique o seu email. Enviamos um link para criar uma palavra-passe nova.', 'Enviar link'],
-  novo: ['Primeiro acesso', 'Use o email que deu à Dio\'Stock e escolha uma palavra-passe com pelo menos 8 caracteres.', 'Criar acesso']
+  novo: ['Primeiro acesso', 'Use o email que deu à Dio\'Stock. Se tiver convite, recebe um link para criar a palavra-passe.', 'Enviar link']
 };
 function setModo(m) {
   modo = m; lmsg('');
@@ -216,8 +216,8 @@ function setModo(m) {
   document.querySelector('#fLogin h2').textContent = h;
   document.querySelector('#fLogin .sub').textContent = sub;
   $('lBtn').textContent = b;
-  $('lPassWrap').classList.toggle('hidden', m === 'esq');
-  $('lPass2Wrap').classList.toggle('hidden', m !== 'novo');
+  $('lPassWrap').classList.toggle('hidden', m !== 'entrar');
+  $('lPass2Wrap').classList.add('hidden');
   $('lPass').autocomplete = m === 'novo' ? 'new-password' : 'current-password';
   $('lEsq').textContent = m === 'esq' ? 'Voltar a entrar' : 'Esqueci a palavra-passe';
   $('aEntrar').setAttribute('aria-selected', m !== 'novo'); $('aNovo').setAttribute('aria-selected', m === 'novo');
@@ -239,16 +239,14 @@ $('fLogin').addEventListener('submit', async e => {
       if (error) throw error;
       lmsg('Se este email tiver conta, recebe um link em poucos minutos. Veja também o spam.', 'ok');
     } else if (modo === 'novo') {
-      if (pass.length < 8) { lmsg('Use pelo menos 8 caracteres.'); return; }
-      if (pass !== $('lPass2').value) { lmsg('As duas palavras-passe não são iguais.'); return; }
-      const { data, error } = await sb.auth.signUp({ email, password: pass, options: { emailRedirectTo: location.href.split('#')[0] } });
-      if (error) {
-        if (/registered|already/i.test(error.message)) { setModo('entrar'); $('lEmail').value = email; lmsg('Este email já tem conta. Entre com a palavra-passe ou use "Esqueci a palavra-passe".', 'av'); return; }
-        throw error;
-      }
-      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) { setModo('entrar'); $('lEmail').value = email; lmsg('Este email já tem conta. Entre com a palavra-passe ou use "Esqueci a palavra-passe".', 'av'); return; }
-      if (data.session) await entrar(data.user);
-      else { setModo('entrar'); $('lEmail').value = email; lmsg('Enviámos um email para confirmar o endereço. Abra o link e depois entre aqui.', 'ok'); }
+      /* Fase 0 (13/12/2026): o primeiro acesso já não cria contas no navegador.
+         O servidor (função gestao-acesso) só cria a conta se o email tiver convite e envia o link para criar a palavra-passe. */
+      const r = await fetch(CFG.url + '/functions/v1/gestao-acesso', { method: 'POST', headers: { 'content-type': 'application/json', apikey: CFG.key },
+        body: JSON.stringify({ email, redirect: location.href.split('#')[0] }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { lmsg(j.erro || 'Não foi possível enviar o link. Tente de novo.', r.status === 429 ? 'av' : 'erro'); return; }
+      setModo('entrar'); $('lEmail').value = email;
+      lmsg('Se este email tiver convite, recebe um link em poucos minutos para criar a palavra-passe. Veja também o spam.', 'ok');
     } else {
       if (!pass) { lmsg('Indique a palavra-passe.'); return; }
       const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
