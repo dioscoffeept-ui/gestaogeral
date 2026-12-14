@@ -5497,6 +5497,8 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                 !confirm('Já foi aplicado um relatório com a data ' + date.split('-').reverse().join('/') + '. Aplicar outra vez vai descontar o stock em duplicado. Continuar?')) return;
             const c = computeConsumption();
             if (c.unlinked && !confirm(c.unlinked + ' produto(s) ainda não estão ligados a uma ficha e não serão descontados. Continuar?')) return;
+            { const faltas = Object.entries(c.moves).map(([id, amt]) => { const inv = appState.inventory.find(i => i.id === id); if (!inv) return ''; const b = Number(inv.stock) || 0; return amt - b > 0.0005 ? '• ' + inv.name + ': há ' + fmtQ(b) + ' ' + inv.unit + ', as vendas gastam ' + fmtQ(amt) + ' ' + inv.unit : ''; }).filter(Boolean);
+              if (faltas.length && !confirm('O stock não chega para estas vendas:\n' + faltas.slice(0, 8).join('\n') + (faltas.length > 8 ? '\n… e mais ' + (faltas.length - 8) : '') + '\n\nEstes itens ficam a 0 (o stock nunca fica negativo) e a falta fica registada no relatório. Conte o stock destes itens depois. Continuar?')) return; }
 
             const moves = [];
             Object.entries(c.moves).forEach(([id, amt]) => {
@@ -6117,9 +6119,9 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                                 <td class="px-6 py-3 font-extrabold text-slate-800">${escapeHtml(item.name)}</td>
                                 <td class="px-6 py-3 font-semibold text-slate-500">${item.unit}</td>
                                 <td class="px-6 py-3">
-                                    <span class="${isLow ? 'text-red-600 font-black' : 'text-slate-800 font-bold'}">${item.stock}</span>
+                                    <span class="${isLow ? 'text-red-600 font-black' : 'text-slate-800 font-bold'}">${fmtQ(item.stock)}</span>
                                 </td>
-                                <td class="px-6 py-3 text-slate-500 font-medium">${item.minStock}</td>
+                                <td class="px-6 py-3 text-slate-500 font-medium">${item.minStock == null || item.minStock === '' ? '—' : fmtQ(item.minStock)}</td>
                                 <td class="px-6 py-3 text-xs">${invCostCell(item)}</td>
                                 <td class="px-6 py-3 text-slate-600 font-medium">${escapeHtml(sup ? sup.name : 'Sem fornecedor')}</td>
                                 <td class="px-6 py-3 text-right">
@@ -7324,6 +7326,8 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                 iva: num(document.getElementById('inv-iva').value) ?? 23,
                 priceHasIva: document.getElementById('inv-price-has-iva').value === '1'
             });
+            { const ab = qtdAbsurda(obj.stock, obj.unit) || (obj.minStock ? qtdAbsurda(obj.minStock, obj.unit) : '');
+              if (ab && !confirm(ab + '\n\nConfirme a unidade (g/kg, ml/L) e a vírgula das casas decimais. Guardar mesmo assim?')) return; }
             if (price !== null && priceQty) {
                 if (price !== old.price || priceQty !== old.priceQty) obj.priceDate = new Date().toISOString().slice(0, 10);
                 obj.price = price; obj.priceQty = priceQty;
@@ -7946,6 +7950,13 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             if (v !== null && v.trim() !== '') purchaseSet(i, 'per', v);
         }
         function fmtQ(n) { return (Math.round((Number(n) || 0) * 1000) / 1000).toLocaleString('pt-PT'); }
+        // Fase 4: quantidades fora do normal para um café/restaurante (ex.: 3 384 kg de café). Devolve o aviso ou ''.
+        function qtdAbsurda(q, unit) {
+            q = Number(q); if (!isFinite(q) || q <= 0) return '';
+            const u = String(unit || '').toLowerCase();
+            const lim = { kg: 200, l: 500, g: 200000, ml: 500000, un: 5000 }[u] || 0;
+            return lim && q > lim ? `${fmtQ(q)} ${unit} é muito mais do que o normal (mais de ${fmtQ(lim)} ${unit}).` : '';
+        }
         function renderPurchaseRows() {
             const mode = document.getElementById('purchase-mode').value;
             const opts = sel => '<option value="">— ignorar —</option>' + appState.inventoryCategories.map(cat => {
@@ -8236,7 +8247,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                 else if (pu && it.unit === 'un') f = convertQty(r.pack.amount, pu, r.unitSel);
                 const ns = f ? Math.round((Number(it.stock) || 0) * f * 100) / 100 : Number(it.stock) || 0;
                 const usado = appState.recipes.some(rc => (rc.ingredients || []).some(g => normTxt(g.name) === normTxt(it.name)));
-                if (!confirm('"' + it.name + '" está em ' + it.unit + '. Passar a contar em ' + r.unitSel + '?\n\nEstoque atual: ' + fmtQ(it.stock) + ' ' + it.unit + ' → ' + fmtQ(ns) + ' ' + r.unitSel + (f ? '' : ' (não sei converter: confira depois)') + (usado ? '\n\nAtenção: há fichas que usam este item — confira se a unidade nelas continua certa.' : ''))) return;
+                if (!confirm('"' + it.name + '" está em ' + it.unit + '. Passar a contar em ' + r.unitSel + '?\n\nStock atual: ' + fmtQ(it.stock) + ' ' + it.unit + ' → ' + fmtQ(ns) + ' ' + r.unitSel + (f ? '' : ' (não sei converter: confira depois)') + (usado ? '\n\nAtenção: há fichas que usam este item — confira se a unidade nelas continua certa.' : ''))) return;
                 it.stock = ns; it.minStock = f ? Math.round((Number(it.minStock) || 0) * f * 100) / 100 : it.minStock;
                 const antesU = { unit: it.unit, stock: Number(it.stock) || 0, priceQty: it.priceQty };
                 it.unit = r.unitSel;
@@ -8258,6 +8269,8 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             const valid = purchaseRows.filter(r => r.itemId && r.itemId !== '__new');
             const bad = valid.filter(r => !(r.qty > 0) || !(r.total > 0));
             if (bad.length) return alert('Falta a quantidade "Para stock" ou o total em ' + bad.length + ' linha(s) com item escolhido.');
+            { const abs = valid.map(r => { const it = purchaseRowItem(r); const a = qtdAbsurda(r.qty, purchaseEffUnit(r) || (it && it.unit)); return a ? '• ' + (r.desc || (it && it.name) || 'linha') + ': ' + a : ''; }).filter(Boolean);
+              if (abs.length && !(await dsConfirmar('Quantidades para o stock fora do normal:\n' + abs.slice(0, 6).join('\n') + '\n\nConfira a embalagem e a unidade. Registar mesmo assim?'))) return; }
             if (!purchaseRows.some(r => r.total > 0)) return alert('Indique pelo menos uma linha com valor.');
             const btn = document.getElementById('purchase-save-btn'); btn.disabled = true; btn.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-1"></i>A guardar…';
             try {
@@ -9303,6 +9316,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
         function invAjGuardar(id) {
             const it = appState.inventory.find(i => i.id === id); if (!it) return;
             const val = ajNum('aj-v'); if (val == null || val < 0) return dsToast('Escreva com quanto fica (0 ou mais).', true);
+            { const ab = qtdAbsurda(val, it.unit); if (ab && !confirm(ab + '\n\nConfirme a unidade e a vírgula. Guardar mesmo assim?')) return; }
             const antes = Number(it.stock) || 0;
             it.stock = Math.round(val * 1000) / 1000; it.countedAt = new Date().toISOString().slice(0, 10);
             const log = Array.isArray(appState.stockAjustes) ? appState.stockAjustes : (appState.stockAjustes = []);
@@ -17068,7 +17082,7 @@ var qrcode = function() {
             inv.stock = Math.max(0, Math.round(((Number(inv.stock) || 0) - q) * 100) / 100);
             let custo = 0; try { custo = (itemUnitCost(inv) || 0) * q; } catch (_) {}
             appState.retirados = Array.isArray(appState.retirados) ? appState.retirados : [];
-            appState.retirados.unshift({ id: 'rt_' + Date.now(), at: new Date().toISOString(), por: rtQuem(), origem: 'Estoque', motivo: 'Estragou / desperdício · ' + mot, tipo: 'desperdicio', itens: [{ nome: inv.name + ' (' + (inv.unit || '') + ')', qty: q, preco: q ? custo / q : 0 }], valor: Math.round(custo * 100) / 100 });
+            appState.retirados.unshift({ id: 'rt_' + Date.now(), at: new Date().toISOString(), por: rtQuem(), origem: 'Stock', motivo: 'Estragou / desperdício · ' + mot, tipo: 'desperdicio', itens: [{ nome: inv.name + ' (' + (inv.unit || '') + ')', qty: q, preco: q ? custo / q : 0 }], valor: Math.round(custo * 100) / 100 });
             if (vid) appState.validades = valLista().filter(v => v.id !== vid);
             saveStorage(); dsModalFechar('desp-modal'); valPintar(); valHome(); try { renderInventory(); } catch (_) {} dsToast(inv.name + ' saiu do stock');
         }
@@ -27030,7 +27044,7 @@ async function dsTrPreparar() {
             if (stkModo === 'desperdicio') {
                 appState.retirados = Array.isArray(appState.retirados) ? appState.retirados : [];
                 mud.forEach((r, k) => { const q = Math.max(0, r.atual - r.novo); if (!(q > 0)) return; let custo = 0; try { custo = (itemUnitCost(r.it) || 0) * q; } catch (_) {}
-                    appState.retirados.unshift({ id: 'rt_' + Date.now() + '_' + k, at: em, por: (typeof rtQuem === 'function' ? rtQuem() : por), origem: 'Estoque', motivo: 'Estragou / desperdício · Atualizar o stock', tipo: 'desperdicio', itens: [{ nome: r.it.name + ' (' + (r.it.unit || '') + ')', qty: Math.round(q * 1000) / 1000, preco: q ? custo / q : 0 }], valor: Math.round(custo * 100) / 100 }); });
+                    appState.retirados.unshift({ id: 'rt_' + Date.now() + '_' + k, at: em, por: (typeof rtQuem === 'function' ? rtQuem() : por), origem: 'Stock', motivo: 'Estragou / desperdício · Atualizar o stock', tipo: 'desperdicio', itens: [{ nome: r.it.name + ' (' + (r.it.unit || '') + ')', qty: Math.round(q * 1000) / 1000, preco: q ? custo / q : 0 }], valor: Math.round(custo * 100) / 100 }); });
             }
             appState.stockAjustes = log.slice(0, 300);
             saveStorage(); dsModalFechar('stk-rev'); renderInventory();
