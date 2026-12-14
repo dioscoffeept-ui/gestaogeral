@@ -6947,9 +6947,9 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
         const PAYMENT_LINKS = { gratis_mes: '', gratis_ano: '', cafe_mes: '', cafe_ano: '', pro_mes: '', pro_ano: '', portal: '' };
         const PLANS = {
             gratis: { nome: 'Expresso', mes: 5, ano: 50, desc: 'Para fazer as contas às suas bebidas', feats: ['Simulador de margem e lucro líquido', 'Até 10 fichas do bar, com foto', 'Custos e margem calculados sozinhos', '1 cartão de fidelidade (carimbos ou desconto)'] },
-            cafe: { nome: 'Café', mes: 15, ano: 149, desc: 'Balcão, stock e vendas do dia',
-                    feats: ['Até 60 fichas do bar, com foto e custo', 'Cartões de fidelidade sem limite', 'Stock e porções prontas', 'Balcão: venda ao balcão e 5 mesas', 'Fornecedores e encomendas por WhatsApp', 'Ecrãs do bar e da cozinha, e sessões de caixa', 'Ligação ao POS: Vendus, ou SAF-T e foto de qualquer POS'] },
-            pro: { nome: 'PRO', mes: 32, ano: 320, desc: 'Gestão completa: pedidos, fornecedores, equipa e cozinha',
+            cafe: { nome: 'Café', mes: 15, ano: 149, desc: 'Stock, vendas do dia e reservas',
+                    feats: ['Até 60 fichas do bar, com foto e custo', 'Cartões de fidelidade sem limite', 'Stock e porções prontas', 'Reservas pelo site e até 5 mesas na sala', 'Fornecedores e encomendas por WhatsApp', 'Vendas do dia: SumUp, SAF-T ou foto do relatório de qualquer POS'] },
+            pro: { nome: 'PRO', mes: 32, ano: 320, desc: 'Gestão completa: fornecedores, equipa e cozinha',
                    feats: ['Tudo o que o plano Café inclui', 'Fichas do bar sem limite', 'Mesas e eventos sem limite, na planta da sala', 'Fichas da cozinha e do brunch', 'Equipa, relatórios, reservas e pontos', 'Produção, encomendas e fornecedores'] }
         };
         const PLAN_RANK = { gratis: 0, cafe: 1, pro: 2 };
@@ -14077,7 +14077,7 @@ var qrcode = function() {
             for (const m of DS_MODELOS) {   // frases com valores: "Faltam {0} para {1}"
                 if (k.length < m.min || (m.pre && !k.startsWith(m.pre)) || (m.suf && !k.endsWith(m.suf))) continue;
                 const x = k.match(m.re); if (!x) continue;
-                if (m.t in DS_TR && DS_TR[m.t] != null) { const o = DS_TR[m.t].replace(/\{(\d+)\}/g, (_, n) => x[+n + 1] != null ? x[+n + 1] : ''); dsSaida(o); return o; }
+                if (m.t in DS_TR && DS_TR[m.t] != null) { const o = DS_TR[m.t].replace(/\{(\d+)\}/g, (_, n) => { const i = m.nums ? m.nums.indexOf(+n) : +n; return i >= 0 && x[i + 1] != null ? x[i + 1] : ''; }); dsSaida(o); return o; }
                 dsTrPedir(m.t); return null;
             }
             // frase montada com números e separadores ("4 clientes · dar carimbos", "margem líquida 69,4%")
@@ -14155,9 +14155,12 @@ var qrcode = function() {
             if (dsLang === 'en' || dsLang === 'es') Object.values(DS_I18N).forEach(v => dsSaida(v[dsLang === 'en' ? 0 : 1]));
             fetch('i18n-fontes.json').then(r => r.json()).then(arr => {
                 DS_FONTES = new Set(arr.filter(k => !/\{\d+\}/.test(k)));
-                DS_MODELOS = arr.filter(k => /\{\d+\}/.test(k) && k.replace(/\{\d+\}/g, '').trim().length >= 3).map(t => {
+                // 14/12/2026: modelos com marcadores colados ("{1} pedidos{2}{3}") apanhavam frases inteiras e trocavam as partes
+                // ("pedidosregistrados…"); ficam de fora, e cada {n} liga-se à sua posição real na frase
+                DS_MODELOS = arr.filter(k => /\{\d+\}/.test(k) && !/\}\{/.test(k) && k.replace(/\{\d+\}/g, '').trim().length >= 3).map(t => {
                     const partes = t.split(/\{\d+\}/), esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                    return { t, re: new RegExp('^' + partes.map(esc).join('(.+?)') + '$'), pre: partes[0], suf: partes[partes.length - 1], min: partes.join('').length };
+                    const nums = (t.match(/\{\d+\}/g) || []).map(x => +x.slice(1, -1));
+                    return { t, nums, re: new RegExp('^' + partes.map(esc).join('(.+?)') + '$'), pre: partes[0], suf: partes[partes.length - 1], min: partes.join('').length };
                 }).sort((a, b) => b.min - a.min);
                 if (window.dsTrReaplicar) window.dsTrReaplicar();
             }).catch(() => {});
@@ -14167,7 +14170,7 @@ var qrcode = function() {
         let dsLang = 'pt';
         try { dsLang = localStorage.getItem('ds_lang') || ''; } catch (_) {}
         const DS_LANGS = [['pt', '🇵🇹', 'Português'], ['en', '🇬🇧', 'English'], ['es', '🇪🇸', 'Español'], ['fr', '🇫🇷', 'Français'], ['it', '🇮🇹', 'Italiano'], ['de', '🇩🇪', 'Deutsch'], ['nl', '🇳🇱', 'Nederlands'], ['pl', '🇵🇱', 'Polski'], ['ro', '🇷🇴', 'Română'], ['uk', '🇺🇦', 'Українська'], ['ru', '🇷🇺', 'Русский'], ['tr', '🇹🇷', 'Türkçe'], ['hi', '🇮🇳', 'हिन्दी'], ['ne', '🇳🇵', 'नेपाली'], ['zh', '🇨🇳', '中文'], ['ja', '🇯🇵', '日本語'], ['pt-br', '🇧🇷', 'Português (Brasil)']];
-        if (!DS_LANGS.some(l => l[0] === dsLang)) { const nav = (navigator.languages || [navigator.language || 'pt']).map(x => String(x).toLowerCase()); dsLang = (nav.includes('pt-br') ? 'pt-br' : '') || nav.map(x => x.slice(0, 2)).find(x => DS_LANGS.some(l => l[0] === x)) || 'pt'; }
+        if (!DS_LANGS.some(l => l[0] === dsLang)) { const nav = (navigator.languages || [navigator.language || 'pt']).map(x => String(x).toLowerCase()); dsLang = nav.map(x => x.slice(0, 2)).find(x => DS_LANGS.some(l => l[0] === x)) || 'pt'; } // 14/12/2026: o português é sempre pt-PT por defeito; pt-BR só por escolha manual (ds_lang)
         function dsT(s) { if (dsLang === 'pt' || s == null) return s; const k = String(s).replace(/\s+/g, ' ').trim(); const v = DS_I18N[k]; if (v && (dsLang === 'en' || dsLang === 'es')) return v[dsLang === 'en' ? 0 : 1]; const r = typeof dsTrIA === 'function' ? dsTrIA(k) : null; return r == null ? s : r; }
         dsTrIniciar();
         function dsLangSet(l) { try { localStorage.setItem('ds_lang', l); } catch (_) {} location.reload(); }
@@ -28666,7 +28669,8 @@ async function dsTrPreparar() {
   body.ds-pos-off #bal-ferr button[onclick^="estAbrir"], body.ds-pos-off #bal-ferr button[onclick^="prtAbrir"],
   body.ds-pos-off #ds-ferr button[onclick^="estAbrir"], body.ds-pos-off #ds-ferr button[onclick^="prtAbrir"],
   body.ds-pos-off #onl-btn, body.ds-pos-off [onclick^="onlAbrir"], body.ds-pos-off .onl-n,
-  body.ds-pos-off [onclick="balView('registar')"], body.ds-pos-off [onclick^="posOpen"] { display: none !important; }
+  body.ds-pos-off [onclick="balView('registar')"], body.ds-pos-off [onclick^="posOpen"],
+  body.ds-pos-off #bal-ferr button[onclick^="ligAbrir"], body.ds-pos-off #ds-ferr button[onclick^="ligAbrir"] { display: none !important; }
   body:not(.ds-pos-off) #bal-cli-pos-off { display: none !important; }
 </style>
 <script>
@@ -28696,6 +28700,18 @@ async function dsTrPreparar() {
   if (typeof posOpen === 'function') { const oP = posOpen; posOpen = function () { if (!posOn()) { switchTab('balcao'); return; } return oP.apply(this, arguments); }; }
   // Mesas fica (desenho da sala, usado nas reservas); só abrir conta/comanda na mesa é POS
   if (typeof msAbrir === 'function') { const oM = msAbrir; msAbrir = function () { if (!posOn()) { try { dsToast('Abrir conta na mesa faz parte do POS, que está desligado. Para mudar a sala, use «Editar mesas».'); } catch (_) {} return; } return oM.apply(this, arguments); }; }
+  // textos que falavam de contas nas mesas e de NIF no pedido, coerentes com o POS desligado
+  function posOffTextos() {
+    if (posOn()) return;
+    document.querySelectorAll('#balcao-mesas p').forEach(p => {
+      if (/abrir a conta/.test(p.textContent) && !p.querySelector('button')) p.textContent = 'Organize aqui as mesas da sala, da área externa e dos eventos para as reservas. Para mudar uma mesa, toque em «Editar mesas».';
+    });
+    document.querySelectorAll('p').forEach(p => {
+      if (/fichas são criadas sozinhas quando põe um NIF num pedido/.test(p.textContent)) p.textContent = 'Ainda não tem clientes. Toque em «+ Novo» para criar a primeira ficha.';
+    });
+  }
+  if (typeof msRender === 'function') { const oR = msRender; msRender = function () { const r = oR.apply(this, arguments); try { posOffTextos(); } catch (_) {} return r; }; }
+  if (typeof cliRender === 'function') { const oC = cliRender; cliRender = function () { const r = oC.apply(this, arguments); try { posOffTextos(); } catch (_) {} return r; }; }
   if (typeof acessoAplicar === 'function') { const oA = acessoAplicar; acessoAplicar = function () { const r = oA.apply(this, arguments); try { posAplicar(); } catch (_) {} return r; }; }
   if (typeof switchTab === 'function') { const oT = switchTab; switchTab = function (t) { const r = oT.apply(this, arguments); if (t === 'balcao') { try { posAplicar(); } catch (_) {} } return r; }; }
   try { posAplicar(); } catch (_) {}
