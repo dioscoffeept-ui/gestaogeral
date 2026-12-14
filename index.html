@@ -5569,14 +5569,17 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             box.innerHTML = list.map(h => {
                 const d = h.reportDate ? h.reportDate.split('-').reverse().join('/') : '—';
                 const units = h.items.reduce((s, it) => s + (Number(it.qty) || 0), 0);
-                const valor = h.items.reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.price) || 0), 0);
+                const bruto = h.items.reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.price) || 0), 0);
+                // Fase 4: os pedidos com desconto ficam no resumo pelo valor cobrado (antes contava o preço de tabela)
+                const desc = h.source === 'pedidos' ? (appState.orders || []).filter(o => o.date === h.reportDate && Number(o.bruto) > 0).reduce((a, o) => a + Math.max(0, Number(o.bruto) - (Number(o.total) || 0)), 0) : 0;
+                const valor = Math.round((bruto - desc) * 100) / 100;
                 const fmtE = v => (Math.round(v * 100) / 100).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
                 return `<details class="group">
                     <summary class="px-5 py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 list-none">
                         <div class="flex items-center gap-3 text-xs">
                             <i class="fas ${icon[h.source] || 'fa-receipt'} text-slate-400"></i>
                             <span class="font-extrabold text-slate-800">${d}</span>
-                            <span class="text-slate-500">${h.items.length} produtos · ${units} vendas${valor > 0 ? ' · <b class="text-slate-800">' + fmtE(valor) + '</b>' : ''} · ${h.moves.length} insumos descontados${h.corrigido ? ' · corrigido' : ''}</span>
+                            <span class="text-slate-500">${h.items.length} produtos · ${units} vendas${valor > 0 ? ' · <b class="text-slate-800">' + fmtE(valor) + '</b>' + (desc > 0.004 ? ' <span class="text-slate-400">(' + fmtE(desc) + ' de descontos)</span>' : '') : ''} · ${h.moves.length} insumos descontados${h.corrigido ? ' · corrigido' : ''}</span>
                         </div>
                         <span class="flex items-center gap-3 whitespace-nowrap"><button type="button" onclick="event.preventDefault(); salesEditar('${h.id}')" class="text-[11px] font-bold text-slate-500 hover:text-slate-900"><i class="fas fa-pen mr-1"></i>Corrigir</button><button type="button" onclick="event.preventDefault(); salesUndo('${h.id}')" class="text-[11px] font-bold text-slate-400 hover:text-red-600"><i class="fas fa-rotate-left mr-1"></i>Desfazer</button></span>
                     </summary>
@@ -9546,6 +9549,10 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             });
             return { v, units, priced };
         }
+        // Fase 4: a margem média só conta fichas com PVP e custo completo; com poucas, não mostra número
+        function margemContas() { const R = appState.recipes || []; return { comP: R.filter(r => Number(r.pvp) > 0).length }; }
+        function margemFraca(n) { const { comP } = margemContas(); return comP > 0 && n < Math.max(3, comP * 0.3); }
+        function margemBase(n) { const { comP } = margemContas(); return (margemFraca(n) ? 'base fraca: só ' : '') + n + ' de ' + comP + ' fichas com PVP têm custo completo'; }
         function recipeMargin(r) {
             if (!(Number(r.pvp) > 0)) return null;
             const c = recipeCost(r); if (!c.known) return null;
@@ -9619,7 +9626,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     ${canInv ? kpi('fa-chart-line', 'Vendas · 7 dias', useVal ? eur2(week.v) : fmtQ(week.u) + ' un', useVal ? fmtQ(week.u) + ' produtos vendidos' : (sales.length ? 'Ponha o PVP nas fichas para ver €' : 'Registe as vendas do dia'), "dashGo('sales')") : kpi('fa-glass-martini-alt', 'Fichas', String(recs.length), 'bebidas e pratos', "dashGo('bar')")}
                     ${pro ? kpi('fa-cart-shopping', 'Compras · este mês', eur2(monthSpend), purchases.filter(p => String(p.date).slice(0, 7) === ym).length + ' faturas', "openAllInvoices('todas')") : kpi('fa-boxes-stacked', 'Itens no stock', String(inv.length), canInv ? (low.length ? low.length + ' abaixo do mínimo' : 'tudo acima do mínimo') : 'Plano Café', canInv ? "dashGo('inventory')" : "openUpgrade('cafe')")}
                     ${pro ? kpi('fa-file-invoice', 'Por pagar', eur2(owed), open.length ? open.length + ' fatura' + (open.length > 1 ? 's' : '') + (late.length ? ' · ' + late.length + ' em atraso' : '') : 'tudo pago ✓', "openAllInvoices('abertas')") : kpi('fa-warehouse', 'Valor em stock', canInv ? eur2(stockValue) : '—', canInv ? 'ao preço de compra, sem IVA' : 'Plano Café', canInv ? "dashGo('inventory')" : "openUpgrade('cafe')")}
-                    ${kpi('fa-percent', 'Margem média', avgM === null ? '—' : Math.round(avgM) + '%', avgM === null ? 'Ponha PVP e preços de compra' : margins.length + ' fichas com custo · alvo 65%')}
+                    ${kpi('fa-percent', 'Margem média', avgM === null || margemFraca(margins.length) ? '—' : Math.round(avgM) + '%', avgM === null ? 'Ponha PVP e preços de compra' : margemBase(margins.length))}
                 </div>
                 <div class="grid grid-cols-1 lg:grid-cols-5 gap-3">
                     <div class="dash-card lg:col-span-3 overflow-hidden">
@@ -12907,7 +12914,7 @@ var qrcode = function() {
                 s.total += o.total || 0;
                 if (o.estado === 'pendente') s.pend += o.total || 0;
                 s.byPay[o.pay] = (s.byPay[o.pay] || 0) + (o.total || 0);
-                (o.items || []).forEach(i => { const k = i.name; const p = s.prods[k] || (s.prods[k] = { name: k, qty: 0, total: 0 }); p.qty += i.qty; p.total += i.qty * (i.price || 0); });
+                const fat = Number(o.bruto) > 0 ? (Number(o.total) || 0) / Number(o.bruto) : 1; (o.items || []).forEach(i => { const k = i.name; const p = s.prods[k] || (s.prods[k] = { name: k, qty: 0, total: 0 }); p.qty += i.qty; p.total += i.qty * (i.price || 0) * fat; });
             });
             s.total = Math.round(s.total * 100) / 100;
             return s;
@@ -18528,7 +18535,7 @@ var qrcode = function() {
 
             // ---- números (só os que existem)
             const tiles = [];
-            if (avgM !== null) tiles.push(`<button type="button" class="dh-tile" onclick="dashGo('bar')"><p class="l">Margem média</p><p class="v">${Math.round(avgM)}%</p><p class="s">${margins.length} ficha${margins.length === 1 ? '' : 's'} com custo</p></button>`);
+            if (avgM !== null) tiles.push(`<button type="button" class="dh-tile" onclick="dashGo('bar')"><p class="l">Margem média</p><p class="v">${Math.round(avgM)}%</p><p class="s">${margemBase(margins.length)}</p></button>`);
             if (canInv && stockValue > 0) tiles.push(`<button type="button" class="dh-tile" onclick="dashGo('inventory')"><p class="l">Stock vale</p><p class="v">${eur2(stockValue)}</p><p class="s">ao preço de compra, sem IVA</p></button>`);
             if (pro && open.length) tiles.push(`<button type="button" class="dh-tile" onclick="openAllInvoices('abertas')"><p class="l">Por pagar</p><p class="v">${eur2(owed)}</p><p class="s">${open.length} fatura${open.length > 1 ? 's' : ''}${late.length ? ' · ' + late.length + ' em atraso' : ''}</p></button>`);
 
@@ -28613,7 +28620,8 @@ async function dsTrPreparar() {
             const desde = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), pv = new Map();
             (appState.orders || []).filter(o => String(o.date || o.at || '').slice(0, 10) >= desde).forEach(o => (o.items || []).forEach(i => { const rid = String(i.target || '').replace(/^rec:/, '').split('@')[0]; const r = R.find(x => x.id === rid); if (!r || !(cfN(i.price) > 0)) return; const a = pv.get(rid) || { r, precos: new Map() }; a.precos.set(cfN(i.price), (a.precos.get(cfN(i.price)) || 0) + cfN(i.qty)); pv.set(rid, a); }));
             const precos = [...pv.values()].filter(a => a.precos.size > 1 || (Number(a.r.pvp) > 0 && [...a.precos.keys()].some(p => Math.abs(p - a.r.pvp) > 0.001)));
-            return { fichasInc, semPreco: [...semPreco.values()], lote, neg, frac, semAbate, faltas, precos, total: R.length };
+            const semPrecoStock = inv.filter(it => itemUnitCost(it) === null).length;
+            return { fichasInc, semPreco: [...semPreco.values()], semPrecoStock, lote, neg, frac, semAbate, faltas, precos, total: R.length };
         }
 
         // ---------- 4. PAINEL: bloco "Números por confirmar"
@@ -28630,7 +28638,7 @@ async function dsTrPreparar() {
                     if (a.faltas.length) L.push(lin('fa-box-open', 'background:#FEF3C7;color:#92400E', pl(a.faltas.length, 'dia em que faltou stock para abater', 'dias em que faltou stock para abater'), 'Vendeu-se mais do que havia em stock', 'abate'));
                     if (a.lote.length) L.push(lin('fa-cake-candles', 'background:#FEE2E2;color:#B91C1C', pl(a.lote.length, 'ficha pode ser de lote inteiro', 'fichas podem ser de lote inteiro'), a.lote.slice(0, 2).map(q => escapeHtml(q.r.name)).join(', ') + ' · confirme quantas porções rende', 'rende'));
                     if (a.neg.length) L.push(lin('fa-arrow-trend-down', 'background:#FEE2E2;color:#B91C1C', pl(a.neg.length, 'ficha dá prejuízo', 'fichas dão prejuízo'), a.neg.slice(0, 2).map(q => escapeHtml(q.r.name)).join(', '), 'neg'));
-                    if (a.semPreco.length) L.push(lin('fa-tag', 'background:#FEF3C7;color:#92400E', pl(a.semPreco.length, 'ingrediente sem preço', 'ingredientes sem preço'), a.semPreco.slice(0, 3).map(q => escapeHtml(q.it.name)).join(', ') + ' · as margens destas fichas ficam de fora', 'preco'));
+                    if (a.semPreco.length) L.push(lin('fa-tag', 'background:#FEF3C7;color:#92400E', pl(a.semPreco.length, 'ingrediente das fichas sem preço', 'ingredientes das fichas sem preço') + (a.semPrecoStock > a.semPreco.length ? ` · ${a.semPrecoStock} no stock todo` : ''), a.semPreco.slice(0, 3).map(q => escapeHtml(q.it.name)).join(', ') + ' · as margens destas fichas ficam de fora', 'preco'));
                     if (a.fichasInc.length) L.push(lin('fa-clipboard-list', 'background:#F3EFE8;color:#5B4A40', `${a.fichasInc.length} de ${a.total} fichas sem custo completo`, 'Veja o que falta em cada uma', 'fichas'));
                     if (a.precos.length) L.push(lin('fa-receipt', 'background:#F3EFE8;color:#5B4A40', pl(a.precos.length, 'produto com preços diferentes', 'produtos com preços diferentes'), 'Desconto, erro ou preço mudado? (30 dias)', 'precos'));
                     if (a.frac.length) L.push(lin('fa-divide', 'background:#F3EFE8;color:#5B4A40', pl(a.frac.length, 'ficha com fração de unidade', 'fichas com fração de unidade'), a.frac.slice(0, 2).map(q => escapeHtml(q.r.name)).join(', '), 'frac'));
