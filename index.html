@@ -8051,6 +8051,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
         // envia as fotos/PDF para a fila e tenta ler logo. Devolve { ok, fila } ou { ok:false, code, msg }
         async function aiQueueInvoice(blobs, mediaType, qrRaw) {
             if (!sb || !currentUser || !dataOwnerId) return null;
+            if (typeof fatIaUsar === 'function' && !fatIaUsar()) return { ok: false, code: 'sem_ia', msg: '' };   // interruptor "Ler com IA" desligado
             const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
             const ficheiros = [];
             for (let i = 0; i < blobs.length; i++) {
