@@ -28665,7 +28665,8 @@ async function dsTrPreparar() {
   body.ds-pos-off #bal-ferr .cx, body.ds-pos-off #cx-bloq,
   body.ds-pos-off #bal-ferr button[onclick^="estAbrir"], body.ds-pos-off #bal-ferr button[onclick^="prtAbrir"],
   body.ds-pos-off #ds-ferr button[onclick^="estAbrir"], body.ds-pos-off #ds-ferr button[onclick^="prtAbrir"],
-  body.ds-pos-off #onl-btn, body.ds-pos-off [onclick^="onlAbrir"], body.ds-pos-off .onl-n { display: none !important; }
+  body.ds-pos-off #onl-btn, body.ds-pos-off [onclick^="onlAbrir"], body.ds-pos-off .onl-n,
+  body.ds-pos-off [onclick="balView('registar')"], body.ds-pos-off [onclick^="posOpen"] { display: none !important; }
   body:not(.ds-pos-off) #bal-cli-pos-off { display: none !important; }
 </style>
 <script>
@@ -28674,6 +28675,9 @@ async function dsTrPreparar() {
   function posAplicar() {
     const off = !posOn();
     document.body.classList.toggle('ds-pos-off', off);
+    // subtítulo do Balcão sem falar de pedidos quando o POS está desligado
+    const sub = document.querySelector('#tab-balcao h2 + p');
+    if (sub) { if (!sub.dataset.orig) sub.dataset.orig = sub.textContent; sub.textContent = off ? 'Reservas, clientes e fidelidade' : sub.dataset.orig; }
     const f = document.getElementById('bal-ferr');
     // Clientes fica sempre à mão (no POS estava dentro do ecrã de novo pedido)
     if (f && !document.getElementById('bal-cli-pos-off')) f.insertAdjacentHTML('beforeend', '<button type="button" id="bal-cli-pos-off" onclick="cliQ=\'\';cliOpen(\'gerir\')"><i class="fas fa-user-group"></i>Clientes</button>');
