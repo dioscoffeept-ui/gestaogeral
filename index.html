@@ -2179,6 +2179,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                     <button type="button" id="purchase-shots-read" onclick="purchaseShotsRead()" class="w-full py-3 rounded-xl text-white text-sm font-black shadow-sm" style="background:var(--brand)"><i class="fas fa-wand-magic-sparkles mr-1"></i> Ler fatura</button>
                 </div>
+                <div id="fila-faturas-box" class="hidden rounded-xl border border-slate-200 p-3 space-y-2"></div>
                 <div id="purchase-progress" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3">
                     <p id="purchase-progress-label" class="text-xs font-bold text-slate-700">A ler…</p>
                     <div class="h-1.5 bg-slate-200 rounded-full mt-2 overflow-hidden"><div id="purchase-progress-bar" class="h-full rounded-full" style="width:0;background:var(--brand)"></div></div>
@@ -7551,7 +7552,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
         })();
 
         // =================================================================== COMPRAS (fatura / talão / QR)
-        let purchaseRows = [], purchaseHead = {}, purchaseFile = null;
+        let purchaseRows = [], purchaseHead = {}, purchaseFile = null, purchaseFila = null, filaTimer = null;
         const P_SKIP_START = /^(descontos?|desconto total|subtotal|sub total|impostos?|total|totais|base|montante|incidencia|dados bancarios|banco|bankinter|iban|swift|bic|termos|notas?|pagina|os bens|data|codigo|nif|contribuinte|tel|telef|web|site|e mail|email|capital|fatura|factura|recibo|atcud|exmo|portugal|processado|original|duplicado|v referencia|descricao|designacao|artigo|referencia|qtd|quantidade|preco|iva \d+ \d|taxa)/;
         const P_SKIP_ANY = /\b(troco|multibanco|numerario|dinheiro|cartao|visa|mastercard|pagamento|saldo|a pagar|valor a pagar|hash|software|obrigado|operador|caixa n|transportado|a transportar)\b/;
         function pnum(s) {
@@ -7782,10 +7783,11 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
         }
         // ---------------- janela
         function openPurchase() {
-            purchaseRows = []; purchaseHead = {}; purchaseFile = null;
+            purchaseRows = []; purchaseHead = {}; purchaseFile = null; purchaseFila = null;
             document.getElementById('purchase-table-box').classList.add('hidden');
             document.getElementById('purchase-progress').classList.add('hidden');
             renderPurchaseHistory();
+            filaRender(); clearInterval(filaTimer); filaTimer = setInterval(() => { const m = document.getElementById('purchase-modal'); if (m.classList.contains('hidden')) clearInterval(filaTimer); else filaRender(); }, 30000);
             const m = document.getElementById('purchase-modal'); m.classList.remove('hidden'); m.classList.add('flex'); m.scrollTop = 0;
         }
         function closePurchase() { const m = document.getElementById('purchase-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
@@ -8017,6 +8019,120 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             } catch (e) { return { ok: false, code: 'rede', msg: e.name === 'AbortError' ? 'A leitura demorou demasiado.' : 'Sem ligação ao servidor.' }; }
             finally { clearTimeout(tm); }
         }
+
+        // ---------- fila de leitura de faturas com IA (Fase 4) ----------
+        // A foto vai para o espaço privado "faturas"; o servidor lê e, se a IA estiver ocupada ou sem quota, volta a tentar sozinho.
+        const FILA_EST = { a_ler: ['A ler', 'bg-amber-100 text-amber-800'], a_processar: ['A ler', 'bg-amber-100 text-amber-800'], lida: ['Lida', 'bg-emerald-100 text-emerald-800'],
+            rever: ['Precisa de revisão', 'bg-orange-100 text-orange-800'], falhou: ['Falhou', 'bg-rose-100 text-rose-800'] };
+        async function filaFn(body) {
+            const { data: ss } = await sb.auth.getSession();
+            const token = ss && ss.session && ss.session.access_token; if (!token) return { ok: false, code: 'sessao', msg: 'Sessão terminada. Entre de novo.' };
+            const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 140000);
+            try {
+                const r = await fetch(SUPABASE_URL + '/functions/v1/ler-fatura', { method: 'POST', signal: ctl.signal,
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, 'apikey': SUPABASE_KEY }, body: JSON.stringify(body) });
+                const j = await r.json().catch(() => ({}));
+                if (r.ok && j.fila) return { ok: true, fila: j.fila };
+                return { ok: false, code: j.erro, msg: j.mensagem || j.erro || ('Erro ' + r.status) };
+            } catch (e) { return { ok: false, code: 'rede', msg: e.name === 'AbortError' ? 'A leitura está a demorar. A fatura fica na fila e aparece aqui quando estiver lida.' : 'Sem ligação ao servidor.' }; }
+            finally { clearTimeout(tm); }
+        }
+        // envia as fotos/PDF para a fila e tenta ler logo. Devolve { ok, fila } ou { ok:false, code, msg }
+        async function aiQueueInvoice(blobs, mediaType, qrRaw) {
+            if (!sb || !currentUser || !dataOwnerId) return null;
+            const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+            const ficheiros = [];
+            for (let i = 0; i < blobs.length; i++) {
+                const tipo = i === 0 ? mediaType : 'image/jpeg';
+                const caminho = `${dataOwnerId}/fila/${id}-${i + 1}.${tipo === 'application/pdf' ? 'pdf' : 'jpg'}`;
+                const { error } = await sb.storage.from('faturas').upload(caminho, blobs[i], { contentType: tipo, upsert: false });
+                if (error) return { ok: false, code: 'rede', msg: 'Não foi possível enviar a fatura para leitura.' };
+                ficheiros.push({ caminho, tipo });
+            }
+            return filaFn({ acao: 'fila_criar', media_type: mediaType, ficheiros, qr: qrRaw || '', empresa: currentEmpresa || '',
+                categorias: appState.inventoryCategories, inventario: appState.inventory.map(i => ({ id: i.id, name: i.name, unit: i.unit, category: i.category })) });
+        }
+        // resultado da fila -> formulário da compra (ou mensagem clara)
+        function filaAbrirResultado(f, qr) {
+            if (!f) return false;
+            if (f.estado === 'lida' || f.estado === 'rever') {
+                purchaseProgress(null);
+                startPurchaseFromAi(f.fatura || {}, qr || null);
+                purchaseFila = { id: f.id, caminho: f.caminho || null };
+                if (f.estado === 'rever' && f.mensagem) document.getElementById('purchase-qr-box').insertAdjacentHTML('afterbegin', `<p class="mb-2 rounded-lg bg-orange-50 border border-orange-200 p-2 text-[11px] text-orange-800 font-bold"><i class="fas fa-triangle-exclamation mr-1"></i>${escapeHtml(f.mensagem)}</p>`);
+                filaRender();
+                return true;
+            }
+            const p = document.getElementById('purchase-progress'); p.classList.remove('hidden');
+            document.getElementById('purchase-progress-bar').style.width = '0';
+            const espera = f.estado === 'a_ler' && f.proxima_em ? ' Próxima tentativa às ' + new Date(f.proxima_em).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) + '.' : '';
+            document.getElementById('purchase-progress-label').innerHTML = `<span class="${f.estado === 'falhou' ? 'text-rose-700' : 'text-amber-800'}"><i class="fas fa-circle-info mr-1"></i>${escapeHtml(f.mensagem || 'A fatura ficou na fila de leitura.')}${escapeHtml(espera)}</span>
+                <span class="block mt-2 text-slate-600 font-semibold">Pode fechar esta janela: a fatura aparece em «Faturas em leitura» quando estiver lida.</span>
+                <span class="flex flex-wrap gap-2 mt-2"><button type="button" onclick="filaLerSemIa()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold">Ler já sem IA</button><button type="button" onclick="purchaseManual()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold">Escrever à mão</button></span>`;
+            filaRender();
+            return false;
+        }
+        let filaUltimo = null;   // { blob, qr } da última foto, para "Ler já sem IA"
+        async function filaLerSemIa() {
+            if (!filaUltimo) return purchaseManual();
+            try {
+                purchaseProgress('A ler a fatura (leitura local)…', 30);
+                const text = await localOcrText(filaUltimo.blob, pr => purchaseProgress('A ler a fatura (leitura local)…', 30 + pr * 70));
+                purchaseProgress(null); startPurchaseReview(text, filaUltimo.qr);
+            } catch (e) { purchaseProgress(null); alert(e.message || 'Erro ao ler a foto.'); }
+        }
+        async function filaRender() {
+            const box = document.getElementById('fila-faturas-box'); if (!box || !sb || !dataOwnerId) return;
+            const desde = new Date(Date.now() - 14 * 864e5).toISOString();
+            const { data, error } = await sb.from('fila_faturas').select('id, criado_em, estado, tentativas, proxima_em, mensagem, verificacao, ficheiros')
+                .eq('dono_id', dataOwnerId).not('estado', 'in', '(aplicada,descartada)').gte('criado_em', desde).order('criado_em', { ascending: false }).limit(20);
+            if (error || !data || !data.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+            box.classList.remove('hidden');
+            const hora = d => new Date(d).toLocaleString('pt-PT', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+            box.innerHTML = `<p class="text-xs font-black text-slate-800 uppercase"><i class="fas fa-hourglass-half mr-1" style="color:var(--brand)"></i> Faturas em leitura</p>` + data.map(f => {
+                const [txt, cls] = FILA_EST[f.estado] || [f.estado, 'bg-slate-100 text-slate-700'];
+                const atual = purchaseFila && purchaseFila.id === f.id;
+                const prox = f.estado === 'a_ler' && f.proxima_em ? ' · tenta de novo às ' + new Date(f.proxima_em).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) : '';
+                const acoes = atual ? '<span class="text-[11px] font-bold text-slate-500">aberta em baixo</span>'
+                    : (f.estado === 'lida' || f.estado === 'rever') ? `<button type="button" onclick="filaAbrir('${f.id}')" class="px-3 py-1 rounded-lg text-white text-xs font-bold" style="background:var(--brand)">Abrir e conferir</button>`
+                    : f.estado === 'falhou' ? `<button type="button" onclick="filaRepetir('${f.id}')" class="px-3 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold">Tentar de novo</button>` : '';
+                const descartar = !atual && f.estado !== 'a_processar' ? `<button type="button" onclick="filaDescartar('${f.id}')" class="px-2 py-1 rounded-lg text-xs font-bold text-slate-500" title="Tirar da lista (não regista nada)">Descartar</button>` : '';
+                return `<div class="flex flex-wrap items-center gap-2 text-xs border-t border-slate-100 pt-2"><span class="px-2 py-0.5 rounded-full font-bold ${cls}">${txt}</span>
+                    <span class="font-semibold text-slate-700">Fatura de ${hora(f.criado_em)}</span><span class="text-slate-500">${f.tentativas ? f.tentativas + ' tentativa' + (f.tentativas > 1 ? 's' : '') : ''}${escapeHtml(prox)}</span>
+                    <span class="ml-auto flex gap-1">${acoes}${descartar}</span>${f.mensagem && f.estado !== 'lida' ? `<span class="basis-full text-[11px] text-slate-500">${escapeHtml(f.mensagem)}</span>` : ''}</div>`;
+            }).join('');
+        }
+        async function filaAbrir(id) {
+            if (purchaseRows.length && !(await dsConfirmar('Já tem uma fatura aberta em baixo. Substituir pela fatura lida?'))) return;
+            const { data: f, error } = await sb.from('fila_faturas').select('id, estado, resultado, mensagem, ficheiros, qr').eq('id', id).maybeSingle();
+            if (error || !f) return alert('Não foi possível abrir esta fatura.');
+            if (!['lida', 'rever'].includes(f.estado)) { filaRender(); return alert('Esta fatura já não está à espera de ser registada.'); }
+            purchaseRows = []; purchaseFile = null;
+            const caminho = (f.ficheiros && f.ficheiros[0] && f.ficheiros[0].caminho) || null;
+            filaAbrirResultado({ id: f.id, estado: f.estado, fatura: f.resultado, mensagem: f.mensagem, caminho }, parseAtQr(f.qr || ''));
+            purchaseFila = { id: f.id, caminho, tipo: (f.ficheiros && f.ficheiros[0] && f.ficheiros[0].tipo) || '' };
+        }
+        async function filaRepetir(id) {
+            const { error } = await sb.rpc('fila_fatura_marcar', { p_id: id, p_estado: 'a_ler' });
+            if (error) return alert(error.message || 'Não foi possível tentar de novo.');
+            filaRender();
+            purchaseProgress('A ler a fatura com IA… (20–60 segundos)', 15);
+            const res = await filaFn({ acao: 'fila_agora', id });
+            if (res && res.ok && (res.fila.estado === 'lida' || res.fila.estado === 'rever') && !purchaseRows.length) return filaAbrir(id);
+            purchaseProgress(null);
+            if (res && res.ok) filaAbrirResultado(res.fila, null); else { alert(res ? res.msg : 'Erro.'); filaRender(); }
+        }
+        async function filaDescartar(id) {
+            if (!(await dsConfirmar('Tirar esta fatura da lista de leitura? Não regista nada nem mexe no stock.'))) return;
+            const { error } = await sb.rpc('fila_fatura_marcar', { p_id: id, p_estado: 'descartada' });
+            if (error) alert(error.message); filaRender();
+        }
+        // a mesma fatura (NIF do fornecedor + número) já registada?
+        function compraDuplicada(nif, numero) {
+            const n = String(numero || '').replace(/\s+/g, '').toUpperCase(), f = String(nif || '').replace(/\D/g, '');
+            if (!n) return null;
+            return (appState.purchases || []).find(p => String(p.number || '').replace(/\s+/g, '').toUpperCase() === n && (!f || String((p.supplier && p.supplier.nif) || '').replace(/\D/g, '') === f || !(p.supplier && p.supplier.nif))) || null;
+        }
         function startPurchaseFromAi(f, qr) {
             const fo = f.fornecedor || {}, doc = f.documento || {};
             fillPurchaseHeader({ name: fo.nome || '', nif: String(fo.nif || '').replace(/\D/g, ''), phone: fo.telefone || '', email: fo.email || '', website: fo.site || '', address: fo.morada || '',
@@ -8128,8 +8244,12 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                 const toAi = im => new Promise(ok => imageToCanvasJpeg(im, 2600).then(c => c.toBlob(ok, 'image/jpeg', 0.88)));
                 const aiBlob = await toAi(img), extraBlobs = [];
                 for (const im of imgs.slice(1)) extraBlobs.push(await toAi(im));
-                const res = await aiReadInvoice(aiBlob, 'image/jpeg', qrRaw, extraBlobs);
+                filaUltimo = { blob, qr };
+                let res = await aiQueueInvoice([aiBlob, ...extraBlobs], 'image/jpeg', qrRaw);
                 clearInterval(tick);
+                if (res && res.ok) { filaAbrirResultado(res.fila, qr); return; }
+                if (res && res.code === 'rede' && /fila/.test(res.msg || '')) { filaAbrirResultado({ estado: 'a_ler', mensagem: res.msg }, qr); return; }
+                if (res && res.code === 'sem_chave') res = await aiReadInvoice(aiBlob, 'image/jpeg', qrRaw, extraBlobs);
                 if (res && res.ok) { purchaseProgress(null); return startPurchaseFromAi(res.fatura, qr); }
                 if (!(await aiFallbackAsk(res))) return;
                 purchaseProgress('A ler a fatura…', 30);
@@ -8168,7 +8288,10 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                 purchaseFile = { blob: file, type: 'application/pdf', ext: 'pdf' };
                 if (file.size < 9 * 1024 * 1024) {
                     purchaseProgress('A ler a fatura com IA… (10–30 segundos)', 15);
-                    const res = await aiReadInvoice(file, 'application/pdf', '');
+                    filaUltimo = null;
+                    let res = await aiQueueInvoice([file], 'application/pdf', '');
+                    if (res && res.ok) { filaAbrirResultado(res.fila, null); return; }
+                    if (res && res.code === 'sem_chave') res = await aiReadInvoice(file, 'application/pdf', '');
                     if (res && res.ok) { purchaseProgress(null); return startPurchaseFromAi(res.fatura, null); }
                     if (!(await aiFallbackAsk(res))) return;
                 }
@@ -8259,6 +8382,8 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             const bad = valid.filter(r => !(r.qty > 0) || !(r.total > 0));
             if (bad.length) return alert('Falta a quantidade "Para stock" ou o total em ' + bad.length + ' linha(s) com item escolhido.');
             if (!purchaseRows.some(r => r.total > 0)) return alert('Indique pelo menos uma linha com valor.');
+            const dup = compraDuplicada(document.getElementById('ps-nif').value, document.getElementById('purchase-number').value);
+            if (dup && !(await dsConfirmar('A fatura ' + dup.number + ' deste fornecedor já foi registada a ' + dmy(dup.date) + ' (' + eur2(dup.total) + ').\n\nRegistar outra vez SOMA o stock e o custo em duplicado. Só continue se for mesmo outra compra.\n\nOK = registar outra vez · Cancelar = não registar'))) return;
             const btn = document.getElementById('purchase-save-btn'); btn.disabled = true; btn.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-1"></i>A guardar…';
             try {
                 // fornecedor
@@ -8289,16 +8414,17 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     lines.push({ itemId: item ? item.id : '', name: item ? item.name : '', desc: r.desc, code: r.code || '', lote: r.lote || '', units: r.units, unitPrice: r.unitPrice, disc: r.disc || 0, iva: Number(r.iva) || 0,
                         net: Math.round(net * 100) / 100, gross: Math.round(gross * 100) / 100, qty: r.qty || null, unit: item ? item.unit : '', per: r.pack ? r.pack.mult : 1, created: !!r.created, stocked: !!(item && r.qty > 0 && addStock) });
                 });
-                const file = await uploadInvoiceFile();
+                const file = (!purchaseFile && purchaseFila && purchaseFila.caminho) ? purchaseFila.caminho : await uploadInvoiceFile();
                 const tot = lines.reduce((a, l) => ({ net: a.net + l.net, gross: a.gross + l.gross }), { net: 0, gross: 0 });
                 appState.purchases = appState.purchases || [];
                 appState.purchases.unshift({ id: 'cmp_' + Date.now(), date, due: document.getElementById('purchase-due').value || '', number: g('purchase-number'),
                     paid: document.getElementById('purchase-paid').value === '1', method: document.getElementById('purchase-method').value || '', supplierId: pro ? supplierId : '', supplier: info, mode, addStock,
                     net: Math.round(tot.net * 100) / 100, iva: Math.round((tot.gross - tot.net) * 100) / 100, total: Math.round(tot.gross * 100) / 100,
                     qr: purchaseHead.qr ? { number: purchaseHead.qr.number, total: purchaseHead.qr.total, atcud: purchaseHead.qr.atcud, nif: purchaseHead.qr.nifEmit } : null,
-                    file: file, fileType: purchaseFile ? purchaseFile.type : '', lines });
+                    file: file, fileType: purchaseFile ? purchaseFile.type : ((purchaseFila && purchaseFila.tipo) || (file ? 'image/jpeg' : '')), lines, fila: purchaseFila ? purchaseFila.id : undefined });
                 appState.purchases = appState.purchases.slice(0, 500);
                 saveStorage();
+                if (purchaseFila && purchaseFila.id) { const fid = purchaseFila.id; purchaseFila = null; sb.rpc('fila_fatura_marcar', { p_id: fid, p_estado: 'aplicada', p_compra: appState.purchases[0].id }).then(({ error }) => { if (error) console.warn('fila', error.message); }); }
                 closePurchase(); renderInventory(); renderBarRecipes(); renderKitchenRecipes();
                 if (typeof renderSuppliers === 'function') try { renderSuppliers(); } catch (_) {}
                 const p = appState.purchases[0];
