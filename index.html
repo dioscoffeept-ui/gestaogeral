@@ -6944,7 +6944,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
     <script>
         // ===== Planos Grátis / Café / PRO =====
         // Links de pagamento (Stripe Payment Links). Enquanto estiverem vazios, o botão envia um e-mail.
-        const PAYMENT_LINKS = { gratis_mes: '', cafe_mes: '', cafe_ano: '', pro_mes: '', pro_ano: '', portal: '' };
+        const PAYMENT_LINKS = { gratis_mes: '', gratis_ano: '', cafe_mes: '', cafe_ano: '', pro_mes: '', pro_ano: '', portal: '' };
         const PLANS = {
             gratis: { nome: 'Expresso', mes: 5, ano: 50, desc: 'Para fazer as contas às suas bebidas', feats: ['Simulador de margem e lucro líquido', 'Até 10 fichas do bar, com foto', 'Custos e margem calculados sozinhos', '1 cartão de fidelidade (carimbos ou desconto)'] },
             cafe: { nome: 'Café', mes: 15, ano: 149, desc: 'Stock, vendas do dia e reservas',
@@ -28715,6 +28715,39 @@ async function dsTrPreparar() {
   if (typeof acessoAplicar === 'function') { const oA = acessoAplicar; acessoAplicar = function () { const r = oA.apply(this, arguments); try { posAplicar(); } catch (_) {} return r; }; }
   if (typeof switchTab === 'function') { const oT = switchTab; switchTab = function (t) { const r = oT.apply(this, arguments); if (t === 'balcao') { try { posAplicar(); } catch (_) {} } return r; }; }
   try { posAplicar(); } catch (_) {}
+})();
+</script>
+
+<!-- 14/12/2026 · Aviso de fim de plano: nos últimos 14 dias de um plano com data (teste ou pago), uma barra discreta diz quando termina. -->
+<style>
+  #ds-plano-aviso { position: sticky; top: 0; z-index: 60; display: flex; gap: .6rem; align-items: center; justify-content: center; flex-wrap: wrap;
+    padding: .55rem 1rem; font-size: 13px; font-weight: 700; background: #FFF4E5; color: #7A4B00; border-bottom: 1px solid #F3D9B1; }
+  #ds-plano-aviso button { background: var(--brand, #A0522D); color: #fff; border-radius: .6rem; padding: .3rem .8rem; font-weight: 800; }
+  #ds-plano-aviso .x { background: transparent; color: #7A4B00; padding: .2rem .4rem; }
+</style>
+<script>
+(function () {
+  function dias(ate) { const [y, m, d] = String(ate).slice(0, 10).split('-').map(Number); const h = new Date(); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(h.getFullYear(), h.getMonth(), h.getDate())) / 86400000); }
+  function avisoPlano() {
+    try {
+      const a = typeof dsAcesso !== 'undefined' ? dsAcesso : null;
+      const velho = document.getElementById('ds-plano-aviso');
+      if (!a || !a.valido_ate || a.expirado || a.bloqueado) { if (velho) velho.remove(); return; }
+      const n = dias(a.valido_ate);
+      if (n > 14 || n < 0) { if (velho) velho.remove(); return; }
+      const chave = 'ds_aviso_plano_' + a.valido_ate + '_' + (n <= 3 ? 'u' : 'p');
+      try { if (sessionStorage.getItem(chave)) return; } catch (_) {}
+      const data = String(a.valido_ate).split('-').reverse().join('/');
+      const quando = n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'daqui a ' + n + ' dias (' + data + ')';
+      const txt = (a.teste ? 'O seu teste do Dio’Stock termina ' : 'O seu plano do Dio’Stock termina ') + quando + '. Os seus dados ficam guardados.';
+      const btn = a.dono !== false ? '<button type="button" onclick="openUpgrade()">Escolher plano</button>' : '<span>Peça ao responsável da conta para escolher um plano.</span>';
+      const html = '<div id="ds-plano-aviso" role="status"><span>' + txt + '</span>' + btn + '<button type="button" class="x" aria-label="Fechar" onclick="try{sessionStorage.setItem(\'' + chave + '\',1)}catch(_){};this.parentElement.remove()">✕</button></div>';
+      if (velho) velho.outerHTML = html; else document.body.insertAdjacentHTML('afterbegin', html);
+    } catch (_) {}
+  }
+  if (typeof acessoAplicar === 'function') { const oA = acessoAplicar; acessoAplicar = function () { const r = oA.apply(this, arguments); avisoPlano(); return r; }; }
+  window.dsAvisoPlano = avisoPlano;
+  setTimeout(avisoPlano, 4000);
 })();
 </script>
 </body>
