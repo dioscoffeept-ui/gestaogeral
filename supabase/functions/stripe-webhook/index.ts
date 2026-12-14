@@ -6,6 +6,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 //  - o plano vem primeiro dos metadados (plano/periodo) postos nos links e nas subscrições; o valor pago só serve de recurso
 //  - modo separado: com chave live, eventos de teste ficam registados mas nunca ativam planos (e vice-versa)
 //  - pagar desliga o "teste" da conta
+//  - com chave de teste, só as contas em app_config.stripe_teste_contas podem ativar planos
 
 const enc = new TextEncoder();
 const json = (status: number, body: unknown) =>
@@ -113,6 +114,17 @@ Deno.serve(async (req) => {
     dono = (data as string) || null;
   }
   if (!chave) chave = valores[String(valorCent)] || null;   // recurso: valor pago
+
+  // em modo de teste, só as contas de demonstração autorizadas (app_config.stripe_teste_contas) podem ativar planos:
+  // um cartão de teste nunca dá um plano a uma conta real
+  if (!chaveLive && dono) {
+    const { data: tc } = await db.from("app_config").select("valor").eq("chave", "stripe_teste_contas").maybeSingle();
+    const autorizadas = String(tc?.valor || "").replace(/["\[\]\s]/g, "").split(",").filter(Boolean);
+    if (!autorizadas.includes(dono)) {
+      await db.from("pagamentos").insert({ id: event.id, dono_id: null, tipo: event.type + marca + " (conta não autorizada para testes, ignorado)", valor_cent: valorCent, email });
+      return json(200, { ok: true, ignorado: "pagamento de teste numa conta que não é de demonstração" });
+    }
+  }
   if (!dono || !chave) {
     await db.from("pagamentos").insert({ id: event.id, dono_id: dono, tipo: event.type + marca + " (por associar)", valor_cent: valorCent, email });
     return json(200, { ok: true, aviso: !dono ? "empresa não encontrada" : "plano não identificado" });
