@@ -4239,6 +4239,23 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
         const SUPABASE_URL = 'https://brisrzuvvxkkzhmhsgro.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs';
         const CLOUD_TABLE = 'diostock_dados';
+        // Fase 4: contagens anónimas e erros de JavaScript (sem dados pessoais nem conteúdo da conta) — ver /gestor/ › Métricas e erros
+        const DS_VERSAO = '2026.12.14';
+        function dsRpcAnon(fn, body) { try { fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify(body) }).catch(() => {}); } catch (_) {} }
+        function dsEvento(ev) { dsRpcAnon('registar_evento', { p_site: 'app', p_pagina: '/', p_evento: ev }); }
+        (function () {
+            const vistos = new Set(); let n = 0;
+            const ecra = () => { const v = document.querySelector('.tab-content:not(.hidden)'); return v ? String(v.id || '').replace(/^tab-/, '') : (document.body.classList.contains('ds-entrou') ? 'app' : 'entrada'); };
+            const enviar = (msg) => {
+                msg = String(msg || '').slice(0, 300); if (!msg || /ResizeObserver|Script error\.?$/i.test(msg)) return;
+                const k = ecra() + '|' + msg; if (vistos.has(k) || n >= 20) return; vistos.add(k); n++;
+                dsRpcAnon('registar_erro', { p_versao: DS_VERSAO, p_ecra: ecra(), p_mensagem: msg });
+            };
+            window.addEventListener('error', e => enviar(e && e.message));
+            window.addEventListener('unhandledrejection', e => { const r = e && e.reason; enviar(r && (r.message || String(r))); });
+        })();
+        // "Escolher plano" (e-mail para geral@) conta como interesse num plano
+        document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="mailto:"]'); if (!a) return; let h = ''; try { h = decodeURIComponent(a.getAttribute('href')); } catch (_) {} if (/Dio’Stock (Expresso|Café|PRO) —/.test(h)) dsEvento('cta_plano'); }, true);
         const CACHE_PREFIX = 'diostock_v4__';
         const PHOTO_BUCKET = 'fotos';
 
@@ -4615,6 +4632,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             if (!rows.length && meta.empresa) {
                 const ins = await sb.from('empresas').insert({ user_id: user.id, nome: meta.empresa });
                 if (ins.error && !/duplicate|unique/i.test(ins.error.message)) throw ins.error;
+                if (!ins.error) dsEvento('registo_concluido');
                 if (ins.error) throw new Error('Já existe outra empresa com o nome "' + meta.empresa + '". Peça ajuda ao suporte.');
                 ({ data, error } = await sb.rpc('minha_empresa'));
                 if (error) throw error;
@@ -4660,6 +4678,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             try { await dsPermCarregar(); } catch (e) { console.warn(e); }
             renderProfile();
             document.body.classList.add('ds-entrou');   // Fase 4: a interface só aparece depois de entrar
+            if (!window.__dsEntradaContada) { window.__dsEntradaContada = true; dsEvento('entrada_app'); }   // nada fica guardado no aparelho
             document.getElementById('app-loading').classList.add('hidden');
             if (typeof applyPlan === 'function') applyPlan();
             if (!appStarted) {

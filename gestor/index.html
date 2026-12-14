@@ -239,10 +239,35 @@ function classificar(e) {
 }
 function pintar() {
   const nm = D.mensagens.filter(m => m.estado === 'nova').length, nf = FM.filter(m => !m.lida).length;
-  const T = [['geral', 'Visão geral'], ['clientes', 'Clientes'], ['mensagens', 'Mensagens' + (nm ? ` <span class="bd">${nm}</span>` : '')], ['cartoes', 'Cartões' + (nf ? ` <span class="bd">${nf}</span>` : '')], ['cancel', 'Cancelamentos'], ['pag', 'Pagamentos'], ['sites', 'Sites'], ['def', 'Definições']];
+  const T = [['geral', 'Visão geral'], ['clientes', 'Clientes'], ['mensagens', 'Mensagens' + (nm ? ` <span class="bd">${nm}</span>` : '')], ['cartoes', 'Cartões' + (nf ? ` <span class="bd">${nf}</span>` : '')], ['cancel', 'Cancelamentos'], ['pag', 'Pagamentos'], ['sites', 'Sites'], ['metricas', 'Métricas e erros'], ['def', 'Definições']];
   $('#tabs').innerHTML = T.map(([k, t]) => `<button class="${k === tab ? 'on' : ''}" data-t="${k}">${t}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; pintar(); });
-  ({ geral: vGeral, clientes: vClientes, mensagens: vMensagens, cartoes: vCartoes, cancel: vCancel, pag: vPag, sites: vSites, def: vDef })[tab]();
+  ({ geral: vGeral, clientes: vClientes, mensagens: vMensagens, cartoes: vCartoes, cancel: vCancel, pag: vPag, sites: vSites, metricas: vMetricas, def: vDef })[tab]();
+}
+
+// ---------- Fase 4: métricas anónimas (sem cookies nem IP) e erros da app ----------
+const MT_EV = { visita: 'Visitas', whatsapp: 'Cliques WhatsApp', telefone: 'Cliques telefone', email: 'Cliques e-mail', mapa: 'Cliques mapa', reserva_aberta: 'Reservas abertas', reserva_enviada: 'Reservas enviadas',
+  formulario_aberto: 'Formulários abertos', formulario_enviado: 'Formulários enviados', cta_comecar: '“Experimentar” clicado', cta_plano: '“Escolher plano” clicado', registo_concluido: 'Contas criadas', entrada_app: 'Entradas na app' };
+const MT_SITE = { conhecer: 'diostock.pt/conhecer', app: 'App Dio’Stock', df: 'dfremodelacoes.pt', beachpizza: 'beachpizzacascais.pt' };
+let MT_DIAS = 30;
+async function vMetricas() {
+  $('#mn').innerHTML = '<p class="vazio">A carregar…</p>';
+  const [m, e] = await Promise.all([sb.rpc('admin_metricas', { p_dias: MT_DIAS }), sb.rpc('admin_erros', { p_dias: 14 })]);
+  if (m.error || e.error) { $('#mn').innerHTML = '<p class="vazio">Não foi possível ler: ' + esc((m.error || e.error).message) + '</p>'; return; }
+  const L = m.data || [], E = e.data || [];
+  const por = {}; L.forEach(r => { const s = por[r.site] || (por[r.site] = {}); s[r.evento] = (s[r.evento] || 0) + Number(r.n); });
+  const conv = (s, a, b) => s && s[a] ? Math.round((s[b] || 0) / s[a] * 1000) / 10 + '%' : '—';
+  const c = por.conhecer || {};
+  const sites = Object.keys(MT_SITE).filter(k => por[k]);
+  const pags = {}; L.filter(r => r.evento === 'visita').forEach(r => { const k = r.site + ' · ' + r.pagina; pags[k] = (pags[k] || 0) + Number(r.n); });
+  $('#mn').innerHTML = `<div class="row" style="gap:8px;margin-bottom:10px"><b>Período:</b>${[7, 30, 90].map(d => `<button class="btn${d === MT_DIAS ? ' on' : ''}" data-mtd="${d}">${d} dias</button>`).join('')}<span class="sub" style="display:inline">Contagens anónimas: sem cookies, sem IP, sem identificar visitantes. Guardadas 90 dias.</span></div>
+  <div class="grid k4">${kpi('Visitas ao /conhecer/', c.visita || 0, 'últimos ' + MT_DIAS + ' dias')}${kpi('“Experimentar” clicado', c.cta_comecar || 0, 'conversão ' + conv(c, 'visita', 'cta_comecar'))}${kpi('“Escolher plano” clicado', c.cta_plano || 0, 'conversão ' + conv(c, 'visita', 'cta_plano'))}${kpi('Contas criadas', (por.app || {}).registo_concluido || 0, 'na app')}</div>
+  <div class="grid k2" style="margin-top:14px">${sites.length ? sites.map(k => `<div class="card"><h2>${esc(MT_SITE[k])}</h2>${Object.entries(por[k]).sort((a, b) => b[1] - a[1]).map(([ev, n]) => `<div class="row"><span style="flex:1">${esc(MT_EV[ev] || ev)}</span><b>${n}</b></div>`).join('')}</div>`).join('') : '<div class="card"><p class="vazio">Ainda sem contagens neste período.</p></div>'}</div>
+  <div class="card" style="margin-top:14px"><h2>Páginas mais visitadas</h2>${Object.entries(pags).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, n]) => `<div class="row"><span style="flex:1">${esc(k)}</span><b>${n}</b></div>`).join('') || '<p class="vazio">Ainda sem visitas.</p>'}</div>
+  <div class="card" style="margin-top:14px"><h2>Erros da app · últimos 14 dias ${E.length ? `<span class="bd">${E.reduce((a, x) => a + x.n, 0)}</span>` : ''}</h2>
+  <p class="sub">Só a mensagem do erro (sem e-mails, números nem endereços), o ecrã e a versão. Guardados 30 dias.</p>
+  ${E.length ? E.map(x => `<div class="row" style="align-items:flex-start"><div style="flex:1;min-width:0"><b style="word-break:break-word">${esc(x.mensagem)}</b><div class="sub">${esc(x.ecra)} · versão ${esc(x.versao)} · última vez ${new Date(x.ultimo_em).toLocaleString('pt-PT')}</div></div><b>${x.n}×</b></div>`).join('') : '<p class="vazio">Sem erros registados. 🎉</p>'}</div>`;
+  $('#mn').querySelectorAll('[data-mtd]').forEach(b => b.onclick = () => { MT_DIAS = Number(b.dataset.mtd); vMetricas(); });
 }
 // ---------- cartões de fidelidade: dúvidas que os clientes das empresas enviam
 let FM = [], fmFiltro = '';
