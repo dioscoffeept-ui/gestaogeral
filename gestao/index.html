@@ -348,7 +348,7 @@ function pintar() {
   $('ed').innerHTML = '';
   for (const s of esquema) {
     const c = document.createElement('section'); c.className = 'card'; c.id = 's-' + s.k;
-    c.innerHTML = `<h2>${esc(s.titulo)}</h2>${s.ajuda ? `<p class="ajuda">${esc(s.ajuda)}</p>` : ''}`;
+    c.innerHTML = `<h2>${esc(s.titulo)}</h2>${s.ajuda ? `<p class="ajuda">${esc(s.ajuda)}</p>` : ''}${semDatas(s) ? `<p class="msg av" role="status"><b>Sem datas futuras: a reserva para estas datas está escondida no site.</b> Acrescente uma data futura e volta a aparecer sozinha.</p>` : ''}`;
     if (s.t === 'tags') c.appendChild(tags([s.k]));
     else if (s.t === 'list') c.appendChild(lista(s, [s.k]));
     else { if (get([s.k]) == null) dados[s.k] = {}; c.appendChild(campos(s.campos, [s.k])); }
@@ -495,8 +495,15 @@ function faltas() {
     }
   }
   out.push(...itensSemMedia());
+  for (const s of esquema) if (semDatas(s)) out.unshift(`${s.titulo}: sem datas futuras, reserva escondida no site`);
   for (const s of esquema) if (s.t === 'list') (get([s.k]) || []).forEach((it, i) => (s.campos || []).forEach(f => { if (f.t === 'video' && it && it[f.k] && /\.mov(\?|$)/i.test(it[f.k].src || '')) out.push(`${s.titulo}: item ${i + 1} tem vídeo em .mov (pode não abrir em todos os telemóveis)`); }));
   return out;
+}
+// listas com datas (ex.: sábados da Dio's): sem nenhuma data de hoje em diante, o site esconde a reserva
+function semDatas(s) {
+  const fd = s.t === 'list' && (s.campos || []).find(f => f.t === 'date'); if (!fd) return false;
+  const h = new Date(), hoje = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
+  return !(get([s.k]) || []).some(it => it && String(it[fd.k] || '').slice(0, 10) >= hoje);
 }
 function aviso(titulo, texto, itens) {
   return new Promise(res => {
