@@ -14170,7 +14170,7 @@ var qrcode = function() {
         let dsLang = 'pt';
         try { dsLang = localStorage.getItem('ds_lang') || ''; } catch (_) {}
         const DS_LANGS = [['pt', '🇵🇹', 'Português'], ['en', '🇬🇧', 'English'], ['es', '🇪🇸', 'Español'], ['fr', '🇫🇷', 'Français'], ['it', '🇮🇹', 'Italiano'], ['de', '🇩🇪', 'Deutsch'], ['nl', '🇳🇱', 'Nederlands'], ['pl', '🇵🇱', 'Polski'], ['ro', '🇷🇴', 'Română'], ['uk', '🇺🇦', 'Українська'], ['ru', '🇷🇺', 'Русский'], ['tr', '🇹🇷', 'Türkçe'], ['hi', '🇮🇳', 'हिन्दी'], ['ne', '🇳🇵', 'नेपाली'], ['zh', '🇨🇳', '中文'], ['ja', '🇯🇵', '日本語'], ['pt-br', '🇧🇷', 'Português (Brasil)']];
-        if (!DS_LANGS.some(l => l[0] === dsLang)) { const nav = (navigator.languages || [navigator.language || 'pt']).map(x => String(x).toLowerCase()); dsLang = (nav.includes('pt-br') ? 'pt-br' : '') || nav.map(x => x.slice(0, 2)).find(x => DS_LANGS.some(l => l[0] === x)) || 'pt'; }
+        if (!DS_LANGS.some(l => l[0] === dsLang)) { const nav = (navigator.languages || [navigator.language || 'pt']).map(x => String(x).toLowerCase()); dsLang = nav.map(x => x.slice(0, 2)).find(x => DS_LANGS.some(l => l[0] === x)) || 'pt'; } // 14/12/2026: o português é sempre pt-PT por defeito; pt-BR só por escolha manual (ds_lang)
         function dsT(s) { if (dsLang === 'pt' || s == null) return s; const k = String(s).replace(/\s+/g, ' ').trim(); const v = DS_I18N[k]; if (v && (dsLang === 'en' || dsLang === 'es')) return v[dsLang === 'en' ? 0 : 1]; const r = typeof dsTrIA === 'function' ? dsTrIA(k) : null; return r == null ? s : r; }
         dsTrIniciar();
         function dsLangSet(l) { try { localStorage.setItem('ds_lang', l); } catch (_) {} location.reload(); }
