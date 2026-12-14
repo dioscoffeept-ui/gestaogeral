@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
           "metadata[plano]": p.plano, "metadata[periodo]": periodo,
           "subscription_data[metadata][plano]": p.plano, "subscription_data[metadata][periodo]": periodo,
           "after_completion[type]": "redirect", "after_completion[redirect][url]": VOLTA,
-          "billing_address_collection": "auto", "tax_id_collection[enabled]": "true", "locale": "pt" });
+          "billing_address_collection": "auto", "tax_id_collection[enabled]": "true" });
       }
       feito.push({ chave: `${p.plano}_${periodo}`, valor_cent: valor, price: price.id, link: link.url, live });
     }
