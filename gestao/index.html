@@ -109,6 +109,19 @@ main{display:grid;gap:18px}
 .bar .estado{flex:1;font-size:15px;color:var(--txt2)}
 .bar .estado b{color:var(--av)}.bar .estado .okk{color:var(--ok)}
 .demo{background:var(--av-f);color:var(--av);padding:10px max(3vw,14px);font-size:14px;font-weight:500}
+/* site em edição, o que falta, pedidos (Fase 3, 14/12/2026) */
+.top .dom{font-size:13px;font-weight:600;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.aeditar{padding:8px max(3vw,14px);font-size:14px;background:var(--cafe-suave);border-bottom:1px solid var(--linha)}
+.aeditar b{font-weight:700}
+.bar .estado .falta{color:var(--av)}
+.lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
+.faltas{margin:0;padding-left:18px;display:grid;gap:6px;color:var(--txt2);max-height:50vh;overflow:auto}
+.msg.av{color:var(--av)}
+.ped{display:grid;gap:6px;padding:14px;border:1px solid var(--linha);border-radius:14px}
+.ped h4{margin:0;font-size:16px}.ped .meta{font-size:13px;color:var(--txt3)}.ped p{margin:0;font-size:14px;white-space:pre-wrap}
+.ped .fx{display:flex;flex-wrap:wrap;gap:8px}.ped .fx a{font-size:13px}
+.ped select{min-height:36px;padding:4px 8px;width:auto}
+.pnum{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--av);color:#fff;font-size:12px;margin-left:6px}
 /* gaveta e cartões de confirmação */
 .veu{position:fixed;inset:0;z-index:50;background:#0008;display:grid;place-items:center;padding:16px}
 .dlg{background:var(--sup);border-radius:16px;padding:24px;max-width:440px;width:100%;display:grid;gap:14px}
@@ -157,15 +170,18 @@ main{display:grid;gap:18px}
   <header class="top">
     <svg class="ic" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="110" fill="#983808"/><path fill="#FFFFFF" fill-rule="evenodd" transform="translate(-310.56 -358.57) scale(2.0901)" d="M285.94,221.79h-71.81v144.01h104.27l9.08-55.02-41.54-89ZM275.92,336.73h-31.92v-51.88h31.92v51.88Z"/></svg>
     <h1 id="tNome">Gestão do site</h1>
+    <span class="dom" id="tDom"></span>
     <select id="tSites" class="hidden" aria-label="Escolher site"></select>
     <span class="sp"></span>
     <span class="quem" id="tQuem"></span>
     <a class="btn sec mini" id="tVer" href="#" target="_blank" rel="noopener">Ver site</a>
+    <button class="btn sec mini hidden" id="tPed" type="button">Pedidos</button>
     <button class="btn sec mini" id="tHist" type="button">Histórico</button>
     <button class="btn sec mini hidden" id="tAcess" type="button">Acessos</button>
     <a class="btn sec mini hidden" id="tPainel" href="../gestor/">Painel</a>
     <button class="btn sec mini" id="tSair" type="button">Sair</button>
   </header>
+  <div class="aeditar" id="aEditar" role="status"></div>
   <div class="wrap">
     <nav class="sec" id="nav" aria-label="Secções"></nav>
     <main id="ed"></main>
@@ -269,7 +285,7 @@ $('tSair').addEventListener('click', async () => {
 /* ---------- carregar site ---------- */
 async function entrar(u) {
   user = u;
-  const { data: sites, error } = await sb.from('site_sites').select('slug,nome,url,esquema').order('nome');
+  const { data: sites, error } = await sb.from('site_sites').select('slug,nome,url,esquema,pedidos_ativo').order('nome');
   if (error) throw error;
   const meus = [];
   for (const s of sites) { const { data: ok } = await sb.rpc('pode_editar_site', { p_slug: s.slug }); if (ok) meus.push(s); }
@@ -313,13 +329,20 @@ function set(p, v) { let o = dados; for (let i = 0; i < p.length - 1; i++) { if 
 const sujo = () => JSON.stringify(dados) !== publicado;
 function estado() {
   const s = sujo();
-  $('estado').innerHTML = s ? '<b>Alterações por publicar.</b> Guarde para aparecerem no site.' : '<span class="okk">Tudo publicado.</span>';
+  const f = faltas();
+  $('estado').innerHTML = s ? `<b>Alterações por publicar em ${esc(dominio() || site.nome)}.</b> Guarde para aparecerem no site.`
+    : f.length ? `<span class="falta"><b>Publicado, mas incompleto:</b> ${esc(f[0])}${f.length > 1 ? ` e mais ${f.length - 1}` : ''}.</span> <button type="button" class="lnk" id="vFaltas">Ver o que falta</button>`
+    : '<span class="okk">Tudo publicado e completo.</span>';
+  const vf = $('vFaltas'); if (vf) vf.onclick = verFaltas;
   $('bGuardar').disabled = !s; $('bDesf').disabled = !s;
 }
 const abs = p => !p ? '' : /^(https?:|blob:|data:)/.test(p) ? p : new URL(p, demo ? location.href : (site.url || location.href) + '/').href;
 
 function pintar() {
   $('tNome').textContent = site.nome;
+  const dom = dominio(); $('tDom').textContent = dom;
+  $('aEditar').innerHTML = `Está a editar o site <b>${esc(site.nome)}</b>${dom ? ` · <b>${esc(dom)}</b>` : ''}. O que publicar aparece nesse site.`;
+  pedidosContar();
   $('tVer').href = demo ? 'index.html' : (site.url || '#');
   $('nav').innerHTML = esquema.map(s => `<a href="#s-${esc(s.k)}">${esc(s.titulo)}</a>`).join('');
   $('ed').innerHTML = '';
@@ -394,6 +417,7 @@ function media(f, p) {
   const prev = !v.src ? `<div class="vz">Sem ${isV ? 'vídeo' : 'foto'}</div>` : isV ? `<video src="${esc(abs(v.src))}" poster="${esc(abs(v.poster))}" muted loop playsinline preload="metadata"></video>` : `<img src="${esc(abs(v.src))}" alt="">`;
   w.innerHTML = `<div class="mprev">${prev}</div><div class="minfo"><b>${esc(f.label || f.k)}</b><small>${esc(v.src ? v.src.split('/').pop() : (isV ? 'MP4 ou MOV do telemóvel, até ' + CFG.maxMB + ' MB' : 'JPG ou PNG'))}</small><div class="row"><span class="btn sec mini up">${v.src ? 'Trocar' : 'Carregar'}<input type="file" accept="${isV ? 'video/mp4,video/quicktime,video/webm' : 'image/*'}" aria-label="${esc(f.label || f.k)}"></span>${v.src && isV ? '<button class="btn sec mini" type="button" data-a="play">Ver</button>' : ''}</div><div class="msg av hidden" aria-live="polite"></div></div>`;
   const vid = w.querySelector('video');
+  if (isV && /\.mov(\?|$)/i.test(v.src || '')) { const m0 = w.querySelector('.msg'); if (m0) { m0.className = 'msg av'; m0.textContent = MOV_AVISO; } }
   w.querySelector('[data-a=play]')?.addEventListener('click', e => { if (vid.paused) { vid.play(); e.target.textContent = 'Parar'; } else { vid.pause(); e.target.textContent = 'Ver'; } });
   w.querySelector('input[type=file]').addEventListener('change', async e => {
     const file = e.target.files[0]; if (!file) return;
@@ -404,7 +428,7 @@ function media(f, p) {
     try {
       const poster = isV ? await capa(file) : null;
       const r = await enviar(file, poster);
-      set(p, r); w.replaceWith(media(f, p)); toast(`${isV ? 'Vídeo' : 'Foto'} carregado. Guarde para publicar.`);
+      set(p, r); w.replaceWith(media(f, p)); toast(isV && /\.mov$/i.test(file.name) ? 'Vídeo carregado. É um .mov: veja o aviso por baixo do vídeo.' : `${isV ? 'Vídeo' : 'Foto'} carregado. Guarde para publicar.`);
     } catch (err) { msg.className = 'msg erro'; msg.textContent = 'Não foi possível enviar: ' + (err.message || err) + '. Tente de novo.'; }
   });
   return w;
@@ -434,14 +458,108 @@ function capa(f) {
   });
 }
 
+/* ---------- site em edição, o que falta, pedidos (Fase 3, 14/12/2026) ---------- */
+const MOV_AVISO = 'Vídeo em .mov: pode não abrir em alguns telemóveis Android e no Firefox. Se puder, grave ou exporte em MP4 (no iPhone: Definições › Câmara › Formatos › Mais compatível).';
+function dominio() { try { const u = new URL(site.url || ''); return (u.hostname + u.pathname).replace(/^www\./, '').replace(/\/$/, ''); } catch (e) { return ''; } }
+const vazio = v => v == null || (typeof v === 'string' && !v.trim()) || (typeof v === 'object' && !Array.isArray(v) && 'src' in v && !String(v.src || '').trim());
+function nifOk(n) { const s = String(n || '').replace(/\D/g, ''); if (!/^\d{9}$/.test(s)) return false; let t = 0; for (let i = 0; i < 8; i++) t += +s[i] * (9 - i); const c = 11 - (t % 11); return (c >= 10 ? 0 : c) === +s[8]; }
+// listas cujo conteúdo principal é a foto ou o vídeo: um item sem ele não pode ser publicado
+function mediaPrincipal(s) {
+  const c = s.campos || [], m = c.filter(f => f.t === 'video' || f.t === 'image');
+  if (!m.length) return null;
+  const v = m.find(f => f.t === 'video'); if (v) return v;
+  return c.filter(f => !(f.t === 'video' || f.t === 'image') && f.k !== 'alt').length === 0 ? m[0] : null;
+}
+function itensSemMedia() {
+  const out = [];
+  for (const s of esquema) {
+    if (s.t !== 'list') continue;
+    const mp = mediaPrincipal(s); if (!mp) continue;
+    (get([s.k]) || []).forEach((it, i) => { if (vazio(it && it[mp.k])) out.push(`${s.titulo}: item ${i + 1}${it && it[s.campos[0].k] ? ` ("${it[s.campos[0].k]}")` : ' (sem título)'} sem ${mp.t === 'video' ? 'vídeo' : 'foto'}`); });
+  }
+  return out;
+}
+function faltas() {
+  const out = [];
+  for (const s of esquema) {
+    const val = get([s.k]);
+    if (s.t === 'list' || s.t === 'tags') { if (!Array.isArray(val) || !val.length) out.push(`${s.titulo}: vazio`); continue; }
+    const o = val || {};
+    const cs = s.campos || [];
+    if (cs.length && cs.every(f => vazio(o[f.k]))) { out.push(`${s.titulo}: vazio`); continue; }
+    for (const f of cs) {
+      if ((f.t === 'video' || f.t === 'image') && vazio(o[f.k])) out.push(`${s.titulo}: sem ${f.t === 'video' ? 'vídeo' : 'foto'}${f.label ? ` (${f.label})` : ''}`);
+      if (/^(telefone|email|morada)$/.test(f.k) && vazio(o[f.k])) out.push(`${s.titulo}: falta ${f.label || f.k}`);
+      if (f.k === 'nif' && !vazio(o[f.k]) && !nifOk(o[f.k])) out.push(`${s.titulo}: NIF ${String(o[f.k]).trim()} inválido (${String(o[f.k]).replace(/\D/g, '').length} dígitos), confirme com a empresa`);
+      if (f.k === 'nif' && vazio(o[f.k])) out.push(`${s.titulo}: falta o NIF`);
+    }
+  }
+  out.push(...itensSemMedia());
+  for (const s of esquema) if (s.t === 'list') (get([s.k]) || []).forEach((it, i) => (s.campos || []).forEach(f => { if (f.t === 'video' && it && it[f.k] && /\.mov(\?|$)/i.test(it[f.k].src || '')) out.push(`${s.titulo}: item ${i + 1} tem vídeo em .mov (pode não abrir em todos os telemóveis)`); }));
+  return out;
+}
+function aviso(titulo, texto, itens) {
+  return new Promise(res => {
+    const v = document.createElement('div'); v.className = 'veu';
+    v.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><h3>${esc(titulo)}</h3><p>${esc(texto)}</p><ul class="faltas">${itens.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="acoes"><button class="btn" data-r="1" type="button">Entendi</button></div></div>`;
+    v.addEventListener('click', e => { if (e.target.closest('[data-r]') || e.target === v) { v.remove(); res(); } });
+    $('camada').appendChild(v); v.querySelector('[data-r]').focus();
+  });
+}
+function verFaltas() { aviso(`O que falta em ${site.nome}`, `${dominio() || site.nome} está publicado, mas ainda falta isto para ficar completo:`, faltas()); }
+
+/* pedidos recebidos pelo formulário do site (só para sites com pedidos) */
+async function pedidosContar() {
+  const b = $('tPed'); b.classList.add('hidden');
+  if (demo || !sb) return;
+  const { count, error } = await sb.from('site_pedidos').select('id', { count: 'exact', head: true }).eq('site_slug', site.slug);
+  if (error || (!count && !site.pedidos_ativo)) return;
+  const { count: novos } = await sb.from('site_pedidos').select('id', { count: 'exact', head: true }).eq('site_slug', site.slug).eq('estado', 'novo');
+  b.innerHTML = 'Pedidos' + (novos ? `<span class="pnum">${novos}</span>` : '');
+  b.classList.remove('hidden');
+}
+$('tPed').addEventListener('click', async () => {
+  const g = document.createElement('div'); g.className = 'veu'; g.style.placeItems = 'stretch end'; g.style.padding = '0';
+  g.innerHTML = `<aside class="gav" role="dialog" aria-label="Pedidos recebidos"><div style="display:flex;align-items:center;gap:10px"><h3 style="flex:1;font-size:22px">Pedidos recebidos</h3><button class="btn sec mini" type="button" data-x>Fechar</button></div><p style="margin:0;color:var(--txt3);font-size:14px">${esc(site.nome)} · ${esc(dominio())}</p><div class="lst"><p style="color:var(--txt3)">A carregar…</p></div></aside>`;
+  g.addEventListener('click', e => { if (e.target === g || e.target.closest('[data-x]')) { g.remove(); pedidosContar(); } });
+  $('camada').appendChild(g);
+  const lst = g.querySelector('.lst');
+  const { data, error } = await sb.from('site_pedidos').select('id,ref,criado_em,estado,dados,ficheiros').eq('site_slug', site.slug).order('criado_em', { ascending: false }).limit(100);
+  if (error) { lst.innerHTML = '<p style="color:var(--erro)">Não foi possível ler os pedidos.</p>'; return; }
+  if (!data.length) { lst.innerHTML = '<p style="color:var(--txt3)">Ainda não chegou nenhum pedido pelo site.</p>'; return; }
+  const fmt = d => new Date(d).toLocaleString('pt-PT', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const EST = [['novo', 'Novo'], ['visto', 'Visto'], ['respondido', 'Respondido'], ['arquivado', 'Arquivado']];
+  lst.innerHTML = data.map(p => { const d = p.dados || {}; const tel = String(d.telemovel || '').replace(/\D/g, '');
+    return `<div class="ped" data-id="${p.id}"><h4>${esc(d.nome || '—')} · ${esc(p.ref)}</h4><div class="meta">${esc(fmt(p.criado_em))} · ${esc(d.localidade || '')}</div>
+      <p><b>${esc(d.servicos || '')}</b>${d.imovel ? ` · ${esc(d.imovel)}` : ''}${d.area ? ` · ${esc(d.area)}` : ''}${d.prazo ? ` · ${esc(d.prazo)}` : ''}</p>
+      ${d.descricao ? `<p>${esc(d.descricao)}</p>` : ''}
+      <div class="fx">${tel ? `<a href="tel:${esc(d.telemovel)}">Ligar ${esc(d.telemovel)}</a><a href="https://wa.me/${tel.length === 9 ? '351' + tel : tel}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${d.email ? `<a href="mailto:${esc(d.email)}">${esc(d.email)}</a>` : ''}${d.contacto ? `<span class="meta">Contactar: ${esc(d.contacto)}</span>` : ''}</div>
+      <div class="fx" data-fx>${(p.ficheiros || []).length ? (p.ficheiros || []).map((f, i) => `<a href="#" data-f="${esc(f.caminho)}">${esc((f.tipo || '').startsWith('video') ? 'Vídeo' : 'Foto')} ${i + 1}</a>`).join('') : '<span class="meta">Sem fotos nem vídeos</span>'}</div>
+      <label class="meta">Estado <select data-est>${EST.map(([k, n]) => `<option value="${k}" ${p.estado === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>`; }).join('');
+  lst.addEventListener('click', async e => {
+    const a = e.target.closest('[data-f]'); if (!a) return; e.preventDefault();
+    const { data: u, error: er } = await sb.storage.from('pedidos').createSignedUrl(a.dataset.f, 3600);
+    if (er || !u) return toast('Não foi possível abrir o ficheiro.');
+    window.open(u.signedUrl, '_blank', 'noopener');
+  });
+  lst.addEventListener('change', async e => {
+    const s = e.target.closest('[data-est]'); if (!s) return;
+    const id = s.closest('[data-id]').dataset.id;
+    const { error: er } = await sb.from('site_pedidos').update({ estado: s.value, atualizado_em: new Date().toISOString() }).eq('id', id);
+    toast(er ? 'Não foi possível mudar o estado.' : 'Estado guardado.');
+  });
+});
+
 /* ---------- guardar, desfazer, histórico ---------- */
 $('bGuardar').addEventListener('click', async () => {
+  const sem = itensSemMedia();
+  if (sem.length) { await aviso('Ainda não pode publicar', 'Estes itens não têm o vídeo ou a foto principal. Carregue o ficheiro ou apague o item (pode recuperá-lo no Histórico):', sem); return; }
   $('bGuardar').disabled = true; $('bGuardar').textContent = 'A publicar…';
   try {
     if (demo) { try { localStorage.setItem('cms-demo-' + site.slug, JSON.stringify(dados)); } catch (e) {} }
     else { const { error } = await sb.from('site_conteudo').upsert({ site_slug: site.slug, dados }); if (error) throw error; }
     publicado = JSON.stringify(dados); estado();
-    toast(demo ? 'Guardado neste navegador. Abra "Ver site" para ver o resultado.' : 'Publicado. O site já mostra as alterações.');
+    toast(demo ? 'Guardado neste navegador. Abra "Ver site" para ver o resultado.' : `Publicado em ${dominio() || site.nome}. O site já mostra as alterações.`);
   } catch (err) { toast('Não foi possível publicar: ' + err.message + '. As alterações continuam aqui; tente de novo.'); estado(); }
   finally { $('bGuardar').textContent = 'Guardar e publicar'; }
 });
