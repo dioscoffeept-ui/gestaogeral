@@ -470,12 +470,21 @@ function mediaPrincipal(s) {
   const v = m.find(f => f.t === 'video'); if (v) return v;
   return c.filter(f => !(f.t === 'video' || f.t === 'image') && f.k !== 'alt').length === 0 ? m[0] : null;
 }
-function itensSemMedia() {
+// soNovos: ignora itens sem ficheiro que já estavam publicados assim (ex.: DF itens 6 e 7),
+// para não impedir o cliente de publicar outras alterações; itens novos ou mexidos sem ficheiro continuam bloqueados.
+function itensSemMedia(soNovos) {
   const out = [];
+  let pub = {}; try { pub = JSON.parse(publicado || '{}') || {}; } catch (e) {}
   for (const s of esquema) {
     if (s.t !== 'list') continue;
     const mp = mediaPrincipal(s); if (!mp) continue;
-    (get([s.k]) || []).forEach((it, i) => { if (vazio(it && it[mp.k])) out.push(`${s.titulo}: item ${i + 1}${it && it[s.campos[0].k] ? ` ("${it[s.campos[0].k]}")` : ' (sem título)'} sem ${mp.t === 'video' ? 'vídeo' : 'foto'}`); });
+    const antigos = (Array.isArray(pub[s.k]) ? pub[s.k] : []).filter(x => vazio(x && x[mp.k])).map(x => JSON.stringify(x));
+    (get([s.k]) || []).forEach((it, i) => {
+      if (!vazio(it && it[mp.k])) return;
+      const j = antigos.indexOf(JSON.stringify(it)), velho = j >= 0; if (velho) antigos.splice(j, 1);
+      if (soNovos && velho) return;
+      out.push(`${s.titulo}: item ${i + 1}${it && it[s.campos[0].k] ? ` ("${it[s.campos[0].k]}")` : ' (sem título)'} sem ${mp.t === 'video' ? 'vídeo' : 'foto'}${velho ? ' (já estava publicado assim: carregue o ficheiro ou apague o item)' : ''}`);
+    });
   }
   return out;
 }
@@ -559,8 +568,8 @@ $('tPed').addEventListener('click', async () => {
 
 /* ---------- guardar, desfazer, histórico ---------- */
 $('bGuardar').addEventListener('click', async () => {
-  const sem = itensSemMedia();
-  if (sem.length) { await aviso('Ainda não pode publicar', 'Estes itens não têm o vídeo ou a foto principal. Carregue o ficheiro ou apague o item (pode recuperá-lo no Histórico):', sem); return; }
+  const sem = itensSemMedia(true);
+  if (sem.length) { await aviso('Ainda não pode publicar', 'Estes itens novos ou alterados não têm o vídeo ou a foto principal. Carregue o ficheiro ou apague o item:', sem); return; }
   $('bGuardar').disabled = true; $('bGuardar').textContent = 'A publicar…';
   try {
     if (demo) { try { localStorage.setItem('cms-demo-' + site.slug, JSON.stringify(dados)); } catch (e) {} }
