@@ -6946,7 +6946,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
         // Links de pagamento (Stripe Payment Links). Enquanto estiverem vazios, o botão envia um e-mail.
         const PAYMENT_LINKS = { gratis_mes: '', gratis_ano: '', cafe_mes: '', cafe_ano: '', pro_mes: '', pro_ano: '', portal: '' };
         const PLANS = {
-            gratis: { nome: 'Expresso', mes: 5, ano: 50, desc: 'Para fazer as contas às suas bebidas', feats: ['Simulador de margem e lucro líquido', 'Até 10 fichas do bar, com foto', 'Custos e margem calculados sozinhos', '1 cartão de fidelidade (carimbos ou desconto)'] },
+            gratis: { nome: 'Expresso', mes: 5, ano: 50, desc: 'Para fazer as contas às suas bebidas', feats: ['Simulador de margem e lucro líquido', 'Até 40 fichas do bar, com foto', 'Custos e margem calculados sozinhos', '1 cartão de fidelidade (carimbos ou desconto)'] },
             cafe: { nome: 'Café', mes: 15, ano: 149, desc: 'Stock, vendas do dia e reservas',
                     feats: ['Até 60 fichas do bar, com foto e custo', 'Cartões de fidelidade sem limite', 'Stock e porções prontas', 'Reservas pelo site e até 5 mesas na sala', 'Fornecedores e encomendas por WhatsApp', 'Vendas do dia: SumUp, SAF-T ou foto do relatório de qualquer POS'] },
             pro: { nome: 'PRO', mes: 32, ano: 320, desc: 'Gestão completa: fornecedores, equipa e cozinha',
@@ -6954,7 +6954,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
         };
         const PLAN_RANK = { gratis: 0, cafe: 1, pro: 2 };
         const TAB_PLAN = { inventory: 'cafe', sales: 'cafe', production: 'pro', suppliers: 'cafe', kitchen: 'pro' };
-        const FREE_BAR_LIMIT = 10, CAFE_BAR_LIMIT = 60;
+        const FREE_BAR_LIMIT = 40, CAFE_BAR_LIMIT = 60; // Expresso: 40 (decisão do dono, 14/12/2026; o servidor, validar_plano_dados, também aplica 40)
         function barLimit() { return isPro() ? Infinity : currentPlan === 'cafe' ? CAFE_BAR_LIMIT : FREE_BAR_LIMIT; }
         const barPlanoNome = () => (PLANS[currentPlan] || PLANS.gratis).nome;
         const barProximo = () => currentPlan === 'cafe' ? 'pro' : 'cafe';
@@ -13670,7 +13670,7 @@ var qrcode = function() {
 
         // ======================================================= GESTOR DA APP
         let admContas = [], admCfg = {}, admQ = '';
-        const ADM_PL = { gratis: 'Grátis', cafe: 'Café', pro: 'PRO' };
+        const ADM_PL = { gratis: 'Expresso', cafe: 'Café', pro: 'PRO' };
         async function admCarregar() {
             const body = document.getElementById('adm-body'); if (!body) return;
             if (!false) { body.innerHTML = '<p class="text-sm text-slate-500">Sem permissão.</p>'; return; }
@@ -13698,7 +13698,7 @@ var qrcode = function() {
                     <div class="adm-card"><p class="adm-k">Ativas (7 dias)</p><p class="adm-v">${ativos}</p></div>
                     <div class="adm-card"><p class="adm-k">PRO</p><p class="adm-v">${n('pro')}</p></div>
                     <div class="adm-card"><p class="adm-k">Café</p><p class="adm-v">${n('cafe')}</p></div>
-                    <div class="adm-card"><p class="adm-k">Grátis</p><p class="adm-v">${n('gratis')}</p></div>
+                    <div class="adm-card"><p class="adm-k">Expresso</p><p class="adm-v">${n('gratis')}</p></div>
                 </div>
                 <div class="adm-card space-y-3"><p class="text-sm font-black text-slate-900"><i class="fas fa-sliders mr-1" style="color:var(--brand)"></i> Funções para todas as contas</p>
                     <div class="flex items-center justify-between gap-3"><div><p class="text-sm font-bold text-slate-800">Balcão (pedidos e pagamentos)</p><p class="text-[11px] text-slate-500">${balG ? 'Ligado para todos' : 'Desligado — os clientes veem "Em desenvolvimento"'}. Cada conta pode ter uma exceção.</p></div>
@@ -13738,7 +13738,7 @@ var qrcode = function() {
         function admFormRender(x) {
             const s = admSel, seg = (k, opts) => `<div class="adm-seg" style="grid-template-columns:repeat(${opts.length},1fr)">${opts.map(([v, l]) => `<button type="button" class="${s[k] === v ? 'on' : ''}" onclick="admSel.${k}='${v}';admFormRender(admContas.find(c=>c.user_id==='${x.user_id}'))">${l}</button>`).join('')}</div>`;
             document.getElementById('adm-m-body').innerHTML = `
-                <div><label class="l">Plano</label>${seg('plano', [['gratis', 'Grátis'], ['cafe', 'Café'], ['pro', 'PRO']])}</div>
+                <div><label class="l">Plano</label>${seg('plano', [['gratis', 'Expresso'], ['cafe', 'Café'], ['pro', 'PRO']])}</div>
                 <div><label class="l">Válido até <span class="normal-case font-semibold text-slate-400">(vazio = sem fim)</span></label><input type="date" class="fld" value="${escapeHtml(s.validade)}" onchange="admSel.validade=this.value"></div>
                 <div><label class="l">Balcão nesta conta</label>${seg('balcao', [['', 'Padrão'], ['on', 'Ligado'], ['off', 'Desligado']])}<p class="text-[11px] text-slate-400 mt-1">Padrão = ligado no PRO; nos outros planos segue a regra geral (${admCfg.balcao_global === 'on' ? 'ligado' : 'desligado'}).</p></div>
                 <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3"><div><p class="text-sm font-bold text-slate-800">Isento de IVA</p><p class="text-[11px] text-slate-500">Esconde as taxas de IVA nas fichas (art. 53.º)</p></div><button type="button" class="adm-sw ${s.iva ? 'on' : ''}" onclick="admSel.iva=!admSel.iva;this.classList.toggle('on',admSel.iva)"></button></div>
