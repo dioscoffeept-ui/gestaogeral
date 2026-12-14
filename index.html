@@ -28670,7 +28670,8 @@ async function dsTrPreparar() {
   body.ds-pos-off #ds-ferr button[onclick^="estAbrir"], body.ds-pos-off #ds-ferr button[onclick^="prtAbrir"],
   body.ds-pos-off #onl-btn, body.ds-pos-off [onclick^="onlAbrir"], body.ds-pos-off .onl-n,
   body.ds-pos-off [onclick="balView('registar')"], body.ds-pos-off [onclick^="posOpen"],
-  body.ds-pos-off #bal-ferr button[onclick^="ligAbrir"], body.ds-pos-off #ds-ferr button[onclick^="ligAbrir"] { display: none !important; }
+  body.ds-pos-off #bal-ferr button[onclick^="ligAbrir"], body.ds-pos-off #ds-ferr button[onclick^="ligAbrir"],
+  body.ds-pos-off [onclick^="estAbrir"], body.ds-pos-off [onclick^="prtAbrir"] { display: none !important; }
   body:not(.ds-pos-off) #bal-cli-pos-off { display: none !important; }
 </style>
 <script>
@@ -28697,6 +28698,12 @@ async function dsTrPreparar() {
     const oV = balView;
     balView = function (v) { if (!posOn() && v === 'registar') v = 'reservas'; const r = oV.call(this, v); try { posAplicar(); } catch (_) {} return r; };
   }
+  // ecrã do bar/cozinha e impressora de talões são peças do POS: com ele desligado não abrem (nem pelo endereço #ecra)
+  ['estAbrir', 'prtAbrir'].forEach(fn => {
+    if (typeof window[fn] !== 'function') return;
+    const o = window[fn];
+    window[fn] = function () { if (!posOn()) { try { dsToast('Esta função faz parte do POS de pedidos, que está desligado.'); } catch (_) {} return; } return o.apply(this, arguments); };
+  });
   if (typeof posOpen === 'function') { const oP = posOpen; posOpen = function () { if (!posOn()) { switchTab('balcao'); return; } return oP.apply(this, arguments); }; }
   // Mesas fica (desenho da sala, usado nas reservas); só abrir conta/comanda na mesa é POS
   if (typeof msAbrir === 'function') { const oM = msAbrir; msAbrir = function () { if (!posOn()) { try { dsToast('Abrir conta na mesa faz parte do POS, que está desligado. Para mudar a sala, use «Editar mesas».'); } catch (_) {} return; } return oM.apply(this, arguments); }; }
