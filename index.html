@@ -13641,7 +13641,7 @@ var qrcode = function() {
             const t = document.getElementById('tab-balcao'); if (!t) return;
             const dev = document.getElementById('balcao-dev');
             if (dev && dev.parentElement !== t) t.appendChild(dev);
-            const on = !!dsAcesso.balcao;
+            const on = !!(dsAcesso.balcao_area ?? dsAcesso.balcao); // área do Balcão (o POS é dsAcesso.balcao/pos)
             [...t.children].forEach(c => { if (c.id !== 'balcao-dev') c.classList.toggle('ds-off', !on); });
             if (dev) dev.classList.toggle('hidden', on);
             const pb = document.getElementById('pos-paybar'); if (pb) pb.style.visibility = on ? '' : 'hidden';
@@ -18322,7 +18322,7 @@ var qrcode = function() {
         };
 
         function dhDiaCurto(d) { return ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'][new Date(d + 'T12:00:00').getDay()]; }
-        function dhBalcaoOn() { return typeof dsAcesso !== 'undefined' && !!dsAcesso.balcao; }
+        function dhBalcaoOn() { return typeof dsAcesso !== 'undefined' && !!(dsAcesso.balcao_area ?? dsAcesso.balcao); } // área do Balcão
 
         renderDashboard = function () {
             const el = document.getElementById('dash'); if (!el || !appState) return;
@@ -28655,5 +28655,45 @@ async function dsTrPreparar() {
         })();
     </script>
 
+
+<!-- 14/12/2026 · Balcão sem POS: a área fica (Reservas, Fidelidade, Clientes, Vendido, Ligações, equipa);
+     só o POS de pedidos sai quando dsAcesso.pos/balcao está desligado (sessão de caixa, novo pedido, mesas/comandas,
+     suspensos, pagamentos, pedidos online, ecrã bar/cozinha e impressora). O servidor também recusa o POS. -->
+<style>
+  body.ds-pos-off .bal-view[data-v="registar"], body.ds-pos-off .bal-view[data-v="mesas"],
+  body.ds-pos-off #balcao-registar, body.ds-pos-off #balcao-mesas, body.ds-pos-off #pos-paybar,
+  body.ds-pos-off #bal-ferr .cx, body.ds-pos-off #cx-bloq,
+  body.ds-pos-off #bal-ferr button[onclick^="estAbrir"], body.ds-pos-off #bal-ferr button[onclick^="prtAbrir"],
+  body.ds-pos-off #ds-ferr button[onclick^="estAbrir"], body.ds-pos-off #ds-ferr button[onclick^="prtAbrir"],
+  body.ds-pos-off #onl-btn, body.ds-pos-off [onclick^="onlAbrir"], body.ds-pos-off .onl-n { display: none !important; }
+  body:not(.ds-pos-off) #bal-cli-pos-off { display: none !important; }
+</style>
+<script>
+(function () {
+  function posOn() { return typeof dsAcesso !== 'undefined' && !!(dsAcesso.pos ?? dsAcesso.balcao); }
+  function posAplicar() {
+    const off = !posOn();
+    document.body.classList.toggle('ds-pos-off', off);
+    const f = document.getElementById('bal-ferr');
+    // Clientes fica sempre à mão (no POS estava dentro do ecrã de novo pedido)
+    if (f && !document.getElementById('bal-cli-pos-off')) f.insertAdjacentHTML('beforeend', '<button type="button" id="bal-cli-pos-off" onclick="cliQ=\'\';cliOpen(\'gerir\')"><i class="fas fa-user-group"></i>Clientes</button>');
+    if (off) {
+      const reg = document.getElementById('balcao-registar'), mes = document.getElementById('balcao-mesas');
+      const tab = document.getElementById('tab-balcao');
+      const aberto = tab && !tab.classList.contains('hidden');
+      if (aberto && ((reg && !reg.classList.contains('hidden')) || (mes && !mes.classList.contains('hidden')))) balView('reservas');
+    }
+  }
+  // separadores do POS levam às Reservas quando o POS está desligado
+  if (typeof balView === 'function') {
+    const oV = balView;
+    balView = function (v) { if (!posOn() && (v === 'registar' || v === 'mesas')) v = 'reservas'; const r = oV.call(this, v); try { posAplicar(); } catch (_) {} return r; };
+  }
+  if (typeof posOpen === 'function') { const oP = posOpen; posOpen = function () { if (!posOn()) { switchTab('balcao'); return; } return oP.apply(this, arguments); }; }
+  if (typeof acessoAplicar === 'function') { const oA = acessoAplicar; acessoAplicar = function () { const r = oA.apply(this, arguments); try { posAplicar(); } catch (_) {} return r; }; }
+  if (typeof switchTab === 'function') { const oT = switchTab; switchTab = function (t) { const r = oT.apply(this, arguments); if (t === 'balcao') { try { posAplicar(); } catch (_) {} } return r; }; }
+  try { posAplicar(); } catch (_) {}
+})();
+</script>
 </body>
 </html>
