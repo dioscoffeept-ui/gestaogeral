@@ -1247,5 +1247,14 @@ body{background:#F6F3F0}
   addEventListener('resize', tick); tick();
 })();
 </script>
+<script>
+/* Fase 4: contagens anónimas (sem cookies, sem IP, sem identificar visitantes) — Supabase registar_evento */
+(()=>{const U='https://brisrzuvvxkkzhmhsgro.supabase.co/rest/v1/rpc/registar_evento',K='sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs';
+const ev=e=>{try{fetch(U,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:K},body:JSON.stringify({p_site:'conhecer',p_pagina:location.pathname,p_evento:e})}).catch(()=>{})}catch(_){}};
+window.dsEvento=ev;ev('visita');
+document.addEventListener('click',x=>{const a=x.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href')||'';
+ if(/criar-conta/.test(h))ev(a.closest('#planos')?'cta_plano':'cta_comecar');else if(/^mailto:/i.test(h))ev(/plano/i.test(h)?'cta_plano':'email');else if(/wa\.me|whatsapp/i.test(h))ev('whatsapp');else if(/^tel:/i.test(h))ev('telefone');else if(/google\.[a-z.]+\/maps|maps\.app|maps\.google/i.test(h))ev('mapa')},true);
+})();
+</script>
 </body>
 </html>
