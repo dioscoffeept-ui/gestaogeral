@@ -517,9 +517,9 @@ body{background:#F6F3F0}
 .mk-kpi div{border:1px solid var(--line);border-radius:14px;padding:12px}
 .mk-kpi small{display:block;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3)}
 .mk-kpi b{font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:-.02em}.mk-kpi .kc{color:var(--brand)}.mk-cor{color:#DC2626}
-.mk-sala{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 8px}
-.mk-sala i{font-style:normal;font-weight:800;font-size:14px;aspect-ratio:1.25;border-radius:12px;border:1.5px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink-3)}
-.mk-sala i.g{border-radius:50%;aspect-ratio:1}
+.mk-sala{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0 6px;width:100%;box-sizing:border-box}
+.mk-sala i{min-width:0;box-sizing:border-box;font-style:normal;font-weight:800;font-size:13px;line-height:1.1;height:44px;border-radius:10px;border:1.5px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink-3)}
+.mk-sala i.g{border-radius:999px}
 .mk-sala i.r{background:var(--brand);border:0;color:#fff}.mk-sala i.r small{font-size:10.5px;font-weight:700;opacity:.9}
 .mk-sub{font-size:13px;font-weight:800;margin:14px 0 4px;color:var(--ink-2)}
 .mk-bar{display:grid;grid-template-columns:72px 1fr 72px;gap:10px;align-items:center;font-size:14px}.mk-bar b{text-align:right}.mk-bar u{background:var(--brand)}
