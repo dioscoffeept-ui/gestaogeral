@@ -568,7 +568,7 @@ function init(C){
   ao('#vTitulo').innerHTML=fmt(V.titulo); ao('#vMorada').textContent=V.morada; ao('#rMorada').textContent=V.morada;
   const q=encodeURIComponent('BBrunch, '+(V.mapa||V.morada.replace(/\n/g,', ')));
   ao('#vMapa').href='https://www.google.com/maps/search/?api=1&query='+q;
-  ao('#vMostrar').addEventListener('click',()=>{ao('#vMapaBox').innerHTML=`<iframe title="Mapa do BBrunch Cascais" src="https://maps.google.com/maps?q=${q}&z=16&output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe>`});
+  ao('#vMostrar').addEventListener('click',()=>{window.dsEvento&&dsEvento('mapa');ao('#vMapaBox').innerHTML=`<iframe title="Mapa do BBrunch Cascais" src="https://maps.google.com/maps?q=${q}&z=16&output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe>`});
   if(tel){ao('#vTel').hidden=false;ao('#vTel').href='tel:'+tel;ao('#rTel').hidden=false;ao('#rTel').innerHTML=`<a href="tel:${esc(tel)}">${esc(V.telefone)}</a>`}
   if(V.email){ao('#rEmail').hidden=false;ao('#rEmail').innerHTML=`<a href="mailto:${esc(V.email)}">${esc(V.email)}</a>`}
   if(ig){ao('#vIg').href=ao('#rIg').href=ao('#cVaziaIg').href=`https://www.instagram.com/${encodeURIComponent(ig)}/`;ao('#rIg').textContent='@'+ig}else{ao('#vIg').hidden=true}
@@ -643,7 +643,7 @@ function iniciaReservas(){
   ao('#calSeg').addEventListener('click',()=>{mesVis=new Date(mesVis.getFullYear(),mesVis.getMonth()+1,1,12);pintaDias()});
   ao('#pm').addEventListener('click',()=>{pessoas=Math.max(1,pessoas-1);ao('#pv').textContent=pessoas});
   ao('#pp').addEventListener('click',()=>{pessoas=Math.min(30,pessoas+1);ao('#pv').textContent=pessoas});
-  function abrir(){ultimoFoco=document.activeElement;res.className='res on';ficha.classList.remove('feito');ao('#erro').textContent='';aEnviar=false;ao('#enviar').disabled=false;
+  function abrir(){window.dsEvento&&dsEvento('reserva_aberta');ultimoFoco=document.activeElement;res.className='res on';ficha.classList.remove('feito');ao('#erro').textContent='';aEnviar=false;ao('#enviar').disabled=false;
     if(!dia||!podeDia(dia))dia=primeiro();mesVis=null;pintaDias();pintaHoras();document.body.style.overflow='hidden';res.scrollTop=0;
     requestAnimationFrame(()=>res.classList.add('abre'));setTimeout(()=>ao('#pm').focus(),350)}
   function fechar(){res.className='res';document.body.style.overflow='';if(ultimoFoco)ultimoFoco.focus()}
@@ -667,7 +667,7 @@ function iniciaReservas(){
       const j=await r.json().catch(()=>({}));if(r.ok&&j&&j.ok)ok=true;else erro.textContent=ERROS[j&&j.erro]||'Não foi possível reservar. Tente de novo.'}
       catch(_){erro.textContent='Sem ligação. Verifique a internet e tente de novo.'}}
     else{ok=true;ao('#demo').hidden=false}
-    bt.disabled=false;bt.textContent='Confirmar reserva';aEnviar=false;if(!ok)return;
+    bt.disabled=false;bt.textContent='Confirmar reserva';aEnviar=false;if(!ok)return;if(ao_vivo&&window.dsEvento)dsEvento('reserva_enviada');
     const d=new Date(dia+'T12:00:00'),det=ao('#det');det.textContent='';
     const b=document.createElement('b');b.textContent=`${DSEM[d.getDay()]}, ${d.getDate()} ${MES[d.getMonth()]} · ${hora}`;det.appendChild(b);
     det.appendChild(document.createTextNode(`${n} pessoa${n===1?'':'s'} em nome de ${nome}`));
@@ -676,6 +676,17 @@ function iniciaReservas(){
     ficha.classList.add('feito');res.scrollTop=0;form.reset();hora=null;
   });
 }
+</script>
+<script>
+/* Contagens anónimas (sem cookies, sem IP, sem identificar visitantes), no mesmo padrão dos outros sites — Supabase registar_evento.
+   Só contam no endereço publicado (diostock.pt ou bbrunchcascais.pt); em pré-visualização não enviam nada. */
+(()=>{if(!/(^|\.)(diostock\.pt|bbrunchcascais\.pt)$/.test(location.hostname)){window.dsEvento=()=>{};return}
+const U='https://brisrzuvvxkkzhmhsgro.supabase.co/rest/v1/rpc/registar_evento',K='sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs';
+const ev=e=>{try{fetch(U,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:K},body:JSON.stringify({p_site:'bbrunch',p_pagina:location.pathname,p_evento:e})}).catch(()=>{})}catch(_){}};
+window.dsEvento=ev;ev('visita');
+document.addEventListener('click',x=>{const a=x.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href')||'';
+ if(/wa\.me|whatsapp/i.test(h))ev('whatsapp');else if(/^tel:/i.test(h))ev('telefone');else if(/^mailto:/i.test(h))ev('email');else if(/google\.[a-z.]+\/maps|maps\.app|maps\.google/i.test(h))ev('mapa')},true);
+})();
 </script>
 </body>
 </html>
