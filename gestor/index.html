@@ -220,7 +220,10 @@ async function carregar() {
   FM = (fm && fm.data) || [];
   CFG = {}; ((cf && cf.data) || []).forEach(r => CFG[r.chave] = r.valor);
   if (error) { $('#mn').innerHTML = '<p class="vazio">Não foi possível carregar: ' + esc(error.message) + '</p>'; return; }
-  D = data; D.empresas.forEach(classificar); pintar();
+  D = data; D.empresas.forEach(classificar);
+  // 15/12: contas arquivadas saem das listas, contagens e avisos de clientes ativos (reversível; não mexe em login, plano nem dados)
+  D.todas = D.empresas; D.arquivadas = D.todas.filter(e => e.arquivada_em); D.empresas = D.todas.filter(e => !e.arquivada_em);
+  pintar();
 }
 function classificar(e) {
   const hoje = new Date().toISOString().slice(0, 10);
@@ -235,6 +238,7 @@ function classificar(e) {
   const dias = e.ult_ativ ? (Date.now() - new Date(e.ult_ativ)) / 864e5 : 999;
   const expiraEm = e.plano_valido_ate ? (new Date(e.plano_valido_ate) - Date.now()) / 864e5 : 999;
   e.risco = !e.bloqueado && ((e.pagante && (dias > 10 || expiraEm < 7)) || (e.oferta && expiraEm < 7));
+  e.balcaoArea = !!e.balcao_ativo; e.posLigado = !!e.pos_ativo || e.balcao === 'on';
   e.estado = e.bloqueado ? ['Bloqueado', 'r'] : e.pagante ? ['A pagar', 'g'] : e.oferta ? ['Oferta / teste', 'b'] : e.expirado ? ['Expirou', 'a'] : ['Expresso', 'n'];
 }
 function pintar() {
@@ -335,7 +339,7 @@ function vGeral() {
   const parados = E.filter(e => !(e.vendas_30d > 0)).sort((a, b) => new Date(a.ult_ativ || 0) - new Date(b.ult_ativ || 0));
   const mot = {}; D.cancelamentos.forEach(c => mot[c.motivo] = (mot[c.motivo] || 0) + 1); const mtot = D.cancelamentos.length || 1;
   $('#mn').innerHTML = `<div class="grid k4">
-    ${kpi('Clientes', E.length, novos + ' novos nos últimos 30 dias')}
+    ${kpi('Clientes ativos', E.length, novos + ' novos nos últimos 30 dias' + (D.arquivadas.length ? ' · ' + D.arquivadas.length + ' arquivada' + (D.arquivadas.length > 1 ? 's' : '') : ''))}
     ${kpi('A pagar', pag.length, 'receita mensal ≈ ' + eur(mrr))}
     ${kpi('Ativos esta semana', ativos, 'de ' + E.length + ' contas')}
     ${kpi('Em risco', risco.length, 'parados ou o plano a acabar')}</div>
@@ -350,9 +354,9 @@ function vGeral() {
 const kpi = (l, v, s) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
 // ---------- clientes
 function vClientes() {
-  const F = [['todos', 'Todos'], ['pagantes', 'A pagar'], ['oferta', 'Oferta / teste'], ['gratis', 'Expresso'], ['risco', 'Em risco'], ['bloq', 'Bloqueados']];
+  const F = [['todos', 'Todos'], ['pagantes', 'A pagar'], ['oferta', 'Oferta / teste'], ['gratis', 'Expresso'], ['risco', 'Em risco'], ['bloq', 'Bloqueados'], ['arquivadas', 'Arquivadas (' + D.arquivadas.length + ')']];
   const ok = e => filtro === 'todos' || (filtro === 'pagantes' && e.pagante) || (filtro === 'oferta' && e.oferta) || (filtro === 'gratis' && !e.pagante && !e.oferta) || (filtro === 'risco' && e.risco) || (filtro === 'bloq' && e.bloqueado);
-  const q = busca.toLowerCase(), L = D.empresas.filter(e => ok(e) && (!q || (e.nome + ' ' + (e.email || '')).toLowerCase().includes(q)));
+  const q = busca.toLowerCase(), L = (filtro === 'arquivadas' ? D.arquivadas : D.empresas).filter(e => (filtro === 'arquivadas' || ok(e)) && (!q || (e.nome + ' ' + (e.email || '')).toLowerCase().includes(q)));
   $('#mn').innerHTML = `<div class="tools"><input id="q" type="search" placeholder="Procurar empresa ou e-mail…" value="${esc(busca)}"><div class="chips">${F.map(([k, t]) => `<button class="${k === filtro ? 'on' : ''}" data-f="${k}">${t}</button>`).join('')}</div></div>
   <div class="tw"><table class="resp"><thead><tr><th>Empresa</th><th>Plano</th><th class="num">Vendas 30 d</th><th>Última atividade</th><th class="num">Fichas</th><th class="num">Pago</th><th>Estado</th></tr></thead><tbody>
   ${L.map(e => `<tr data-u="${e.user_id}"><td><b>${esc(e.nome)}</b><span class="sub">${esc(e.email || '')}</span></td>
@@ -361,7 +365,7 @@ function vClientes() {
     <td data-l="Última atividade">${ha(e.ult_ativ)}</td>
     <td data-l="Fichas" class="num">${e.fichas}</td>
     <td data-l="Pago no total" class="num">${eur((e.pago_total_cent || 0) / 100)}</td>
-    <td data-l="Estado"><span class="pl ${e.estado[1]}">${e.estado[0]}</span>${e.mensagens_novas ? ' <span class="pl br">' + e.mensagens_novas + ' msg</span>' : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="vazio">Nenhum cliente com este filtro.</td></tr>'}
+    <td data-l="Estado">${e.arquivada_em ? '<span class="pl n">Arquivada</span> ' : ''}<span class="pl ${e.estado[1]}">${e.estado[0]}</span><span class="sub">Balcão ${e.balcaoArea ? 'ligado' : 'desligado'} · POS ${e.posLigado ? 'ligado' : 'desligado'}</span>${e.mensagens_novas ? ' <span class="pl br">' + e.mensagens_novas + ' msg</span>' : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="vazio">' + (filtro === 'arquivadas' ? 'Nenhuma conta arquivada.' : 'Nenhum cliente com este filtro.') + '</td></tr>'}
   </tbody></table></div>`;
   const qi = $('#q'); qi.oninput = () => { busca = qi.value; const p = qi.selectionStart; vClientes(); const n = $('#q'); n.focus(); n.setSelectionRange(p, p); };
   $('#mn').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filtro = b.dataset.f; vClientes(); });
@@ -369,7 +373,7 @@ function vClientes() {
 }
 // ---------- ficha do cliente (gaveta)
 function abrir(uid) {
-  const e = D.empresas.find(x => x.user_id === uid); if (!e) return;
+  const e = D.todas.find(x => x.user_id === uid); if (!e) return;
   const msgs = D.mensagens.filter(m => m.dono_id === uid), canc = D.cancelamentos.filter(c => c.dono_id === uid), pags = D.pagamentos.filter(p => p.dono_id === uid);
   $('#gvp').innerHTML = `<div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1;min-width:0"><h2 style="font-size:24px">${esc(e.nome)}</h2><p style="margin:4px 0 0;color:var(--ink3)">${esc(e.email || '')} · cliente desde ${dia(e.criado_em)}</p></div><button class="btn" id="gx" aria-label="Fechar">✕</button></div>
     <p style="margin:12px 0"><span class="pl ${e.estado[1]}">${e.estado[0]}</span> ${e.risco ? '<span class="pl a">em risco</span>' : ''}</p>
@@ -378,12 +382,16 @@ function abrir(uid) {
     <div class="card" style="margin-top:14px"><h2>Plano e acesso</h2>
       <label class="f"><span>Plano</span><select id="g-pl">${['gratis', 'cafe', 'pro'].map(p => `<option value="${p}" ${e.pl === p ? 'selected' : ''}>${PNOME[p]}</option>`).join('')}</select></label>
       <label class="f"><span>Válido até</span><input id="g-va" type="date" value="${e.plano_valido_ate || ''}"></label>
-      <label class="f"><span>Balcão (pedidos e pagamentos)</span><select id="g-bc"><option value="" ${!e.balcao ? 'selected' : ''}>Padrão (${CFG.balcao_global === 'on' ? 'ligado para todos' : 'ligado no PRO'})</option><option value="on" ${e.balcao === 'on' ? 'selected' : ''}>Ligado nesta conta</option><option value="off" ${e.balcao === 'off' ? 'selected' : ''}>Desligado nesta conta</option></select></label>
+      <div class="f"><span>Balcão (Reservas, Mesas, Fidelidade, Clientes, Vendido)</span><b>${e.balcaoArea ? 'Ligado' : 'Desligado'}</b>${!e.balcaoArea && e.pl === 'gratis' ? '<span class="sub">O Expresso não inclui o Balcão.</span>' : ''}</div>
+      <div class="f"><span>POS de pedidos (pedidos online e ecrã de pedidos)</span><b>${e.posLigado ? 'Ligado' : 'Desligado'}</b><span class="sub">Não se muda aqui: ligar o POS é decisão do dono.</span></div>
       <label class="f" style="display:flex;align-items:center;gap:10px"><input id="g-iv" type="checkbox" ${e.iva_isento ? 'checked' : ''} style="width:20px;height:20px"><span style="margin:0">Isento de IVA (art. 53.º) — esconde as taxas de IVA nas fichas</span></label>
       <label class="f" style="display:flex;align-items:center;gap:10px"><input id="g-bl" type="checkbox" ${e.bloqueado ? 'checked' : ''} style="width:20px;height:20px"><span style="margin:0">Conta bloqueada</span></label>
       <label class="f"><span>Mensagem de bloqueio (o cliente vê)</span><input id="g-bm" value="${esc(e.bloqueio_msg || '')}" placeholder="Ex.: pagamento em atraso"></label>
       <label class="f"><span>Notas internas (só o gestor vê)</span><textarea id="g-no" rows="3">${esc(e.nota_admin || '')}</textarea></label>
       <button class="btn p w" style="margin-top:14px" id="g-sv">Guardar</button></div>
+    <div class="card" style="margin-top:14px"><h2>Arquivo</h2>
+      <p style="margin:0 0 10px;color:var(--ink3);font-size:14px">${e.arquivada_em ? 'Arquivada a ' + dia(e.arquivada_em) + (e.arquivada_motivo ? ' · ' + esc(e.arquivada_motivo) : '') + '. Não conta nos clientes ativos nem nos avisos.' : 'Arquivar tira a conta das listas, contagens e avisos de clientes ativos.'} Os dados, o login, o plano e os acessos ficam iguais.</p>
+      <button type="button" class="btn w" id="g-arq">${e.arquivada_em ? 'Desarquivar' : 'Arquivar conta'}</button></div>
     <div class="card" style="margin-top:14px"><h2>Palavra-passe</h2>
       <p style="margin:0 0 10px;color:var(--ink3);font-size:14px">Defina uma palavra-passe nova quando o cliente pedir. A antiga deixa de funcionar e o cliente sai de todos os aparelhos. Envie-lhe a nova por um canal seguro e peça-lhe para a mudar depois em Configurações.</p>
       <label class="f"><span>Nova palavra-passe (8 ou mais caracteres)</span><div style="display:flex;gap:8px"><input id="g-pw" type="password" autocomplete="new-password" style="flex:1;min-width:0"><button type="button" class="btn" id="g-pwv" aria-label="Mostrar">Mostrar</button></div></label>
@@ -415,8 +423,15 @@ function abrir(uid) {
       } catch (er) { box.innerHTML = `<div style="border:1.5px solid #B91C1C;background:#FEE2E2;color:#7F1D1D;border-radius:12px;padding:12px;font-size:14px">Não alterou: ${esc(er.message)}</div>`; }
     };
   };
+  $('#g-arq').onclick = async () => {
+    const arq = !e.arquivada_em;
+    if (!confirm(arq ? 'Arquivar ' + e.nome + '?\n\nSai das listas e contagens de clientes ativos. Não apaga nada e não corta o login.' : 'Desarquivar ' + e.nome + '?\n\nVolta às listas de clientes ativos.')) return;
+    const { error } = await sb.rpc('admin_arquivar', { p_user: uid, p_arquivar: arq, p_motivo: arq ? 'Conta parada' : null });
+    if (error) return toast('Não guardou: ' + error.message);
+    toast(arq ? 'Conta arquivada' : 'Conta desarquivada'); fechar(); carregar();
+  };
   $('#g-sv').onclick = async () => {
-    const { error } = await sb.rpc('admin_atualizar', { p_user: uid, p_plano: $('#g-pl').value, p_validade: $('#g-va').value || null, p_bloqueado: $('#g-bl').checked, p_msg: $('#g-bm').value || null, p_balcao: $('#g-bc').value || null, p_nota: $('#g-no').value || null });
+    const { error } = await sb.rpc('admin_atualizar', { p_user: uid, p_plano: $('#g-pl').value, p_validade: $('#g-va').value || null, p_bloqueado: $('#g-bl').checked, p_msg: $('#g-bm').value || null, p_balcao: e.pos_ativo ? 'on' : 'off', /* mantém o POS como está */ p_nota: $('#g-no').value || null });
     if (error) return toast('Não guardou: ' + error.message);
     if (!!$('#g-iv').checked !== !!e.iva_isento) { const r2 = await sb.rpc('admin_iva', { p_user: uid, p_isento: $('#g-iv').checked }); if (r2.error) return toast('Não guardou o IVA: ' + r2.error.message); }
     toast('Guardado'); fechar(); carregar();
@@ -427,7 +442,7 @@ const REDES = [['instagram', 'Instagram'], ['facebook', 'Facebook'], ['tiktok', 
 function vDef() {
   const bal = CFG.balcao_global === 'on';
   $('#mn').innerHTML = `<div class="card"><h2>Funções para todas as contas</h2>
-    <div class="row"><div style="flex:1"><b>Balcão (pedidos e pagamentos)</b><span style="display:block;font-size:13px;color:var(--ink3)">${bal ? 'Ligado para todos os planos.' : 'Ligado no PRO. Nos outros planos fica desligado.'} Cada conta pode ter uma exceção na ficha do cliente.</span></div><button class="btn ${bal ? '' : 'p'}" id="d-bal">${bal ? 'Voltar ao padrão (só PRO)' : 'Ligar para todos'}</button></div>
+    <div class="row"><div style="flex:1"><b>Pedidos online (POS) — regra geral</b><span style="display:block;font-size:13px;color:var(--ink3)">${bal ? 'Ligado' : 'Desligado'} para as contas sem regra própria. É só o POS de pedidos: o Balcão (Reservas, Mesas, Fidelidade, Clientes, Vendido) não depende disto. Contas com o POS desligado: ${(D.todas || []).filter(e => !e.posLigado).length} de ${(D.todas || []).length}.</span></div><button class="btn ${bal ? '' : 'p'}" id="d-bal">${bal ? 'Voltar ao padrão (só PRO)' : 'Ligar para todos'}</button></div>
     <div class="row"><div style="flex:1"><b>Taxa dos pagamentos</b><span style="display:block;font-size:13px;color:var(--ink3)">Comissão do Dio’Stock em cada pagamento por QR, link ou NFC (0 a 10%).</span></div><input id="d-tx" type="number" step="0.1" min="0" max="10" value="${esc(CFG.pagamentos_taxa_pct || '0')}" style="width:90px"><button class="btn" id="d-txg">Guardar</button></div></div>
    <div class="card" style="margin-top:14px"><h2>Redes sociais e contactos</h2><p style="margin:0 0 10px;color:var(--ink3);font-size:13.5px">Aparecem nas Configurações da app de todos os clientes, em Contactos.</p>
     ${REDES.map(([k, t]) => `<label class="f"><span>${t}</span><input data-rede="${k}" type="url" placeholder="https://…" value="${esc(CFG['link_rede_' + k] || '')}"></label>`).join('')}
