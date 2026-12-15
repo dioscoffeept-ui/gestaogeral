@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
   const key = Deno.env.get("STRIPE_SECRET_KEY") || "";
   const live = key.startsWith("sk_live_") || key.startsWith("rk_live_");
   if (!key) return json(400, { erro: "Sem STRIPE_SECRET_KEY." });
-  if (!live && !body.ensaio_teste) return json(400, { erro: "A chave guardada não é live. Para um ensaio em modo de teste, envie {\"ensaio_teste\": true}." });
+  if (!live && !body.ensaio_teste && !body.verificar) return json(400, { erro: "A chave guardada não é live. Para um ensaio em modo de teste, envie {\"ensaio_teste\": true}." });
 
   const api = async (method: string, path: string, params?: Record<string, string>) => {
     const r = await fetch("https://api.stripe.com/v1/" + path, { method, headers: { Authorization: "Bearer " + key, "Content-Type": "application/x-www-form-urlencoded" },
@@ -41,6 +41,20 @@ Deno.serve(async (req) => {
     if (!r.ok) throw new Error(path + ": " + (d?.error?.message || r.status));
     return d as any;
   };
+
+  // {"verificar": true}: só leitura — conta, modo e webhooks. Nunca devolve chaves nem segredos.
+  if (body.verificar) {
+    const conta = await api("GET", "account");
+    const bal = await api("GET", "balance");
+    const wh = await api("GET", "webhook_endpoints?limit=100");
+    return json(200, {
+      chave_live: live, saldo_livemode: bal.livemode === true,
+      conta: { id: conta.id, extrato: conta.settings?.payments?.statement_descriptor || null, site: conta.business_profile?.url || null,
+        pais: conta.country, pagamentos_ativos: conta.charges_enabled === true, repasses_ativos: conta.payouts_enabled === true,
+        dados_enviados: conta.details_submitted === true, pendentes: (conta.requirements?.currently_due || []).length, desativada: conta.requirements?.disabled_reason || null },
+      webhooks: (wh.data || []).map((w: any) => ({ id: w.id, url: w.url, estado: w.status, livemode: w.livemode, eventos: w.enabled_events })),
+    });
+  }
 
   const feito: any[] = [];
   // links já existentes (por metadados)
@@ -74,11 +88,11 @@ Deno.serve(async (req) => {
           "after_completion[type]": "redirect", "after_completion[redirect][url]": VOLTA,
           "billing_address_collection": "auto", "tax_id_collection[enabled]": "true" });
       }
-      feito.push({ chave: `${p.plano}_${periodo}`, valor_cent: valor, price: price.id, link: link.url, live });
+      feito.push({ chave: `${p.plano}_${periodo}`, valor_cent: valor, preco_stripe_cent: price.unit_amount, intervalo: price.recurring?.interval, moeda: price.currency, price: price.id, link: link.url, link_livemode: link.livemode, link_metadados: link.metadata, live });
     }
   }
   let gravado = false;
-  if (body.gravar && live && feito.every((f) => f.link)) {
+  if (body.gravar && live && feito.length === 6 && feito.every((f) => f.link && !/\/test_/.test(f.link) && !f.erro)) {
     const sk = serviceKey();
     for (const f of feito) {
       await fetch(SB() + "/rest/v1/app_config?on_conflict=chave", { method: "POST",
