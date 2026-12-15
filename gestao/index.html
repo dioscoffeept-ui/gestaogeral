@@ -210,6 +210,12 @@ try { const tp = document.querySelector('header.top'); new ResizeObserver(() => 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
 let sb = null, demo = false, user = null, site = null, esquema = [], dados = {}, publicado = '';
+// 15/12: a página do site já existe publicamente? false = ainda não (ex.: BBrunch antes do lançamento); null = não dá para saber (outro domínio) → trata-se como publicada
+let noAr = null;
+async function paginaNoAr(url) {
+  try { const u = new URL(url); if (u.origin !== location.origin) return null; const r = await fetch(u.href, { method: 'HEAD', cache: 'no-store' }); return r.ok; } catch (e) { return null; }
+}
+const rotGuardar = () => noAr === false ? 'Guardar' : 'Guardar e publicar';
 try { sb = window.supabase.createClient(CFG.url, CFG.key, {auth: {persistSession: true, storageKey: 'ds-gestor-auth'}}); } catch (e) { sb = null; }
 const slugPedido = new URLSearchParams(location.search).get('site') || document.querySelector('meta[name=cms-site]').content;
 
@@ -316,7 +322,8 @@ async function abrirSite(s) {
   const { data } = await sb.from('site_conteudo').select('dados').eq('site_slug', s.slug).maybeSingle();
   dados = (data && data.dados) || {};
   publicado = JSON.stringify(dados);
-  pintar();
+  noAr = demo ? null : await paginaNoAr(s.url || '');
+  pintar(); $('bGuardar').textContent = rotGuardar();
 }
 async function abrirDemo() {
   try {
@@ -337,7 +344,9 @@ const sujo = () => JSON.stringify(dados) !== publicado;
 function estado() {
   const s = sujo();
   const f = faltas();
-  $('estado').innerHTML = s ? `<b>Alterações por publicar em ${esc(dominio() || site.nome)}.</b> Guarde para aparecerem no site.`
+  const nd = noAr === false;
+  $('estado').innerHTML = s ? (nd ? `<b>Alterações por guardar.</b> ${esc(dominio() || site.nome)} ainda não está publicado: o que guardar fica pronto para quando for.` : `<b>Alterações por publicar em ${esc(dominio() || site.nome)}.</b> Guarde para aparecerem no site.`)
+    : nd ? `<span class="falta"><b>Guardado, ainda não publicado.</b> ${f.length ? `Falta ${esc(f[0])}${f.length > 1 ? ` e mais ${f.length - 1}` : ''}.` : 'A página ainda não existe em ' + esc(dominio() || site.nome) + '.'}</span>${f.length ? ' <button type="button" class="lnk" id="vFaltas">Ver o que falta</button>' : ''}`
     : f.length ? `<span class="falta"><b>Publicado, mas incompleto:</b> ${esc(f[0])}${f.length > 1 ? ` e mais ${f.length - 1}` : ''}.</span> <button type="button" class="lnk" id="vFaltas">Ver o que falta</button>`
     : '<span class="okk">Tudo publicado e completo.</span>';
   const vf = $('vFaltas'); if (vf) vf.onclick = verFaltas;
@@ -529,7 +538,7 @@ function aviso(titulo, texto, itens) {
     $('camada').appendChild(v); v.querySelector('[data-r]').focus();
   });
 }
-function verFaltas() { aviso(`O que falta em ${site.nome}`, `${dominio() || site.nome} está publicado, mas ainda falta isto para ficar completo:`, faltas()); }
+function verFaltas() { aviso(`O que falta em ${site.nome}`, noAr === false ? `${dominio() || site.nome} ainda não está publicado. Está guardado, mas falta isto para ficar completo:` : `${dominio() || site.nome} está publicado, mas ainda falta isto para ficar completo:`, faltas()); }
 
 /* pedidos recebidos pelo formulário do site (só para sites com pedidos) */
 async function pedidosContar() {
@@ -577,17 +586,17 @@ $('tPed').addEventListener('click', async () => {
 $('bGuardar').addEventListener('click', async () => {
   const sem = itensSemMedia(true);
   if (sem.length) { await aviso('Ainda não pode publicar', 'Estes itens novos ou alterados não têm o vídeo ou a foto principal. Carregue o ficheiro ou apague o item:', sem); return; }
-  $('bGuardar').disabled = true; $('bGuardar').textContent = 'A publicar…';
+  $('bGuardar').disabled = true; $('bGuardar').textContent = noAr === false ? 'A guardar…' : 'A publicar…';
   try {
     if (demo) { try { localStorage.setItem('cms-demo-' + site.slug, JSON.stringify(dados)); } catch (e) {} }
     else { const { error } = await sb.from('site_conteudo').upsert({ site_slug: site.slug, dados }); if (error) throw error; }
     publicado = JSON.stringify(dados); estado();
-    toast(demo ? 'Guardado neste navegador. Abra "Ver site" para ver o resultado.' : `Publicado em ${dominio() || site.nome}. O site já mostra as alterações.`);
+    toast(demo ? 'Guardado neste navegador. Abra "Ver site" para ver o resultado.' : noAr === false ? `Guardado. ${dominio() || site.nome} ainda não está publicado: as alterações aparecem quando for.` : `Publicado em ${dominio() || site.nome}. O site já mostra as alterações.`);
   } catch (err) { toast('Não foi possível publicar: ' + err.message + '. As alterações continuam aqui; tente de novo.'); estado(); }
-  finally { $('bGuardar').textContent = 'Guardar e publicar'; }
+  finally { $('bGuardar').textContent = rotGuardar(); }
 });
 $('bDesf').addEventListener('click', async () => {
-  if (!(await confirmar('Desfazer alterações?', 'Volta ao que está publicado no site agora.', 'Desfazer', true))) return;
+  if (!(await confirmar('Desfazer alterações?', noAr === false ? 'Volta ao que está guardado.' : 'Volta ao que está publicado no site agora.', 'Desfazer', true))) return;
   dados = JSON.parse(publicado); pintar(); toast('Alterações desfeitas.');
 });
 $('tHist').addEventListener('click', async () => {
