@@ -517,6 +517,10 @@ body{background:#F6F3F0}
 .mk-kpi div{border:1px solid var(--line);border-radius:14px;padding:12px}
 .mk-kpi small{display:block;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3)}
 .mk-kpi b{font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:-.02em}.mk-kpi .kc{color:var(--brand)}.mk-cor{color:#DC2626}
+.mk-sala{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 8px}
+.mk-sala i{font-style:normal;font-weight:800;font-size:14px;aspect-ratio:1.25;border-radius:12px;border:1.5px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink-3)}
+.mk-sala i.g{border-radius:50%;aspect-ratio:1}
+.mk-sala i.r{background:var(--brand);border:0;color:#fff}.mk-sala i.r small{font-size:10.5px;font-weight:700;opacity:.9}
 .mk-sub{font-size:13px;font-weight:800;margin:14px 0 4px;color:var(--ink-2)}
 .mk-bar{display:grid;grid-template-columns:72px 1fr 72px;gap:10px;align-items:center;font-size:14px}.mk-bar b{text-align:right}.mk-bar u{background:var(--brand)}
 .mk-tags{display:flex;flex-wrap:wrap;gap:6px}.mk-tags span{font-size:13px;font-weight:700;background:var(--foam);border-radius:99px;padding:5px 10px}
@@ -597,7 +601,7 @@ body{background:#F6F3F0}
   <div class="wrap">
     <div>
       <h1>Saiba quanto ganha em cada prato e cada bebida.</h1>
-      <p class="lead">O Dio’Stock junta as fichas técnicas, a margem, o stock, os fornecedores e a equipa do seu restaurante, café ou bar. As vendas do dia descontam o que gastou e mostram o que sobra.</p>
+      <p class="lead">Fichas técnicas, stock e margem no mesmo sítio. E à volta disso, o que a sua casa usa todos os dias: reservas com as mesas da sua sala, cartão de fidelidade, escala e tips, documentos e formação.</p>
       <div class="ctas">
         <a class="btn btn-main" href="../#criar-conta">Experimentar 14 dias grátis</a>
         <a class="btn btn-line" href="#planos">Ver planos</a>
@@ -683,14 +687,14 @@ body{background:#F6F3F0}
         <p class="tm-k">A app por dentro · <b id="tm-num">1</b>/6</p>
         <div class="tm-tits">
           <div class="tm-ti"><h3>Fichas técnicas</h3><p>O custo de cada ingrediente, o IVA e o lucro de cada prato.</p></div>
-          <div class="tm-ti"><h3>Stock</h3><p>Uma foto da contagem, uma lista ou o SAF-T, e o stock fica certo.</p></div>
-          <div class="tm-ti"><h3>Vendas do dia</h3><p>As vendas descontam o stock pelas fichas e mostram o que entrou.</p></div>
-          <div class="tm-ti"><h3>Escala e tips</h3><p>Marque quem trabalhou e as tips dividem-se sozinhas, ao cêntimo.</p></div>
-          <div class="tm-ti"><h3>Formação</h3><p>A equipa aprende as fichas em cursos e quizzes, cada um na sua conta.</p></div>
+          <div class="tm-ti"><h3>Stock e margem</h3><p>Uma foto da contagem, uma lista ou o SAF-T. As vendas do dia descontam pelas fichas e mostram a margem.</p></div>
+          <div class="tm-ti"><h3>Reservas e mesas</h3><p>Um mapa real da sua sala. A reserva fica com mesa e a equipa sabe onde atender.</p></div>
           <div class="tm-ti"><h3>Fidelidade</h3><p>O cartão de carimbos no telemóvel do cliente, sem app para instalar.</p></div>
+          <div class="tm-ti"><h3>Escala e tips</h3><p>Marque quem trabalhou e as tips dividem-se sozinhas, ao cêntimo.</p></div>
+          <div class="tm-ti"><h3>Formação e documentos</h3><p>Cursos e quizzes feitos das suas fichas, e os documentos da casa no telemóvel de cada um.</p></div>
         </div>
         <div class="tm-chips" aria-hidden="true"><div class="tm-chip c1"><small></small><b></b></div><div class="tm-chip c2"><small></small><b></b></div></div>
-        <ol class="tm-lista" id="tm-lista" aria-hidden="true"><li>Fichas técnicas</li><li>Stock</li><li>Vendas do dia</li><li>Escala e tips</li><li>Formação</li><li>Fidelidade</li></ol>
+        <ol class="tm-lista" id="tm-lista" aria-hidden="true"><li>Fichas técnicas</li><li>Stock e margem</li><li>Reservas e mesas</li><li>Fidelidade</li><li>Escala e tips</li><li>Formação e documentos</li></ol>
         <div class="tm-barra" aria-hidden="true"><i id="tm-bar"></i></div>
       </div>
       <div class="tm-cena" id="tm-cena">
@@ -713,15 +717,21 @@ body{background:#F6F3F0}
           <div class="mk-st"><div><span>Carne picada</span><b>3 kg</b></div><i><u style="width:100%"></u></i><small>Mínimo 2 kg</small></div>
           <div class="mk-st"><div><span>Fiambre</span><b class="av">0,8 kg</b></div><i><u style="width:80%" class="av"></u></i><small class="av">Quase no mínimo (1 kg)</small></div>
         </figure>
-        <figure class="tm-card mk" aria-label="Vendas do dia: 129,10 € em 12 pedidos, ticket médio 10,76 €">
-          <div class="mk-cab"><span class="mk-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><div><small>Vendas do dia</small><b>Hoje</b></div><span class="mk-pill">12 pedidos</span></div>
-          <div class="mk-kpi"><div><small>Total vendido</small><b class="kc">129,10 €</b></div><div><small>Ticket médio</small><b>10,76 €</b></div></div>
-          <p class="mk-sub">Por forma de pagamento</p>
-          <div class="mk-bar"><span>MB WAY</span><i><u style="width:39%"></u></i><b>50,70 €</b></div>
-          <div class="mk-bar"><span>Cartão</span><i><u style="width:36%"></u></i><b>46,40 €</b></div>
-          <div class="mk-bar"><span>Dinheiro</span><i><u style="width:25%"></u></i><b>32,00 €</b></div>
-          <p class="mk-sub">Mais vendidos</p>
-          <div class="mk-tags"><span>Cappuccino × 10</span><span>Lasanha × 4</span><span>Mojito × 3</span><span>Iced Latte × 3</span></div>
+        <figure class="tm-card mk" aria-label="Reservas e mesas: mapa da sala com as mesas das reservas de hoje">
+          <div class="mk-cab"><span class="mk-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><div><small>Reservas e mesas</small><b>Hoje · sala</b></div><span class="mk-pill">4 reservas</span></div>
+          <div class="mk-sala" aria-hidden="true"><i>1</i><i class="r">2<small>13:00</small></i><i>3</i><i class="r">4<small>13:30</small></i><i class="g">5</i><i>6</i><i class="r g">7<small>20:00</small></i><i class="r">8<small>20:30</small></i></div>
+          <div class="mk-l"><span>Ana · 2 pessoas</span><em>13:00</em><b>Mesa 2</b></div>
+          <div class="mk-l"><span>Rui · 4 pessoas</span><em>13:30</em><b>Mesa 4</b></div>
+          <div class="mk-l"><span>Marta · 6 pessoas</span><em>20:00</em><b>Mesa 7</b></div>
+          <p class="mk-nota">Reservas do site com mesa atribuída. A equipa vê no mapa onde atender.</p>
+        </figure>
+        <figure class="tm-card mk" aria-label="Cartão de fidelidade da Ana com 6 de 9 carimbos">
+          <div class="mk-fid">
+            <div class="mk-fh"><div><small>Olá,</small><b>Ana</b></div><div class="r"><small>o seu código</small><b>4821</b></div></div>
+            <div class="mk-ca"><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i></i><i></i><i class="g"><svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></i></div>
+            <div class="mk-ff"><b>Faltam 3 carimbos</b><small>Um café grátis a cada 9</small></div>
+          </div>
+          <div class="mk-nfc">Encoste o telemóvel à etiqueta NFC do balcão e o carimbo entra sozinho.</div>
         </figure>
         <figure class="tm-card mk" aria-label="Tips da semana 436,50 € divididas por quem trabalhou">
           <div class="mk-cab"><span class="mk-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 6 5.5"/></svg></span><div><small>Escala e tips</small><b>Semana 23–29 nov</b></div><span class="mk-pill">436,50 €</span></div>
@@ -738,14 +748,7 @@ body{background:#F6F3F0}
           <div class="mk-op">150 g</div><div class="mk-op ok">100 g <em>✓</em></div><div class="mk-op">50 g</div>
           <div class="mk-ok"><b>Excelente!</b><small>+10 XP · sequência de 5</small></div>
           <div class="mk-eq"><span><b>Ana</b> 100%</span><span><b>Rui</b> 60%</span><span><b>Marta</b> a fazer</span></div>
-        </figure>
-        <figure class="tm-card mk" aria-label="Cartão de fidelidade da Ana com 6 de 9 carimbos">
-          <div class="mk-fid">
-            <div class="mk-fh"><div><small>Olá,</small><b>Ana</b></div><div class="r"><small>o seu código</small><b>4821</b></div></div>
-            <div class="mk-ca"><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i></i><i></i><i class="g"><svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></i></div>
-            <div class="mk-ff"><b>Faltam 3 carimbos</b><small>Um café grátis a cada 9</small></div>
-          </div>
-          <div class="mk-nfc">Encoste o telemóvel à etiqueta NFC do balcão e o carimbo entra sozinho.</div>
+          <p class="mk-nota">Documentos da casa: manual, normas e regras, no telemóvel da equipa.</p>
         </figure>
       </div>
     </div>
@@ -778,6 +781,33 @@ body{background:#F6F3F0}
   </div>
 </section>
 
+<section class="bloco res-sec" id="reservas" aria-label="Reservas e mesas">
+  <div class="wrap">
+    <div class="func inv">
+      <div class="txt">
+        <h3>Reservas com as mesas da sua sala</h3>
+        <p>Desenhe a sala como ela é: um mapa real das suas mesas. As reservas do site ficam logo com mesa, vê o dia de relance e a equipa percebe logo para onde levar cada pedido.</p>
+        <ul>
+          <li>A sala, a esplanada e os eventos desenhados como são</li>
+          <li>Cada reserva do site fica com a mesa certa</li>
+          <li>O dia inteiro num mapa, de relance</li>
+          <li>A equipa sabe onde atender, sem perguntar</li>
+        </ul>
+        <span class="plano">Plano Café: até 5 mesas na sala · PRO: mesas, esplanada e eventos sem limite</span>
+      </div>
+      <div class="ecra">
+        <div class="ui">
+          <div class="ui-t">Sala · hoje <small>4 reservas</small></div>
+          <div class="mk-sala" aria-label="Exemplo de mapa da sala com 4 mesas reservadas"><i>1</i><i class="r">2<small>13:00</small></i><i>3</i><i class="r">4<small>13:30</small></i><i class="g">5</i><i>6</i><i class="r g">7<small>20:00</small></i><i class="r">8<small>20:30</small></i></div>
+          <div class="linha"><b>Ana · 2 pessoas · 13:00</b><span class="num">Mesa 2</span></div>
+          <div class="linha"><b>Rui · 4 pessoas · 13:30</b><span class="num">Mesa 4</span></div>
+          <div class="linha"><b>Marta · 6 pessoas · 20:00</b><span class="num">Mesa 7</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="bloco esc-sec" aria-label="Escala e tips">
   <div class="wrap">
     <div class="func" id="escala-tips">
@@ -789,6 +819,7 @@ body{background:#F6F3F0}
           <li>Copiar a semana anterior num toque</li>
           <li>Folgas, férias e faltas: quem falta não recebe tips</li>
           <li>Tips do dia ou da semana, divididas ao cêntimo</li>
+          <li>Documentos da casa (manual, normas) que a equipa abre no telemóvel</li>
         </ul>
         <span class="plano">Plano PRO</span>
       </div>
@@ -948,11 +979,11 @@ body{background:#F6F3F0}
         <ul>
           <li>Até 60 fichas do bar, com foto e custo</li>
           <li>Stock, porções prontas e validades</li>
-          <li>Vendas do dia: SumUp, foto do relatório, SAF-T ou à mão</li>
           <li>Alertas de stock e de margem</li>
           <li>Cartões de fidelidade digitais sem limite</li>
-          <li>Fornecedores e encomendas por WhatsApp</li>
           <li>Reservas pelo site e até 5 mesas na sala</li>
+          <li>Fornecedores e encomendas por WhatsApp</li>
+          <li>Vendas do dia: SumUp, foto do relatório, SAF-T ou à mão</li>
         </ul>
         <a class="btn btn-main" href="../#criar-conta">Experimentar 14 dias grátis</a>
       </div>
@@ -992,6 +1023,28 @@ body{background:#F6F3F0}
   </div>
 </section>
 
+<section class="bloco" id="site" style="padding-top:0">
+  <div class="wrap">
+    <div class="func">
+      <div class="txt">
+        <h3>Site para o seu restaurante</h3>
+        <p>Fazemos o site da sua casa, com a carta, as fotos e as reservas ligadas ao Dio’Stock. É um serviço à parte do plano, com orçamento feito para si.</p>
+        <a class="btn btn-line" href="mailto:geral@diostock.pt?subject=Site%20para%20o%20meu%20restaurante" style="margin-top:18px">Pedir orçamento: geral@diostock.pt</a>
+        <span class="plano" style="display:block">Serviço à parte · não está incluído nos planos</span>
+      </div>
+      <div class="ecra">
+        <div class="ui">
+          <div class="ui-t">O site da sua casa <small>serviço à parte</small></div>
+          <div class="linha"><b>Carta e fotos</b><span class="num">✓</span></div>
+          <div class="linha"><b>Reservas ligadas à sua sala</b><span class="num">✓</span></div>
+          <div class="linha"><b>Dados legais e Livro de Reclamações</b><span class="num">✓</span></div>
+          <div class="linha"><b>Edita os textos e as fotos quando quiser</b><span class="num">✓</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="bloco" id="perguntas" style="padding-top:0">
   <div class="wrap">
     <div class="cab"><h2>Perguntas frequentes</h2></div>
@@ -1001,6 +1054,7 @@ body{background:#F6F3F0}
       <details><summary>Posso pôr a minha equipa a usar?</summary><p>Sim, no plano PRO. Cada colaborador entra com o seu acesso e vê só o que precisa, por exemplo o stock sem os custos.</p></details>
       <details><summary>O Dio’Stock emite faturas?</summary><p>Não. As faturas continuam no seu POS ou programa de faturação certificado. O Dio’Stock lê as vendas de lá (SumUp, SAF-T ou foto do relatório) para descontar o stock e mostrar a margem.</p></details>
       <details><summary>Serve para uma banca em feiras?</summary><p>Serve. Foi feito numa. No fim do dia importa as vendas da SumUp e conta à mão o que vendeu em dinheiro.</p></details>
+      <details><summary>Fazem o site do meu restaurante?</summary><p>Sim, como serviço à parte do plano. Fazemos o site com a carta, as fotos e as reservas ligadas ao Dio’Stock, com orçamento feito para si. Escreva-nos para <a href="mailto:geral@diostock.pt">geral@diostock.pt</a>.</p></details>
       <details><summary>Como cancelo?</summary><p>Na própria app, em Planos. Não há fidelização: no plano mensal paga mês a mês; no anual, paga uma vez por ano.</p></details>
     </div>
   </div>
@@ -1197,10 +1251,10 @@ body{background:#F6F3F0}
   const DADOS = [
     [['Lucro por lasanha', 8.66, v => eur(v)], ['Margem', 78.2, v => v.toFixed(1).replace('.', ',') + '%']],
     [['Formas de atualizar', 4, v => Math.round(v) + ''], ['Revê antes de gravar', 1, v => v > .5 ? 'sempre' : '…']],
-    [['Vendido hoje', 129.10, v => eur(v)], ['Ticket médio', 10.76, v => eur(v)]],
+    [['Reservas hoje', 4, v => Math.round(v) + ''], ['Com mesa atribuída', 4, v => Math.round(v) + ' de 4']],
+    [['Carimbos', 6, v => Math.round(v) + ' de 9'], ['Para o prémio', 3, v => 'faltam ' + Math.round(v)]],
     [['Tips da semana', 436.50, v => eur(v)], ['Para a Ana', 128.33, v => eur(v)]],
-    [['Perguntas no quiz rápido', 8, v => Math.round(v) + ''], ['Por resposta certa', 10, v => '+' + Math.round(v) + ' XP']],
-    [['Carimbos', 6, v => Math.round(v) + ' de 9'], ['Para o prémio', 3, v => 'faltam ' + Math.round(v)]]
+    [['Perguntas no quiz rápido', 8, v => Math.round(v) + ''], ['Por resposta certa', 10, v => '+' + Math.round(v) + ' XP']]
   ];
   const suave = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   let ultTm = -1;
