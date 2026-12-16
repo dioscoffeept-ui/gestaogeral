@@ -216,11 +216,12 @@ async function arrancar() {
 }
 async function carregar() {
   $('#mn').innerHTML = '<p class="vazio">A carregar…</p>';
-  const [{ data, error }, cf, fm] = await Promise.all([sb.rpc('admin_painel'), sb.rpc('admin_config_ler'), sb.rpc('admin_fid_mensagens', { p_limite: 500 })]);
+  const [{ data, error }, cf, fm, pp] = await Promise.all([sb.rpc('admin_painel'), sb.rpc('admin_config_ler'), sb.rpc('admin_fid_mensagens', { p_limite: 500 }), sb.rpc('admin_pag_pedidos', { p_dias: 120 })]);
   FM = (fm && fm.data) || [];
   CFG = {}; ((cf && cf.data) || []).forEach(r => CFG[r.chave] = r.valor);
   if (error) { $('#mn').innerHTML = '<p class="vazio">Não foi possível carregar: ' + esc(error.message) + '</p>'; return; }
   D = data; D.empresas.forEach(classificar);
+  D.pedidos = (pp && pp.data) || [];
   // 15/12: contas arquivadas saem das listas, contagens e avisos de clientes ativos (reversível; não mexe em login, plano nem dados)
   D.todas = D.empresas; D.arquivadas = D.todas.filter(e => e.arquivada_em); D.empresas = D.todas.filter(e => !e.arquivada_em);
   pintar();
@@ -243,7 +244,7 @@ function classificar(e) {
 }
 function pintar() {
   const nm = D.mensagens.filter(m => m.estado === 'nova').length, nf = FM.filter(m => !m.lida).length;
-  const T = [['geral', 'Visão geral'], ['clientes', 'Clientes'], ['mensagens', 'Mensagens' + (nm ? ` <span class="bd">${nm}</span>` : '')], ['cartoes', 'Cartões' + (nf ? ` <span class="bd">${nf}</span>` : '')], ['cancel', 'Cancelamentos'], ['pag', 'Pagamentos'], ['sites', 'Sites'], ['metricas', 'Métricas e erros'], ['def', 'Definições']];
+  const T = [['geral', 'Visão geral'], ['clientes', 'Clientes'], ['mensagens', 'Mensagens' + (nm ? ` <span class="bd">${nm}</span>` : '')], ['cartoes', 'Cartões' + (nf ? ` <span class="bd">${nf}</span>` : '')], ['cancel', 'Cancelamentos'], ['pag', 'Pagamentos' + ((D.pedidos || []).filter(p => p.estado === 'pendente' || p.estado === 'cliente_pagou').length ? ` <span class="bd">${(D.pedidos || []).filter(p => p.estado === 'pendente' || p.estado === 'cliente_pagou').length}</span>` : '')], ['sites', 'Sites'], ['metricas', 'Métricas e erros'], ['def', 'Definições']];
   $('#tabs').innerHTML = T.map(([k, t]) => `<button class="${k === tab ? 'on' : ''}" data-t="${k}">${t}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; pintar(); });
   ({ geral: vGeral, clientes: vClientes, mensagens: vMensagens, cartoes: vCartoes, cancel: vCancel, pag: vPag, sites: vSites, metricas: vMetricas, def: vDef })[tab]();
@@ -447,14 +448,12 @@ function vDef() {
    <div class="card" style="margin-top:14px"><h2>Redes sociais e contactos</h2><p style="margin:0 0 10px;color:var(--ink3);font-size:13.5px">Aparecem nas Configurações da app de todos os clientes, em Contactos.</p>
     ${REDES.map(([k, t]) => `<label class="f"><span>${t}</span><input data-rede="${k}" type="url" placeholder="https://…" value="${esc(CFG['link_rede_' + k] || '')}"></label>`).join('')}
     <button class="btn p w" style="margin-top:14px" id="d-rg">Guardar redes</button></div>
-   <div class="card" style="margin-top:14px"><h2>Links de pagamento dos planos</h2><p style="margin:0 0 10px;color:var(--ink3);font-size:13.5px">Links da Stripe que a app abre quando o cliente escolhe um plano.</p>
-    ${[['link_gratis_mes', 'Fichas · mensal'], ['link_cafe_mes', 'Café · mensal'], ['link_cafe_ano', 'Café · anual'], ['link_pro_mes', 'PRO · mensal'], ['link_pro_ano', 'PRO · anual'], ['link_portal', 'Portal do cliente (faturas e cancelamento)']].map(([k, t]) => `<label class="f"><span>${t}${/test_/.test(CFG[k] || '') ? ' <span class="pl a">modo teste</span>' : ''}</span><input data-lk="${k}" type="url" value="${esc(CFG[k] || '')}"></label>`).join('')}
-    <button class="btn p w" style="margin-top:14px" id="d-lg">Guardar links</button></div>`;
+   <div class="card" style="margin-top:14px" id="d-pag"><h2>Dados de pagamento dos planos (MB WAY e transferência)</h2><p style="margin:0 0 10px;color:var(--ink3);font-size:13.5px">Só aparecem a uma conta com sessão iniciada, quando escolhe um plano. Nunca no /conhecer/ nem em páginas públicas. Vazios: “Escolher plano” abre um e-mail para geral@diostock.pt.</p><p class="vazio" style="padding:8px 0">A carregar…</p></div>`;
   const guardar = async (k, v) => { const { error } = await sb.rpc('admin_config', { p_chave: k, p_valor: v }); if (error) throw error; CFG[k] = v; };
   $('#d-bal').onclick = async () => { try { await guardar('balcao_global', bal ? 'off' : 'on'); toast('Guardado'); vDef(); } catch (er) { toast('Não guardou: ' + er.message); } };
   $('#d-txg').onclick = async () => { const n = parseFloat(String($('#d-tx').value).replace(',', '.')); if (!(n >= 0 && n <= 10)) return toast('Escreva um valor entre 0 e 10.'); try { await guardar('pagamentos_taxa_pct', String(n)); toast('Taxa guardada'); } catch (er) { toast('Não guardou: ' + er.message); } };
   $('#d-rg').onclick = async () => { try { for (const i of $('#mn').querySelectorAll('[data-rede]')) { const v = i.value.trim(); if (v !== (CFG['link_rede_' + i.dataset.rede] || '')) await guardar('link_rede_' + i.dataset.rede, v); } toast('Redes guardadas'); } catch (er) { toast('Não guardou: ' + er.message); } };
-  $('#d-lg').onclick = async () => { try { for (const i of $('#mn').querySelectorAll('[data-lk]')) { const v = i.value.trim(); if (v && v !== (CFG[i.dataset.lk] || '')) await guardar(i.dataset.lk, v); } toast('Links guardados'); } catch (er) { toast('Não guardou: ' + er.message); } };
+  pagCfgPintar();
 }
 function fechar() { $('#gv').classList.remove('on'); }
 $('#gv').onclick = ev => { if (ev.target.id === 'gv') fechar(); };
@@ -475,10 +474,69 @@ function vCancel() {
   $('#mn').querySelectorAll('tr[data-u]').forEach(r => r.dataset.u && (r.onclick = () => abrir(r.dataset.u)));
 }
 // ---------- pagamentos
+
+// ---------- 16/12/2026: pagamento manual dos planos (MB WAY / transferência) ----------
+const PEST = { pendente: ['À espera', 'a'], cliente_pagou: ['Cliente diz que pagou', 'g'], confirmado: ['Confirmado', 'b'], rejeitado: ['Rejeitado', 'r'], cancelado: ['Cancelado', 'n'] };
+const eurC = c => ((c || 0) / 100).toLocaleString('pt-PT', { minimumFractionDigits: (c % 100) ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
+async function pagCfgPintar() {
+  const box = $('#d-pag'); if (!box) return;
+  const { data: c, error } = await sb.rpc('admin_pag_config_ler');
+  if (error) { box.querySelector('.vazio').textContent = 'Não foi possível ler: ' + error.message; return; }
+  box.querySelector('.vazio').outerHTML = `
+    <label class="f"><span>Número MB WAY</span><input id="pg-mb" type="tel" inputmode="tel" autocomplete="off" placeholder="9xx xxx xxx" value="${esc(c.mbway || '')}"></label>
+    <label class="f"><span>IBAN para transferência</span><input id="pg-ib" type="text" autocomplete="off" spellcheck="false" placeholder="PT50 …" value="${esc(c.iban || '')}"></label>
+    <label class="f"><span>Nome do titular</span><input id="pg-ti" type="text" autocomplete="off" placeholder="Como aparece no banco" value="${esc(c.titular || '')}"></label>
+    <label class="f"><span>Instruções curtas (opcional)</span><input id="pg-in" type="text" maxlength="200" placeholder="Ex.: Escreva a referência na descrição do pagamento." value="${esc(c.instrucoes || '')}"></label>
+    <p style="margin:8px 0 0;color:var(--ink3);font-size:12.5px">${c.atualizado_em ? 'Atualizado a ' + dia(c.atualizado_em) + (c.atualizado_por ? ' por ' + esc(c.atualizado_por) : '') + '. ' : ''}O IBAN é verificado (dígitos de controlo) ao guardar.</p>
+    <button class="btn p w" style="margin-top:12px" id="pg-sv">Guardar dados de pagamento</button>`;
+  $('#pg-sv').onclick = async () => {
+    const { data: r, error: er } = await sb.rpc('admin_pag_config_gravar', { p_mbway: $('#pg-mb').value, p_iban: $('#pg-ib').value, p_titular: $('#pg-ti').value, p_instrucoes: $('#pg-in').value });
+    if (er) return toast('Não guardou: ' + er.message);
+    toast('Guardado' + (r && r.iban_ok ? ' · IBAN válido' : '') + (r && r.mbway_ok ? ' · MB WAY ok' : '')); pagCfgPintar();
+  };
+}
+function pagPedidosHtml() {
+  const P = D.pedidos || [], hoje = new Date().toISOString().slice(0, 10);
+  const abertos = P.filter(p => p.estado === 'pendente' || p.estado === 'cliente_pagou');
+  const em7 = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+  const aAcabar = (D.empresas || []).filter(e => e.plano_valido_ate && e.plano_valido_ate >= hoje && e.plano_valido_ate <= em7 && !e.oferta).sort((a, b) => a.plano_valido_ate.localeCompare(b.plano_valido_ate));
+  const linha = p => {
+    const est = PEST[p.estado] || [p.estado, 'n'];
+    const acoes = (p.estado === 'pendente' || p.estado === 'cliente_pagou')
+      ? (p.protegida ? '<span class="sub">Conta parceira/interna: não se ativa por aqui.</span> ' : `<button class="btn p" data-ok="${p.id}">Confirmar pagamento e ativar</button> `) + `<button class="btn" data-no="${p.id}">Rejeitar</button>`
+      : `<span class="sub">${p.decidido_em ? dia(p.decidido_em) : ''}${p.decidido_por ? ' · ' + esc(p.decidido_por) : ''}${p.valido_ate ? ' · até ' + dia(p.valido_ate) : ''}${p.motivo ? ' · ' + esc(p.motivo) : ''}</span>`;
+    return `<tr><td data-l="Empresa"><b>${esc(p.empresa || '')}</b><span class="sub">${esc(p.email_conta || '')}</span></td><td data-l="Plano">${esc(PNOME[p.plano] || p.plano)} · ${p.periodo === 'ano' ? 'anual' : 'mensal'}</td><td data-l="Valor" class="num">${eurC(p.valor_cent)}</td><td data-l="Referência"><b>${esc(p.referencia)}</b></td><td data-l="Pedido">${dia(p.criado_em)}${p.cliente_pagou_em ? '<span class="sub">avisou a ' + dia(p.cliente_pagou_em) + '</span>' : ''}</td><td data-l="Estado"><span class="pl ${est[1]}">${est[0]}</span></td><td data-l="">${acoes}</td></tr>`;
+  };
+  return `<div class="grid k4" style="margin-bottom:14px">${kpi('Por confirmar', abertos.length, abertos.filter(p => p.estado === 'cliente_pagou').length + ' dizem que já pagaram')}${kpi('Planos a acabar', aAcabar.length, 'nos próximos 7 dias')}</div>
+    <div class="card"><h2>Pedidos de pagamento (MB WAY e transferência)</h2><p style="margin:0 0 10px;color:var(--ink3);font-size:13.5px">Confira no banco ou no MB WAY o valor e a referência antes de confirmar. “Já paguei” do cliente não ativa nada.</p>
+    ${P.length ? `<div class="tw"><table class="resp"><thead><tr><th>Empresa</th><th>Plano</th><th class="num">Valor</th><th>Referência</th><th>Pedido</th><th>Estado</th><th></th></tr></thead><tbody>${P.map(linha).join('')}</tbody></table></div>` : '<p class="vazio">Ainda não há pedidos de pagamento.</p>'}</div>
+    ${aAcabar.length ? `<div class="card" style="margin-top:14px"><h2>Planos pagos a acabar (7 dias)</h2>${aAcabar.map(e => `<div class="row"><b>${esc(e.nome)}</b><span>${esc(PNOME[e.pl] || e.pl)} até ${dia(e.plano_valido_ate)}</span></div>`).join('')}<p style="margin:8px 0 0;color:var(--ink3);font-size:12.5px">A app avisa o cliente a 7 e a 2 dias do fim, com o botão Renovar.</p></div>` : ''}`;
+}
+function pagPedidosLigar() {
+  $('#mn').querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => {
+    const p = (D.pedidos || []).find(x => x.id === b.dataset.ok); if (!p) return;
+    const hoje = new Date().toISOString().slice(0, 10);
+    const renova = p.valido_atual && p.valido_atual >= hoje && p.plano_atual;
+    if (!confirm(`Confirmar o pagamento de ${eurC(p.valor_cent)} de ${p.empresa}?\n\nReferência: ${p.referencia}\nPlano: ${PNOME[p.plano] || p.plano} ${p.periodo === 'ano' ? 'anual' : 'mensal'}\n${renova ? 'Soma 1 ' + (p.periodo === 'ano' ? 'ano' : 'mês') + ' ao período que acaba a ' + dia(p.valido_atual) + ' (se não for teste).' : 'Fica ativo 1 ' + (p.periodo === 'ano' ? 'ano' : 'mês') + ' a contar de hoje.'}\n\nSó confirme se já viu o dinheiro no banco ou no MB WAY.`)) return;
+    b.disabled = true;
+    const { data: r, error } = await sb.rpc('admin_pag_confirmar', { p_id: p.id, p_valor_cent: p.valor_cent });
+    if (error) { b.disabled = false; return toast('Não ativou: ' + error.message); }
+    toast(`${r.empresa}: ${PNOME[r.plano] || r.plano} ativo até ${dia(r.valido_ate)}. Lembre-se da fatura-recibo.`); carregar().then(() => { tab = 'pag'; pintar(); });
+  });
+  $('#mn').querySelectorAll('[data-no]').forEach(b => b.onclick = async () => {
+    const p = (D.pedidos || []).find(x => x.id === b.dataset.no); if (!p) return;
+    const motivo = prompt(`Rejeitar o pedido ${p.referencia} de ${p.empresa}? Escreva o motivo (fica no histórico):`, 'Pagamento não recebido');
+    if (motivo === null) return;
+    const { error } = await sb.rpc('admin_pag_rejeitar', { p_id: p.id, p_motivo: motivo });
+    if (error) return toast('Não rejeitou: ' + error.message);
+    toast('Pedido rejeitado. Fica no histórico.'); carregar().then(() => { tab = 'pag'; pintar(); });
+  });
+}
 function vPag() {
   const P = D.pagamentos, tot = P.reduce((a, p) => a + (p.valor_cent || 0), 0) / 100;
-  $('#mn').innerHTML = `<div class="grid k4" style="margin-bottom:14px">${kpi('Recebido (registado)', eur(tot), P.length + ' pagamentos')}</div>` + (P.length ? `<div class="tw"><table class="resp"><thead><tr><th>Empresa</th><th>Plano</th><th>Período</th><th class="num">Valor</th><th>Data</th><th>Válido até</th></tr></thead><tbody>${P.map(p => `<tr data-u="${p.dono_id}"><td><b>${esc(p.empresa || '')}</b><span class="sub">${esc(p.email || '')}</span></td><td data-l="Plano">${PNOME[p.plano] || esc(p.plano || '')}</td><td data-l="Período">${esc(p.periodo || '')}</td><td data-l="Valor" class="num">${eur(p.valor_cent / 100)}</td><td data-l="Data">${dia(p.criado_em)}</td><td data-l="Válido até">${dia(p.valido_ate)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="vazio">Ainda não há pagamentos registados.</p>');
+  $('#mn').innerHTML = pagPedidosHtml() + `<h2 style="margin:22px 0 10px;font-size:16px">Pagamentos registados</h2>` + `<div class="grid k4" style="margin-bottom:14px">${kpi('Recebido (registado)', eur(tot), P.length + ' pagamentos')}</div>` + (P.length ? `<div class="tw"><table class="resp"><thead><tr><th>Empresa</th><th>Plano</th><th>Período</th><th class="num">Valor</th><th>Data</th><th>Válido até</th></tr></thead><tbody>${P.map(p => `<tr data-u="${p.dono_id}"><td><b>${esc(p.empresa || '')}</b><span class="sub">${esc(p.email || '')}</span></td><td data-l="Plano">${PNOME[p.plano] || esc(p.plano || '')}</td><td data-l="Período">${esc(p.periodo || '')}</td><td data-l="Valor" class="num">${eur(p.valor_cent / 100)}</td><td data-l="Data">${dia(p.criado_em)}</td><td data-l="Válido até">${dia(p.valido_ate)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="vazio">Ainda não há pagamentos registados.</p>');
   $('#mn').querySelectorAll('tr[data-u]').forEach(r => r.onclick = () => abrir(r.dataset.u));
+  pagPedidosLigar();
 }
 sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') setTimeout(pedirSenha, 50); });
 arrancar();
