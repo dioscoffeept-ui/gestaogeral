@@ -1987,7 +1987,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                                 <p class="text-[11px] font-bold text-slate-400 uppercase">Plano</p>
                                 <p class="text-base font-black text-slate-900" id="set-plano-nome">Base</p>
                                 <p class="text-xs text-slate-500" id="set-plano-desc"></p>
-                                <p class="text-[11px] mt-2 flex flex-wrap gap-x-3 gap-y-1"><button type="button" id="set-portal-btn" onclick="openPortal()" class="hidden font-bold underline" style="color:var(--brand)"><i class="fas fa-file-invoice mr-1"></i>Gerir assinatura, faturas ou cancelar</button><a href="termos.html#cancelamento" target="_blank" class="font-semibold text-slate-500 underline">Regras de pagamento e cancelamento</a></p>
+                                <p class="text-[11px] mt-2 flex flex-wrap gap-x-3 gap-y-1"><button type="button" id="set-portal-btn" onclick="openPortal()" class="hidden font-bold underline" style="color:var(--brand)"><i class="fas fa-file-invoice mr-1"></i>Pagamentos, faturas ou deixar de usar</button><a href="termos.html#cancelamento" target="_blank" class="font-semibold text-slate-500 underline">Regras de pagamento e cancelamento</a></p>
                             </div>
                             <button type="button" id="set-plano-btn" onclick="openUpgrade()" class="px-4 py-2 text-xs font-bold text-white rounded-xl self-start" style="background:var(--brand)"><i class="fas fa-crown mr-1"></i> Ver plano PRO</button>
                         </div>
@@ -2111,8 +2111,8 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             </div>
             <div class="p-5 sm:p-6 space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="upgrade-cards"></div>
-                <p class="text-[11px] text-slate-500 text-center leading-relaxed">Preços finais. IVA: isento ao abrigo do art. 53.º do CIVA. O plano fica ativo na sua conta e em todos os colaboradores logo após a confirmação do pagamento.</p>
-                <p class="text-[11px] text-slate-500 text-center leading-relaxed"><b>Mensal:</b> renova automaticamente todos os meses e pode cancelar quando quiser (fica ativo até ao fim do mês pago). <b>Anual:</b> pagamento único, sem renovação automática. Ao continuar para o pagamento aceita os <a href="termos.html" target="_blank" class="font-bold underline" style="color:var(--brand)">Termos e Condições</a>, a <a href="termos.html#cancelamento" target="_blank" class="font-bold underline" style="color:var(--brand)">Política de Pagamento e Cancelamento</a> e a <a href="termos.html#privacidade" target="_blank" class="font-bold underline" style="color:var(--brand)">Política de Privacidade</a>.</p>
+                <p class="text-[11px] text-slate-500 text-center leading-relaxed">Preços finais, sem IVA a acrescentar. Paga por MB WAY ou transferência e o plano fica ativo na sua conta e em todos os colaboradores depois de confirmarmos o pagamento.</p>
+                <p class="text-[11px] text-slate-500 text-center leading-relaxed"><b>Sem renovação automática:</b> o plano termina na data de fim se não o renovar, e a app avisa uns dias antes. <b>Anual:</b> paga uma vez por ano, com 2 meses grátis. Ao escolher o plano aceita os <a href="termos.html" target="_blank" class="font-bold underline" style="color:var(--brand)">Termos e Condições</a>, a <a href="termos.html#pagamento" target="_blank" class="font-bold underline" style="color:var(--brand)">Política de Pagamento e Cancelamento</a> e a <a href="termos.html#privacidade" target="_blank" class="font-bold underline" style="color:var(--brand)">Política de Privacidade</a>.</p>
                 <p class="text-xs text-center"><button type="button" onclick="closeUpgrade()" class="font-bold text-slate-500 hover:text-slate-900">Agora não</button></p>
             </div>
         </div>
@@ -7085,7 +7085,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             document.getElementById('upgrade-title').innerHTML = '<i class="fas fa-lock mr-1" style="color:#fcd34d"></i> ' + (reason || ('Disponível no plano ' + PLANS[need].nome));
             document.getElementById('upgrade-sub').textContent = 'O seu plano atual é o ' + (PLANS[currentPlan] || PLANS.gratis).nome + '. Escolha um plano para desbloquear.';
             document.getElementById('upgrade-cards').innerHTML = (need === 'gratis' ? ['gratis', 'cafe', 'pro'] : ['cafe', 'pro']).map(k => {
-                const p = PLANS[k], exp = typeof dsAcesso !== 'undefined' && dsAcesso.expirado, cur = !exp && currentPlan === k && !(typeof dsAcesso !== 'undefined' && dsAcesso.teste), owned = !exp && !(typeof dsAcesso !== 'undefined' && dsAcesso.teste) && hasPlan(k), hl = need === 'gratis' ? k === 'cafe' : k === need;
+                const p = PLANS[k], exp = typeof dsAcesso !== 'undefined' && dsAcesso.expirado, cur = !exp && currentPlan === k && !(typeof dsAcesso !== 'undefined' && dsAcesso.teste), owned = !window.__pagRenovar && !exp && !(typeof dsAcesso !== 'undefined' && dsAcesso.teste) && hasPlan(k), hl = need === 'gratis' ? k === 'cafe' : k === need;
                 return `<div class="rounded-2xl border ${hl ? 'border-2' : 'border-slate-200'} p-4 flex flex-col" style="${hl ? 'border-color:var(--brand)' : ''}">
                     <div class="flex items-center justify-between">
                         <p class="text-lg font-black text-slate-900">${k === 'pro' ? '<i class="fas fa-crown mr-1" style="color:var(--brand)"></i>' : '<i class="fas fa-mug-hot mr-1" style="color:var(--brand)"></i>'}${p.nome}</p>
@@ -7097,8 +7097,8 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     <ul class="mt-3 space-y-1.5 text-xs text-slate-700 flex-1">${p.feats.map(f => `<li class="flex gap-2"><i class="fas fa-check mt-0.5 text-emerald-600"></i><span>${f}</span></li>`).join('')}</ul>
                     ${owned ? '<p class="mt-4 text-xs font-bold text-emerald-700 text-center"><i class="fas fa-check-circle mr-1"></i>Incluído no seu plano</p>' : `
                     <div class="mt-4 grid ${p.ano ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
-                        <a href="${payHref(k, 'mes')}" target="_blank" rel="noopener" class="text-center px-3 py-2.5 text-xs font-bold rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50">Mensal</a>
-                        ${p.ano ? `<a href="${payHref(k, 'ano')}" target="_blank" rel="noopener" class="text-center px-3 py-2.5 text-xs font-bold text-white rounded-xl" style="background:var(--brand)">Anual</a>` : ''}
+                        <button type="button" onclick="pagEscolher('${k}', 'mes')" class="text-center px-3 py-2.5 text-xs font-bold rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50">Mensal</button>
+                        ${p.ano ? `<button type="button" onclick="pagEscolher('${k}', 'ano')" class="text-center px-3 py-2.5 text-xs font-bold text-white rounded-xl" style="background:var(--brand)">Anual · menos trabalho</button>` : ''}
                     </div>`}
                 </div>`;
             }).join('');
@@ -7106,6 +7106,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             m.classList.remove('hidden'); m.classList.add('flex');
         }
         function closeUpgrade() {
+            window.__pagRenovar = false;
             const m = document.getElementById('upgrade-modal');
             m.classList.add('hidden'); m.classList.remove('flex');
         }
@@ -7115,8 +7116,8 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
         async function loadPaymentLinks() {
             if (!sb) return;
             try {
-                const { data } = await sb.from('app_config').select('chave, valor').like('chave', 'link_%');
-                (data || []).forEach(r => { const k = r.chave.replace('link_', ''); if (k in PAYMENT_LINKS && r.valor) PAYMENT_LINKS[k] = r.valor.trim(); });
+                // 16/12/2026: os planos pagam-se por MB WAY/transferência (pedido com referência). Links da Stripe não são usados.
+                return;
             } catch (_) {}
         }
         loadPaymentLinks();
@@ -7148,14 +7149,14 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
         function openPortal() {
             const em = (currentUser && currentUser.email) || '';
             if (PAYMENT_LINKS.portal) return window.open(PAYMENT_LINKS.portal + (PAYMENT_LINKS.portal.includes('?') ? '&' : '?') + 'prefilled_email=' + encodeURIComponent(em), '_blank');
-            location.href = 'mailto:geral@diostock.pt?subject=' + encodeURIComponent('Dio’Stock — gerir/cancelar assinatura') + '&body=' + encodeURIComponent('Empresa: ' + (currentEmpresa || '') + '\nE-mail: ' + em);
+            location.href = 'mailto:geral@diostock.pt?subject=' + encodeURIComponent('Dio’Stock — plano, fatura ou deixar de usar') + '&body=' + encodeURIComponent('Empresa: ' + (currentEmpresa || '') + '\nE-mail: ' + em);
         }
         (function () {
             const orig = applyPlan;
             applyPlan = function () {
                 orig.apply(this, arguments);
                 const b = document.getElementById('set-portal-btn');
-                if (b) b.classList.toggle('hidden', currentPlan === 'gratis' || currentRole !== 'dono');
+                if (b) b.classList.toggle('hidden', currentRole !== 'dono');
             };
         })();
     </script>
@@ -16794,12 +16795,12 @@ var qrcode = function() {
             openPortal = function () {
                 if (!document.getElementById('canc-modal')) document.body.insertAdjacentHTML('beforeend', '<div id="canc-modal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-[75] p-4"><div class="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-xl" id="canc-body"></div></div>');
                 const md = document.getElementById('canc-modal');
-                document.getElementById('canc-body').innerHTML = `<div class="flex items-start justify-between gap-3"><div><h3 class="text-xl font-black text-slate-900">Gerir a assinatura</h3><p class="text-sm text-slate-500">Para ver faturas ou mudar de cartão, siga em frente. Se vai cancelar, diga-nos porquê — ajuda-nos a melhorar.</p></div><button type="button" onclick="cancFechar()" class="text-slate-400 text-xl" aria-label="Fechar"><i class="fas fa-xmark"></i></button></div>
-                    <button type="button" onclick="cancFechar();window.__oPortal()" class="w-full py-3 rounded-xl text-sm font-black border border-slate-200 text-slate-800"><i class="fas fa-file-invoice mr-1.5"></i>Só ver faturas / mudar pagamento</button>
-                    <div class="border-t border-slate-100 pt-4 space-y-2"><p class="text-sm font-bold text-slate-800">Porque quer cancelar?</p>
+                document.getElementById('canc-body').innerHTML = `<div class="flex items-start justify-between gap-3"><div><h3 class="text-xl font-black text-slate-900">O seu plano</h3><p class="text-sm text-slate-500">Não há renovação automática: se não renovar, o plano termina na data de fim e os dados ficam guardados. Para uma segunda via da fatura-recibo, ou para deixar de usar antes, escreva-nos. Se vai deixar, diga-nos porquê — ajuda-nos a melhorar.</p></div><button type="button" onclick="cancFechar()" class="text-slate-400 text-xl" aria-label="Fechar"><i class="fas fa-xmark"></i></button></div>
+                    <button type="button" onclick="cancFechar();window.__oPortal()" class="w-full py-3 rounded-xl text-sm font-black border border-slate-200 text-slate-800"><i class="fas fa-file-invoice mr-1.5"></i>Pedir fatura ou ajuda por e-mail</button>
+                    <div class="border-t border-slate-100 pt-4 space-y-2"><p class="text-sm font-bold text-slate-800">Porque quer deixar?</p>
                     ${CANC_MOT.map((m, i) => `<label class="flex items-center gap-2.5 text-sm text-slate-700 py-1"><input type="radio" name="canc-m" value="${escapeHtml(m)}" ${i === 0 ? '' : ''}> ${escapeHtml(m)}</label>`).join('')}
                     <textarea id="canc-det" rows="2" maxlength="600" placeholder="Quer contar mais? (opcional)" class="w-full rounded-xl border-slate-300 text-sm"></textarea>
-                    <button type="button" onclick="cancConfirmar()" class="w-full py-3 rounded-xl text-sm font-black text-white bg-red-600"><i class="fas fa-ban mr-1.5"></i>Continuar para cancelar</button></div>`;
+                    <button type="button" onclick="cancConfirmar()" class="w-full py-3 rounded-xl text-sm font-black text-white bg-red-600"><i class="fas fa-ban mr-1.5"></i>Enviar e avisar por e-mail</button></div>`;
                 md.classList.remove('hidden'); md.classList.add('flex');
             };
             window.__oPortal = oP;
@@ -28920,13 +28921,13 @@ async function dsTrPreparar() {
       const velho = document.getElementById('ds-plano-aviso');
       if (!a || !a.valido_ate || a.expirado || a.bloqueado) { if (velho) velho.remove(); return; }
       const n = dias(a.valido_ate);
-      if (n > 14 || n < 0) { if (velho) velho.remove(); return; }
-      const chave = 'ds_aviso_plano_' + a.valido_ate + '_' + (n <= 3 ? 'u' : 'p');
+      if (n > (a.teste ? 14 : 7) || n < 0) { if (velho) velho.remove(); return; }
+      const chave = 'ds_aviso_plano_' + a.valido_ate + '_' + (n <= 2 ? 'u' : 'p');
       try { if (sessionStorage.getItem(chave)) return; } catch (_) {}
       const data = String(a.valido_ate).split('-').reverse().join('/');
       const quando = n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'daqui a ' + n + ' dias (' + data + ')';
-      const txt = (a.teste ? 'O seu teste do Dio’Stock termina ' : 'O seu plano do Dio’Stock termina ') + quando + '. Os seus dados ficam guardados.';
-      const btn = a.dono !== false ? '<button type="button" onclick="openUpgrade()">Escolher plano</button>' : '<span>Peça ao responsável da conta para escolher um plano.</span>';
+      const txt = (a.teste ? 'O seu teste do Dio’Stock termina ' : 'O seu plano do Dio’Stock termina ') + quando + (a.teste ? '. Os seus dados ficam guardados.' : '. Não há renovação automática: renove para continuar (o anual dá menos trabalho).');
+      const btn = a.dono !== false ? (a.teste ? '<button type="button" onclick="planoEscolher()">Escolher plano</button>' : '<button type="button" onclick="pagRenovar()">Renovar</button>') : '<span>Peça ao responsável da conta para ' + (a.teste ? 'escolher um plano.' : 'renovar o plano.') + '</span>';
       const html = '<div id="ds-plano-aviso" role="status"><span>' + txt + '</span>' + btn + '<button type="button" class="x" aria-label="Fechar" onclick="try{sessionStorage.setItem(\'' + chave + '\',1)}catch(_){};this.parentElement.remove()">✕</button></div>';
       if (velho) velho.outerHTML = html; else document.body.insertAdjacentHTML('afterbegin', html);
     } catch (_) {}
@@ -28934,6 +28935,75 @@ async function dsTrPreparar() {
   if (typeof acessoAplicar === 'function') { const oA = acessoAplicar; acessoAplicar = function () { const r = oA.apply(this, arguments); avisoPlano(); return r; }; }
   window.dsAvisoPlano = avisoPlano;
   setTimeout(avisoPlano, 4000);
+})();
+</script>
+
+<!-- 16/12/2026 · Pagamento dos planos por MB WAY ou transferência: pedido com referência, ativação só depois de o Dio'Stock confirmar no /gestor/. -->
+<style>
+  #pag-modal { z-index: 9001; }  /* por cima do ecrã de plano terminado */
+  #pag-modal .pv { font-size: 30px; font-weight: 900; color: #24150E; }
+  #pag-modal .pc { background: #F7F3EC; border-radius: 14px; padding: 12px 14px; margin-top: 10px; }
+  #pag-modal .pc p { margin: 0; font-size: 12px; font-weight: 800; color: #7A6A60; text-transform: uppercase; letter-spacing: .02em; }
+  #pag-modal .pc div { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+  #pag-modal .pc b { font-size: 17px; color: #24150E; word-break: break-all; }
+  #pag-modal .ref b { font-size: 22px; letter-spacing: .08em; color: var(--brand); }
+  #pag-modal .cp { flex-shrink: 0; padding: 6px 10px; border-radius: 10px; background: #fff; border: 1px solid #E4DCCF; font-size: 12px; font-weight: 800; color: #24150E; }
+  #pag-modal .nota { font-size: 12.5px; color: #5B4A40; line-height: 1.45; margin-top: 12px; }
+  #pag-modal .ok { background: #ECFDF3; color: #166534; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 700; margin-top: 12px; }
+</style>
+<script>
+(function () {
+  const PNOME = { gratis: 'Expresso', cafe: 'Café', pro: 'PRO' };
+  const eurC = c => (c / 100).toLocaleString('pt-PT', { minimumFractionDigits: (c % 100) ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const fmtIban = v => String(v || '').replace(/(.{4})/g, '$1 ').trim();
+  const fmtTel = v => { const d = String(v || '').replace(/\D/g, '').slice(-9); return d.length === 9 ? d.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3') : String(v || ''); };
+  const recurso = (plano, periodo) => { try { location.href = payHref(plano, periodo); } catch (_) { location.href = 'mailto:geral@diostock.pt'; } };
+  window.pagCopiar = async function (t, el) {
+    try { await navigator.clipboard.writeText(t); if (el) { const o = el.textContent; el.textContent = 'Copiado'; setTimeout(() => el.textContent = o, 1400); } } catch (_) { dsToast('Não deu para copiar. Selecione o texto e copie.', true); }
+  };
+  window.pagEscolher = async function (plano, periodo) {
+    if (typeof dsAcesso !== 'undefined' && dsAcesso.dono === false) return dsToast('Só o responsável da conta pode escolher o plano.', true);
+    if (typeof sb === 'undefined' || !sb || !currentUser) return recurso(plano, periodo);
+    let r;
+    try { const { data, error } = await sb.rpc('pag_pedido_criar', { p_plano: plano, p_periodo: periodo }); if (error) throw error; r = data; }
+    catch (e) { const m = String(e && e.message || ''); if (/Inicie sessão|responsável|vários pedidos/.test(m)) return dsToast(m, true); return recurso(plano, periodo); }
+    if (!r || !r.configurado) return recurso(plano, periodo);   // sem MB WAY nem IBAN configurados: e-mail, como antes
+    try { closeUpgrade(); } catch (_) {}
+    pagMostrar(r);
+  };
+  window.pagMostrar = function (r) {
+    const per = r.periodo === 'ano' ? 'ano' : 'mês';
+    const linhas = [];
+    if (r.mbway) linhas.push(`<div class="pc"><p>MB WAY</p><div><b>${esc(fmtTel(r.mbway))}</b><button type="button" class="cp" onclick="pagCopiar('${esc(String(r.mbway).replace(/\D/g, '').slice(-9))}',this)">Copiar</button></div></div>`);
+    if (r.iban) linhas.push(`<div class="pc"><p>Transferência · IBAN${r.titular ? ' · ' + esc(r.titular) : ''}</p><div><b>${esc(fmtIban(r.iban))}</b><button type="button" class="cp" onclick="pagCopiar('${esc(r.iban)}',this)">Copiar</button></div></div>`);
+    else if (r.titular) linhas.push(`<div class="pc"><p>Titular</p><div><b>${esc(r.titular)}</b></div></div>`);
+    const pago = r.estado === 'cliente_pagou';
+    dsModal('pag-modal', `
+      <div class="flex items-start justify-between gap-3"><div><h3>Plano ${esc(PNOME[r.plano] || r.plano)} · ${r.periodo === 'ano' ? 'anual' : 'mensal'}</h3><p class="text-sm text-slate-500">Pague por MB WAY ou transferência.</p></div><button type="button" class="x" onclick="dsModalFechar('pag-modal')" aria-label="Fechar">✕</button></div>
+      <p class="pv" style="margin-top:10px">${eurC(r.valor_cent)}<span class="text-sm font-semibold text-slate-500"> /${per}</span></p>
+      <p class="text-xs text-slate-500">Preço final, sem IVA a acrescentar.</p>
+      <div class="pc ref"><p>Referência · escreva-a na descrição</p><div><b>${esc(r.referencia)}</b><button type="button" class="cp" onclick="pagCopiar('${esc(r.referencia)}',this)">Copiar</button></div></div>
+      ${linhas.join('')}
+      ${r.instrucoes ? `<p class="nota">${esc(r.instrucoes)}</p>` : ''}
+      <p class="nota">O plano fica ativo <b>depois de confirmarmos o pagamento</b>. Emitimos a fatura-recibo no Portal das Finanças, sem IVA, e enviamo-la para o e-mail da conta. Não há renovação automática.</p>
+      <div id="pag-estado">${pago ? '<p class="ok"><i class="fas fa-circle-check mr-1"></i>Recebemos o seu aviso. O plano fica ativo assim que confirmarmos o pagamento.</p>' : `<button type="button" class="bp" onclick="pagPaguei('${esc(r.id)}')">Já paguei</button>`}</div>
+      <p class="text-xs text-center text-slate-500 mt-3">Dúvidas? <a href="mailto:geral@diostock.pt?subject=${encodeURIComponent('Dio’Stock — pagamento ' + r.referencia)}" class="font-bold underline" style="color:var(--brand)">geral@diostock.pt</a></p>`);
+  };
+  window.pagPaguei = async function (id) {
+    try {
+      const { data, error } = await sb.rpc('pag_pedido_paguei', { p_id: id }); if (error) throw error;
+      const el = document.getElementById('pag-estado');
+      if (el) el.innerHTML = '<p class="ok"><i class="fas fa-circle-check mr-1"></i>Obrigado! Avisámos o Dio’Stock. O plano fica ativo assim que confirmarmos o pagamento.</p>';
+    } catch (e) { dsToast('Não deu para avisar agora. Tente de novo ou escreva para geral@diostock.pt.', true); }
+  };
+  // renovar: o mesmo plano, com o anual em destaque
+  window.pagRenovar = function () {
+    const pl = (typeof dsAcesso !== 'undefined' && dsAcesso.plano) || (typeof currentPlan !== 'undefined' ? currentPlan : 'cafe');
+    window.__pagRenovar = true;
+    try { openUpgrade(['gratis', 'cafe', 'pro'].includes(pl) ? pl : 'cafe', 'Renovar o plano'); } catch (_) { planoEscolher(); }
+    const sub = document.getElementById('upgrade-sub'); if (sub) sub.textContent = 'Escolha o período e pague por MB WAY ou transferência. O anual dá menos trabalho: paga uma vez por ano.';
+  };
 })();
 </script>
 </body>
