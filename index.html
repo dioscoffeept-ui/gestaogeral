@@ -20392,6 +20392,7 @@ var qrcode = function() {
             document.getElementById('pe-ok').onclick = async () => {
                 const v = ler();
                 if (v.nome.length < 2) return dsToast('Dê um nome ao cartão.', true);
+                if (fidProgs.some(x => x !== p0 && normTxt(x.nome || '') === normTxt(v.nome))) return dsToast('Já tem um cartão com o nome "' + v.nome + '". Dê um nome diferente, para os clientes e a equipa não os confundirem.', true);
                 if (tipo === 'desconto' && !(v.desconto_valor > 0)) return dsToast('Escreva o valor do desconto.', true);
                 if (tipo === 'desconto' && v.desconto_tipo === 'pct' && v.desconto_valor > 100) return dsToast('O desconto não pode passar de 100%.', true);
                 if (tipo === 'beneficio' && !v.beneficio) return dsToast('Escreva o que o cliente ganha.', true);
@@ -23379,7 +23380,7 @@ var qrcode = function() {
                 const email = document.getElementById('set-colab-email').value.trim().toLowerCase();
                 if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return settingsMsg('Escreva um e-mail válido.');
                 if (email === (currentUser.email || '').toLowerCase()) return settingsMsg('Esse é o seu próprio e-mail.');
-                const permissao = (document.getElementById('set-colab-perm') || {}).value || 'editar', tipo = (document.getElementById('set-colab-tipo') || {}).value || 'funcionario';
+                const permissao = (document.getElementById('set-colab-perm') || {}).value || 'ver', tipo = (document.getElementById('set-colab-tipo') || {}).value || 'funcionario';
                 const { error } = await sb.from('membros').insert({ dono_id: currentUser.id, email, permissao, tipo });
                 if (error) return settingsMsg(/duplicate|unique/i.test(error.message) ? 'Esse e-mail já é colaborador.' : authError(error));
                 document.getElementById('set-colab-email').value = '';
@@ -23396,7 +23397,7 @@ var qrcode = function() {
             const f = document.querySelector('form[onsubmit="addCollaborator(event)"]');
             if (f && !document.getElementById('set-colab-perm')) {
                 const inp = document.getElementById('set-colab-email');
-                inp.insertAdjacentHTML('afterend', `<select id="set-colab-tipo" class="text-sm" aria-label="Quem é">${Object.entries(TIPO_TXT).map(([v, l]) => `<option value="${v}" ${v === 'funcionario' ? 'selected' : ''}>${l}</option>`).join('')}</select><select id="set-colab-perm" class="text-sm" aria-label="O que pode fazer">${Object.entries(PERM_TXT).map(([v, l]) => `<option value="${v}" ${v === 'editar' ? 'selected' : ''}>${l}</option>`).join('')}</select>`);
+                inp.insertAdjacentHTML('afterend', `<select id="set-colab-tipo" class="text-sm" aria-label="Quem é">${Object.entries(TIPO_TXT).map(([v, l]) => `<option value="${v}" ${v === 'funcionario' ? 'selected' : ''}>${l}</option>`).join('')}</select><select id="set-colab-perm" class="text-sm" aria-label="O que pode fazer">${Object.entries(PERM_TXT).map(([v, l]) => `<option value="${v}" ${v === 'ver' ? 'selected' : ''}>${l}</option>`).join('')}</select>`);
             }
         })();
         async function colabMudar(id, campo, v) {
@@ -30036,5 +30037,122 @@ async function dsTrPreparar() {
         })();
     </script>
 <!-- /VENDAS PERÍODO -->
+    <!-- FASE 5 -->
+    <script>
+        // ======================================================= FASE 5 (18/12/2026): completude por ficha, tarefas no início,
+        // primeiro custo fechado, menu honesto, papéis restritos por defeito, cartões com nomes distintos
+        (function () {
+            const N = v => Number(v) || 0, $ = id => document.getElementById(id);
+
+            // ---------- 1) completude de cada ficha: custo fechado · falta preço · falta insumo
+            function completude(r) {
+                const ings = (r.ingredients || []).filter(g => g && g.name);
+                if (!ings.length) return { estado: 'vazia', txt: 'Sem ingredientes', faltaPreco: [], faltaInsumo: [] };
+                const c = recipeCost(r);
+                const faltaInsumo = [], faltaPreco = [];
+                (c.lines || []).forEach(l => {
+                    if (l.skip || l.cost !== null) return;
+                    if (l.mep) faltaPreco.push(l.g.name);
+                    else if (!l.item) faltaInsumo.push(l.g.name);
+                    else faltaPreco.push(l.g.name);
+                });
+                if (faltaInsumo.length) return { estado: 'insumo', txt: 'Falta insumo: ' + faltaInsumo.length, faltaPreco, faltaInsumo, custo: c.total };
+                if (faltaPreco.length) return { estado: 'preco', txt: 'Falta preço: ' + faltaPreco.length, faltaPreco, faltaInsumo, custo: c.total };
+                return { estado: 'fechado', txt: 'Custo fechado', faltaPreco, faltaInsumo, custo: c.total };
+            }
+            window.dsCompletude = completude;
+            const COR = { fechado: ['#DCFCE7', '#166534', 'fa-circle-check'], preco: ['#FEF3C7', '#92400E', 'fa-tag'], insumo: ['#FEE2E2', '#991B1B', 'fa-box-open'], vazia: ['#F1F5F9', '#475569', 'fa-circle'] };
+            let filtroComp = '';
+            function chips(container) {
+                const box = $(container); if (!box) return;
+                const cont = { fechado: 0, preco: 0, insumo: 0, vazia: 0 };
+                box.querySelectorAll('[onclick^="openRecipeViewModal("]').forEach(card => {
+                    const id = (card.getAttribute('onclick').match(/'([^']+)'/) || [])[1];
+                    const r = appState.recipes.find(x => x.id === id); if (!r) return;
+                    const c = completude(r); cont[c.estado]++;
+                    const [bg, fg, ic] = COR[c.estado];
+                    let el = card.querySelector('.ds-comp');
+                    if (!el) { el = document.createElement('span'); el.className = 'ds-comp'; card.appendChild(el); }
+                    el.style.cssText = `position:absolute;left:12px;bottom:10px;z-index:2;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:${bg};color:${fg};pointer-events:none`;
+                    el.title = c.faltaInsumo.length ? 'Sem insumo no stock: ' + c.faltaInsumo.join(', ') : c.faltaPreco.length ? 'Sem preço: ' + c.faltaPreco.join(', ') : '';
+                    el.innerHTML = `<i class="fas ${ic} mr-1"></i>${escapeHtml(c.txt)}`;
+                    card.style.display = filtroComp && c.estado !== filtroComp ? 'none' : '';
+                });
+                let bar = $(container + '-comp');
+                if (!bar) { bar = document.createElement('div'); bar.id = container + '-comp'; box.insertAdjacentElement('beforebegin', bar); }
+                const tot = Object.values(cont).reduce((a, b) => a + b, 0);
+                bar.innerHTML = tot ? `<div class="flex flex-wrap items-center gap-2 text-xs mb-3"><b>Fichas:</b>${['fechado', 'preco', 'insumo', 'vazia'].filter(k => cont[k]).map(k => `<button type="button" onclick="dsCompFiltro('${k}')" class="px-2.5 py-1 rounded-full font-bold" style="background:${COR[k][0]};color:${COR[k][1]};${filtroComp === k ? 'outline:2px solid ' + COR[k][1] : ''}">${{ fechado: 'Custo fechado', preco: 'Falta preço', insumo: 'Falta insumo', vazia: 'Sem ingredientes' }[k]} · ${cont[k]}</button>`).join('')}${filtroComp ? '<button type="button" onclick="dsCompFiltro(\'\')" class="underline font-semibold">Ver todas</button>' : ''}</div>` : '';
+            }
+            window.dsCompFiltro = k => { filtroComp = filtroComp === k ? '' : k; try { renderBarRecipes(); renderKitchenRecipes(); } catch (_) {} };
+            ['renderBarRecipes', 'renderKitchenRecipes'].forEach((fn, i) => {
+                const o = window[fn]; if (typeof o !== 'function') return;
+                window[fn] = function () { const x = o.apply(this, arguments); try { chips(i ? 'kitchen-recipes-grouped' : 'bar-recipes-grouped'); } catch (e) { console.warn(e); } return x; };
+            });
+            // os cartões precisam de position para o selo ficar no canto
+            document.head.insertAdjacentHTML('beforeend', '<style>[onclick^="openRecipeViewModal("]{position:relative}</style>');
+
+            // ---------- 2) início: primeiro custo fechado (≈15 min) e tarefas que se resolvem com um toque
+            function tarefas() {
+                const R = appState.recipes || [], I = appState.inventory || [], P = appState.purchases || [];
+                const comp = R.map(r => ({ r, c: completude(r) }));
+                const fechadas = comp.filter(x => x.c.estado === 'fechado');
+                const comPreco = I.filter(i => N(i.price) > 0 && N(i.priceQty) > 0);
+                const fechadasPvp = fechadas.filter(x => N(x.r.pvp) > 0);
+                const t = [];
+                const pend = typeof window.dsFatPendentes === 'function' ? P.filter(p => window.dsFatPendentes(p).length) : [];
+                const porConf = P.filter(p => p.paid && p.pagoInferido);
+                const venc = P.filter(p => !p.paid && p.due && p.due < new Date().toISOString().slice(0, 10));
+                const quase = comp.filter(x => x.c.estado === 'preco' && x.c.faltaPreco.length === 1).slice(0, 3);
+                if (quase.length) t.push({ txt: `${quase.length} ficha${quase.length > 1 ? 's' : ''} a um preço de ficar com custo fechado (${quase.map(x => x.r.name).join(', ')})`, btn: 'Pôr o preço', go: `dsTarefaIr('preco','${quase[0].c.faltaPreco[0].replace(/'/g, '')}')` });
+                const semIns = comp.filter(x => x.c.estado === 'insumo').length;
+                if (semIns) t.push({ txt: `${semIns} ficha${semIns > 1 ? 's' : ''} com ingredientes que não estão no stock`, btn: 'Ver quais', go: `dsTarefaIr('fichas','insumo')` });
+                if (fechadas.length && fechadasPvp.length < fechadas.length) t.push({ txt: `${fechadas.length - fechadasPvp.length} ficha${fechadas.length - fechadasPvp.length > 1 ? 's' : ''} com custo fechado mas sem preço de venda (sem margem)`, btn: 'Pôr preço de venda', go: `dsTarefaIr('fichas','fechado')` });
+                if (venc.length) t.push({ txt: `${venc.length} fatura${venc.length > 1 ? 's' : ''} em atraso (${eur2(venc.reduce((a, p) => a + N(p.total), 0))})`, btn: 'Ver faturas', go: `dsTarefaIr('faturas')` });
+                if (pend.length) t.push({ txt: `${pend.length} fatura${pend.length > 1 ? 's' : ''} pendente${pend.length > 1 ? 's' : ''} de PDF (linhas sem detalhe ou acerto)`, btn: 'Ver quais', go: `dsTarefaIr('faturas')` });
+                if (porConf.length) t.push({ txt: `${porConf.length} fatura${porConf.length > 1 ? 's' : ''} paga${porConf.length > 1 ? 's' : ''} sem prova (por confirmar)`, btn: 'Confirmar', go: `dsTarefaIr('faturas')` });
+                if (!(appState.vendasPeriodo && Object.keys(appState.vendasPeriodo.dias || {}).length) && R.length) t.push({ txt: 'Sem vendas importadas: a margem real e o desperdício ficam por calcular', btn: 'Carregar SAF-T', go: `dsTarefaIr('vendas')` });
+                return { t, fechadas: fechadas.length, comPreco: comPreco.length, fechadasPvp: fechadasPvp.length, total: R.length };
+            }
+            window.dsTarefas = tarefas;
+            window.dsTarefaIr = (o, x) => {
+                if (o === 'preco') { switchTab('inventory'); setTimeout(() => { const el = $('inv-search'); if (el) { el.value = x || ''; invSearchApply(); el.focus(); } }, 80); return; }
+                if (o === 'fichas') { filtroComp = x || ''; switchTab('kitchen'); setTimeout(() => { try { renderBarRecipes(); renderKitchenRecipes(); } catch (_) {} }, 60); return; }
+                if (o === 'faturas') { openPurchase(); setTimeout(() => { const h = $('purchase-history'); if (h) h.scrollIntoView({ behavior: 'smooth' }); }, 80); return; }
+                if (o === 'vendas') { switchTab('sales'); setTimeout(() => { const v = $('vp-sec'); if (v) v.scrollIntoView({ behavior: 'smooth' }); }, 80); return; }
+                if (o === 'insumo') { switchTab('inventory'); setTimeout(() => { try { openInventoryModal(); } catch (_) {} }, 80); return; }
+                if (o === 'ficha') { switchTab('kitchen'); setTimeout(() => { try { openRecipeModal(); } catch (_) {} }, 80); return; }
+                if (o === 'fatura') { openPurchase(); return; }
+            };
+            function pintarInicio() {
+                const dash = $('dash'); if (!dash || !appState) return;
+                const T = tarefas();
+                let box = $('ds-tarefas'); if (!box) { box = document.createElement('div'); box.id = 'ds-tarefas'; dash.insertAdjacentElement('afterbegin', box); }
+                const passo = (ok, n, tit, sub, btn, go) => `<div class="flex items-center gap-3 py-2 border-t border-slate-100"><span class="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-xs font-black" style="${ok ? 'background:#16A34A;color:#fff' : 'background:var(--brand-soft);color:var(--brand)'}">${ok ? '✓' : n}</span><div class="flex-1 min-w-0"><p class="text-sm font-bold ${ok ? 'text-slate-500 line-through' : 'text-slate-900'}">${tit}</p><p class="text-xs text-slate-500">${sub}</p></div>${ok ? '' : `<button type="button" onclick="${go}" class="px-3 py-2 rounded-xl text-white text-xs font-bold shrink-0" style="background:var(--brand)">${btn}</button>`}</div>`;
+                const onb = T.fechadas < 3 ? `<div class="rounded-2xl border p-4" style="border-color:var(--brand-line);background:var(--nav-bg)">
+                    <p class="text-xs font-black uppercase" style="color:var(--brand)">Primeiro custo fechado · cerca de 15 minutos</p>
+                    <p class="text-sm text-slate-700 mt-1 mb-1">Três passos até saber quanto ganha em 3 produtos.</p>
+                    ${passo(T.comPreco >= 5, 1, `Insumos com preço: ${Math.min(T.comPreco, 5)} de 5`, 'Registe uma fatura (PDF ou foto) ou escreva o preço dos principais insumos.', 'Registar fatura', "dsTarefaIr('fatura')")}
+                    ${passo(T.fechadas >= 3, 2, `Fichas com custo fechado: ${T.fechadas} de 3`, 'Cada ingrediente da ficha ligado a um insumo com preço.', T.total ? 'Ver o que falta' : 'Criar ficha', T.total ? "dsTarefaIr('fichas','preco')" : "dsTarefaIr('ficha')")}
+                    ${passo(T.fechadasPvp >= 3, 3, `Margem: ${T.fechadasPvp} de 3 com preço de venda`, 'Ponha o preço do menu nas fichas com custo fechado.', 'Pôr preço de venda', "dsTarefaIr('fichas','fechado')")}
+                </div>` : '';
+                const lista = T.t.length ? `<div class="rounded-2xl border border-slate-200 p-4"><p class="text-xs font-black uppercase text-slate-700"><i class="fas fa-list-check mr-1" style="color:var(--brand)"></i>Para tratar</p>${T.t.slice(0, 6).map(x => `<div class="flex items-center gap-3 py-2 border-t border-slate-100"><p class="flex-1 min-w-0 text-sm text-slate-800">${escapeHtml(x.txt)}</p><button type="button" onclick="${x.go}" class="px-3 py-2 rounded-xl text-xs font-bold border shrink-0" style="color:var(--brand);border-color:var(--brand-line)">${x.btn}</button></div>`).join('')}</div>` : '';
+                box.innerHTML = onb || lista ? `<div class="grid gap-3 ${onb && lista ? 'lg:grid-cols-2' : ''}">${onb}${lista}</div>` : '';
+            }
+            window.dsPintarInicio = pintarInicio;
+            if (typeof renderDashboard === 'function') { const o = renderDashboard; renderDashboard = function () { const x = o.apply(this, arguments); try { pintarInicio(); } catch (e) { console.warn(e); } return x; }; }
+
+            // ---------- 3) menu honesto: o ecrã de cozinha/bar vive dos pedidos do POS; com o POS desligado sai do menu e do endereço #ecra
+            const posLigado = () => typeof dsAcesso !== 'undefined' && !!(dsAcesso.pos ?? dsAcesso.balcao);
+            if (typeof estAbrir === 'function') { const o = estAbrir; estAbrir = function () { if (!posLigado()) { if (/^#ecra/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); return; } return o.apply(this, arguments); }; }
+            function menuHonesto() {
+                const ligado = posLigado();
+                document.querySelectorAll('button[onclick="estAbrir()"]').forEach(b => { b.style.display = ligado ? '' : 'none'; });
+            }
+            window.dsMenuHonesto = menuHonesto;
+            if (typeof acessoAplicar === 'function') { const o = acessoAplicar; acessoAplicar = function () { const x = o.apply(this, arguments); try { menuHonesto(); } catch (_) {} return x; }; }
+            setTimeout(menuHonesto, 0);
+        })();
+    </script>
+<!-- /FASE 5 -->
 </body>
 </html>
