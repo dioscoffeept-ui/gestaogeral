@@ -2,7 +2,7 @@
 <html lang="pt-PT" class="h-full" style="background:var(--app-bg)">
 <script>try{if(localStorage.getItem("diostock-tema")==="escuro")document.documentElement.classList.add("dark")}catch(e){}</script>
 <script>try{window._dsConvite=/type=invite/.test(location.hash)}catch(e){}</script>
-<script>/* raiz comercial (18/12/2026): quem nunca usou a app e abre só diostock.pt vê a página comercial; quem já entrou, links com ?… ou #…, e a app instalada abrem a app como antes */try{(function(){if(location.search||location.hash)return;if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i)||'';if(/^sb-.*-auth-token$/.test(k)||k==='ds_ja_entrou'||k.indexOf('diostock_v4__')===0||k.indexOf('gestao_gastronomia_db')===0)return;}location.replace('conhecer/');})()}catch(e){}</script>
+<script>/* raiz comercial (18/12/2026): quem nunca usou a app e abre só diostock.pt vê a página comercial; quem já entrou, links com ?… ou #…, e a app instalada abrem a app como antes */try{(function(){if(!/^(www\.)?diostock\.pt$|^localhost$/.test(location.hostname))return;if(location.search||location.hash)return;if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i)||'';if(/^sb-.*-auth-token$/.test(k)||k==='ds_ja_entrou'||k.indexOf('diostock_v4__')===0||k.indexOf('gestao_gastronomia_db')===0)return;}location.replace('conhecer/');})()}catch(e){}</script>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
