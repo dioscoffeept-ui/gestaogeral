@@ -4322,9 +4322,17 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
         function toggleTheme() { setTheme(document.documentElement.classList.contains('dark') ? 'claro' : 'escuro'); }
 
         // ---------------------------------------------------------------- utilitários
+        // guardado em memória: as mesmas palavras são comparadas milhares de vezes ao abrir o Início e o Balcão
+        const _normCache = new Map();
         function normTxt(s) {
-            return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+            const k = String(s || '');
+            let v = _normCache.get(k);
+            if (v !== undefined) return v;
+            v = k.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
                 .replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+            if (_normCache.size > 20000) _normCache.clear();
+            _normCache.set(k, v);
+            return v;
         }
 
         function authMsg(text, kind) {
@@ -5324,10 +5332,15 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
 
         // --- correspondência produto do caixa → ficha técnica
         const MATCH_STOP = new Set(['de', 'do', 'da', 'dos', 'das', 'e', 'com', 'a', 'o', 'the', 'smoothie', 'smoothies', 'sumo', 'sumos', 'b', 'exemplo']);
-        function matchTokens(s) { return normTxt(s).split(' ').filter(t => t && !MATCH_STOP.has(t)); }
+        const _tokCache = new Map(), _diceCache = new Map();
+        function matchTokens(s) { const k = String(s || ''); let v = _tokCache.get(k); if (!v) { v = normTxt(k).split(' ').filter(t => t && !MATCH_STOP.has(t)); if (_tokCache.size > 20000) _tokCache.clear(); _tokCache.set(k, v); } return v.slice(); }
         function bigrams(s) { const r = []; for (let i = 0; i < s.length - 1; i++) r.push(s.slice(i, i + 2)); return r; }
         function dice(a, b) {
             if (a === b) return 1;
+            const ck = a + '\u0001' + b; const cv = _diceCache.get(ck); if (cv !== undefined) return cv;
+            const v = dice0(a, b); if (_diceCache.size > 50000) _diceCache.clear(); _diceCache.set(ck, v); return v;
+        }
+        function dice0(a, b) {
             const A = bigrams(a), B = bigrams(b); if (!A.length || !B.length) return 0;
             let hit = 0; const pool = B.slice();
             A.forEach(x => { const i = pool.indexOf(x); if (i >= 0) { hit++; pool.splice(i, 1); } });
