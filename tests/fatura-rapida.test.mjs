@@ -168,6 +168,18 @@ testar('lote: abre a 1.ª fatura lida', r10.n1 > 0 && /FT 2026\/1(0857|1000)/.te
 testar('lote: ao guardar abre logo a seguinte', r10.aberto && r10.num2 !== r10.num1 && /FT 2026\/1(0857|1000)/.test(r10.num2), r10);
 testar('lote: mostra o progresso (2 de 2 lidas, 2 guardadas)', /2 de 2 lidas · 2 guardadas/.test(r10.lote), r10.lote);
 
+// 10b. duplicado mesmo com o NIF da ficha do fornecedor errado (caso real da Makro, 18/12)
+const r10b = await page.evaluate(() => {
+    const p = appState.purchases.find(x => x.number === 'FT 2026/13442');
+    const d = dsDuplicadoProvavel({ nif: '999999990', nome: p.supplier.name, numero: 'FT 2026/13442', total: 1, data: '' });
+    const d2 = dsDuplicadoProvavel({ nif: '999999990', nome: 'Outro', numero: 'FAC 09053202601/022260', total: 1, data: '' });
+    appState.purchases.push({ id: 'mk', number: 'FAC 09053202601/022260', date: '2026-12-16', total: 378.75, supplier: { name: 'Makro', nif: '502030712' }, lines: [] });
+    const d3 = dsDuplicadoProvavel({ nif: '500145415', nome: 'Makro', numero: 'FAC 09053202601/022260', total: 378.75, data: '2026-12-16' });
+    appState.purchases = appState.purchases.filter(x => x.id !== 'mk');
+    return { d: !!d, d3: !!d3 };
+});
+testar('duplicado apanhado mesmo com NIF diferente na ficha do fornecedor', r10b.d && r10b.d3, r10b);
+
 // 11. avisos fortes de unidade (milho a 3.533 €/kg, 0,5 g)
 const r11 = await page.evaluate(() => {
     const it = { id: 'x_milho', name: 'Milho T', unit: 'kg', stock: 0, category: 'Outros' }; appState.inventory.push(it);
