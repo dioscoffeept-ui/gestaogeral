@@ -118,6 +118,37 @@ const perm = await page.evaluate(async () => { currentUser = currentUser || { id
 testar('convite de colaborador começa em "Só ver"', perm === 'ver' || perm === 'sem campo', perm);
 
 console.log('Para tratar:', pt); console.log('Margem no Início:', mg.linhas);
+// 8. Equipa e Balcão: abrir e guardar (pessoa na escala, gorjetas, documento escrito, cliente)
+const eq = await page.evaluate(async () => {
+    const espera = ms => new Promise(o => setTimeout(o, ms)); const out = {};
+    switchTab('equipa'); await espera(200);
+    eqPessoa(); await espera(200);
+    document.getElementById('eqp-n').value = 'Ana Teste'; const bt = [...document.querySelectorAll('button')].find(b => /eqAreaEscolher\(this,'Sala'\)/.test(b.getAttribute('onclick') || '')); if (bt) bt.click();
+    const gp = [...document.querySelectorAll('button')].find(b => /eqPessoaGravar/.test(b.getAttribute('onclick') || '') && b.offsetParent); if (gp) gp.click(); await espera(250);
+    const e = eqDados(); const pessoa = JSON.stringify(e).includes('Ana Teste'); out.pessoa = pessoa;
+    eqVer('escala'); await espera(150); out.escala = /Ana Teste/.test(document.getElementById('tab-equipa').innerText);
+    const k = Object.keys(e).find(x => /tips/i.test(x)); eqVer('tips'); await espera(150);
+    const seg = eqKey(eqSegunda(new Date())); eqTipSet(seg, 's', null, '42,50'); await espera(100);
+    out.tips = JSON.stringify(eqDados().tipsSemana || {}).includes('42.5');
+    eqVer('docs'); await espera(150); eqDocTexto(); await espera(200);
+    document.getElementById('eqd-n').value = 'Normas da casa (teste)'; document.getElementById('eqd-t').value = 'Chegar 10 minutos antes.';
+    const gd = [...document.querySelectorAll('button')].find(b => /eqDocTextoGravar/.test(b.getAttribute('onclick') || '') && b.offsetParent); if (gd) gd.click(); await espera(250);
+    out.documento = JSON.stringify(eqDados()).includes('Normas da casa (teste)');
+    eqVer('formacao'); await espera(250); out.formacao = document.getElementById('tab-equipa').innerText.trim().length > 80;
+    switchTab('balcao'); await espera(200); cliOpen(); await espera(150); cliForm(); await espera(150);
+    document.getElementById('cf-nome').value = 'Cliente Teste'; document.getElementById('cf-tel').value = '912000000';
+    const gc = [...document.querySelectorAll('button')].find(b => /cliGuardar/.test(b.getAttribute('onclick') || '') && b.offsetParent); if (gc) gc.click(); await espera(300);
+    out.cliente = cliList().some(c => c.nome === 'Cliente Teste');
+    try { cliClose(); } catch (_) {}
+    out.lixo = /undefined|NaN/.test(document.querySelector('main').innerText);
+    return out;
+});
+testar('Equipa: pessoa nova aparece na escala', eq.pessoa && eq.escala, eq);
+testar('Equipa: gorjetas da semana guardam', eq.tips, eq);
+testar('Equipa: documento escrito guarda', eq.documento, eq);
+testar('Equipa: Formação abre com conteúdo', eq.formacao, eq);
+testar('Balcão: cliente novo guarda', eq.cliente && !eq.lixo, eq);
+
 await browser.close();
 console.log('\nTempos e cliques:'); medidas.forEach(m => console.log(`  ${m.tarefa}: ${m.cliques} cliques, ${m.ms} ms (máquina)`));
 console.log(`\n${ok} certos, ${falhas} errados`);
