@@ -81,7 +81,7 @@ p{margin:0}
 .top .entrar{font-weight:700;font-size:15px;text-decoration:none}
 .top .btn{padding:10px 18px;font-size:15px}
 @media (max-width:860px){.nav{display:none}.top .entrar{margin-left:auto}}
-@media (max-width:420px){.top .entrar{display:none}.top .btn{margin-left:auto}}
+@media (max-width:420px){.top .entrar{font-size:14px;padding-left:6px}.top .btn{padding:8px 11px;font-size:13px}.top .wrap{gap:10px}}
 
 /* hero */
 .hero{padding:64px 0 88px;overflow:hidden}
@@ -221,6 +221,7 @@ section.bloco.esc-sec{padding:72px 0 16px}.esc-sec .func{padding:0}
 .toggle{display:inline-flex;background:#3A2A21;border-radius:999px;padding:4px}
 .toggle button{border:0;background:transparent;color:#D9CCC0;font:inherit;font-weight:700;font-size:15px;padding:10px 18px;border-radius:999px;cursor:pointer}
 .toggle button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+.pl-btns{display:grid;gap:8px;margin-top:auto}.pl-btns .btn{width:100%;justify-content:center;text-align:center}
 .toggle em{font-style:normal;color:#7CC79A;font-weight:700}
 .planos{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
 .pl{background:#2F2019;border:1px solid #4A3529;border-radius:22px;padding:30px 28px;display:flex;flex-direction:column}
@@ -277,8 +278,7 @@ footer nav{display:flex;gap:24px;flex-wrap:wrap}
   .top .wrap{gap:14px;height:62px}
   .top .btn{padding:9px 14px;font-size:14px;white-space:nowrap}
   .top .btn .lg{display:none}.top .btn .sm{display:inline}
-  .top .entrar{display:none}
-  .top .btn{margin-left:auto}
+  .top .entrar{display:inline;margin-left:auto;font-size:14px}
   .lin{grid-template-columns:auto auto 1fr;row-gap:2px;column-gap:14px}
   .lin > label{grid-column:1 / -1;font-weight:600;color:var(--ink)}
   .lin output{grid-column:3;margin:0;text-align:right}
@@ -591,8 +591,8 @@ body{background:#F6F3F0}
       <a href="#planos">Planos</a>
       <a href="#perguntas">Perguntas</a>
     </nav>
-    <a class="entrar" href="../">Entrar</a>
-    <a class="btn btn-main" href="../#criar-conta"><span class="lg">Experimentar 14 dias grátis</span><span class="sm">Experimentar grátis</span></a>
+    <a class="entrar" href="../?entrar">Entrar</a>
+    <a class="btn btn-main" href="../#criar-conta"><span class="lg">Experimentar 14 dias grátis</span><span class="sm">Experimentar</span></a>
   </div>
 </header>
 
@@ -604,7 +604,7 @@ body{background:#F6F3F0}
       <p class="lead">Fichas técnicas, stock e margem no mesmo sítio. E à volta disso, o que a sua casa usa todos os dias: reservas com as mesas da sua sala, cartão de fidelidade, escala e tips, documentos e formação.</p>
       <div class="ctas">
         <a class="btn btn-main" href="../#criar-conta">Experimentar 14 dias grátis</a>
-        <a class="btn btn-line" href="#planos">Ver planos</a>
+        <a class="btn btn-line" href="#planos">Comprar já</a>
       </div>
       <p class="nota">14 dias com o plano PRO completo, sem cartão. Funciona no telemóvel, tablet e computador.</p>
     </div>
@@ -968,7 +968,7 @@ body{background:#F6F3F0}
           <li>Custos e margem calculados sozinhos</li>
           <li>1 cartão de fidelidade digital (carimbos ou desconto)</li>
         </ul>
-        <a class="btn btn-line" href="../#criar-conta">Experimentar 14 dias grátis</a>
+        <div class="pl-btns"><a class="btn btn-main" data-comprar="gratis" href="../#comprar=gratis-mes">Comprar já</a><a class="btn btn-line" href="../#criar-conta">Experimentar 14 dias grátis</a></div>
       </div>
       <div class="pl dest">
         <span class="rot">O mais escolhido</span>
@@ -985,7 +985,7 @@ body{background:#F6F3F0}
           <li>Fornecedores e encomendas por WhatsApp</li>
           <li>Vendas do dia: SumUp, foto do relatório, SAF-T ou à mão</li>
         </ul>
-        <a class="btn btn-main" href="../#criar-conta">Experimentar 14 dias grátis</a>
+        <div class="pl-btns"><a class="btn btn-main" data-comprar="cafe" href="../#comprar=cafe-mes">Comprar já</a><a class="btn btn-line" href="../#criar-conta">Experimentar 14 dias grátis</a></div>
       </div>
       <div class="pl">
         <h3>PRO</h3>
@@ -1002,10 +1002,10 @@ body{background:#F6F3F0}
           <li>Equipa com acesso próprio, escala, tips e formação</li>
           <li>Validades e desperdício a descontar o stock</li>
         </ul>
-        <a class="btn btn-line" href="../#criar-conta">Experimentar 14 dias grátis</a>
+        <div class="pl-btns"><a class="btn btn-main" data-comprar="pro" href="../#comprar=pro-mes">Comprar já</a><a class="btn btn-line" href="../#criar-conta">Experimentar 14 dias grátis</a></div>
       </div>
     </div>
-    <p class="pl-nota">Todas as contas começam com 14 dias do plano PRO completo, sem cartão. No fim escolhe o plano; se não escolher, os dados ficam guardados. Preços finais, sem IVA a acrescentar. Pagamento por MB WAY ou transferência, com o plano ativo depois de confirmarmos o pagamento. O anual dá menos trabalho: paga uma vez por ano. O Dio’Stock não é programa de faturação: as faturas continuam no seu POS.</p>
+    <p class="pl-nota">Quer começar já a pagar? Carregue em “Comprar já”: cria a conta e paga por MB WAY ou transferência; o plano fica ativo quando confirmarmos o pagamento, sem renovação automática. Quem experimenta começa com 14 dias do plano PRO completo, sem cartão. No fim escolhe o plano; se não escolher, os dados ficam guardados. Preços finais, sem IVA a acrescentar. Pagamento por MB WAY ou transferência, com o plano ativo depois de confirmarmos o pagamento. O anual dá menos trabalho: paga uma vez por ano. O Dio’Stock não é programa de faturação: as faturas continuam no seu POS.</p>
   </div>
 </section>
 
@@ -1080,7 +1080,7 @@ body{background:#F6F3F0}
       <p style="margin-top:10px">Dio'Stock · Giovani Caetano Coelho Machado · NIF 325 410 062 · Cascais, Portugal · <a href="mailto:geral@diostock.pt">geral@diostock.pt</a></p>
     </div>
     <nav aria-label="Rodapé">
-      <a href="../">Entrar</a>
+      <a href="../?entrar">Entrar</a>
       <a href="#planos">Planos</a>
       <a href="../termos.html">Termos</a>
       <a href="../termos.html#privacidade">Privacidade</a>
@@ -1160,6 +1160,7 @@ body{background:#F6F3F0}
     document.querySelectorAll('.toggle button').forEach(x => x.setAttribute('aria-pressed', x === b));
     document.querySelectorAll('.val[data-mes]').forEach(v => v.innerHTML = v.dataset[p] + '<small> /dia</small>');
     document.querySelectorAll('.eq[data-mes]').forEach(v => v.textContent = v.dataset[p]);
+    document.querySelectorAll('a[data-comprar]').forEach(a => a.href = '../#comprar=' + a.dataset.comprar + '-' + p);
   });
   // linha por baixo do topo ao descer
   const top = document.getElementById('topo');
@@ -1307,7 +1308,7 @@ body{background:#F6F3F0}
 const ev=e=>{try{fetch(U,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:K},body:JSON.stringify({p_site:'conhecer',p_pagina:location.pathname,p_evento:e})}).catch(()=>{})}catch(_){}};
 window.dsEvento=ev;ev('visita');
 document.addEventListener('click',x=>{const a=x.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href')||'';
- if(/criar-conta/.test(h))ev(a.closest('#planos')?'cta_plano':'cta_comecar');else if(/^mailto:/i.test(h))ev(/plano/i.test(h)?'cta_plano':'email');else if(/wa\.me|whatsapp/i.test(h))ev('whatsapp');else if(/^tel:/i.test(h))ev('telefone');else if(/google\.[a-z.]+\/maps|maps\.app|maps\.google/i.test(h))ev('mapa')},true);
+ if(/comprar=/.test(h))ev('cta_comprar');else if(/criar-conta/.test(h))ev(a.closest('#planos')?'cta_plano':'cta_comecar');else if(/^mailto:/i.test(h))ev(/plano/i.test(h)?'cta_plano':'email');else if(/wa\.me|whatsapp/i.test(h))ev('whatsapp');else if(/^tel:/i.test(h))ev('telefone');else if(/google\.[a-z.]+\/maps|maps\.app|maps\.google/i.test(h))ev('mapa')},true);
 })();
 </script>
 </body>

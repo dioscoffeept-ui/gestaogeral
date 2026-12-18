@@ -2,6 +2,7 @@
 <html lang="pt-PT" class="h-full" style="background:var(--app-bg)">
 <script>try{if(localStorage.getItem("diostock-tema")==="escuro")document.documentElement.classList.add("dark")}catch(e){}</script>
 <script>try{window._dsConvite=/type=invite/.test(location.hash)}catch(e){}</script>
+<script>/* raiz comercial (18/12/2026): quem nunca usou a app e abre só diostock.pt vê a página comercial; quem já entrou, links com ?… ou #…, e a app instalada abrem a app como antes */try{(function(){if(!/^(www\.)?diostock\.pt$|^localhost$/.test(location.hostname))return;if(location.search||location.hash)return;if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i)||'';if(/^sb-.*-auth-token$/.test(k)||k==='ds_ja_entrou'||k.indexOf('diostock_v4__')===0||k.indexOf('gestao_gastronomia_db')===0)return;}location.replace('conhecer/');})()}catch(e){}</script>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -4645,6 +4646,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
         }
 
         async function enterApp(user) {
+            try { localStorage.setItem('ds_ja_entrou', '1'); } catch (_) {}
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-loading').classList.remove('hidden');
             let emp;
@@ -30152,5 +30154,57 @@ async function dsTrPreparar() {
         })();
     </script>
 <!-- /FASE 5 -->
+    <!-- COMPRAR JÁ -->
+    <script>
+        // ======================================================= COMPRAR JÁ (18/12/2026)
+        // Do site: #comprar=<plano>-<mes|ano>. O plano escolhido fica guardado neste aparelho até ao pagamento:
+        // cria a conta (ou entra) e cai logo na janela de pagamento manual (MB WAY / transferência), sem voltar a perguntar.
+        (function () {
+            const PL = { gratis: { nome: 'Expresso', mes: 5, ano: 50 }, cafe: { nome: 'Café', mes: 15, ano: 149 }, pro: { nome: 'PRO', mes: 32, ano: 320 } };
+            const CHAVE = 'ds_comprar';
+            const ler = () => { try { const x = JSON.parse(localStorage.getItem(CHAVE) || 'null'); if (x && PL[x.p] && /^(mes|ano)$/.test(x.per) && Date.now() - x.em < 7 * 864e5) return x; } catch (_) {} return null; };
+            const limpar = () => { try { localStorage.removeItem(CHAVE); } catch (_) {} };
+            window.dsComprarIntencao = ler;
+            // 1) chegada do site
+            const m = location.hash.match(/^#comprar=(gratis|cafe|pro)-(mes|ano)$/);
+            if (m) {
+                try { localStorage.setItem(CHAVE, JSON.stringify({ p: m[1], per: m[2], em: Date.now() })); } catch (_) {}
+                history.replaceState(null, '', location.pathname + location.search);
+            }
+            // 2) no ecrã de entrada: diz o que vai comprar e deixa trocar por experimentar
+            function aviso() {
+                const x = ler(); const a = document.getElementById('auth-screen'); if (!a) return;
+                let b = document.getElementById('ds-comprar-aviso');
+                if (!x) { if (b) b.remove(); return; }
+                const p = PL[x.p], v = p[x.per];
+                const html = `<div id="ds-comprar-aviso" class="rounded-xl border px-3 py-2 mb-3 text-sm" style="border-color:var(--brand-line);background:var(--brand-soft)">
+                    <b>Vai comprar: plano ${p.nome} · ${x.per === 'ano' ? 'anual' : 'mensal'} · ${v} €</b><br>
+                    <span class="text-xs text-slate-600">Crie a conta (ou entre, se já tem) e a seguir aparece o pagamento por MB WAY ou transferência, com o valor e a referência. O plano fica ativo quando confirmarmos o pagamento; sem renovação automática.</span><br>
+                    <button type="button" onclick="dsComprarCancelar()" class="text-xs underline font-semibold mt-1">Prefiro experimentar 14 dias grátis</button></div>`;
+                const alvo = document.getElementById('auth-first-intro');
+                if (b) b.outerHTML = html; else if (alvo) alvo.insertAdjacentHTML('beforebegin', html);
+            }
+            window.dsComprarCancelar = () => { limpar(); aviso(); try { authShow('first'); } catch (_) {} };
+            if (ler()) { const sess = Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k)); if (!sess) { try { authShow('first'); } catch (_) {} } setTimeout(aviso, 0); }
+            if (typeof authShow === 'function') { const o = authShow; authShow = function () { const r = o.apply(this, arguments); try { aviso(); } catch (_) {} return r; }; }
+            // 3) depois de entrar: abre logo o pagamento do plano escolhido
+            let aAbrir = false;
+            async function abrirPagamento() {
+                const x = ler(); if (!x || aAbrir) return;
+                if (typeof dsAcesso !== 'undefined' && dsAcesso && dsAcesso.dono === false) { limpar(); return; }   // colaborador não paga pela empresa
+                if (typeof window.pagEscolher !== 'function') return;
+                aAbrir = true;
+                try {
+                    for (let i = 0; i < 20 && !(typeof currentUser !== 'undefined' && currentUser); i++) await new Promise(o => setTimeout(o, 250));
+                    await window.pagEscolher(x.p, x.per);
+                    const modal = document.getElementById('pag-modal');
+                    if (modal && getComputedStyle(modal).display !== 'none') { limpar(); try { fetch('https://brisrzuvvxkkzhmhsgro.supabase.co/rest/v1/rpc/registar_evento', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_site: 'app', p_pagina: '/', p_evento: 'pagamento_aberto' }) }).catch(() => {}); } catch (_) {} }
+                } finally { aAbrir = false; }
+            }
+            window.dsComprarAbrir = abrirPagamento;
+            if (typeof enterApp === 'function') { const o = enterApp; enterApp = async function () { const r = await o.apply(this, arguments); setTimeout(abrirPagamento, 900); return r; }; }
+        })();
+    </script>
+<!-- /COMPRAR JÁ -->
 </body>
 </html>
