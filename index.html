@@ -29431,15 +29431,17 @@ async function dsTrPreparar() {
             const nucleo = n => String(n || '').toUpperCase().replace(/2\.?\s?[ªA]?\s?VIA|SEGUNDA VIA|DUPLICADO|TRIPLICADO|ORIGINAL|C[OÓ]PIA|REIMPRESS[AÃ]O/g, '').replace(/^(FT|FR|FS|FA|FAC|RC|RG)\s*/, '').replace(/[^A-Z0-9\/]/g, '').replace(/\(.*$/, '');
             function duplicadoProvavel(cab) {
                 const ps = appState.purchases || [], nif = String(cab.nif || '').replace(/\D/g, ''), nome = low(cab.nome);
-                const mesmoForn = p => { const pn = String((p.supplier && p.supplier.nif) || '').replace(/\D/g, ''); if (nif && pn) return nif === pn; const a = low((p.supplier && p.supplier.name) || ''); return !!nome && !!a && (a.includes(nome.slice(0, 8)) || nome.includes(a.slice(0, 8))); };
+                const mesmoForn = p => { const pn = String((p.supplier && p.supplier.nif) || '').replace(/\D/g, ''); if (nif && pn && nif === pn) return true; const a = low((p.supplier && p.supplier.name) || ''); return !!nome && !!a && (a.includes(nome.slice(0, 8)) || nome.includes(a.slice(0, 8))); };
                 const nn = nucleo(cab.numero);
-                if (nn && nn.length >= 3) { const d = ps.find(p => p.id !== cab.id && nucleo(p.number) === nn && mesmoForn(p)); if (d) return { p: d, porque: 'mesmo número' }; }
+                if (nn && nn.length >= 3) { const d = ps.find(p => p.id !== cab.id && nucleo(p.number) === nn && (mesmoForn(p) || nn.length >= 10)); if (d) return { p: d, porque: 'mesmo número' }; }
+                try { const d0 = frDupOriginal(cab.nif, cab.numero); if (d0 && d0.id !== cab.id) return { p: d0, porque: 'mesmo número' }; } catch (_) {}
                 if (cab.total) {
                     const d = ps.find(p => p.id !== cab.id && mesmoForn(p) && Math.abs(N(p.total) - cab.total) <= 0.011 && cab.data && p.date && Math.abs(new Date(p.date) - new Date(cab.data)) <= 3 * 864e5);
                     if (d) return { p: d, porque: 'mesmo valor e data parecida' };
                 }
                 return null;
             }
+            const frDupOriginal = compraDuplicada;   // a verificação antiga continua a contar
             window.dsDuplicadoProvavel = duplicadoProvavel;
             function cabAtual() {
                 return { nif: ($('ps-nif') || {}).value || '', nome: ($('ps-name') || {}).value || '', numero: ($('purchase-number') || {}).value || '', data: ($('purchase-date') || {}).value || '', total: (() => { const t = purchaseTotals(); return totalDocumento() || r2(t.gross); })() };
@@ -29555,7 +29557,7 @@ async function dsTrPreparar() {
                     (purchaseRows || []).forEach(r => { if (PORTES.test(r.desc || '') && !r.caucao) { r.portes = true; if (r.itemId === '__auto') { r.itemId = ''; r.newItem = null; } } });
                     const nEl = $('purchase-number'), dEl = $('purchase-date');
                     const nd = numeroDoc(text); if (nEl && nd && (!nEl.value || nd.replace(/\s/g, '').length > nEl.value.replace(/\s/g, '').length && nd.replace(/\s/g, '').includes(nEl.value.replace(/\s/g, '')))) nEl.value = nd;
-                    if (dEl && (!dEl.value || dEl.value === hoje()) && !purchaseHead.qr) { const m = String(text).match(/(?:data(?:\s+de)?(?:\s+emiss[aã]o|\s+da\s+fatura|\s+do\s+documento|\s+doc\.?)?|emitid[ao]\s+em|issue\s+date)\s*:?\s*(\d{1,2}[-\/.]\d{1,2}[-\/.]\d{4}|\d{4}[-\/.]\d{2}[-\/.]\d{2})/i); const d = m && dataDe(m[1]); if (d) dEl.value = d; }
+                    if (dEl && (!dEl.value || dEl.value === hoje()) && !purchaseHead.qr) { const m = String(text).match(/(?:data(?:\s+de)?(?:\s+emiss[aã]o|\s+da\s+fatura|\s+da\s+venda|\s+do\s+documento|\s+doc\.?)?|emitid[ao]\s+em|issue\s+date)\s*:?\s*(\d{1,2}[-\/.]\d{1,2}[-\/.]\d{4}|\d{4}[-\/.]\d{2}[-\/.]\d{2})/i); const d = m && dataDe(m[1]); if (d) dEl.value = d; }
                     purchaseHead.tipo = tipoDoc(text, ($('purchase-number') || {}).value, purchaseHead.qr);
                     prepararCabecalho(); renderPurchaseRows();
                 } catch (e) { console.warn(e); }
@@ -29749,6 +29751,16 @@ async function dsTrPreparar() {
             });
 
             // ---------------------------------------------------------------- 10) lista de faturas: 3 estados e editar com histórico
+            // pendente de PDF: linha agregada sem detalhe ou "Acerto" à espera do documento (não se inventa)
+            function pendentes(p) {
+                const out = [];
+                (p.lines || []).forEach(l => {
+                    if (l.acerto) out.push('acerto de ' + eur2(N(l.net)) + ' (os produtos descritos não somam o total)');
+                    else if (!l.itemId && !l.portes && !l.caucao && N(l.net) > 0 && /\(total|restantes|^iva\s?\d+.*;|;.*;/i.test(l.desc || '')) out.push('linha sem detalhe: ' + String(l.desc || '').slice(0, 60));
+                });
+                return out;
+            }
+            window.dsFatPendentes = pendentes;
             const oRow = invoiceRow;
             invoiceRow = function (p) {
                 let h = oRow.apply(this, arguments);
@@ -29763,6 +29775,11 @@ async function dsTrPreparar() {
                     ${p.antiga ? '<span class="text-slate-500">Fatura antiga: não somou ao stock</span>' : ''}
                     <button type="button" onclick="dsFatEditar('${p.id}')" class="ml-auto font-bold underline" style="color:var(--brand)"><i class="fas fa-pen mr-1"></i>Editar fatura</button></div>`;
                 h = h.replace('<div class="px-3 pb-3 text-xs space-y-1">', '<div class="px-3 pb-3 text-xs space-y-1">' + extra);
+                const pend = pendentes(p);
+                if (pend.length) {
+                    h = h.replace('<summary class="cursor-pointer px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">', '<summary class="cursor-pointer px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs"><span class="px-2 py-0.5 rounded-full text-[10px] font-black" style="background:#FEE2E2;color:#991B1B" title="Falta o PDF desta fatura para confirmar as linhas">PENDENTE DE PDF</span>');
+                    h = h.replace('<div class="px-3 pb-3 text-xs space-y-1">', `<div class="px-3 pb-3 text-xs space-y-1"><div class="rounded-lg px-2 py-1 text-[11px]" style="background:#FEF2F2;color:#991B1B"><b>Pendente do PDF da fatura:</b> ${pend.map(escapeHtml).join(' · ')}. O total fica como está até haver o documento.</div>`);
+                }
                 return h;
             };
             // editar sem apagar: cabeçalho, pagamento e ligação das linhas aos insumos (o stock não mexe)
