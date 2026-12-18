@@ -16,3 +16,4 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/confianca.test.mjs
       - run: node tests/fatura-rapida.test.mjs
+      - run: node tests/vendas-periodo.test.mjs
