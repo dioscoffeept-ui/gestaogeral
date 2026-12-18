@@ -81,7 +81,7 @@ p{margin:0}
 .top .entrar{font-weight:700;font-size:15px;text-decoration:none}
 .top .btn{padding:10px 18px;font-size:15px}
 @media (max-width:860px){.nav{display:none}.top .entrar{margin-left:auto}}
-@media (max-width:420px){.top .entrar{display:none}.top .btn{margin-left:auto}}
+@media (max-width:420px){.top .entrar{font-size:14px;padding-left:6px}.top .btn{padding:8px 11px;font-size:13px}.top .wrap{gap:10px}}
 
 /* hero */
 .hero{padding:64px 0 88px;overflow:hidden}
@@ -277,8 +277,7 @@ footer nav{display:flex;gap:24px;flex-wrap:wrap}
   .top .wrap{gap:14px;height:62px}
   .top .btn{padding:9px 14px;font-size:14px;white-space:nowrap}
   .top .btn .lg{display:none}.top .btn .sm{display:inline}
-  .top .entrar{display:none}
-  .top .btn{margin-left:auto}
+  .top .entrar{display:inline;margin-left:auto;font-size:14px}
   .lin{grid-template-columns:auto auto 1fr;row-gap:2px;column-gap:14px}
   .lin > label{grid-column:1 / -1;font-weight:600;color:var(--ink)}
   .lin output{grid-column:3;margin:0;text-align:right}
@@ -591,8 +590,8 @@ body{background:#F6F3F0}
       <a href="#planos">Planos</a>
       <a href="#perguntas">Perguntas</a>
     </nav>
-    <a class="entrar" href="../">Entrar</a>
-    <a class="btn btn-main" href="../#criar-conta"><span class="lg">Experimentar 14 dias grátis</span><span class="sm">Experimentar grátis</span></a>
+    <a class="entrar" href="../?entrar">Entrar</a>
+    <a class="btn btn-main" href="../#criar-conta"><span class="lg">Experimentar 14 dias grátis</span><span class="sm">Experimentar</span></a>
   </div>
 </header>
 
@@ -1080,7 +1079,7 @@ body{background:#F6F3F0}
       <p style="margin-top:10px">Dio'Stock · Giovani Caetano Coelho Machado · NIF 325 410 062 · Cascais, Portugal · <a href="mailto:geral@diostock.pt">geral@diostock.pt</a></p>
     </div>
     <nav aria-label="Rodapé">
-      <a href="../">Entrar</a>
+      <a href="../?entrar">Entrar</a>
       <a href="#planos">Planos</a>
       <a href="../termos.html">Termos</a>
       <a href="../termos.html#privacidade">Privacidade</a>
