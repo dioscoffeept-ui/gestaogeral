@@ -29840,5 +29840,182 @@ async function dsTrPreparar() {
         #purchase-rows > tr.fr-ok td:first-child { box-shadow: inset 3px 0 0 #16A34A; }
     </style>
 <!-- /FATURA RÁPIDA -->
+    <!-- VENDAS PERÍODO -->
+    <script>
+        // ======================================================= VENDAS DO PERÍODO (SAF-T, 18/12/2026)
+        // Vários meses de uma vez, sem duplicar documentos, reconciliado com os totais do próprio ficheiro.
+        // Só para análise: NÃO mexe no stock. Cruza vendas × fichas × compras: consumo teórico, diferenças e margem.
+        (function () {
+            const N = v => Number(v) || 0, r2 = v => Math.round(v * 100) / 100, $ = id => document.getElementById(id);
+            const tx = (el, tag) => { const x = el && el.getElementsByTagNameNS('*', tag)[0]; return x ? x.textContent.trim() : ''; };
+            const num = s => { const v = parseFloat(String(s || '').replace(',', '.')); return isFinite(v) ? v : 0; };
+
+            function lerSaft(texto, nomeFicheiro) {
+                const xml = new DOMParser().parseFromString(texto, 'application/xml');
+                if (xml.getElementsByTagName('parsererror').length) throw new Error(nomeFicheiro + ': XML inválido.');
+                const head = xml.getElementsByTagNameNS('*', 'Header')[0];
+                const si = xml.getElementsByTagNameNS('*', 'SalesInvoices')[0];
+                if (!si) throw new Error(nomeFicheiro + ': não tem faturas de venda (SalesInvoices). É o SAF-T de faturação?');
+                const fonte = { ficheiro: nomeFicheiro, nif: tx(head, 'TaxRegistrationNumber'), empresa: tx(head, 'CompanyName'), inicio: tx(head, 'StartDate'), fim: tx(head, 'EndDate'), programa: tx(head, 'ProductID'),
+                    nDocs: +tx(si, 'NumberOfEntries') || 0, totalDebit: num(tx(si, 'TotalDebit')), totalCredit: num(tx(si, 'TotalCredit')) };
+                const docs = [];
+                [...xml.getElementsByTagNameNS('*', 'Invoice')].forEach(inv => {
+                    const estado = tx(inv.getElementsByTagNameNS('*', 'DocumentStatus')[0], 'InvoiceStatus');
+                    const tipo = tx(inv, 'InvoiceType');
+                    const d = { n: tx(inv, 'InvoiceNo'), data: tx(inv, 'InvoiceDate'), tipo, estado, linhas: [] };
+                    const dt = inv.getElementsByTagNameNS('*', 'DocumentTotals')[0];
+                    d.liquido = num(tx(dt, 'NetTotal')); d.bruto = num(tx(dt, 'GrossTotal'));
+                    [...inv.getElementsByTagNameNS('*', 'Line')].forEach(l => {
+                        const cr = num(tx(l, 'CreditAmount')), db = num(tx(l, 'DebitAmount'));
+                        d.linhas.push({ nome: tx(l, 'ProductDescription') || tx(l, 'Description'), qtd: num(tx(l, 'Quantity')) * (db && !cr ? -1 : 1), liquido: cr - db });
+                    });
+                    docs.push(d);
+                });
+                return { fonte, docs };
+            }
+            // junta ao que já está importado, por dia; um documento nunca entra duas vezes
+            function juntar(lido) {
+                const V = appState.vendasPeriodo = appState.vendasPeriodo || { dias: {}, docs: {}, fontes: [] };
+                const nif = lido.fonte.nif || '';
+                let novos = 0, repetidos = 0, anulados = 0, linhasSoma = 0, docsSoma = 0;
+                lido.docs.forEach(d => {
+                    // anulados e faturados (faturas de documentos de conferência) não contam, como no SAF-T
+                    const conta = !(d.estado === 'A' || d.estado === 'F');
+                    const somaL = d.linhas.reduce((a, l) => a + l.liquido, 0);
+                    if (conta && !['NC'].includes(d.tipo)) { linhasSoma += somaL; } else if (conta) linhasSoma -= Math.abs(somaL);
+                    if (!conta) { anulados++; return; }
+                    docsSoma += d.tipo === 'NC' ? -Math.abs(d.liquido) : d.liquido;
+                    const k = nif + '|' + d.n;
+                    if (V.docs[k]) { repetidos++; return; }
+                    V.docs[k] = d.data; novos++;
+                    const s = d.tipo === 'NC' ? -1 : 1;
+                    const dia = V.dias[d.data] = V.dias[d.data] || { docs: 0, liquido: 0, bruto: 0, itens: {} };
+                    dia.docs++; dia.liquido = r2(dia.liquido + s * Math.abs(d.liquido)); dia.bruto = r2(dia.bruto + s * Math.abs(d.bruto));
+                    d.linhas.forEach(l => { if (!l.nome) return; const it = dia.itens[l.nome] = dia.itens[l.nome] || [0, 0]; it[0] = Math.round((it[0] + s * Math.abs(l.qtd)) * 1000) / 1000; it[1] = r2(it[1] + s * Math.abs(l.liquido)); });
+                });
+                // conferência com o próprio ficheiro: soma das linhas (sem IVA) = TotalCredit − TotalDebit
+                const ref = r2(lido.fonte.totalCredit - lido.fonte.totalDebit);
+                const conf = { ficheiro: lido.fonte.ficheiro, inicio: lido.fonte.inicio, fim: lido.fonte.fim, programa: lido.fonte.programa, docsFicheiro: lido.fonte.nDocs, docsLidos: lido.docs.length,
+                    novos, repetidos, anulados, liquidoLinhas: r2(linhasSoma), liquidoDocs: r2(docsSoma), liquidoFicheiro: ref, bate: Math.abs(r2(linhasSoma) - ref) <= 0.05 && lido.docs.length === (lido.fonte.nDocs || lido.docs.length), em: new Date().toISOString() };
+                V.fontes.push(conf);
+                return conf;
+            }
+            window.dsVpLerSaft = lerSaft; window.dsVpJuntar = juntar;
+
+            // ---------- análise do período
+            function periodo(de, ate) {
+                const V = appState.vendasPeriodo || { dias: {} };
+                const dias = Object.keys(V.dias).filter(d => (!de || d >= de) && (!ate || d <= ate)).sort();
+                const itens = {}; let liquido = 0, bruto = 0, docs = 0;
+                const porMes = {};
+                dias.forEach(d => { const x = V.dias[d]; liquido += x.liquido; bruto += x.bruto; docs += x.docs; const m = d.slice(0, 7); porMes[m] = porMes[m] || { liquido: 0, bruto: 0, docs: 0, dias: 0 }; porMes[m].liquido = r2(porMes[m].liquido + x.liquido); porMes[m].bruto = r2(porMes[m].bruto + x.bruto); porMes[m].docs += x.docs; porMes[m].dias++;
+                    Object.entries(x.itens).forEach(([n, [q, v]]) => { const it = itens[n] = itens[n] || [0, 0]; it[0] += q; it[1] += v; }); });
+                return { dias, itens, liquido: r2(liquido), bruto: r2(bruto), docs, porMes };
+            }
+            function ligar(nome) {
+                const al = (appState.salesAliases || {})[normTxt(nome)];
+                if (al && al.target && (al.target === '__ignore__' || targetExists(al.target))) return { target: al.target, perSale: al.perSale || 1 };
+                const b = typeof bestRecipeFor === 'function' ? bestRecipeFor(nome) : null;
+                return b && b.auto ? { target: 'rec:' + b.id, perSale: 1 } : null;
+            }
+            function analisar(de, ate) {
+                const P = periodo(de, ate);
+                const linhas = Object.entries(P.itens).map(([nome, [qtd, liq]]) => ({ nome, qtd: Math.round(qtd * 1000) / 1000, liquido: r2(liq), lig: ligar(nome) }));
+                // consumo teórico: as fichas × o que se vendeu (sem porções prontas, sem mexer no stock)
+                const guardaRows = typeof salesRows !== 'undefined' ? salesRows : null, guardaPrep = appState.prepStock;
+                let c = { moves: {}, missing: {}, noQty: [], unlinked: 0 };
+                try {
+                    salesRows = linhas.filter(l => l.lig && l.qtd > 0).map(l => ({ name: l.nome, qty: l.qtd, target: l.lig.target, perSale: l.lig.perSale }));
+                    appState.prepStock = {};
+                    c = computeConsumption();
+                } finally { salesRows = guardaRows || []; appState.prepStock = guardaPrep; }
+                // custo teórico e margem (só fichas com custo completo)
+                let custo = 0, vendasComCusto = 0, semCusto = [];
+                linhas.forEach(l => {
+                    if (!l.lig || !String(l.lig.target).startsWith('rec:')) return;
+                    const rec = appState.recipes.find(r => r.id === l.lig.target.slice(4)); if (!rec) return;
+                    const rc = recipeCost(rec);
+                    if (rc && rc.known && !(rc.missing && rc.missing.length)) { custo += rc.total * l.qtd; vendasComCusto += l.liquido; } else semCusto.push(l.nome);
+                });
+                // compras no período, por insumo (quantidade na unidade do insumo)
+                const comprado = {}, gastoCompras = { total: 0 };
+                (appState.purchases || []).forEach(p => {
+                    if ((de && p.date < de) || (ate && p.date > ate)) return;
+                    gastoCompras.total += N(p.net);
+                    (p.lines || []).forEach(l => { if (l.itemId && N(l.qty) > 0) comprado[l.itemId] = (comprado[l.itemId] || 0) + N(l.qty); });
+                });
+                const ids = new Set([...Object.keys(c.moves), ...Object.keys(comprado)]);
+                const cruz = [...ids].map(id => { const it = appState.inventory.find(i => i.id === id); if (!it) return null;
+                    const usado = N(c.moves[id]), comp = N(comprado[id]); const pu = N(it.price) && N(it.priceQty) ? N(it.price) / N(it.priceQty) : 0;
+                    return { id, nome: it.name, unit: it.unit, comprado: comp, consumo: usado, dif: comp - usado, valorDif: (comp - usado) * pu };
+                }).filter(Boolean).sort((a, b) => Math.abs(b.valorDif) - Math.abs(a.valorDif));
+                return { P, linhas, consumo: c, custo: r2(custo), vendasComCusto: r2(vendasComCusto), semCusto, compras: r2(gastoCompras.total), cruz };
+            }
+            window.dsVpAnalisar = analisar;
+
+            // ---------- ecrã
+            const fq = v => (Math.round(N(v) * 100) / 100).toLocaleString('pt-PT');
+            function pintar() {
+                const box = $('vp-box'); if (!box) return;
+                const V = appState.vendasPeriodo;
+                if (!V || !Object.keys(V.dias || {}).length) { box.innerHTML = `<p class="text-xs text-slate-500">Ainda sem vendas do período. Carregue o SAF-T de faturação (um ficheiro por mês serve) exportado do programa de faturação ou do Portal das Finanças.</p>`; return; }
+                const de = ($('vp-de') || {}).value || '', ate = ($('vp-ate') || {}).value || '';
+                const A = analisar(de, ate), P = A.P;
+                const semLig = A.linhas.filter(l => !l.lig && l.qtd > 0).sort((a, b) => b.liquido - a.liquido);
+                const opts = '<option value="">— ligar a uma ficha —</option><option value="__ignore__">Não é produto (ignorar)</option>' + (appState.recipes || []).slice().sort((a, b) => a.name.localeCompare(b.name)).map(r => `<option value="rec:${r.id}">${escapeHtml(r.name)}</option>`).join('');
+                const margem = A.vendasComCusto > 0 ? (A.vendasComCusto - A.custo) / A.vendasComCusto * 100 : null;
+                box.innerHTML = `
+                <div class="flex flex-wrap items-end gap-2 text-xs">
+                    <label>De <input id="vp-de" type="date" value="${de}" class="text-xs" onchange="dsVpPintar()"></label>
+                    <label>Até <input id="vp-ate" type="date" value="${ate}" class="text-xs" onchange="dsVpPintar()"></label>
+                    <span class="text-slate-500">${P.dias.length} dias com vendas · ${P.docs} documentos</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
+                    <div class="rounded-xl border border-slate-200 p-2"><p class="text-[10px] font-bold text-slate-500 uppercase">Vendas sem IVA</p><p class="text-lg font-black">${eur2(P.liquido)}</p><p class="text-[10px] text-slate-500">com IVA ${eur2(P.bruto)}</p></div>
+                    <div class="rounded-xl border border-slate-200 p-2"><p class="text-[10px] font-bold text-slate-500 uppercase">Compras sem IVA</p><p class="text-lg font-black">${eur2(A.compras)}</p><p class="text-[10px] text-slate-500">faturas registadas no período</p></div>
+                    <div class="rounded-xl border border-slate-200 p-2"><p class="text-[10px] font-bold text-slate-500 uppercase">Margem teórica</p><p class="text-lg font-black">${margem === null ? '—' : fq(margem) + ' %'}</p><p class="text-[10px] text-slate-500">base: ${eur2(A.vendasComCusto)} de vendas com ficha de custo completo</p></div>
+                    <div class="rounded-xl border border-slate-200 p-2"><p class="text-[10px] font-bold text-slate-500 uppercase">Por ligar</p><p class="text-lg font-black">${semLig.length}</p><p class="text-[10px] text-slate-500">produtos vendidos sem ficha</p></div>
+                </div>
+                <details class="mt-2" open><summary class="text-xs font-black cursor-pointer">Conferência com a fonte</summary>
+                    <table class="w-full text-[11px] mt-1"><tr class="text-slate-500"><th class="text-left">Ficheiro</th><th class="text-left">Período</th><th class="text-right">Docs</th><th class="text-right">Novos</th><th class="text-right">Repetidos</th><th class="text-right">Linhas s/IVA</th><th class="text-right">Ficheiro s/IVA</th><th></th></tr>
+                    ${(V.fontes || []).map(f => `<tr><td>${escapeHtml(f.ficheiro)}</td><td>${dmy(f.inicio)}–${dmy(f.fim)}</td><td class="text-right">${f.docsLidos}/${f.docsFicheiro}</td><td class="text-right">${f.novos}</td><td class="text-right">${f.repetidos}</td><td class="text-right">${eur2(f.liquidoLinhas)}</td><td class="text-right">${eur2(f.liquidoFicheiro)}</td><td class="font-bold ${f.bate ? 'text-emerald-700' : 'text-rose-700'}">${f.bate ? '✓ bate' : '✗ não bate'}</td></tr>`).join('')}</table>
+                    <table class="w-full text-[11px] mt-2"><tr class="text-slate-500"><th class="text-left">Mês</th><th class="text-right">Dias</th><th class="text-right">Docs</th><th class="text-right">Sem IVA</th><th class="text-right">Com IVA</th></tr>
+                    ${Object.entries(P.porMes).map(([m, x]) => `<tr><td>${m}</td><td class="text-right">${x.dias}</td><td class="text-right">${x.docs}</td><td class="text-right">${eur2(x.liquido)}</td><td class="text-right">${eur2(x.bruto)}</td></tr>`).join('')}</table>
+                </details>
+                ${semLig.length ? `<details class="mt-2" open><summary class="text-xs font-black cursor-pointer">Ligar produtos vendidos às fichas (${semLig.length})</summary>
+                    <div class="space-y-1 mt-1">${semLig.slice(0, 60).map(l => `<div class="grid grid-cols-[1fr_auto_220px] gap-2 items-center text-[11px]"><span>${escapeHtml(l.nome)}</span><span class="text-slate-500">${fq(l.qtd)} · ${eur2(l.liquido)}</span><select class="text-[11px]" onchange="dsVpLigar(${JSON.stringify(l.nome).replace(/"/g, '&quot;')}, this.value)">${opts}</select></div>`).join('')}</div></details>` : ''}
+                <details class="mt-2"><summary class="text-xs font-black cursor-pointer">Compras × consumo teórico das fichas (por insumo)</summary>
+                    <p class="text-[11px] text-slate-500 mt-1">Diferença = comprado − gasto pelas fichas. Inclui o que ficou em stock, quebras, desperdício, testes de menu e fichas incompletas. Sem contagem de stock no início e no fim do período não dá para separar estas partes: não é tudo erro.</p>
+                    <table class="w-full text-[11px] mt-1"><tr class="text-slate-500"><th class="text-left">Insumo</th><th class="text-right">Comprado</th><th class="text-right">Gasto pelas fichas</th><th class="text-right">Diferença</th><th class="text-right">Valor</th></tr>
+                    ${A.cruz.slice(0, 80).map(x => `<tr><td>${escapeHtml(x.nome)}</td><td class="text-right">${fq(x.comprado)} ${escapeHtml(x.unit)}</td><td class="text-right">${fq(x.consumo)} ${escapeHtml(x.unit)}</td><td class="text-right ${x.dif < 0 ? 'text-rose-700 font-bold' : ''}">${fq(x.dif)}</td><td class="text-right">${x.valorDif ? eur2(x.valorDif) : '—'}</td></tr>`).join('')}</table>
+                    ${Object.keys(A.consumo.missing || {}).length ? `<p class="text-[11px] text-amber-800 mt-1">Ingredientes das fichas sem insumo no stock: ${Object.keys(A.consumo.missing).slice(0, 12).map(escapeHtml).join(', ')}</p>` : ''}
+                </details>
+                <p class="text-[11px] text-slate-500 mt-2">Esta análise não mexe no stock.</p>`;
+            }
+            window.dsVpPintar = pintar;
+            window.dsVpLigar = (nome, alvo) => { if (!alvo) return; appState.salesAliases = appState.salesAliases || {}; appState.salesAliases[normTxt(nome)] = { target: alvo }; saveStorage(); pintar(); };
+            window.dsVpFicheiros = async files => {
+                const res = [];
+                for (const f of [...files]) {
+                    try { const t = await f.text(); res.push(juntar(lerSaft(t, f.name))); }
+                    catch (e) { res.push({ ficheiro: f.name, erro: e.message }); }
+                }
+                saveStorage(); pintar();
+                const ok = res.filter(r => !r.erro), mal = res.filter(r => r.erro);
+                dsToast((ok.length ? ok.map(r => `${r.ficheiro}: ${r.novos} documentos novos${r.repetidos ? ', ' + r.repetidos + ' já importados' : ''}${r.bate ? ' ✓ bate com o ficheiro' : ' ✗ não bate com o ficheiro'}`).join(' · ') : '') + (mal.length ? ' ' + mal.map(r => r.erro).join(' ') : ''), !!mal.length || ok.some(r => !r.bate));
+                return res;
+            };
+            // botão e caixa na página de vendas
+            (function () {
+                const inp = document.querySelector('input[onchange="salesFromSaft(this)"]'); const grid = inp && inp.closest('.grid'); if (!grid || $('vp-sec')) return;
+                grid.insertAdjacentHTML('afterend', `<div id="vp-sec" class="mt-3 rounded-2xl border border-slate-200 p-3 space-y-2">
+                    <div class="flex flex-wrap items-center gap-2"><p class="text-xs font-black text-slate-800 uppercase"><i class="fas fa-chart-column mr-1" style="color:var(--brand)"></i> Vendas do período (vários meses)</p>
+                    <label class="ml-auto cursor-pointer px-3 py-1.5 rounded-lg text-white text-xs font-bold" style="background:var(--brand)"><i class="fas fa-file-code mr-1"></i>Carregar SAF-T (um ou vários)<input type="file" multiple accept=".xml,text/xml,application/xml" class="hidden" onchange="dsVpFicheiros(this.files);this.value=''"></label></div>
+                    <div id="vp-box"></div></div>`);
+                pintar();
+            })();
+        })();
+    </script>
+<!-- /VENDAS PERÍODO -->
 </body>
 </html>
