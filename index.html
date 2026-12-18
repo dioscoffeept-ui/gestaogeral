@@ -28960,7 +28960,12 @@ async function dsTrPreparar() {
   const fmtTel = v => { const d = String(v || '').replace(/\D/g, '').slice(-9); return d.length === 9 ? d.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3') : String(v || ''); };
   const recurso = (plano, periodo) => { try { location.href = payHref(plano, periodo); } catch (_) { location.href = 'mailto:geral@diostock.pt'; } };
   window.pagCopiar = async function (t, el) {
-    try { await navigator.clipboard.writeText(t); if (el) { const o = el.textContent; el.textContent = 'Copiado'; setTimeout(() => el.textContent = o, 1400); } } catch (_) { dsToast('Não deu para copiar. Selecione o texto e copie.', true); }
+    // 1.º a API moderna; se o navegador recusar (alguns telemóveis e janelas embutidas), copia por uma caixa de texto escondida
+    let ok = false;
+    try { await navigator.clipboard.writeText(t); ok = true; } catch (_) {}
+    if (!ok) { try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length); ok = document.execCommand('copy'); ta.remove(); } catch (_) {} }
+    if (ok) { if (el) { const o = el.textContent; el.textContent = 'Copiado'; setTimeout(() => el.textContent = o, 1400); } }
+    else dsToast('Não deu para copiar. Selecione o texto e copie.', true);
   };
   window.pagEscolher = async function (plano, periodo) {
     if (typeof dsAcesso !== 'undefined' && dsAcesso.dono === false) return dsToast('Só o responsável da conta pode escolher o plano.', true);
