@@ -5721,18 +5721,20 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             const file = input.files && input.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = () => {
+            reader.onload = async () => {
                 try {
                     const data = JSON.parse(reader.result);
                     if (!data || !Array.isArray(data.recipes)) throw new Error('Formato inválido');
-                    if (!confirm('Importar este backup vai substituir todos os dados atuais. Continuar?')) return;
+                    // espera pela resposta (o cartão de confirmação não pode repetir a escolha do ficheiro: o campo já foi limpo)
+                    const msg = 'Importar esta cópia de segurança vai substituir todos os dados atuais (' + data.recipes.length + ' fichas, ' + (data.inventory || []).length + ' insumos, ' + (data.purchases || []).length + ' faturas). Continuar?';
+                    if (!(await (window.dsConfirmar ? window.dsConfirmar(msg) : Promise.resolve(confirm(msg))))) return;
                     appState = data;
                     normalizeState();
                     dsStamp(true); window.dsSemJuntar = true; // o backup importado substitui o que está na nuvem
                     saveStorage();
                     (currentUser ? pushCloud() : Promise.resolve()).then(() => window.location.reload());
                 } catch (e) {
-                    alert('Arquivo de backup inválido.');
+                    alert('Este ficheiro não é uma cópia de segurança válida do Dio’Stock.');
                 }
             };
             reader.readAsText(file);
