@@ -25437,7 +25437,7 @@ async function dsTrPreparar() {
     </style>
     <script>
         // ======================================================= LEGAL: termos aceites, privacidade, apagar a conta, ajuda
-        const DS_TERMOS_V = '2026-11-23';
+        const DS_TERMOS_V = '2026-12-18';
         (function () {
             // 1) criar conta: aceitar os termos (registo da versão e da data)
             const w = document.getElementById('first-empresa-wrap');
@@ -25467,7 +25467,7 @@ async function dsTrPreparar() {
                 if (v === DS_TERMOS_V) return;
                 if (pend === DS_TERMOS_V) { await sb.rpc('aceitar_termos', { p_versao: DS_TERMOS_V }); try { localStorage.removeItem('ds_termos_pend'); } catch (_) {} return; }
                 if (document.getElementById('ds-termos-novo')) return;
-                document.body.insertAdjacentHTML('beforeend', `<div id="ds-termos-novo" role="dialog" aria-label="Termos atualizados"><p><b>Atualizámos os Termos e a Política de Privacidade.</b> Juntámos o Acordo de tratamento de dados, a informação sobre cookies e segurança e a opção de apagar a conta na app. <a href="termos.html" target="_blank" rel="noopener">Ler as alterações</a></p><button type="button" onclick="dsTermosAceitar()">Li e aceito</button></div>`);
+                document.body.insertAdjacentHTML('beforeend', `<div id="ds-termos-novo" role="dialog" aria-label="Termos atualizados"><p><b>Atualizámos os Termos.</b> Mudou a forma de pagar os planos (MB WAY ou transferência, sem renovação automática) e o que acontece quando o plano acaba ou decide deixar de usar. Pode continuar a trabalhar normalmente. <a href="termos.html" target="_blank" rel="noopener">Ler as alterações</a></p><button type="button" onclick="dsTermosAceitar()">Li e aceito</button></div>`);
             } catch (_) {}
         }
         async function dsTermosAceitar() {
