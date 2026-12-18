@@ -19,3 +19,4 @@ jobs:
       - run: node tests/vendas-periodo.test.mjs
       - run: node tests/fase5.test.mjs
       - run: node tests/comprar.test.mjs
+      - run: node tests/dia-a-dia.test.mjs
