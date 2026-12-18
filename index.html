@@ -7679,7 +7679,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                 const m = matchInfo(desc, i.name);
                 // nome do item contido na descrição da fatura (ex.: "Moretti" em "Birra Moretti Ricetta Originale 33 cl")
                 const it = matchTokens(i.name).filter(t => !GEN.has(t) && !/^\d+(cl|ml|g|kg|l)?$/.test(t));
-                const hit = it.length ? it.filter(t => dt.some(u => tokMatch(t, u))).length / it.length : 0;
+                const hit = it.length ? it.filter(t => dt.some(u => tokMatch(t, u) && t[0] === u[0])).length / it.length : 0; // mesma letra inicial: "amora" não é "Ramoro"
                 const sc = Math.max(m.score, it.some(t => t.length >= 4) ? hit * 0.9 : 0);
                 if (sc > bs) { bs = sc; best = i.id; auto = m.auto || hit === 1; }
             });
@@ -29091,10 +29091,11 @@ async function dsTrPreparar() {
             function tipoColuna(n) {
                 if (/unit|pvu|^p\.?\s?u\.?$/.test(n) && /pre[cç]o|valor|pr\b|pr\.|^p|unit price/.test(n)) return 'price';
                 if (/^pre[cç]o$/.test(n)) return 'price';
+                if (/^(pre[cç]o|valor|import[aâ]ncia)\s+total$/.test(n)) return 'total';
                 if (/(s\/\s?iva|sem\s?iva|w\/o\s?vat|without\s?vat|\bl[ií]q|incid)/.test(n) && /total|pre[cç]o|valor|liq|import|montante/.test(n)) return 'totnet';
                 if (/^(total|valor$|valor total|montante|import[aâ]ncia|amount|total c\/)/.test(n)) return 'total';
                 if (/^(qtd|qt\.?$|quant|qty|quantidade|qtde)/.test(n)) return 'qty';
-                if (/^(desc\.?$|desc\.?\s|descontos?|dto|disc|%\s?desc)/.test(n)) return 'disc';
+                if (/^(desc\.?$|desc\.?\s|desc\.?\s?\(%\)|descontos?|dto|disc|%\s?desc)/.test(n)) return 'disc';
                 if (/^(iva|imp\.?$|imposto$|vat$|tx\.?|taxa|%\s?iva)/.test(n)) return 'iva';
                 if (/^(un\.?|und\.?|unid\.?|uni\.?)$/.test(n)) return 'un';
                 if (/^(descri|designa|produto|rubrica|item\b|artigo\s*\/|denomina|especial|servi[cç]o$)/.test(n)) return 'desc';
@@ -29148,7 +29149,7 @@ async function dsTrPreparar() {
                             const n = low(r.txt);
                             if (SECAO_CAUCAO.test(n)) { secao = n.startsWith('desc') ? 'descaucao' : 'caucao'; continue; }
                             if (SECAO_OUTRA.test(n)) { secao = ''; continue; }
-                            if (linhas.length && textoDesc && Math.abs(r.y - linhas[linhas.length - 1].y) < 26 && !/^(taxa|isento|artigo|motivo)/.test(n)) { linhas[linhas.length - 1].desc += ' ' + textoDesc; continue; }
+                            if (linhas.length && textoDesc && Math.abs(r.y - linhas[linhas.length - 1].y) < 26 && !/^(taxa|isento|artigo|motivo)/.test(n)) { let ex = textoDesc.replace(/\s*Produto de Stock\s*/gi, ' ').trim(); const ul = linhas[linhas.length - 1]; if (ul._codCont) { const mt = ex.match(/^([A-Z0-9]{1,6})(?:\s+|$)(.*)$/); if (mt) { ul.codigo += '-' + mt[1]; ex = mt[2]; } ul._codCont = false; } if (ex) ul.desc += ' ' + ex; continue; }
                             if (++cont > 6 && linhas.length) { p = pags.length; break; }
                             continue;
                         }
@@ -29161,12 +29162,16 @@ async function dsTrPreparar() {
                             numCols.forEach(c => { const d = Math.min(Math.abs(centro(C[c]) - (t.x + t.x2) / 2), Math.abs(C[c].x2 - t.x2), Math.abs(C[c].x - t.x)); if (d < bd) { bd = d; best = c; } });
                             if (best && v[best] === undefined) v[best] = nPt(t.s); else if (best && best === 'total') v.total = nPt(t.s);
                         });
+                        { const ti = toks.find(t => /^IVA\s?(0|6|13|23)%?$/i.test(t.s)); if (ti && v.iva == null) v.iva = +ti.s.replace(/\D/g, ''); }
                         if (soNumeros && ant && Math.abs(ant.y - r.y) < 10) { ['qty', 'price', 'disc', 'iva', 'totnet', 'total'].forEach(c => { if (ant[c] == null && v[c] != null) ant[c] = v[c]; }); continue; }
                         let codigo = '', desc = textoDesc;
-                        const mc = desc.match(/^([A-Z]{0,3}\d{2,14}|\d{3,14})\s+(.+)$/); if (mc && /[A-Za-zÀ-ÿ]{3}/.test(mc[2])) { codigo = mc[1]; desc = mc[2]; }
-                        desc = desc.replace(/\s+(UN|UND|KG|LT|CX|B4|CR|C62|PCE|EA|N\/A)\s*$/i, '').trim();
+                        desc = desc.replace(/\bIVA\s?(0|6|13|23)%?(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim();
+                        const mc = desc.match(/^([A-Z]{0,3}\d{2,14}|\d{3,14})\s+(.+)$/) || desc.match(/^((?=[A-Z0-9.\-]*\d)(?=[A-Z0-9.\-]*[A-Z.])[A-Z0-9][A-Z0-9.\-]{3,16})\s+(.+)$/); let codCont = false; if (mc && /[A-Za-zÀ-ÿ]{3}/.test(mc[2])) { codCont = /-$/.test(mc[1]); codigo = mc[1].replace(/-$/, ''); desc = mc[2]; }
+                        let lote = ''; { const ml = desc.match(/^(\d{2}-\d{2}-\d{4})\s+(.+)$/); if (ml) { lote = ml[1]; desc = ml[2]; } }
+                        desc = desc.replace(/\s*Produto de Stock\s*/gi, ' ').replace(/\s+/g, ' ').trim();
+                        desc = desc.replace(/\s+(UN|UND|KG|LT|CX|B4|CR|C62|PCE|EA|N\/A)\s*$/i, (m0, u, off, str) => /\d$/.test(str.slice(0, off)) ? m0 : '').trim();
                         if (!/[A-Za-zÀ-ÿ]{2}/.test(desc)) continue;
-                        linhas.push({ y: r.y, desc, codigo, qty: v.qty, price: v.price, disc: v.disc, iva: v.iva, totnet: v.totnet, total: v.total, secao });
+                        linhas.push({ y: r.y, _codCont: codCont, desc, codigo, lote, qty: v.qty, price: v.price, disc: v.disc, iva: v.iva, totnet: v.totnet, total: v.total, secao });
                     }
                 }
                 return linhas.length ? { linhas, temNet: !!C.totnet, temTotal: !!C.total } : null;
@@ -29204,9 +29209,12 @@ async function dsTrPreparar() {
                         const v = valorLinha(r, j); if (v === null) return;
                         if (/^(total\s*(da fatura\s*)?(s\/\s?iva|sem iva|without vat|w\/o vat|liquido)|liquido|produtos e servicos|total\s+liquido|total without vat|base tributavel)$/.test(n)) { if (!res.net) res.net = v; }
                         else if (/^(total\s*(da fatura\s*)?(c\/\s?iva)?|total a pagar|total do documento|valor total|total \(eur\)|total eur|total geral|total fatura|total documento|total:?)$/.test(n)) { if (Math.abs(v) > Math.abs(res.total)) res.total = v; }
-                        else if (/^(iva|imposto|vat|total iva|total imposto)$/.test(n)) { if (!res.iva) res.iva = v; }
+                        else if (/^(iva|imposto|impostos|vat|total iva|total imposto|total impostos)$/.test(n)) { if (!res.iva) res.iva = v; }
+                        else if (/^subtotal$/.test(n)) { if (!res.sub) res.sub = v; }
                     });
                 }
+                if (!res.net && res.sub && res.iva && res.total && Math.abs(res.sub + res.iva - res.total) <= 0.02) res.net = res.sub;
+                delete res.sub;
                 if (!res.total && res.net && res.iva) res.total = r2(res.net + res.iva);
                 if (!res.net && res.total && res.iva) res.net = r2(res.total - res.iva);
                 return res;
@@ -29254,9 +29262,24 @@ async function dsTrPreparar() {
             }
             window.dsLerPdfRapido = lerPdfRapido;
 
+            // PDFs com "Original", "Duplicado", "Triplicado": lê só a primeira via (senão as linhas contam 3 vezes)
+            function soOriginal(pags) {
+                const VIA = /(?:^|[\s\-–])(original|duplicado|triplicado|quadruplicado|2\.?\s?ª\s?via|segunda via)\b/;
+                let via = '', primeira = '';
+                const marca = pags.map(rows => {
+                    const r = rows.map(x => low(x.txt)).find(t => /(fatura|factura|nota de|recibo|guia)/.test(t) && VIA.test(t));
+                    if (r) via = r.match(VIA)[1];
+                    if (!primeira && via) primeira = via;
+                    return via;
+                });
+                if (!primeira || new Set(marca.filter(Boolean)).size < 2) return pags;
+                return pags.filter((_, k) => !marca[k] || marca[k] === primeira);
+            }
+            window.dsSoOriginal = soOriginal;
             // monta a fatura no formato da leitura com IA, para usar o mesmo caminho (itens, embalagens, notas de crédito…)
             function montar(l) {
-                const { pags, texto, qr } = l; let f0prova = '';
+                let { pags, texto, qr } = l; let f0prova = '';
+                pags = soOriginal(pags); texto = pags.map(rows => rows.map(r => r.txt).join('\n')).join('\n');
                 const tab = lerTabela(pags);
                 const h = parseInvoiceHeader(texto, qr);
                 const tot = totaisDoc(pags);
@@ -29286,13 +29309,14 @@ async function dsTrPreparar() {
                         if (x.price != null && q && Math.abs(q * x.price - N(t)) > 0.02) {
                             if (modoGross) { const f = 1 + N(iva ?? 23) / 100; if (Math.abs(q * x.price * f - N(t)) <= 0.03) pu = x.price; else dp = r2((1 - N(t) / f / (q * x.price)) * 100); }
                             else dp = r2((1 - N(t) / (q * x.price)) * 100);
-                            if (!(dp > 0 && dp < 100)) { dp = 0; pu = r4(N(t) / q); }
+                            if (N(t) === 0 && x.price > 0 && (x.disc == null || N(x.disc) >= 99.5)) { dp = 100; pu = x.price; }
+                            else if (!(dp > 0 && dp < 100)) { dp = 0; pu = r4(N(t) / q); }
                         }
                         const cau = !!x.secao || /\b(caucion|tara|vasilhame|grd ext|gfa ret ext|barril prop|dep[oó]sito)\b/i.test(x.desc);
                         const sug = !cau && typeof bestInvFor === 'function' ? bestInvFor(x.desc) : null;
                         return { descricao: x.desc, codigo: x.codigo, quantidade: q, preco_unitario: pu, desconto_pct: dp, iva_pct: iva ?? 23, total_linha: r2(N(t)), _cau: cau,
-                            stock: sug ? { item_id: sug.id } : {} };
-                    }).filter(x => x.total_linha !== 0 || x._cau);
+                            stock: sug ? { item_id: sug.id } : {}, _oferta: dp === 100 && N(t) === 0, lote: x.lote || '' };
+                    }).filter(x => x.total_linha !== 0 || x._cau || x._oferta);
                 }
                 if (/a fatura foi paga|fatura paga\b|documento pago|pago em \d|liquidad[ao] em/.test(low(texto))) f0prova = 'documento diz paga';
                 const f = { fornecedor: { nome: String(h.name || '').replace(/^nome\s+/i, ''), nif: (qr && qr.nifEmit) || h.nif, telefone: h.phone, email: h.email, site: h.website, morada: h.address },
@@ -30221,5 +30245,211 @@ async function dsTrPreparar() {
         })();
     </script>
 <!-- /COMPRAR JÁ -->
+    <!-- RELER PDF -->
+    <script>
+        // ======================================================= RELER PDF (18/12/2026)
+        // "Reler PDF e corrigir linhas desta fatura": a fatura já registada fica com as linhas do documento.
+        // Não cria outra fatura, não mexe no stock nem no pagamento; o total só muda se o PDF (mesmo número) o provar e o dono confirmar.
+        // Cada linha liga a um insumo pesquisável (cria o que faltar). Mostra só as exceções. Fica tudo no histórico.
+        (function () {
+            const N = v => Number(v) || 0, r2 = v => Math.round((v + Number.EPSILON) * 100) / 100, r4 = v => Math.round(v * 1e4) / 1e4;
+            const $ = id => document.getElementById(id);
+            const numN = s => String(s || '').toUpperCase().replace(/\s+/g, '').replace(/^FACTURA/, 'FT');
+            const nifN = s => String(s || '').replace(/\D/g, '').slice(-9);
+            const limpaNome = s => String(s || '').replace(/\s*Produto de Stock\s*/gi, ' ').replace(/\s{2,}/g, ' ').trim().slice(0, 80);
+            let atual = null;
+            // variantes que não se podem trocar (ex.: Peroni ZERO não é Peroni)
+            const VAR = ['zero', 'sem alcool', 's alc', 'light', 'bio', 'decaf', 'descafeinad', 'sem gluten', 'sem lactose', 'vegan', 'diet'];
+            const difere = (linha, nome) => { const a = ' ' + normTxt(linha).replace(/[^a-z0-9 ]/g, ' ') + ' ', b = ' ' + normTxt(nome).replace(/[^a-z0-9 ]/g, ' ') + ' '; return VAR.some(v => a.includes(' ' + v + ' ') !== b.includes(' ' + v + ' ')); };
+
+            async function lerPdf(file) {
+                if (!(/pdf$/i.test(file.type) || /\.pdf$/i.test(file.name))) throw new Error('Escolha o PDF da fatura (a foto entra por "Registar compra").');
+                const l = await window.dsLerPdfRapido(file);
+                if (!l) throw new Error('Este PDF não tem texto (é digitalizado). Registe as linhas por "Registar compra" → foto, ou peça o PDF original ao fornecedor.');
+                const f = window.dsMontarFatura(l);
+                if (!f.linhas || !f.linhas.length) throw new Error('Não encontrei a tabela de linhas neste PDF.');
+                return f;
+            }
+            // procura o insumo certo para a linha; devolve { it, como, seguro }
+            function procurar(p, x) {
+                const inv = appState.inventory || [], d = normTxt(x.descricao || '');
+                const cod = String(x.codigo || '').trim();
+                if (cod.length >= 4 && appState.purchaseCodes && appState.purchaseCodes[cod]) { const it = inv.find(i => i.id === appState.purchaseCodes[cod]); if (it) return { it, como: 'código ' + cod, seguro: true }; }
+                const al = appState.purchaseAliases && appState.purchaseAliases[d]; if (al) { const it = inv.find(i => i.id === al); if (it) return { it, como: 'já ligado antes', seguro: true }; }
+                const sup = (appState.suppliers || []).find(s => s.id === p.supplierId), suf = sup ? normTxt(sup.name).split(' ')[0] : '';
+                const ex = inv.find(i => { const n = normTxt(i.name); return n === d || (suf && n === d + ' ' + suf) || n.replace(/[^a-z0-9]/g, '') === d.replace(/[^a-z0-9]/g, ''); });
+                if (ex) return { it: ex, como: 'mesmo nome', seguro: true };
+                // nome do insumo sem o sufixo do fornecedor, contido na linha (ex.: "Bolla BIO Prosecco DOC Extra Dry Emporio")
+                const semSuf = inv.filter(i => i.supplierId === p.supplierId).find(i => { const n = normTxt(i.name).replace(new RegExp('\\s' + suf + '$'), '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); return n.length > 8 && d.replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').includes(n); });
+                if (semSuf) return { it: semSuf, como: 'insumo deste fornecedor', seguro: true };
+                const pal = t => normTxt(t).replace(/[^a-z ]/g, ' ').split(/\s+/).filter(w => w.length >= 4 && w !== suf);
+                const dl = new Set(pal(x.descricao || ''));
+                const doForn = inv.filter(i => i.supplierId === p.supplierId).map(i => ({ i, w: pal(i.name) })).filter(o => o.w.length && o.w.every(w => dl.has(w)) && !difere(x.descricao, o.i.name)).sort((a, b) => b.w.length - a.w.length)[0];
+                if (doForn) return { it: doForn.i, como: 'parecido (deste fornecedor)', seguro: false };
+                const b = typeof bestInvFor === 'function' ? bestInvFor(x.descricao || '') : null;
+                if (b) { const it = inv.find(i => i.id === b.id); if (it && !difere(x.descricao, it.name)) { const wi = pal(it.name), com = wi.filter(w => dl.has(w)).length; if (com) return { it, como: 'parecido', seguro: !!b.sure && com / wi.length >= 0.6 && it.supplierId === p.supplierId }; } }
+                return { it: null, como: 'novo', seguro: false };
+            }
+            function planear(p, f) {
+                const erros = [], avisos = [];
+                const nDoc = numN(f.documento && f.documento.numero), nApp = numN(p.number);
+                if (!nDoc) erros.push('Não li o número da fatura no PDF.');
+                else if (nDoc !== nApp) erros.push('O PDF é a ' + f.documento.numero + ', mas esta fatura é a ' + (p.number || 'sem número') + '. Não substituí nada.');
+                const nifD = nifN(f.fornecedor && f.fornecedor.nif), nifA = nifN(p.supplier && p.supplier.nif);
+                if (nifD && nifA && nifD !== nifA) erros.push('O NIF do PDF (' + nifD + ') não é o do fornecedor desta fatura (' + nifA + ').');
+                const modoGross = !!(f.documento && f.documento.precos_com_iva);
+                const linhas = f.linhas.filter(x => !x._cau).map((x, k) => {
+                    const iva = Math.round(N(x.iva_pct));
+                    const net = modoGross ? r2(N(x.total_linha) / (1 + iva / 100)) : r2(N(x.total_linha));
+                    const m = procurar(p, x);
+                    const qty = N(x.quantidade) || 1;
+                    return { k, x, iva, net, gross: r2(net * (1 + iva / 100)), qty, pu: N(x.preco_unitario), disc: N(x.desconto_pct), oferta: !!x._oferta, m, escolha: m.it ? m.it.id : '__novo' };
+                });
+                const somaNet = r2(linhas.reduce((a, l) => a + l.net, 0)), somaGross = r2(linhas.reduce((a, l) => a + l.gross, 0));
+                const docTotal = r2(N(f.totais && f.totais.total)), docNet = r2(N(f.totais && f.totais.sem_iva));
+                if (docNet && Math.abs(somaNet - docNet) > 0.05) avisos.push('As linhas somam ' + eur2(somaNet) + ' sem IVA e o documento diz ' + eur2(docNet) + '.');
+                const difTotal = docTotal ? r2(docTotal - N(p.total)) : 0;
+                return { erros, avisos, linhas, somaNet, somaGross, docTotal, docNet, difTotal };
+            }
+            function excecao(l) {
+                if (!l.m.it) return 'insumo novo';
+                if (!l.m.seguro) return 'confirmar o insumo';
+                if (l.oferta) return 'oferta (desconto 100%)';
+                if (l.m.it && l.m.it.unit && !/^un$/i.test(l.m.it.unit) && l.qty && Number.isInteger(l.qty) && /^(g|ml)$/i.test(l.m.it.unit)) return 'unidade do insumo em ' + l.m.it.unit + ': confirme';
+                return '';
+            }
+            function opcoes(sel) {
+                return '<option value="__novo">+ Criar insumo com este nome</option>' + (appState.inventory || []).slice().sort((a, b) => a.name.localeCompare(b.name)).map(i => `<option value="${i.id}" ${i.id === sel ? 'selected' : ''}>${escapeHtml(i.name)} (${escapeHtml(i.unit || '')})</option>`).join('');
+            }
+            function pintar(todas) {
+                const a = atual; if (!a) return;
+                const p = (appState.purchases || []).find(x => x.id === a.pid), P = a.plano;
+                const lista = P.linhas.filter(l => todas || excecao(l));
+                const linhaHtml = l => `<div class="grid grid-cols-1 sm:grid-cols-[1fr_240px] gap-2 items-center border-t border-slate-100 pt-1.5 text-xs">
+                    <div><b class="text-slate-800">${escapeHtml(limpaNome(l.x.descricao))}</b> <span class="text-slate-500">${l.x.codigo ? '· ' + escapeHtml(l.x.codigo) + ' ' : ''}· ${fmtQ(l.qty)} × ${eur2(l.pu)}${l.disc ? ' −' + fmtQ(l.disc) + '%' : ''} · IVA ${l.iva}% · <b>${eur2(l.net)}</b></span>
+                    ${excecao(l) ? `<span class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold" style="background:#FEF3C7;color:#92400E">${escapeHtml(excecao(l))}</span>` : `<span class="ml-1 text-[10px] text-emerald-700">${escapeHtml(l.m.como)}</span>`}</div>
+                    <select data-rl="${l.k}" class="w-full text-xs font-semibold rounded-lg border-slate-300" onchange="dsRelerEscolha(${l.k}, this.value)">${opcoes(l.escolha)}</select></div>`;
+                const ok = v => `<i class="fas fa-circle-check text-emerald-600 mr-1"></i>${v}`, nok = v => `<i class="fas fa-triangle-exclamation text-amber-600 mr-1"></i>${v}`;
+                const nEx = P.linhas.filter(excecao).length, nNovos = P.linhas.filter(l => l.escolha === '__novo').length;
+                $('rl-body').innerHTML = P.erros.length ? `<div class="rounded-xl p-3 text-sm" style="background:#FEF2F2;color:#991B1B">${P.erros.map(escapeHtml).join('<br>')}</div>
+                    <div class="flex justify-end mt-3"><button type="button" onclick="dsRelerFechar()" class="px-4 py-2 text-sm font-bold rounded-xl bg-slate-900 text-white">Fechar</button></div>` : `
+                    <div class="text-xs space-y-1 rounded-xl p-3" style="background:#F8F5F0">
+                        <p>${ok('Mesma fatura: <b>' + escapeHtml(p.number) + '</b> · ' + escapeHtml(invSupName(p)) + ' (não cria outra)')}</p>
+                        <p>${ok(P.linhas.length + ' linhas no PDF (antes: ' + (p.lines || []).length + ' na app)')}</p>
+                        <p>${P.docNet && Math.abs(P.somaNet - P.docNet) <= 0.05 ? ok('Linhas somam ' + eur2(P.somaNet) + ' sem IVA = documento') : nok('Linhas somam ' + eur2(P.somaNet) + ' sem IVA' + (P.docNet ? ' · documento: ' + eur2(P.docNet) : ''))}</p>
+                        <p>${!P.difTotal ? ok('Total ' + eur2(p.total) + ' = documento (não muda)') : nok('Total na app ' + eur2(p.total) + ' · no PDF ' + eur2(P.docTotal)) + ` <label class="ml-2 font-bold"><input type="checkbox" id="rl-total"> usar o total do documento</label>`}</p>
+                        <p>${ok('Pagamento e "por pagar" não mudam' + ((p.lines || []).some(l => l.stocked) ? '' : ' · stock não muda'))}</p>
+                        ${(p.lines || []).some(l => l.stocked) ? `<p>${nok('Esta fatura somou ao stock quando foi registada. As linhas novas não voltam a somar: se o stock estiver errado, acerte-o pela contagem.')}</p>` : ''}
+                        ${P.avisos.map(v => '<p>' + nok(escapeHtml(v)) + '</p>').join('')}
+                    </div>
+                    <div class="flex items-center justify-between mt-3"><p class="text-xs font-black text-slate-800">${todas ? 'Todas as linhas' : nEx ? 'Para rever (' + nEx + ')' : 'Nada para rever'}</p>
+                        <button type="button" onclick="dsRelerTodas(${!todas})" class="text-xs font-bold underline" style="color:var(--brand)">${todas ? 'Só as exceções' : 'Ver as ' + P.linhas.length + ' linhas'}</button></div>
+                    <div class="space-y-1 mt-1">${lista.map(linhaHtml).join('') || '<p class="text-xs text-slate-500 py-2">Todas as linhas ligaram a um insumo com segurança.</p>'}</div>
+                    <p class="text-[11px] text-slate-500 mt-2">${nNovos ? nNovos + ' insumo(s) novo(s) serão criados com o nome da linha, pesquisáveis no Stock.' : ''}</p>
+                    <div class="flex justify-end gap-2 mt-3"><button type="button" onclick="dsRelerFechar()" class="px-4 py-2 text-sm text-slate-600 rounded-xl">Cancelar</button>
+                        <button type="button" id="rl-ok" onclick="dsRelerAplicar()" class="px-5 py-2 text-sm text-white font-bold rounded-xl" style="background:var(--brand)">Substituir as linhas</button></div>`;
+            }
+            function abrirModal() {
+                let m = $('rl-modal');
+                if (!m) { document.body.insertAdjacentHTML('beforeend', '<div id="rl-modal" class="fixed inset-0 bg-slate-900/50 hidden items-start justify-center z-[70] p-2 sm:p-4 overflow-y-auto"><div class="bg-white rounded-2xl shadow-xl w-full max-w-3xl my-4 p-4 sm:p-5"><div class="flex items-start justify-between gap-3 mb-3"><div><h3 class="text-lg font-black text-slate-900">Reler PDF e corrigir linhas</h3><p id="rl-sub" class="text-xs text-slate-500"></p></div><button type="button" onclick="dsRelerFechar()" class="p-2 text-slate-400" aria-label="Fechar"><i class="fas fa-xmark"></i></button></div><div id="rl-body"></div></div></div>'); m = $('rl-modal'); }
+                m.classList.remove('hidden'); m.classList.add('flex');
+            }
+            async function reler(pid, file) {
+                const p = (appState.purchases || []).find(x => x.id === pid); if (!p || !file) return;
+                abrirModal();
+                $('rl-sub').textContent = invSupName(p) + (p.number ? ' · ' + p.number : '') + ' · ' + eur2(p.total);
+                $('rl-body').innerHTML = '<p class="text-sm text-slate-600 py-6 text-center"><i class="fas fa-circle-notch fa-spin mr-2"></i>A ler o PDF…</p>';
+                try {
+                    const f = await lerPdf(file);
+                    atual = { pid, f, plano: planear(p, f), nome: file.name };
+                    pintar(false);
+                } catch (e) {
+                    atual = null;
+                    $('rl-body').innerHTML = `<div class="rounded-xl p-3 text-sm" style="background:#FEF2F2;color:#991B1B">${escapeHtml(e.message || String(e))}</div><div class="flex justify-end mt-3"><button type="button" onclick="dsRelerFechar()" class="px-4 py-2 text-sm font-bold rounded-xl bg-slate-900 text-white">Fechar</button></div>`;
+                }
+            }
+            function aplicar() {
+                const a = atual; if (!a || a.plano.erros.length) return;
+                const p = (appState.purchases || []).find(x => x.id === a.pid); if (!p) return;
+                const P = a.plano, btn = $('rl-ok'); if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-1"></i>A guardar…'; }
+                const antes = { lines: JSON.parse(JSON.stringify(p.lines || [])), total: p.total, net: p.net, iva: p.iva, paid: p.paid, pagoProva: p.pagoProva || '', pagoInferido: !!p.pagoInferido };
+                const criados = [], ligados = [];
+                appState.purchaseAliases = appState.purchaseAliases || {}; appState.purchaseCodes = appState.purchaseCodes || {};
+                const lines = P.linhas.map(l => {
+                    let it = l.escolha && l.escolha !== '__novo' ? appState.inventory.find(i => i.id === l.escolha) : null;
+                    let criado = false;
+                    if (!it) {
+                        const nome = limpaNome(l.x.descricao) || 'Insumo';
+                        it = appState.inventory.find(i => normTxt(i.name) === normTxt(nome));
+                        if (!it) {
+                            const peso = !Number.isInteger(l.qty) && /\bkg\b|\d\s?kg/i.test(nome);
+                            it = { id: 'inv_' + Date.now() + Math.random().toString(36).slice(2, 6), name: nome, category: (typeof purchaseGuessCat === 'function' && purchaseGuessCat({ desc: nome })) || 'Outros', unit: peso ? 'kg' : 'un', stock: 0, minStock: 0, supplierId: p.supplierId || '', iva: l.iva, priceHasIva: false };
+                            appState.inventory.push(it); criados.push(it.name); criado = true;
+                        }
+                    }
+                    // custo: só com valor e se esta fatura não for mais antiga do que o último preço
+                    if (l.net > 0 && (!it.priceDate || !p.date || p.date >= it.priceDate || criado)) { it.price = r4(l.net); it.priceQty = l.qty; it.priceHasIva = false; it.iva = l.iva; it.priceDate = p.date || it.priceDate; }
+                    if (normTxt(l.x.descricao) !== normTxt(it.name)) appState.purchaseAliases[normTxt(l.x.descricao)] = it.id;
+                    if (l.x.codigo && String(l.x.codigo).length >= 4) appState.purchaseCodes[l.x.codigo] = it.id;
+                    ligados.push(it.id);
+                    return { iva: l.iva, net: l.net, per: 1, qty: l.qty, code: l.x.codigo || '', desc: limpaNome(l.x.descricao), disc: r2(l.disc), lote: l.x.lote || '', name: it.name, unit: it.unit || 'un', gross: l.gross, units: l.qty, itemId: it.id, created: criado, stocked: false, unitPrice: r4(l.pu), oferta: l.oferta || undefined, origem: 'PDF relido ' + new Date().toISOString().slice(0, 10) };
+                });
+                p.lines = lines;
+                const campos = ['linhas ' + antes.lines.length + '→' + lines.length + ' (do PDF ' + (a.f.documento.numero || '') + ')'];
+                if (criados.length) campos.push(criados.length + ' insumo(s) criado(s)');
+                const usarTotal = P.difTotal && $('rl-total') && $('rl-total').checked;
+                if (usarTotal) { p.total = P.docTotal; p.totalDocumento = P.docTotal; campos.push('total ' + eur2(antes.total) + '→' + eur2(P.docTotal) + ' (prova: PDF da fatura)'); }
+                if (P.docNet && Math.abs(N(p.total) - (P.docTotal || N(p.total))) < 0.005) { p.net = P.docNet; p.iva = r2(N(p.total) - P.docNet); }
+                const somaGross = r2(lines.reduce((s, l) => s + l.gross, 0)); const arr = r2(somaGross - N(p.total));
+                if (Math.abs(arr) >= 0.005 && Math.abs(arr) <= 0.1) p.arredondamento = arr; else delete p.arredondamento;
+                (p.hist = p.hist || []).push({ em: new Date().toISOString(), por: (currentUser && currentUser.email) || '', acao: 'relida do PDF', campos, antes, ficheiro: a.nome || '' });
+                saveStorage();
+                atual = null; window.dsRelerFechar();
+                try { window.dsFatFechar && window.dsFatFechar(); } catch (_) {}
+                try { purchaseRefreshLists(p); renderInventory(); } catch (_) {}
+                dsToast('Linhas corrigidas pelo PDF: ' + lines.length + ' linhas' + (criados.length ? ', ' + criados.length + ' insumo(s) novo(s)' : '') + '. O stock e o pagamento não mudaram.');
+                return { linhas: lines.length, criados };
+            }
+            window.dsReler = reler;
+            window.dsRelerPlanear = (pid, f) => { const p = (appState.purchases || []).find(x => x.id === pid); return p ? planear(p, f) : null; };
+            window.dsRelerAplicar = aplicar;
+            window.dsRelerEscolha = (k, v) => { if (!atual) return; const l = atual.plano.linhas.find(x => x.k === k); if (l) { l.escolha = v; if (v !== '__novo') { l.m = { it: appState.inventory.find(i => i.id === v), como: 'escolhido por si', seguro: true }; } } };
+            window.dsRelerTodas = todas => pintar(!!todas);
+            window.dsRelerFechar = () => { const m = $('rl-modal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } };
+            window.dsRelerEscolher = pid => {
+                let i = $('rl-file'); if (!i) { document.body.insertAdjacentHTML('beforeend', '<input type="file" id="rl-file" accept="application/pdf,.pdf" class="hidden">'); i = $('rl-file'); }
+                i.onchange = () => { const f = i.files && i.files[0]; i.value = ''; if (f) reler(pid, f); };
+                i.click();
+            };
+            // botão no "Editar fatura"
+            const oEd = window.dsFatEditar;
+            window.dsFatEditar = function (id) {
+                const r = oEd.apply(this, arguments);
+                const b = $('fr-edit-body');
+                if (b && !b.querySelector('[data-rl-btn]')) b.insertAdjacentHTML('afterbegin', `<div class="flex flex-wrap items-center gap-2 rounded-xl p-2 mb-1 text-xs" style="background:#F8F5F0"><span class="text-slate-600">Linhas erradas ou em falta?</span><button type="button" data-rl-btn onclick="dsRelerEscolher('${id}')" class="ml-auto px-3 py-1.5 rounded-lg font-bold text-white" style="background:var(--brand)"><i class="fas fa-file-pdf mr-1"></i>Reler PDF e corrigir linhas desta fatura</button></div>`);
+                return r;
+            };
+            // ao registar uma compra com um PDF que já existe: oferece corrigir a fatura existente em vez de duplicar
+            const oPdf = purchaseFromPdf;
+            purchaseFromPdf = async function (input) {
+                const file = input && input.files && input.files[0];
+                const r = await oPdf.apply(this, arguments);
+                try {
+                    const nif = ($('ps-nif') || {}).value, num = ($('purchase-number') || {}).value;
+                    const dup = file && num && compraDuplicada(nif, num);
+                    const box = $('purchase-table-box');
+                    if (dup && box && !$('rl-dup')) {
+                        box.insertAdjacentHTML('afterbegin', `<div id="rl-dup" class="rounded-xl p-3 text-xs" style="background:#FEF3C7;color:#78350F"><b>Esta fatura já está registada:</b> ${escapeHtml(dup.number)} de ${dmy(dup.date)} (${eur2(dup.total)}). Guardar outra vez soma o stock e o custo em duplicado.
+                            <button type="button" id="rl-dup-btn" class="ml-1 px-2.5 py-1 rounded-lg font-bold text-white" style="background:var(--brand)">Corrigir as linhas da fatura registada com este PDF</button></div>`);
+                        $('rl-dup-btn').onclick = () => { try { closePurchase(); } catch (_) {} reler(dup.id, file); };
+                    }
+                } catch (_) {}
+                return r;
+            };
+            const oOpen = openPurchase;
+            openPurchase = function () { const d = $('rl-dup'); if (d) d.remove(); return oOpen.apply(this, arguments); };
+        })();
+    </script>
+<!-- /RELER PDF -->
 </body>
 </html>
