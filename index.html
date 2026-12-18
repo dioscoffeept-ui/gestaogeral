@@ -2440,7 +2440,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Stock Atual *</label>
-                        <input type="number" step="any" min="0" id="inv-stock" required class="w-full rounded-xl border-slate-300 text-sm">
+                        <input type="number" step="any" min="0" id="inv-stock" placeholder="0" class="w-full rounded-xl border-slate-300 text-sm">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
@@ -5721,18 +5721,20 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             const file = input.files && input.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = () => {
+            reader.onload = async () => {
                 try {
                     const data = JSON.parse(reader.result);
                     if (!data || !Array.isArray(data.recipes)) throw new Error('Formato inválido');
-                    if (!confirm('Importar este backup vai substituir todos os dados atuais. Continuar?')) return;
+                    // espera pela resposta (o cartão de confirmação não pode repetir a escolha do ficheiro: o campo já foi limpo)
+                    const msg = 'Importar esta cópia de segurança vai substituir todos os dados atuais (' + data.recipes.length + ' fichas, ' + (data.inventory || []).length + ' insumos, ' + (data.purchases || []).length + ' faturas). Continuar?';
+                    if (!(await (window.dsConfirmar ? window.dsConfirmar(msg) : Promise.resolve(confirm(msg))))) return;
                     appState = data;
                     normalizeState();
                     dsStamp(true); window.dsSemJuntar = true; // o backup importado substitui o que está na nuvem
                     saveStorage();
                     (currentUser ? pushCloud() : Promise.resolve()).then(() => window.location.reload());
                 } catch (e) {
-                    alert('Arquivo de backup inválido.');
+                    alert('Este ficheiro não é uma cópia de segurança válida do Dio’Stock.');
                 }
             };
             reader.readAsText(file);
@@ -7457,7 +7459,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                         const mL = fx === null ? null : (lucro - fx) / liq * 100;
                         const cor = v => v >= 60 ? 'text-emerald-700' : v >= 45 ? 'text-amber-700' : 'text-rose-700';
                         const corL = v => v >= 25 ? 'text-emerald-700' : v >= 10 ? 'text-amber-700' : 'text-rose-700';
-                        el.innerHTML = `Margem${fx === null ? '' : ' sem custos fixos'}: <b class="${cor(m)}">${m.toLocaleString('pt-PT', { maximumFractionDigits: 1 })}%</b>` +
+                        el.innerHTML = `Margem${fx === null ? '' : ' sem custos fixos'}: <b class="${cor(m)}">${m.toLocaleString('pt-PT', { maximumFractionDigits: 1 })}%</b> <span class="text-slate-500 font-normal">do preço sem IVA</span>` +
                             (mL === null ? '' : ` · com custos fixos: <b class="${corL(mL)}">${mL.toLocaleString('pt-PT', { maximumFractionDigits: 1 })}%</b>`) +
                             ` <span class="text-slate-500 font-normal block mt-1">"Sem IVA" = empresas que recuperam o IVA das compras. "Com IVA" = quem paga o IVA das compras sem o recuperar.</span>`;
                     } else { el.innerHTML = '<span class="text-amber-700 font-bold"><i class="fas fa-arrow-up mr-1"></i>Escreva o preço de venda (PVP) acima para ver o lucro e a margem.</span>'; html += row('Lucro líquido por unidade', '—', '—', true); }
@@ -9598,7 +9600,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
         // Fase 4: a margem média só conta fichas com PVP e custo completo; com poucas, não mostra número
         function margemContas() { const R = appState.recipes || []; return { comP: R.filter(r => Number(r.pvp) > 0).length }; }
         function margemFraca(n) { const { comP } = margemContas(); return comP > 0 && n < Math.max(3, comP * 0.3); }
-        function margemBase(n) { const { comP } = margemContas(); return (margemFraca(n) ? 'base fraca: só ' : '') + n + ' de ' + comP + ' fichas com PVP têm custo completo'; }
+        function margemBase(n) { const { comP } = margemContas(); return (margemFraca(n) ? 'base fraca: só ' : '') + n + ' de ' + comP + ' fichas com PVP têm custo completo · sobre o preço sem IVA'; }
         function recipeMargin(r) {
             if (!(Number(r.pvp) > 0)) return null;
             const c = recipeCost(r); if (!c.known) return null;
@@ -25690,7 +25692,7 @@ async function dsTrPreparar() {
                 rotulos = dias.map(dm);
                 series = top.map((x, k) => { const h = H[x.r.id] || []; let last = null; return { nome: x.r.name, cor: RT_COR[k], v: dias.map(d => { const p = h.filter(q => q[0] <= d).pop(); last = p ? p[1] : null; return last; }) }; });
                 fmt = (v, ax) => (Math.round(v * 10) / 10).toLocaleString('pt-PT') + '%';
-                sub = 'Margem de cada ficha ao longo do tempo (muda com o preço de venda e o custo dos ingredientes)';
+                sub = 'Margem de cada ficha ao longo do tempo: lucro ÷ preço de venda sem IVA (muda com o preço e o custo dos ingredientes)';
                 if (dias.length < 2) nota = temVendas ? '' : 'A linha de evolução aparece quando houver vendas registadas ou quando a margem mudar (preço ou custo). Até lá, o ranking usa o lucro por unidade.';
             }
             const modos = temVendas ? `<span class="rt-modos"><button type="button" class="${modo === 'lucro' ? 'on' : ''}" onclick="rtModo='lucro';rtPintar()">Lucro</button><button type="button" class="${modo === 'margem' ? 'on' : ''}" onclick="rtModo='margem';rtPintar()">Margem</button></span>` : '';
