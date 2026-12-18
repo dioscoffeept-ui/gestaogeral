@@ -15,3 +15,4 @@ jobs:
       - run: npm i --no-save --no-package-lock playwright@1.48.2
       - run: npx playwright install --with-deps chromium
       - run: node tests/confianca.test.mjs
+      - run: node tests/fatura-rapida.test.mjs

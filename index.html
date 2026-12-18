@@ -29011,5 +29011,834 @@ async function dsTrPreparar() {
   };
 })();
 </script>
+    <!-- FATURA RÁPIDA -->
+    <script>
+        // ======================================================= FATURA RÁPIDA (18/12/2026)
+        // Ler PDFs com texto pelas colunas (sem IA), lote de faturas, rever só as exceções, guardar e abrir a próxima,
+        // total igual ao documento, 3 estados de pagamento, duplicados, unidades estranhas, editar a fatura com histórico.
+        (function () {
+            const N = v => Number(v) || 0, r2 = v => Math.round(v * 100) / 100, r4 = v => Math.round(v * 1e4) / 1e4;
+            const low = s => normTxt(String(s || ''));
+            const hoje = () => new Date().toISOString().slice(0, 10);
+            const addDias = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+            const $ = id => document.getElementById(id);
+
+            // ---------------------------------------------------------------- números e datas em PT
+            const RE_NUM = /^[-−]?\(?\d{1,3}(?:[.\s]\d{3})*(?:,\d{1,4})?\)?%?€?$|^[-−]?\d+(?:[.,]\d{1,4})?%?€?$/;
+            function nPt(s) {
+                let t = String(s || '').replace(/[€\s]/g, '').replace('−', '-').replace(/[()]/g, '');
+                const pct = /%$/.test(t); t = t.replace('%', '');
+                if (/,\d{1,4}$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');
+                else if (/^\-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+                const n = parseFloat(t); return isNaN(n) ? null : n;
+            }
+            const ehNumero = s => { const t = String(s).trim().replace(/\s*(€|EUR)$/i, '€'); return RE_NUM.test(t) && /\d/.test(t); };
+            const MESES = { jan: 1, janeiro: 1, fev: 2, fevereiro: 2, mar: 3, marco: 3, abr: 4, abril: 4, mai: 5, maio: 5, jun: 6, junho: 6, jul: 7, julho: 7, ago: 8, agosto: 8, set: 9, setembro: 9, out: 10, outubro: 10, nov: 11, novembro: 11, dez: 12, dezembro: 12 };
+            function dataDe(s) {
+                const t = String(s || '');
+                let m = t.match(/\b(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})\b/); if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+                m = t.match(/\b(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})\b/); if (m && +m[2] <= 12) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+                m = normTxt(t).match(/\b(\d{1,2})\s+(?:de\s+)?([a-z]{3,9})\.?\s+(?:de\s+)?(\d{4})\b/); if (m && MESES[m[2]]) return `${m[3]}-${String(MESES[m[2]]).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+                return '';
+            }
+
+            // ---------------------------------------------------------------- 1) PDF com texto → linhas pelas colunas
+            async function pdfLinhas(pdf) {
+                const pags = [];
+                for (let p = 1; p <= Math.min(pdf.numPages, 10); p++) {
+                    const page = await pdf.getPage(p), tc = await page.getTextContent();
+                    const its = tc.items.filter(i => i.str && i.str.trim()).map(i => ({ s: i.str.replace(/\s+/g, ' ').trim(), x: i.transform[4], y: i.transform[5], w: i.width || 0, h: Math.abs(i.transform[3]) || 8 }));
+                    its.sort((a, b) => b.y - a.y || a.x - b.x);
+                    const rows = [];
+                    its.forEach(i => {
+                        const r = rows.find(r => Math.abs(r.y - i.y) <= Math.max(2.2, i.h * 0.35));
+                        if (r) r.items.push(i); else rows.push({ y: i.y, items: [i] });
+                    });
+                    rows.forEach(r => { r.items.sort((a, b) => a.x - b.x); r.txt = r.items.map(i => i.s).join(' '); r.pag = p; });
+                    rows.sort((a, b) => b.y - a.y);
+                    pags.push(rows);
+                }
+                return pags;
+            }
+            // separa "60,45 0% 6%" em tokens com posição aproximada
+            function tokens(row) {
+                const out = [];
+                row.items.forEach(i => {
+                    const parts = i.s.split(' '); if (parts.length === 1) { out.push({ s: i.s, x: i.x, x2: i.x + i.w }); return; }
+                    const cw = i.w / Math.max(1, i.s.length); let off = 0;
+                    parts.forEach(pt => { const x = i.x + off * cw; out.push({ s: pt, x, x2: x + pt.length * cw }); off += pt.length + 1; });
+                });
+                return out;
+            }
+            function tipoColuna(n) {
+                if (/unit|pvu|^p\.?\s?u\.?$/.test(n) && /pre[cç]o|valor|pr\b|pr\.|^p|unit price/.test(n)) return 'price';
+                if (/^pre[cç]o$/.test(n)) return 'price';
+                if (/(s\/\s?iva|sem\s?iva|w\/o\s?vat|without\s?vat|\bl[ií]q|incid)/.test(n) && /total|pre[cç]o|valor|liq|import|montante/.test(n)) return 'totnet';
+                if (/^(total|valor$|valor total|montante|import[aâ]ncia|amount|total c\/)/.test(n)) return 'total';
+                if (/^(qtd|qt\.?$|quant|qty|quantidade|qtde)/.test(n)) return 'qty';
+                if (/^(desc\.?$|desc\.?\s|descontos?|dto|disc|%\s?desc)/.test(n)) return 'disc';
+                if (/^(iva|imp\.?$|imposto$|vat$|tx\.?|taxa|%\s?iva)/.test(n)) return 'iva';
+                if (/^(un\.?|und\.?|unid\.?|uni\.?)$/.test(n)) return 'un';
+                if (/^(descri|designa|produto|rubrica|item\b|artigo\s*\/|denomina|especial|servi[cç]o$)/.test(n)) return 'desc';
+                return '';
+            }
+            function cabecalhoLinhas(rows) {
+                for (let k = 0; k < rows.length; k++) {
+                    const base = rows[k];
+                    const nBase = base.items.filter(i => !ehNumero(i.s) && tipoColuna(low(i.s))).length;
+                    if (nBase < 2 && !(nBase >= 1 && rows.some(r => r !== base && Math.abs(r.y - base.y) <= 20 && r.items.some(i => tipoColuna(low(i.s)))))) continue;
+                    if (base.items.some(i => ehNumero(i.s) && /[.,]\d{2}/.test(i.s))) continue;
+                    const banda = rows.filter(r => Math.abs(r.y - base.y) <= 20 && (r === base || !r.items.some(i => /\d/.test(i.s))));
+                    const its = banda.flatMap(r => r.items.map(i => ({ s: i.s, x: i.x, x2: i.x + i.w, y: r.y }))).sort((a, b) => b.y - a.y || a.x - b.x);
+                    const grupos = [];
+                    its.forEach(i => { const g = grupos.find(g => i.x < g.x2 + 3 && i.x2 > g.x - 3 && g.ys.indexOf(i.y) < 0); if (g) { g.s += ' ' + i.s; g.x = Math.min(g.x, i.x); g.x2 = Math.max(g.x2, i.x2); g.ys.push(i.y); } else grupos.push({ s: i.s, x: i.x, x2: i.x2, ys: [i.y] }); });
+                    const cols = {};
+                    const ordem = ['price', 'totnet', 'total', 'qty', 'disc', 'iva', 'un', 'desc'];
+                    grupos.map(g => ({ g, t: tipoColuna(low(g.s)) })).filter(x => x.t).sort((a, b) => ordem.indexOf(a.t) - ordem.indexOf(b.t)).forEach(({ g, t }) => { if (!cols[t]) cols[t] = { s: g.s, n: low(g.s), x: g.x, x2: g.x2 }; });
+                    const n = ['qty', 'price', 'total', 'totnet'].filter(c => cols[c]).length;
+                    if (n >= 2 && (cols.desc || cols.qty)) {
+                        const fim = Math.min(...banda.map(r => r.y));
+                        return { k: rows.indexOf(banda.find(r => r.y === fim)), cols };
+                    }
+                }
+                return null;
+            }
+            const PARAR = /^(total|subtotal|sub-total|resumo|quadro\s+resumo|imposto|taxa\s|taxa$|incid|base\s|motivo|in summary|tax\b|observa|processado|tugp|summary|iva\s+\d|iva\s+taxa|valores em|condi[cç][oõ]es|transportado|a transportar|carga|local de carga|nib|iban)/;
+            const SECAO_CAUCAO = /^(caucionamentos?|descaucionamentos?|vasilhame|taras|dep[oó]sitos?)$/;
+            const SECAO_OUTRA = /^(produto entregue|produtos|servi[cç]os|artigos|mercadoria)$/;
+            function lerTabela(pags) {
+                let head = null, pagH = -1;
+                for (let p = 0; p < pags.length && !head; p++) { const h = cabecalhoLinhas(pags[p]); if (h) { head = h; pagH = p; } }
+                if (!head) return null;
+                const C = head.cols, centro = c => (c.x + c.x2) / 2;
+                const numCols = ['qty', 'price', 'disc', 'iva', 'totnet', 'total'].filter(c => C[c]);
+                if (!C.desc) C.desc = { x: 0, x2: Math.min(...numCols.map(c => C[c].x)) - 4 };
+                const descX2 = Math.min(...numCols.map(c => C[c].x)) - 2;
+                const linhas = []; let secao = '', cont = 0;
+                for (let p = pagH; p < pags.length; p++) {
+                    const rows = pags[p];
+                    let ini = 0;
+                    if (p === pagH) ini = head.k + 1;
+                    else { const h = cabecalhoLinhas(rows); if (!h) continue; ini = h.k + 1; }
+                    for (let k = ini; k < rows.length; k++) {
+                        const r = rows[k], t0 = low(r.items[0].s);
+                        if (PARAR.test(t0) || /^(total|subtotal|sub-total)\b/.test(low(r.txt).replace(/^s\s?ub\s?/, 'sub'))) { if (linhas.length) { p = pags.length; break; } else continue; }
+                        const toks = tokens(r);
+                        const nums = toks.filter(t => ehNumero(t.s) && t.x2 > descX2 - 6);
+                        const textoDesc = toks.filter(t => t.x < descX2 - 4 && !(ehNumero(t.s) && t.x2 > descX2 - 6)).map(t => t.s).join(' ').trim();
+                        if (!nums.length) {
+                            const n = low(r.txt);
+                            if (SECAO_CAUCAO.test(n)) { secao = n.startsWith('desc') ? 'descaucao' : 'caucao'; continue; }
+                            if (SECAO_OUTRA.test(n)) { secao = ''; continue; }
+                            if (linhas.length && textoDesc && Math.abs(r.y - linhas[linhas.length - 1].y) < 26 && !/^(taxa|isento|artigo|motivo)/.test(n)) { linhas[linhas.length - 1].desc += ' ' + textoDesc; continue; }
+                            if (++cont > 6 && linhas.length) { p = pags.length; break; }
+                            continue;
+                        }
+                        cont = 0;
+                        const v = {};
+                        const ant = linhas[linhas.length - 1];
+                        const soNumeros = !/[A-Za-zÀ-ÿ]{3}/.test(textoDesc);
+                        nums.forEach(t => {
+                            let best = null, bd = 1e9;
+                            numCols.forEach(c => { const d = Math.min(Math.abs(centro(C[c]) - (t.x + t.x2) / 2), Math.abs(C[c].x2 - t.x2), Math.abs(C[c].x - t.x)); if (d < bd) { bd = d; best = c; } });
+                            if (best && v[best] === undefined) v[best] = nPt(t.s); else if (best && best === 'total') v.total = nPt(t.s);
+                        });
+                        if (soNumeros && ant && Math.abs(ant.y - r.y) < 10) { ['qty', 'price', 'disc', 'iva', 'totnet', 'total'].forEach(c => { if (ant[c] == null && v[c] != null) ant[c] = v[c]; }); continue; }
+                        let codigo = '', desc = textoDesc;
+                        const mc = desc.match(/^([A-Z]{0,3}\d{2,14}|\d{3,14})\s+(.+)$/); if (mc && /[A-Za-zÀ-ÿ]{3}/.test(mc[2])) { codigo = mc[1]; desc = mc[2]; }
+                        desc = desc.replace(/\s+(UN|UND|KG|LT|CX|B4|CR|C62|PCE|EA|N\/A)\s*$/i, '').trim();
+                        if (!/[A-Za-zÀ-ÿ]{2}/.test(desc)) continue;
+                        linhas.push({ y: r.y, desc, codigo, qty: v.qty, price: v.price, disc: v.disc, iva: v.iva, totnet: v.totnet, total: v.total, secao });
+                    }
+                }
+                return linhas.length ? { linhas, temNet: !!C.totnet, temTotal: !!C.total } : null;
+            }
+
+            // ---------------------------------------------------------------- 2) cabeçalho: número, datas, totais, tipo, pagamento
+            function valorPorRotulo(pags, re, tipo) {
+                for (const rows of pags) for (let k = 0; k < rows.length; k++) {
+                    const r = rows[k];
+                    for (let j = 0; j < r.items.length; j++) {
+                        const it = r.items[j], n = low(it.s);
+                        if (!re.test(n)) continue;
+                        const pega = s => tipo === 'data' ? dataDe(s) : s;
+                        // no próprio texto ("Data de emissão: 01-12-2026")
+                        const self = pega(it.s.replace(/^.*?[:]/, '')); if (self && it.s.includes(':')) return self;
+                        // à direita na mesma linha
+                        for (let q = j + 1; q < r.items.length; q++) { const v = pega(r.items[q].s); if (v) return v; if (tipo === 'data' && /data|venc|emiss/.test(low(r.items[q].s))) break; }
+                        // por baixo, na mesma coluna
+                        for (let d = 1; d <= 3 && rows[k + d]; d++) {
+                            const cx = it.x + it.w / 2;
+                            const cand = rows[k + d].items.filter(i => i.x < it.x + it.w + 30 && i.x + i.w > it.x - 30).sort((a, b) => Math.abs(a.x + a.w / 2 - cx) - Math.abs(b.x + b.w / 2 - cx));
+                            for (const c of cand) { const v = pega(c.s); if (v) return v; }
+                        }
+                    }
+                }
+                return '';
+            }
+            function totaisDoc(pags) {
+                const res = { total: 0, net: 0, iva: 0 };
+                const valorLinha = (r, j) => { for (let q = r.items.length - 1; q > j; q--) { const s = r.items[q].s; if (ehNumero(s) && /[.,]\d{2}\s*€?$/.test(s)) return nPt(s); } return null; };
+                for (const rows of pags) for (const r of rows) {
+                    r.items.forEach((it, j) => {
+                        const n = low(it.s).replace(/[:]/g, '').trim();
+                        if (/descont|dep[oó]sito|il[ií]quido|iliquido|quantidade|unidades|peso|transportar|transportado/.test(n)) return;
+                        const v = valorLinha(r, j); if (v === null) return;
+                        if (/^(total\s*(da fatura\s*)?(s\/\s?iva|sem iva|without vat|w\/o vat|liquido)|liquido|produtos e servicos|total\s+liquido|total without vat|base tributavel)$/.test(n)) { if (!res.net) res.net = v; }
+                        else if (/^(total\s*(da fatura\s*)?(c\/\s?iva)?|total a pagar|total do documento|valor total|total \(eur\)|total eur|total geral|total fatura|total documento|total:?)$/.test(n)) { if (Math.abs(v) > Math.abs(res.total)) res.total = v; }
+                        else if (/^(iva|imposto|vat|total iva|total imposto)$/.test(n)) { if (!res.iva) res.iva = v; }
+                    });
+                }
+                if (!res.total && res.net && res.iva) res.total = r2(res.net + res.iva);
+                if (!res.net && res.total && res.iva) res.net = r2(res.total - res.iva);
+                return res;
+            }
+            function numeroDoc(texto) {
+                const t = String(texto);
+                const pats = [
+                    /\b(REC\s?[A-Z0-9-]{0,10}\s?\/\s?\d{1,9})\b(?=[\s\S]*n[aã]o serve de fatura)/i,
+                    /(?:fatura|factura|fatura-recibo|factura-recibo|fatura simplificada|nota de cr[eé]dito|nota de d[eé]bito|recibo|invoice(?:\s+no\.?)?|documento)\s*(?:n\.?[ºo°]?\s*)?[:<]?\s*((?:FT|FR|FS|FA|NC|ND|RC|RG|FAC|CRN)\s?[A-Z0-9-]{0,14}\s?[A-Z0-9-]{0,10}\s?\/\s?\d{1,9})/i,
+                    /\b((?:FT|FR|FS|FA|NC|ND|RC|RG)\s?[A-Z0-9-]{0,14}\s?[A-Z0-9-]{0,10}\s?\/\s?\d{1,9})\b/,
+                    /\b(?:fatura|factura|invoice)\s+(?:n\.?[ºo°]?\s*)?([A-Z]{1,4}\d{4,}|\d{5,})\b/i,
+                ];
+                for (const re of pats) { const m = t.match(re); if (m) return m[1].replace(/\s*\/\s*/, '/').replace(/\s+/g, ' ').trim(); }
+                return '';
+            }
+            function tipoDoc(texto, numero, qr) {
+                const q = qr && qr.tipo ? String(qr.tipo).toUpperCase() : '';
+                if (q) return q;
+                const n = String(numero || '').toUpperCase(), t = low(String(texto).slice(0, 3000));
+                if (/^(NC|CRN)\b/.test(n) || /nota de credito|credit note/.test(t)) return 'NC';
+                if (/^FR\b/.test(n) || /fatura-recibo|factura-recibo|fatura recibo|factura recibo/.test(t)) return 'FR';
+                if (/^FS\b/.test(n) || /fatura simplificada|factura simplificada/.test(t)) return 'FS';
+                if (/^(RC|RG|REC)\b/.test(n) || /nao serve de fatura|recibo n|^recibo\b/.test(t) && !/fatura-recibo|factura-recibo/.test(t) || (/\brecibo\b/.test(t) && !/\bfatura\b|\bfactura\b/.test(t.replace(/fatura[s]? (?:liquidada|paga)|referente a fatura/g, '')))) return 'RC';
+                return 'FT';
+            }
+            function prazoTexto(texto) {
+                const t = low(texto);
+                if (/pronto pagamento|a pronto|immediately|imediat|pago no ato/.test(t)) return 0;
+                const m = t.match(/(?:pagamento|prazo|condi[cç][oõ]es de pagamento)[^\d]{0,30}(\d{1,3})\s*dias/) || t.match(/\b(\d{1,3})\s*dias\b/);
+                return m ? +m[1] : null;
+            }
+
+            async function lerPdfRapido(file) {
+                await loadScriptOnce('vendor/pdfjs/pdf.min.js');
+                pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdfjs/pdf.worker.min.js';
+                const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+                const pags = await pdfLinhas(pdf);
+                const texto = pags.map(rows => rows.map(r => r.txt).join('\n')).join('\n');
+                if (texto.replace(/\s/g, '').length < 120) return null;            // digitalizado: fica para a leitura por imagem
+                let qr = null;
+                for (let p = pdf.numPages; p >= Math.max(1, pdf.numPages - 2) && !qr; p--) {
+                    try { const page = await pdf.getPage(p), vp = page.getViewport({ scale: 2 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; qr = parseAtQr(await findQr(c)); } catch (_) {}
+                }
+                return { pags, texto, qr };
+            }
+            window.dsLerPdfRapido = lerPdfRapido;
+
+            // monta a fatura no formato da leitura com IA, para usar o mesmo caminho (itens, embalagens, notas de crédito…)
+            function montar(l) {
+                const { pags, texto, qr } = l; let f0prova = '';
+                const tab = lerTabela(pags);
+                const h = parseInvoiceHeader(texto, qr);
+                const tot = totaisDoc(pags);
+                if (qr) { tot.total = qr.total || tot.total; tot.net = r2((qr.total || 0) - (qr.ivaSum || 0)) || tot.net; tot.iva = qr.ivaSum || tot.iva; }
+                const numero = (qr && qr.number) || numeroDoc(texto) || h.number;
+                const tipo = tipoDoc(texto, numero, qr);
+                const data = (qr && qr.date) || valorPorRotulo(pags, /^(data\s*(de\s*)?emiss[aã]o|data\s*do\s*documento|data\s*da\s*fatura|data\s*doc|emitid[ao]\s*em|issue\s*date|invoice\s*date|data)\b(?!.*venc)/, 'data') || dataDe((String(texto).match(/emitid[ao] em\s*([^\n]{6,20})/i) || [])[1]) || h.date || '';
+                let venc = valorPorRotulo(pags, /(vencimento|venc\.|data\s*venc|due\s*date|data\s*limite|pagar\s*at[eé])/, 'data') || h.due || '';
+                const prazo = prazoTexto(texto);
+                if (!venc && data && prazo !== null) venc = addDias(data, prazo);
+                const ivaUnico = qr && qr.rates && qr.rates.length === 1 && !qr.isento ? qr.rates[0][0] : null;
+                // a coluna "Total" é com ou sem IVA? Escolhe a que bate com o documento
+                let linhas = [], modoGross = false;
+                if (tab) {
+                    const somaNet = tab.linhas.reduce((a, x) => a + N(x.totnet ?? x.total), 0), somaTot = tab.linhas.reduce((a, x) => a + N(x.total), 0);
+                    const bateNet = tot.net && Math.abs(somaNet - tot.net) <= 0.06, bateGross = tot.total && Math.abs(somaTot - tot.total) <= 0.06;
+                    const usaNet = tab.temNet && (bateNet || !bateGross);
+                    modoGross = !usaNet && !!bateGross && !(tot.net && Math.abs(somaTot - tot.net) <= 0.06);
+                    linhas = tab.linhas.map(x => {
+                        const q = x.qty != null ? x.qty : 1;
+                        let t = usaNet ? (x.totnet ?? x.total) : x.total;
+                        if (t == null && x.price != null) t = r2(q * x.price * (1 - N(x.disc) / 100));
+                        let iva = x.iva; if (iva != null && iva > 0 && iva < 1) iva = iva * 100;
+                        if (![0, 6, 13, 23].includes(Math.round(N(iva)))) iva = ivaUnico ?? (x.secao ? 0 : null);
+                        let pu = x.price != null ? x.price : (q ? r4(N(t) / q) : N(t));
+                        let dp = 0;
+                        if (x.price != null && q && Math.abs(q * x.price - N(t)) > 0.02) {
+                            if (modoGross) { const f = 1 + N(iva ?? 23) / 100; if (Math.abs(q * x.price * f - N(t)) <= 0.03) pu = x.price; else dp = r2((1 - N(t) / f / (q * x.price)) * 100); }
+                            else dp = r2((1 - N(t) / (q * x.price)) * 100);
+                            if (!(dp > 0 && dp < 100)) { dp = 0; pu = r4(N(t) / q); }
+                        }
+                        const cau = !!x.secao || /\b(caucion|tara|vasilhame|grd ext|gfa ret ext|barril prop|dep[oó]sito)\b/i.test(x.desc);
+                        const sug = !cau && typeof bestInvFor === 'function' ? bestInvFor(x.desc) : null;
+                        return { descricao: x.desc, codigo: x.codigo, quantidade: q, preco_unitario: pu, desconto_pct: dp, iva_pct: iva ?? 23, total_linha: r2(N(t)), _cau: cau,
+                            stock: sug ? { item_id: sug.id } : {} };
+                    }).filter(x => x.total_linha !== 0 || x._cau);
+                }
+                if (/a fatura foi paga|fatura paga\b|documento pago|pago em \d|liquidad[ao] em/.test(low(texto))) f0prova = 'documento diz paga';
+                const f = { fornecedor: { nome: String(h.name || '').replace(/^nome\s+/i, ''), nif: (qr && qr.nifEmit) || h.nif, telefone: h.phone, email: h.email, site: h.website, morada: h.address },
+                    documento: { numero, data, vencimento: venc, precos_com_iva: modoGross }, linhas,
+                    totais: { sem_iva: r2(tot.net) || 0, total: r2(tot.total) || 0 }, _tipo: tipo, _prazo: prazo, _prova: f0prova, _rapido: true };
+                const anul = String(texto).match(/anula[cç][aã]o\s+da\s+fa(?:c|t)tura\s*:?\s*[^\n]+/i);
+                if (anul) f.notas = anul[0].trim();
+                if (tipo === 'RC') {
+                    const refs = [...String(texto).matchAll(/\b((?:FT|FA|FAC|FR|FS)\s?[A-Z0-9-]{0,14}\s?\/\s?\d{1,9})\b[^\n]*?(-?[\d.]*\d,\d{2})/g)].map(m => ({ numero: m[1].replace(/\s*\/\s*/, '/'), valor: nPt(m[2]) }));
+                    f._recibo = { numero, refs, total: tot.total || 0 };
+                }
+                return f;
+            }
+            window.dsMontarFatura = l => montar(l);
+
+            // o PDF entra primeiro pela leitura rápida; se não houver tabela, segue o caminho antigo (Makro, IA, texto)
+            const oPdf = purchaseFromPdf;
+            purchaseFromPdf = async function (input) {
+                const file = input && input.files && input.files[0];
+                if (!file) return oPdf.apply(this, arguments);
+                try { input.value = ''; } catch (_) {}
+                try {
+                    purchaseProgress('A ler o PDF…', 10);
+                    const l = await lerPdfRapido(file);
+                    if (l && !(typeof window.dsMakroRows === 'function' && /makro/i.test(l.texto) && window.dsMakroRows(l.texto).length)) {
+                        const f = montar(l);
+                        if (f._recibo) { purchaseProgress(null); return tratarRecibo(f, file); }
+                        const somaL = f.linhas.reduce((a, x) => a + N(x.total_linha) * (f.documento.precos_com_iva ? 1 : 1 + N(x.iva_pct) / 100), 0);
+                        const util = f.linhas.length && (f.documento.numero || f.totais.total);
+                        if (util) {
+                            purchaseFile = { blob: file, type: 'application/pdf', ext: 'pdf' };
+                            purchaseProgress(null);
+                            startPurchaseFromAi(f, l.qr);
+                            aplicarExtras(f, l);
+                            return;
+                        }
+                        frUltimaLeitura = { f, l, somaL };
+                    }
+                } catch (e) { console.warn('leitura rápida', e); }
+                purchaseProgress(null);
+                return oPdf.call(this, { files: [file], value: '' });
+            };
+            let frUltimaLeitura = null;
+
+            // recibo: não é compra; serve de prova de pagamento das faturas que liquida
+            async function tratarRecibo(f, file) {
+                const R = f._recibo, nif = String(f.fornecedor.nif || '').replace(/\D/g, ''), nome = f.fornecedor.nome;
+                const achadas = [], falta = [];
+                (R.refs.length ? R.refs : [{ numero: '', valor: R.total }]).forEach(ref => {
+                    const d = duplicadoProvavel({ nif, nome, numero: ref.numero, total: ref.valor, data: '' }) || (ref.valor ? (appState.purchases || []).map(p => ({ p })).find(({ p }) => !p.paid && Math.abs(N(p.total) - ref.valor) <= 0.011 && low((p.supplier && p.supplier.name) || '').slice(0, 6) === low(nome).slice(0, 6)) : null);
+                    if (d) achadas.push({ p: d.p, ref }); else falta.push(ref);
+                });
+                const txt = 'Este PDF é um RECIBO' + (R.numero ? ' (' + R.numero + ')' : '') + ' de ' + (nome || 'fornecedor') + ', ' + eur2(R.total) + ': prova de pagamento, não é uma compra nova.\n\n' +
+                    (achadas.length ? 'Faturas encontradas: ' + achadas.map(a => (a.p.number || 's/ n.º') + ' (' + eur2(a.p.total) + (a.p.paid ? ', já paga' : '') + ')').join(', ') + '.\nOK = marcá-las como pagas com prova (recibo).' : 'Não encontrei a fatura que este recibo paga' + (falta.length ? ' (' + falta.map(x => x.numero).filter(Boolean).join(', ') + ')' : '') + '. Registe primeiro a fatura; depois volte a carregar o recibo.');
+                if (!achadas.length) { await dsConfirmar(txt); return 'recibo_sem_fatura'; }
+                if (!(await dsConfirmar(txt))) return 'recibo_cancelado';
+                achadas.forEach(a => marcarPaga(a.p, 'recibo', R.numero));
+                dsToast(achadas.length + ' fatura' + (achadas.length > 1 ? 's' : '') + ' marcada' + (achadas.length > 1 ? 's' : '') + ' como paga' + (achadas.length > 1 ? 's' : '') + ' (prova: recibo ' + (R.numero || '') + ').');
+                return 'recibo_aplicado';
+            }
+            window.dsTratarRecibo = tratarRecibo;
+            // depois de ler (qualquer caminho): caução, tipo do documento, pagamento, vencimento
+            function aplicarExtras(f, l) {
+                const L = (f && f.linhas) || [], mesmo = L.length === (purchaseRows || []).length;
+                (purchaseRows || []).forEach((r, i) => {
+                    const x = mesmo ? L[i] : L.find(y => y.descricao === r.desc); if (!x) return;
+                    if (x._cau) { r.caucao = true; r.itemId = ''; r.newItem = null; r.docTotal = true; return; }
+                    // "Gfa Ret Grd" (garrafa retornável) é produto, não caução: volta a ser linha normal
+                    if (r.caucao && N(x.total_linha) > 0) {
+                        r.caucao = false; r.iva = x.iva_pct; r.total = x.total_linha; r.units = x.quantidade; r.unitPrice = x.preco_unitario; r.disc = x.desconto_pct; r.discMode = 'pct'; r.discEur = 0;
+                        const sug = bestInvFor(r.desc);
+                        if (sug) { r.itemId = sug.id; r.sure = sug.sure; } else { r.newItem = { name: r.desc.replace(/\s{2,}/g, ' ').trim().slice(0, 60), category: purchaseGuessCat(r) || 'Outros', unit: 'un', qty: null, catAi: true }; r.itemId = '__auto'; r.sure = true; }
+                        r.pack = r.pack || packFromDesc(r.desc); r.qtyManual = false;
+                        if (typeof window.dsRecalcLinha === 'function') window.dsRecalcLinha(r);
+                        if (!(N(r.qty) > 0)) r.qty = packToItemQty(r.pack, N(r.units), { unit: 'un' }) || N(r.units) || 1;
+                    }
+                });
+                purchaseHead.tipo = (f && f._tipo) || purchaseHead.tipo || '';
+                if (f && f._prova) purchaseHead.provaDoc = f._prova;
+                if (f && f._prazo != null) purchaseHead.prazo = f._prazo;
+                prepararCabecalho();
+                renderPurchaseRows();
+            }
+            function prepararCabecalho() {
+                const td = $('purchase-doctotal'); if (td && !td.value) { const v = totalDocumento(); if (v) td.value = String(v.toFixed(2)).replace('.', ','); }
+                const num = $('purchase-number') ? $('purchase-number').value : '';
+                const tipo = purchaseHead.tipo || tipoDoc('', num, purchaseHead.qr);
+                purchaseHead.tipo = tipo;
+                // fatura-recibo / fatura simplificada = já paga, com prova (o próprio documento)
+                const sel = $('purchase-paid');
+                if (sel && (tipo === 'FR' || tipo === 'FS')) { sel.value = 'prova'; purchaseHead.prova = tipo === 'FR' ? 'fatura-recibo' : 'fatura simplificada'; }
+                else if (sel && purchaseHead.provaDoc) { sel.value = 'prova'; purchaseHead.prova = 'documento diz paga'; }
+                if (window.dsPagPinta) window.dsPagPinta();
+                // vencimento: do documento; senão o prazo do fornecedor; nunca inventado
+                const due = $('purchase-due'), dt = $('purchase-date');
+                if (due && !due.value && dt && dt.value) {
+                    const sup = appState.suppliers.find(x => x.id === ($('purchase-supplier') || {}).value);
+                    const nome = low(($('ps-name') || {}).value);
+                    let prazo = purchaseHead.prazo;
+                    if (prazo == null && sup && sup.prazoDias != null) prazo = N(sup.prazoDias);
+                    if (prazo == null && /\bmakro\b/.test(nome) && !/marketplace/.test(nome)) prazo = 10;
+                    if (prazo != null) { due.value = addDias(dt.value, prazo); purchaseHead.dueAuto = 'prazo de ' + prazo + ' dias'; }
+                }
+                // fatura antiga: por defeito não mexe no stock atual
+                const cb = $('purchase-addstock');
+                if (cb && dt && dt.value && !purchaseHead.credito && !purchaseHead._stockUser) {
+                    const antiga = dt.value < addDias(hoje(), -14);
+                    cb.checked = !antiga; purchaseHead.antiga = antiga;
+                }
+            }
+
+            // ---------------------------------------------------------------- 3) estado de pagamento: 3 verdades
+            (function () {
+                const sel = $('purchase-paid'); if (!sel) return;
+                sel.innerHTML = '<option value="0">Por pagar</option><option value="prova">Paga, com prova</option><option value="inferida">Paga, por confirmar</option>';
+                const wrap = sel.parentElement;
+                if (wrap && !$('purchase-prova')) wrap.insertAdjacentHTML('beforeend', `<select id="purchase-prova" class="w-full text-[11px] font-semibold mt-1 hidden"><option value="">— que prova? —</option><option value="fatura-recibo">Fatura-recibo</option><option value="fatura simplificada">Fatura simplificada / talão</option><option value="recibo">Recibo do fornecedor</option><option value="extrato">Extrato bancário</option><option value="comprovativo">Comprovativo (MB WAY, transferência)</option><option value="conta corrente">Conta corrente do fornecedor</option><option value="documento diz paga">O próprio documento diz que está paga</option></select>`);
+                const pinta = () => { const p = $('purchase-prova'); if (p) { p.classList.toggle('hidden', sel.value !== 'prova'); if (sel.value === 'prova' && purchaseHead.prova && !p.value) p.value = purchaseHead.prova; } };
+                sel.addEventListener('change', pinta);
+                window.dsPagPinta = pinta;
+            })();
+            const oFill = fillPurchaseHeader;
+            fillPurchaseHeader = function (h) {
+                purchaseHead = {};
+                const x = oFill.apply(this, arguments);
+                const p = $('purchase-prova'); if (p) p.value = '';
+                const td = $('purchase-doctotal'); if (td) td.value = '';
+                if (window.dsPagPinta) window.dsPagPinta();
+                frT0 = Date.now(); frCliques = 0;
+                return x;
+            };
+            // estado guardado na compra
+            function estadoPag(p) { return !p.paid ? 'por_pagar' : (p.pagoProva ? 'prova' : (p.pagoInferido ? 'inferida' : 'antigo')); }
+            window.dsEstadoPag = estadoPag;
+
+            // ---------------------------------------------------------------- 4) total do documento (para conferir e guardar igual)
+            (function () {
+                const n = $('purchase-number'); if (!n || $('purchase-doctotal')) return;
+                n.parentElement.insertAdjacentHTML('afterend', `<div class="col-span-2"><label class="block text-[10px] font-bold text-slate-500 mb-0.5">Total do documento (com IVA)</label><input id="purchase-doctotal" inputmode="decimal" placeholder="o valor a pagar que está na fatura" class="w-full text-xs font-semibold"></div>`);
+                $('purchase-doctotal').addEventListener('change', () => renderPurchaseRows());
+            })();
+            function totalDocumento() {
+                const v = $('purchase-doctotal') && nPt($('purchase-doctotal').value);
+                if (v) return v;
+                const at = purchaseHead.aiTot; if (at && N(at.total)) return N(at.total);
+                if (purchaseHead.qr && purchaseHead.qr.total) return N(purchaseHead.qr.total);
+                return null;
+            }
+            window.dsTotalDocumento = totalDocumento;
+
+            // ---------------------------------------------------------------- 5) duplicados (2.ª via, recibo, Gmail + Makro)
+            const nucleo = n => String(n || '').toUpperCase().replace(/2\.?\s?[ªA]?\s?VIA|SEGUNDA VIA|DUPLICADO|TRIPLICADO|ORIGINAL|C[OÓ]PIA|REIMPRESS[AÃ]O/g, '').replace(/^(FT|FR|FS|FA|FAC|RC|RG)\s*/, '').replace(/[^A-Z0-9\/]/g, '').replace(/\(.*$/, '');
+            function duplicadoProvavel(cab) {
+                const ps = appState.purchases || [], nif = String(cab.nif || '').replace(/\D/g, ''), nome = low(cab.nome);
+                const mesmoForn = p => { const pn = String((p.supplier && p.supplier.nif) || '').replace(/\D/g, ''); if (nif && pn) return nif === pn; const a = low((p.supplier && p.supplier.name) || ''); return !!nome && !!a && (a.includes(nome.slice(0, 8)) || nome.includes(a.slice(0, 8))); };
+                const nn = nucleo(cab.numero);
+                if (nn && nn.length >= 3) { const d = ps.find(p => p.id !== cab.id && nucleo(p.number) === nn && mesmoForn(p)); if (d) return { p: d, porque: 'mesmo número' }; }
+                if (cab.total) {
+                    const d = ps.find(p => p.id !== cab.id && mesmoForn(p) && Math.abs(N(p.total) - cab.total) <= 0.011 && cab.data && p.date && Math.abs(new Date(p.date) - new Date(cab.data)) <= 3 * 864e5);
+                    if (d) return { p: d, porque: 'mesmo valor e data parecida' };
+                }
+                return null;
+            }
+            window.dsDuplicadoProvavel = duplicadoProvavel;
+            function cabAtual() {
+                return { nif: ($('ps-nif') || {}).value || '', nome: ($('ps-name') || {}).value || '', numero: ($('purchase-number') || {}).value || '', data: ($('purchase-date') || {}).value || '', total: (() => { const t = purchaseTotals(); return totalDocumento() || r2(t.gross); })() };
+            }
+
+            // ---------------------------------------------------------------- 6) avisos de unidade, custo e quantidade
+            function avisoLinha(r) {
+                if (r.caucao || r.equip || !(N(r.total) > 0)) return '';
+                const it = purchaseRowItem(r); const u = String(purchaseEffUnit(r) || (it && it.unit) || '').toLowerCase();
+                const q = N(r.qty); if (!q || !u) return '';
+                const mode = ($('purchase-mode') || {}).value; const f = 1 + N(r.iva) / 100;
+                const net = mode === 'gross' ? N(r.total) / f : N(r.total);
+                const perKg = u === 'g' ? net / q * 1000 : u === 'kg' ? net / q : null, perL = u === 'ml' ? net / q * 1000 : (u === 'l') ? net / q : null;
+                if ((u === 'g' && q < 1) || (u === 'ml' && q < 1)) return `${fmtQ(q)} ${u} é quase nada: confira a unidade`;
+                if (perKg !== null && perKg > 120) return `custo de ${eur2(perKg)}/kg: confira se é kg ou g, ou a quantidade`;
+                if (perL !== null && perL > 120 && !/whisk|gin|vodka|rum|licor|vinho|champ|espumante|azeite|bellavista/i.test(r.desc)) return `custo de ${eur2(perL)}/L: confira se é L ou ml`;
+                if ((u === 'g' && q < 1) || (u === 'ml' && q < 1)) return `${fmtQ(q)} ${u} é quase nada: confira a unidade`;
+                if (u === 'un' && net / q > 300 && !/maquina|máquina|vitrine|arca|frigor|grelhador|aquecedor|cave|balan|liquidific|varinha|equip/i.test(r.desc)) return `${eur2(net / q)} por unidade: confira a quantidade`;
+                const a = qtdAbsurda(q, u); return a;
+            }
+            window.dsAvisoLinha = avisoLinha;
+
+            // ---------------------------------------------------------------- 7) rever só as exceções
+            let soExcecoes = true;
+            function excecoes() {
+                const ex = [];
+                const rows = purchaseRows || [];
+                const t = purchaseTotals(), doc = totalDocumento();
+                if (doc != null && Math.abs(t.gross - doc) > 0.05) ex.push({ k: 'total', txt: `As linhas somam ${eur2(t.gross)} e o documento diz ${eur2(doc)} (diferença ${eur2(t.gross - doc)})` });
+                const semItem = rows.filter(r => N(r.total) > 0 && !r.caucao && !r.equip && !r.portes && !(r.itemId && r.itemId !== '__new')).length;
+                if (semItem) ex.push({ k: 'item', txt: semItem + ' linha' + (semItem > 1 ? 's' : '') + ' sem insumo' });
+                const und = rows.filter(r => avisoLinha(r)).length;
+                if (und) ex.push({ k: 'unid', txt: und + ' linha' + (und > 1 ? 's' : '') + ' com unidade, custo ou quantidade estranha' });
+                const dup = duplicadoProvavel(cabAtual());
+                if (dup) ex.push({ k: 'dup', txt: `Duplicado provável (${dup.porque}): ${dup.p.number || 's/ número'} de ${dmy(dup.p.date)}, ${eur2(dup.p.total)}` });
+                const pg = ($('purchase-paid') || {}).value;
+                if (pg === 'prova' && !(($('purchase-prova') || {}).value)) ex.push({ k: 'pag', txt: 'Paga com prova: diga que prova (fatura-recibo, extrato…)' });
+                if (pg === 'inferida') ex.push({ k: 'pag', txt: 'Pagamento por confirmar: fica marcado assim até haver prova' });
+                if (!(($('purchase-number') || {}).value || '').trim()) ex.push({ k: 'num', txt: 'Falta o número da fatura' });
+                if (pg === '0' && !(($('purchase-due') || {}).value)) ex.push({ k: 'venc', txt: 'Sem vencimento: escreva a data ou deixe em branco se não souber' });
+                if (purchaseHead.tipo === 'RC') ex.push({ k: 'rc', txt: 'Isto parece um RECIBO, não uma compra: use-o para marcar a fatura como paga' });
+                return ex;
+            }
+            window.dsFatExcecoes = () => excecoes().map(e => e.k);
+            function linhaOk(r) {
+                if (!r) return true;
+                if (N(r.total) <= 0 && !r.caucao) return false;
+                if (r.caucao || r.equip || r.portes) return true;
+                if (!r.itemId || r.itemId === '__new') return false;
+                if (r.itemId === '__auto' && !(r.newItem && r.newItem.name)) return false;
+                if (r.weak || (r.itemId && !r.sure)) return false;
+                if (!(N(r.qty) > 0)) return false;
+                return !avisoLinha(r);
+            }
+            const oRender = renderPurchaseRows;
+            renderPurchaseRows = function () {
+                const x = oRender.apply(this, arguments);
+                try { pintarRevisao(); } catch (e) { console.warn(e); }
+                return x;
+            };
+            function pintarRevisao() {
+                const tb = $('purchase-rows'); if (!tb) return;
+                const trs = tb.querySelectorAll(':scope > tr'), rows = purchaseRows || [];
+                let ok = 0;
+                rows.forEach((r, i) => {
+                    const tr = trs[i]; if (!tr) return;
+                    const bom = linhaOk(r); if (bom) ok++;
+                    tr.classList.toggle('fr-ok', bom);
+                    tr.style.display = soExcecoes && bom && rows.length > 3 ? 'none' : '';
+                    const td = tr.querySelector('td');
+                    const a = avisoLinha(r);
+                    if (td && a && !td.querySelector('.fr-av')) td.insertAdjacentHTML('beforeend', `<p class="fr-av mt-1 text-[10px] font-bold" style="color:#B91C1C"><i class="fas fa-triangle-exclamation mr-1"></i>${escapeHtml(a)}</p>`);
+                    if (td && r.portes && !td.querySelector('.fr-portes')) td.insertAdjacentHTML('beforeend', '<p class="fr-portes mt-1 text-[10px] text-slate-500"><i class="fas fa-truck mr-1"></i>Entrega / portes: fica na fatura e no custo, não é insumo.</p>');
+                });
+                const esc0 = trs.length && soExcecoes && rows.length > 3 ? [...trs].filter(t => t.style.display === 'none').length : 0;
+                let nota = $('fr-escondidas');
+                if (esc0) { if (!nota) { tb.insertAdjacentHTML('beforeend', '<tr id="fr-escondidas"><td colspan="10" class="px-3 py-2 text-[11px] text-slate-500"></td></tr>'); nota = $('fr-escondidas'); } nota.querySelector('td').innerHTML = `<i class="fas fa-eye-slash mr-1"></i>${esc0} linha${esc0 > 1 ? 's' : ''} certa${esc0 > 1 ? 's' : ''} escondida${esc0 > 1 ? 's' : ''}. <button type="button" onclick="dsFrSoExcecoes()" class="underline font-semibold">Ver todas</button>`; }
+                else if (nota) nota.remove();
+                let box = $('fr-revisao');
+                if (!box) { const q = $('purchase-qr-box'); box = document.createElement('div'); box.id = 'fr-revisao'; if (q) q.insertAdjacentElement('beforebegin', box); }
+                const ex = excecoes(), esc = rows.length - ok;
+                const tempo = frT0 ? Math.round((Date.now() - frT0) / 1000) : 0;
+                box.innerHTML = `<div class="rounded-xl border px-3 py-2 text-xs ${ex.length || esc ? 'border-amber-300 bg-amber-50' : 'border-emerald-300 bg-emerald-50'}">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <b class="text-sm">${ex.length || esc ? '<i class="fas fa-list-check mr-1"></i>Para rever: ' + (ex.length + esc) : '<i class="fas fa-circle-check mr-1 text-emerald-700"></i>Tudo certo, pode guardar'}</b>
+                        <span class="text-slate-600">${ok} de ${rows.length} linha${rows.length === 1 ? '' : 's'} certa${ok === 1 ? '' : 's'}</span>
+                        ${rows.length > 3 ? `<button type="button" onclick="dsFrSoExcecoes()" class="underline font-semibold">${soExcecoes ? 'Ver todas as linhas' : 'Ver só as que faltam'}</button>` : ''}
+                        ${purchaseHead.antiga ? `<span class="px-2 py-0.5 rounded-full font-bold" style="background:#E0E7FF;color:#3730A3"><i class="fas fa-clock-rotate-left mr-1"></i>Fatura antiga: cria/liga os insumos e o custo, sem somar ao stock de hoje</span>` : ''}
+                        ${purchaseHead.dueAuto ? `<span class="text-slate-500">Vencimento pelo ${escapeHtml(purchaseHead.dueAuto)}</span>` : ''}
+                        <span class="ml-auto text-[11px] text-slate-500">Ctrl+Enter guarda e abre a próxima</span>
+                    </div>
+                    ${ex.length ? '<ul class="mt-1 space-y-0.5">' + ex.map(e => `<li class="font-semibold ${e.k === 'dup' || e.k === 'total' || e.k === 'rc' ? 'text-rose-700' : 'text-amber-800'}">• ${escapeHtml(e.txt)}</li>`).join('') + '</ul>' : ''}
+                </div>`;
+            }
+            window.dsFrSoExcecoes = () => { soExcecoes = !soExcecoes; pintarRevisao(); };
+
+            // linhas de entrega/portes: ficam na fatura, não viram insumo
+            const PORTES = /\b(custo de entrega|entrega|portes?|transporte|envio|frete|despesas de envio|shipping|delivery)\b/i;
+            const oAi = startPurchaseFromAi;
+            startPurchaseFromAi = function (f) {
+                const x = oAi.apply(this, arguments);
+                try {
+                    (purchaseRows || []).forEach(r => { if (PORTES.test(r.desc || '') && !r.caucao) { r.portes = true; if (r.itemId === '__auto') { r.itemId = ''; r.newItem = null; } } });
+                    if (f && f._tipo) purchaseHead.tipo = f._tipo;
+                    prepararCabecalho(); renderPurchaseRows();
+                } catch (e) { console.warn(e); }
+                return x;
+            };
+            const oRev = startPurchaseReview;
+            startPurchaseReview = function (text) {
+                const x = oRev.apply(this, arguments);
+                try {
+                    (purchaseRows || []).forEach(r => { if (PORTES.test(r.desc || '') && !r.caucao) { r.portes = true; if (r.itemId === '__auto') { r.itemId = ''; r.newItem = null; } } });
+                    const nEl = $('purchase-number'), dEl = $('purchase-date');
+                    const nd = numeroDoc(text); if (nEl && nd && (!nEl.value || nd.replace(/\s/g, '').length > nEl.value.replace(/\s/g, '').length && nd.replace(/\s/g, '').includes(nEl.value.replace(/\s/g, '')))) nEl.value = nd;
+                    if (dEl && (!dEl.value || dEl.value === hoje()) && !purchaseHead.qr) { const m = String(text).match(/(?:data(?:\s+de)?(?:\s+emiss[aã]o|\s+da\s+fatura|\s+do\s+documento|\s+doc\.?)?|emitid[ao]\s+em|issue\s+date)\s*:?\s*(\d{1,2}[-\/.]\d{1,2}[-\/.]\d{4}|\d{4}[-\/.]\d{2}[-\/.]\d{2})/i); const d = m && dataDe(m[1]); if (d) dEl.value = d; }
+                    purchaseHead.tipo = tipoDoc(text, ($('purchase-number') || {}).value, purchaseHead.qr);
+                    prepararCabecalho(); renderPurchaseRows();
+                } catch (e) { console.warn(e); }
+                return x;
+            };
+            ['purchase-date', 'purchase-number', 'purchase-due', 'purchase-paid', 'purchase-prova', 'ps-name', 'ps-nif'].forEach(id => { const e = $(id); if (e) e.addEventListener('change', () => { if (id === 'purchase-date') { purchaseHead._stockUser = false; prepararCabecalho(); } try { pintarRevisao(); } catch (_) {} }); });
+            { const cb = $('purchase-addstock'); if (cb) cb.addEventListener('change', () => { purchaseHead._stockUser = true; purchaseHead.antiga = false; pintarRevisao(); }); }
+
+            // ---------------------------------------------------------------- 8) guardar: categoria opcional, todas as linhas com insumo, total certo, pagamento, duplicado
+            let frT0 = 0, frCliques = 0;
+            document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#purchase-modal')) frCliques++; }, true);
+            const oApply = purchaseApply;
+            purchaseApply = async function () {
+                const rows = purchaseRows || [];
+                // linhas negativas (desconto, crédito, devolução de tara): ficam no total, sem insumo
+                if (!purchaseHead.credito) rows.forEach(r => { if (N(r.total) < 0) { r.caucao = true; r.itemId = ''; r.newItem = null; r.docTotal = true; } });
+                // a categoria do insumo novo nunca bloqueia: sugere ou fica "Outros"
+                rows.forEach(r => { if (r.itemId === '__auto' && r.newItem && !r.newItem.category) r.newItem.category = purchaseGuessCat(r) || (appState.inventoryCategories.includes('Outros') ? 'Outros' : (appState.inventoryCategories[0] || 'Outros')); });
+                // cada linha de produto cria/liga um insumo (mesmo sem somar ao stock)
+                rows.forEach(r => {
+                    if (r.itemId || r.caucao || r.equip || r.portes || !(N(r.total) > 0) || !(r.desc || '').trim()) return;
+                    if (purchaseHead.credito) return;
+                    const name = (r.desc || '').replace(/\s{2,}/g, ' ').trim().slice(0, 60);
+                    const q = N(r.qty) || (packToItemQty(r.pack || packFromDesc(r.desc), N(r.units), { unit: 'un' }) || N(r.units) || 1);
+                    r.newItem = { name, category: purchaseGuessCat(r) || 'Outros', unit: 'un', qty: q, catAi: true };
+                    r.itemId = '__auto'; r.qty = q;
+                });
+                // linhas com insumo mas sem quantidade: 1 unidade da fatura (a app avisava e parava)
+                rows.forEach(r => { if (r.itemId && r.itemId !== '__new' && !(N(r.qty) > 0) && N(r.total) > 0) r.qty = N(r.units) || 1; });
+                // total
+                const t = purchaseTotals(), doc = totalDocumento();
+                let ajuste = 0;
+                if (doc != null && !purchaseHead.credito) {
+                    const d = r2(t.gross - doc);
+                    if (Math.abs(d) > 0.05) {
+                        const ok = await dsConfirmar(`As linhas somam ${eur2(t.gross)} e o documento diz ${eur2(doc)} (diferença de ${eur2(d)}).\n\nCancelar = corrigir as linhas agora (recomendado).\nOK = guardar com o total do documento e registar a diferença.`);
+                        if (!ok) return;
+                    }
+                    ajuste = d;
+                }
+                // pagamento
+                const pg = ($('purchase-paid') || {}).value || '0', prova = ($('purchase-prova') || {}).value || '';
+                if (pg === 'prova' && !prova) { alert('Diga que prova tem do pagamento (fatura-recibo, extrato, comprovativo…), ou escolha "Paga, por confirmar".'); return; }
+                // recibo de uma fatura já registada: marca-a como paga em vez de criar uma compra
+                if (purchaseHead.tipo === 'RC') {
+                    const dup = duplicadoProvavel(cabAtual()) || null;
+                    const ok = await dsConfirmar('Este documento é um RECIBO (prova de pagamento), não uma compra nova.\n\n' + (dup ? 'Encontrei a fatura ' + (dup.p.number || '') + ' (' + eur2(dup.p.total) + '). OK = marcá-la como paga com prova (recibo).' : 'OK = registar mesmo assim como compra · Cancelar = não registar') + '\n\nCancelar = não fazer nada.');
+                    if (!ok) return;
+                    if (dup) { marcarPaga(dup.p, 'recibo', ($('purchase-number') || {}).value); closePurchase(); dsToast('Fatura ' + (dup.p.number || '') + ' marcada como paga (prova: recibo).'); abrirProxima(); return; }
+                }
+                // duplicado: aviso forte antes de somar ao stock
+                const dup = duplicadoProvavel(cabAtual());
+                if (dup && !(await dsConfirmar(`Parece a mesma fatura já registada: ${dup.p.number || 's/ número'} de ${dmy(dup.p.date)}, ${eur2(dup.p.total)} (${dup.porque}).\n\nRegistar outra vez soma o stock e o custo em duplicado.\n\nOK = é outra compra, registar · Cancelar = não registar`))) return;
+                const sel = $('purchase-paid'); const antes = sel ? sel.value : '0';
+                if (sel) { sel.innerHTML += sel.querySelector('option[value="1"]') ? '' : '<option value="1">Paga</option>'; sel.value = pg === '0' ? '0' : '1'; }
+                // o duplicado "clássico" já foi perguntado acima: não perguntar duas vezes
+                const oDup = compraDuplicada; compraDuplicada = () => null;
+                const n0 = (appState.purchases || []).length;
+                let x; const oAl = window.alert; let msgFinal = '';
+                window.alert = m => { if (/^Compra registada/.test(String(m))) msgFinal = String(m).split('\n')[0]; else oAl(m); };
+                try { x = await oApply.apply(this, arguments); }
+                finally { window.alert = oAl; compraDuplicada = oDup; if (sel) { const o = sel.querySelector('option[value="1"]'); if (o) o.remove(); sel.value = antes; } }
+                if ((appState.purchases || []).length <= n0) return x;
+                const p = appState.purchases[0];
+                p.tipoDoc = purchaseHead.tipo || '';
+                if (pg === 'prova') { p.paid = true; p.pagoProva = prova; p.pagoInferido = false; }
+                else if (pg === 'inferida') { p.paid = true; p.pagoInferido = true; p.pagoProva = ''; }
+                if (doc != null && !purchaseHead.credito) {
+                    if (ajuste) { p.arredondamento = ajuste; }
+                    const iva0 = N(p.iva), net0 = N(p.net);
+                    p.total = r2(doc); p.iva = r2(doc - net0);
+                    if (Math.abs(p.iva - iva0) > 0.5) p.iva = r2(iva0 - ajuste);
+                    p.totalDocumento = r2(doc);
+                }
+                if (purchaseHead.antiga) p.antiga = true;
+                p.tempo = { s: frT0 ? Math.round((Date.now() - frT0) / 1000) : null, cliques: frCliques };
+                p.hist = [{ em: new Date().toISOString(), por: (currentUser && currentUser.email) || '', acao: 'registada' }];
+                // prazo do fornecedor aprendido
+                const sup = appState.suppliers.find(s => s.id === p.supplierId);
+                if (sup && p.due && p.date && sup.prazoDias == null && !(pg !== '0')) { const d = Math.round((new Date(p.due) - new Date(p.date)) / 864e5); if (d >= 0 && d <= 120) sup.prazoDias = d; }
+                saveStorage();
+                try { renderPurchaseHistory(); } catch (_) {}
+                if (msgFinal) dsToast(msgFinal + (p.tempo.s ? ' · ' + p.tempo.s + ' s' : ''));
+                setTimeout(abrirProxima, 50);
+                return x;
+            };
+            function marcarPaga(p, prova, ref) {
+                const antes = { paid: p.paid, pagoProva: p.pagoProva || '', pagoInferido: !!p.pagoInferido };
+                p.paid = true; p.pagoProva = prova; p.pagoInferido = false; if (ref) p.pagoRef = ref;
+                (p.hist = p.hist || []).push({ em: new Date().toISOString(), por: (currentUser && currentUser.email) || '', acao: 'pagamento', antes, depois: { paid: true, pagoProva: prova, ref: ref || '' } });
+                saveStorage(); try { purchaseRefreshLists(p); } catch (_) {}
+            }
+
+            // ---------------------------------------------------------------- 9) lote: arrastar vários PDFs/fotos; guardar e abrir a próxima
+            const lote = [];   // { id, nome, estado: 'espera'|'a_ler'|'pronta'|'falhou'|'feita', file, f, l, msg }
+            function pintarLote() {
+                let box = $('fr-lote');
+                const m = $('purchase-modal'); if (!m) return;
+                if (!box) { const alvo = $('fila-faturas-box'); box = document.createElement('div'); box.id = 'fr-lote'; if (alvo) alvo.insertAdjacentElement('beforebegin', box); }
+                if (!lote.length) { box.innerHTML = ''; return; }
+                const EST = { espera: ['Na fila', '#F1F5F9', '#334155'], a_ler: ['A ler…', '#FEF3C7', '#92400E'], pronta: ['Pronta a conferir', '#DCFCE7', '#166534'], falhou: ['Não li: abrir à mão', '#FFE4E6', '#9F1239'], feita: ['Guardada', '#E0E7FF', '#3730A3'], aberta: ['Aberta em baixo', '#FFEDD5', '#9A3412'] };
+                const feitas = lote.filter(x => x.estado === 'feita').length, lidas = lote.filter(x => x.estado !== 'espera' && x.estado !== 'a_ler').length;
+                box.innerHTML = `<div class="rounded-xl border border-slate-200 p-3 space-y-2">
+                    <div class="flex flex-wrap items-center gap-2"><p class="text-xs font-black text-slate-800 uppercase"><i class="fas fa-layer-group mr-1" style="color:var(--brand)"></i> Lote de faturas</p>
+                        <span class="text-xs text-slate-600">${lidas} de ${lote.length} lidas · ${feitas} guardadas</span>
+                        <div class="h-1.5 flex-1 min-w-[80px] bg-slate-200 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:${Math.round(lidas / lote.length * 100)}%;background:var(--brand)"></div></div>
+                        ${lote.some(x => x.estado === 'pronta') && !(purchaseRows || []).length ? '<button type="button" onclick="dsLoteProxima()" class="px-3 py-1 rounded-lg text-white text-xs font-bold" style="background:var(--brand)">Abrir a próxima</button>' : ''}
+                        ${lote.every(x => x.estado === 'feita' || x.estado === 'falhou') ? '<button type="button" onclick="dsLoteLimpar()" class="px-2 py-1 rounded-lg text-xs font-bold text-slate-500">Limpar</button>' : ''}</div>
+                    ${lote.map(x => { const e = EST[x.estado] || [x.estado, '#F1F5F9', '#334155']; return `<div class="flex flex-wrap items-center gap-2 text-xs border-t border-slate-100 pt-1.5"><span class="px-2 py-0.5 rounded-full font-bold" style="background:${e[1]};color:${e[2]}">${e[0]}</span><span class="font-semibold text-slate-700 truncate max-w-[45%]">${escapeHtml(x.nome)}</span>${x.resumo ? `<span class="text-slate-500">${escapeHtml(x.resumo)}</span>` : ''}${x.estado === 'pronta' || x.estado === 'falhou' ? `<button type="button" onclick="dsLoteAbrir('${x.id}')" class="ml-auto underline font-bold" style="color:var(--brand)">Abrir</button>` : ''}</div>`; }).join('')}
+                </div>`;
+            }
+            async function lerItemLote(x) {
+                x.estado = 'a_ler'; pintarLote();
+                try {
+                    if (/pdf$/i.test(x.file.type) || /\.pdf$/i.test(x.file.name)) {
+                        const l = await lerPdfRapido(x.file);
+                        if (l) {
+                            const mk = typeof window.dsMakroRows === 'function' && /makro/i.test(l.texto) && window.dsMakroRows(l.texto).length;
+                            if (mk) { x.l = l; x.makro = true; x.estado = 'pronta'; x.resumo = 'Makro'; pintarLote(); return; }
+                            const f = montar(l);
+                            if (f._recibo) { x.f = f; x.l = l; x.recibo = true; x.estado = 'pronta'; x.resumo = 'Recibo ' + (f._recibo.numero || '') + ' · ' + eur2(f._recibo.total); pintarLote(); return; }
+                            if (f.linhas.length) { x.f = f; x.l = l; x.estado = 'pronta'; x.resumo = [f.fornecedor.nome, f.documento.numero, f.totais.total ? eur2(f.totais.total) : ''].filter(Boolean).join(' · '); pintarLote(); return; }
+                        }
+                    }
+                    x.estado = 'falhou'; x.resumo = 'abre com leitura por imagem/IA ou à mão';
+                } catch (e) { console.warn(e); x.estado = 'falhou'; }
+                pintarLote();
+            }
+            async function loteJuntar(files) {
+                const novos = [...files].filter(f => /pdf$/i.test(f.type) || /\.(pdf|jpe?g|png|webp|hei[cf])$/i.test(f.name || '') || /^image\//.test(f.type));
+                novos.forEach(f => lote.push({ id: 'l' + Math.random().toString(36).slice(2, 8), nome: f.name || 'fatura', file: f, estado: 'espera' }));
+                pintarLote();
+                for (const x of lote.filter(x => x.estado === 'espera')) await lerItemLote(x);
+                if (!(purchaseRows || []).length || document.getElementById('purchase-table-box').classList.contains('hidden')) abrirProxima();
+            }
+            window.dsLoteJuntar = loteJuntar;
+            function abrirItem(x) {
+                lote.forEach(y => { if (y.estado === 'aberta') y.estado = 'pronta'; });
+                purchaseRows = []; purchaseFila = null;
+                x.estado = 'aberta'; pintarLote(); frLoteAtual = x;
+                if (x.recibo) { tratarRecibo(x.f, x.file).then(() => { x.estado = 'feita'; frLoteAtual = null; abrirProxima(); }); return; }
+                if (x.f) { purchaseFile = { blob: x.file, type: 'application/pdf', ext: 'pdf' }; startPurchaseFromAi(x.f, x.l && x.l.qr); aplicarExtras(x.f, x.l); }
+                else if (x.makro) { purchaseFile = { blob: x.file, type: 'application/pdf', ext: 'pdf' }; startPurchaseReview(x.l.texto, x.l.qr); }
+                else { x.estado = 'falhou'; pintarLote(); purchaseHandleFile(x.file); }
+                const box = $('purchase-table-box'); if (box) setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+            }
+            let frLoteAtual = null;
+            window.dsLoteAbrir = id => { const x = lote.find(y => y.id === id); if (x) abrirItem(x); };
+            window.dsLoteLimpar = () => { lote.length = 0; pintarLote(); };
+            function abrirProxima() {
+                if (frLoteAtual) { frLoteAtual.estado = 'feita'; frLoteAtual = null; }
+                const m = $('purchase-modal');
+                const prox = lote.find(x => x.estado === 'pronta');
+                if (prox) { if (m && m.classList.contains('hidden')) openPurchase(); abrirItem(prox); return; }
+                pintarLote();
+            }
+            window.dsLoteProxima = abrirProxima;
+            // o "Guardar" normal fecha a janela: com lote a meio, volta a abrir com a próxima
+            const oClose = closePurchase;
+            closePurchase = function () { const r = oClose.apply(this, arguments); return r; };
+            const oOpen = openPurchase;
+            openPurchase = function () { const r = oOpen.apply(this, arguments); try { pintarLote(); } catch (_) {} return r; };
+            // arrastar / escolher vários ficheiros de uma vez
+            (function () {
+                const m = $('purchase-modal'); if (!m) return;
+                m.addEventListener('drop', e => {
+                    const fs = [...((e.dataTransfer && e.dataTransfer.files) || [])];
+                    if (fs.length > 1 && fs.some(f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name))) { e.stopImmediatePropagation(); e.preventDefault(); loteJuntar(fs); }
+                }, true);
+                const grid = m.querySelector('label input[accept*="pdf"]');
+                const lab = grid && grid.closest('label');
+                if (lab && !$('fr-lote-input')) {
+                    lab.insertAdjacentHTML('afterend', `<label class="cursor-pointer rounded-2xl border-2 border-dashed p-3 text-center transition" style="border-color:var(--brand-line)">
+                        <i class="fas fa-layer-group text-xl" style="color:var(--brand)"></i>
+                        <p class="text-xs font-black text-slate-800 mt-1">Várias de uma vez</p>
+                        <p class="text-[11px] text-slate-500">PDFs e fotos: arraste ou escolha</p>
+                        <input id="fr-lote-input" type="file" multiple accept="application/pdf,.pdf,image/*" class="hidden" onchange="dsLoteJuntar(this.files);this.value=''"></label>`);
+                    const g = lab.parentElement; if (g && /grid-cols-4/.test(g.className)) g.className = g.className.replace(/lg:grid-cols-4/, 'lg:grid-cols-5');
+                }
+            })();
+            // teclado: Ctrl+Enter guarda; Enter passa ao campo seguinte nas linhas
+            document.addEventListener('keydown', e => {
+                const m = $('purchase-modal'); if (!m || m.classList.contains('hidden')) return;
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); const b = $('purchase-save-btn'); if (b && !b.disabled && !$('purchase-table-box').classList.contains('hidden')) b.click(); return; }
+                if (e.key === 'Enter' && !e.shiftKey && e.target && e.target.tagName === 'INPUT' && e.target.closest('#purchase-table-box')) {
+                    e.preventDefault();
+                    const ins = [...$('purchase-table-box').querySelectorAll('input:not([type=checkbox]):not([type=date]), select')].filter(i => i.offsetParent !== null);
+                    const k = ins.indexOf(e.target); e.target.dispatchEvent(new Event('change', { bubbles: true }));
+                    setTimeout(() => { const nx = [...$('purchase-table-box').querySelectorAll('input:not([type=checkbox]):not([type=date]), select')].filter(i => i.offsetParent !== null)[k + 1]; if (nx) nx.focus(); }, 30);
+                }
+            });
+
+            // ---------------------------------------------------------------- 10) lista de faturas: 3 estados e editar com histórico
+            const oRow = invoiceRow;
+            invoiceRow = function (p) {
+                let h = oRow.apply(this, arguments);
+                if (!p) return h;
+                const est = estadoPag(p);
+                h = h.replace(/onclick="event\.preventDefault\(\);purchaseTogglePaid\('[^']+'\)"/, `onclick="event.preventDefault();dsFatEditar('${p.id}')"`);
+                if (est === 'prova') h = h.replace(/>PAGA(?=[ <·])/, ' title="Paga, com prova: ' + escapeHtml(p.pagoProva) + '">PAGA ✓');
+                else if (est === 'inferida' || est === 'antigo') h = h.replace(/>PAGA(?=[ <·])/, ' style="background:#FEF9C3;color:#854D0E" title="Paga, por confirmar (sem prova)">PAGA?');
+                const extra = `<div class="flex flex-wrap items-center gap-2 py-1 text-[11px]">
+                    <span class="px-2 py-0.5 rounded-full font-bold ${est === 'prova' ? 'bg-emerald-100 text-emerald-800' : est === 'por_pagar' ? 'bg-amber-100 text-amber-800' : 'bg-yellow-100 text-yellow-800'}">${est === 'prova' ? 'Paga, com prova: ' + escapeHtml(p.pagoProva) : est === 'por_pagar' ? 'Por pagar' : 'Paga, por confirmar (sem prova)'}</span>
+                    ${p.arredondamento ? `<span class="text-slate-500">Total do documento ${eur2(p.totalDocumento || p.total)} · as linhas somavam ${eur2(N(p.totalDocumento || p.total) + N(p.arredondamento))}</span>` : ''}
+                    ${p.antiga ? '<span class="text-slate-500">Fatura antiga: não somou ao stock</span>' : ''}
+                    <button type="button" onclick="dsFatEditar('${p.id}')" class="ml-auto font-bold underline" style="color:var(--brand)"><i class="fas fa-pen mr-1"></i>Editar fatura</button></div>`;
+                h = h.replace('<div class="px-3 pb-3 text-xs space-y-1">', '<div class="px-3 pb-3 text-xs space-y-1">' + extra);
+                return h;
+            };
+            // editar sem apagar: cabeçalho, pagamento e ligação das linhas aos insumos (o stock não mexe)
+            function editorHtml(p) {
+                const opts = sel => '<option value="">— sem insumo —</option>' + (appState.inventory || []).slice().sort((a, b) => a.name.localeCompare(b.name)).map(i => `<option value="${i.id}" ${i.id === sel ? 'selected' : ''}>${escapeHtml(i.name)} (${escapeHtml(i.unit)})</option>`).join('') + '<option value="__novo">+ Criar insumo com este nome</option>';
+                const est = estadoPag(p);
+                return `<div class="space-y-3">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                        <label class="col-span-2"><span class="block text-[10px] font-bold text-slate-500">N.º</span><input id="fe-num" value="${escapeHtml(p.number || '')}" class="w-full text-xs font-semibold"></label>
+                        <label><span class="block text-[10px] font-bold text-slate-500">Data</span><input id="fe-data" type="date" value="${p.date || ''}" class="w-full text-xs font-semibold"></label>
+                        <label><span class="block text-[10px] font-bold text-slate-500">Vencimento</span><input id="fe-venc" type="date" value="${p.due || ''}" class="w-full text-xs font-semibold"></label>
+                        <label><span class="block text-[10px] font-bold text-slate-500">Estado</span><select id="fe-est" class="w-full text-xs font-semibold"><option value="por_pagar" ${est === 'por_pagar' ? 'selected' : ''}>Por pagar</option><option value="prova" ${est === 'prova' ? 'selected' : ''}>Paga, com prova</option><option value="inferida" ${est === 'inferida' || est === 'antigo' ? 'selected' : ''}>Paga, por confirmar</option></select></label>
+                        <label><span class="block text-[10px] font-bold text-slate-500">Prova</span><select id="fe-prova" class="w-full text-xs font-semibold">${['', 'fatura-recibo', 'fatura simplificada', 'recibo', 'extrato', 'comprovativo', 'conta corrente', 'documento diz paga'].map(v => `<option value="${v}" ${v === (p.pagoProva || '') ? 'selected' : ''}>${v || '—'}</option>`).join('')}</select></label>
+                        <label><span class="block text-[10px] font-bold text-slate-500">Forma</span><select id="fe-met" class="w-full text-xs font-semibold">${PAY_OPTS.replace('value="' + (p.method || '') + '"', 'value="' + (p.method || '') + '" selected')}</select></label>
+                        <label><span class="block text-[10px] font-bold text-slate-500">Total do documento</span><input id="fe-total" inputmode="decimal" value="${String(N(p.total).toFixed(2)).replace('.', ',')}" class="w-full text-xs font-semibold"></label>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Ligar as linhas aos insumos não mexe no stock: só cria/liga o insumo e o custo, para as fichas.</p>
+                    <div class="space-y-1">${(p.lines || []).map((l, i) => `<div class="grid grid-cols-1 sm:grid-cols-[1fr_260px_90px] gap-2 items-center border-t border-slate-100 pt-1 text-xs"><span class="text-slate-700">${escapeHtml(l.desc || l.name || '')}</span><select data-fe-linha="${i}" class="text-xs font-semibold">${opts(l.itemId)}</select><b class="text-right">${eur2(l.net)}</b></div>`).join('')}</div>
+                    ${(p.hist || []).length ? `<details class="text-[11px] text-slate-500"><summary class="cursor-pointer font-bold">Histórico (${p.hist.length})</summary>${p.hist.map(hh => `<p>${new Date(hh.em).toLocaleString('pt-PT')} · ${escapeHtml(hh.por || '')} · ${escapeHtml(hh.acao)}${hh.campos ? ': ' + escapeHtml(hh.campos.join(', ')) : ''}</p>`).join('')}</details>` : ''}
+                    <div class="flex justify-end gap-2"><button type="button" onclick="dsFatFechar()" class="px-4 py-2 text-sm text-slate-600 rounded-xl">Cancelar</button><button type="button" onclick="dsFatGuardar('${p.id}')" class="px-5 py-2 text-sm text-white rounded-xl font-bold" style="background:var(--brand)"><i class="fas fa-check mr-1"></i>Guardar alterações</button></div>
+                </div>`;
+            }
+            window.dsFatEditar = id => {
+                const p = (appState.purchases || []).find(x => x.id === id); if (!p) return;
+                let m = $('fr-edit');
+                if (!m) { document.body.insertAdjacentHTML('beforeend', '<div id="fr-edit" class="fixed inset-0 bg-slate-900/50 hidden items-start justify-center z-[60] p-2 sm:p-4 overflow-y-auto"><div class="bg-white rounded-2xl shadow-xl w-full max-w-3xl my-4 overflow-hidden"><div class="px-5 py-4 border-b border-slate-100" style="background:var(--brand-soft)"><h3 class="font-black text-slate-900 text-lg">Editar fatura</h3><p id="fr-edit-sub" class="text-xs text-slate-600"></p></div><div id="fr-edit-body" class="p-4 sm:p-5"></div></div></div>'); m = $('fr-edit'); }
+                $('fr-edit-sub').textContent = invSupName(p) + (p.number ? ' · ' + p.number : '') + ' · ' + eur2(p.total);
+                $('fr-edit-body').innerHTML = editorHtml(p);
+                m.classList.remove('hidden'); m.classList.add('flex');
+            };
+            window.dsFatFechar = () => { const m = $('fr-edit'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } };
+            window.dsFatGuardar = id => {
+                const p = (appState.purchases || []).find(x => x.id === id); if (!p) return;
+                const antes = { number: p.number, date: p.date, due: p.due, paid: p.paid, pagoProva: p.pagoProva || '', pagoInferido: !!p.pagoInferido, method: p.method || '', total: p.total };
+                const est = $('fe-est').value, prova = $('fe-prova').value;
+                if (est === 'prova' && !prova) return alert('Escolha a prova do pagamento, ou "Paga, por confirmar".');
+                p.number = $('fe-num').value.trim(); p.date = $('fe-data').value || p.date; p.due = $('fe-venc').value || '';
+                p.paid = est !== 'por_pagar'; p.pagoProva = est === 'prova' ? prova : ''; p.pagoInferido = est === 'inferida'; p.method = $('fe-met').value || '';
+                const nt = nPt($('fe-total').value);
+                if (nt !== null && Math.abs(nt - N(p.total)) >= 0.005) { const d = r2(nt - N(p.total)); p.arredondamento = r2(N(p.arredondamento) - d); p.iva = r2(N(p.iva) + d); p.total = r2(nt); p.totalDocumento = p.total; }
+                // linhas → insumos
+                const ligadas = [];
+                document.querySelectorAll('#fr-edit-body select[data-fe-linha]').forEach(s => {
+                    const i = +s.dataset.feLinha, l = p.lines[i]; if (!l) return;
+                    let v = s.value;
+                    if (v === (l.itemId || '')) return;
+                    if (v === '__novo') {
+                        const nome = (l.desc || 'Insumo').replace(/\s{2,}/g, ' ').trim().slice(0, 60);
+                        let it = appState.inventory.find(x => normTxt(x.name) === normTxt(nome));
+                        if (!it) { it = { id: 'inv_' + Date.now() + Math.random().toString(36).slice(2, 6), name: nome, category: purchaseGuessCat({ desc: nome }) || 'Outros', unit: 'un', stock: 0, minStock: 0, supplierId: p.supplierId || '', iva: N(l.iva) }; appState.inventory.push(it); }
+                        v = it.id;
+                    }
+                    const it = v && appState.inventory.find(x => x.id === v);
+                    l.itemId = it ? it.id : ''; l.name = it ? it.name : ''; l.unit = it ? it.unit : '';
+                    if (it && N(l.net) > 0) {
+                        const q = N(l.qty) || N(l.units) || 1; if (!l.qty) l.qty = q;
+                        if (!it.priceDate || (p.date && p.date >= it.priceDate)) { it.price = r4(N(l.net)); it.priceQty = q; it.priceHasIva = false; it.iva = N(l.iva); it.priceDate = p.date; }
+                        if (l.desc && normTxt(l.desc) !== normTxt(it.name)) { appState.purchaseAliases = appState.purchaseAliases || {}; appState.purchaseAliases[normTxt(l.desc)] = it.id; }
+                    }
+                    ligadas.push(i);
+                });
+                const campos = Object.keys(antes).filter(k => String(antes[k]) !== String(p[k]));
+                if (ligadas.length) campos.push(ligadas.length + ' linha(s) ligada(s) a insumos');
+                if (!campos.length) return dsFatFechar();
+                (p.hist = p.hist || []).push({ em: new Date().toISOString(), por: (currentUser && currentUser.email) || '', acao: 'editada', campos, antes });
+                saveStorage(); dsFatFechar();
+                try { purchaseRefreshLists(p); renderInventory(); } catch (_) {}
+                dsToast('Fatura corrigida. Fica no histórico: ' + campos.join(', ') + '.');
+            };
+            // o botão PAGA/POR PAGAR já não alterna às cegas: abre o editor
+            purchaseTogglePaid = id => window.dsFatEditar(id);
+            const oMet = purchaseSetMethod;
+            purchaseSetMethod = function (id, m) { const p = (appState.purchases || []).find(x => x.id === id); const was = p && p.paid; const r = oMet.apply(this, arguments); if (p && !was && p.paid) { p.pagoInferido = true; p.pagoProva = ''; saveStorage(); purchaseRefreshLists(p); } return r; };
+        })();
+    </script>
+    <style>
+        #purchase-rows > tr.fr-ok td:first-child { box-shadow: inset 3px 0 0 #16A34A; }
+    </style>
+<!-- /FATURA RÁPIDA -->
 </body>
 </html>
