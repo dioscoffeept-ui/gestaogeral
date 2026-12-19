@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dio's Coffee · Café de especialidade em Cascais</title>
+<meta name="description" content="Dio's Coffee: carrinho de café de especialidade em Cascais. Expresso e café de filtro aos sábados no Mercado da Vila. Coffee bags com levantamento ou entrega em Portugal continental.">
+<link rel="canonical" href="https://diostock.pt/dios/">
+<meta name="theme-color" content="#993a20">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dio's Coffee">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:title" content="Dio's Coffee · Café de especialidade em Cascais">
+<meta property="og:description" content="Aos sábados no Mercado da Vila. Expresso, café de filtro e coffee bags para casa.">
+<meta property="og:url" content="https://diostock.pt/dios/">
+<meta property="og:image" content="https://diostock.pt/dios/img/og.jpg?v=1">
+<meta property="og:image:secure_url" content="https://diostock.pt/dios/img/og.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="Café de filtro servido no carrinho Dio's, com um vinil a rodar">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://diostock.pt/dios/img/og.jpg?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="video/vinil.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CafeOrCoffeeShop","name":"Dio's Coffee","url":"https://diostock.pt/dios/","image":"https://diostock.pt/dios/img/og.jpg","description":"Carrinho de café de especialidade em Cascais, aos sábados no Mercado da Vila.","telephone":"+351931998513","priceRange":"€","address":{"@type":"PostalAddress","streetAddress":"Mercado da Vila","addressLocality":"Cascais","addressCountry":"PT"},"sameAs":["https://instagram.com/dioscoffeee"]}</script>
+<style>
+/* VOICE occasion: a one-person specialty coffee cart in Cascais, warm, real, professional
+   IDEA the Saturday cart: espresso-dark and rust bands with the real video and photos set in them like prints
+   PICTURE the vinyl turning while filter coffee is poured, large in a dark first screen, next Saturday right under it
+   COLOUR espresso #1d0f0a and rust #993a20 bands, toasted cream #f1e2cb paper, white cards
+   TYPE Unbounded 800 (blocky like the logo) + DM Sans
+   LAYOUT tabs Início, Loja, Carta, Mercado, História, Cold brew; every section a full band, equal grids, aligned media */
+:root{color-scheme:light;--rust:#993a20;--rust-d:#7a2c16;--esp:#1d0f0a;--esp2:#2a1710;--cream:#f6e7cf;--bg:#f1e2cb;--card:#fffaf3;--ink:#22100a;--mute:#6a4c40;--line:#e0caa9;--blue:#2f86a6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Unbounded,"Arial Black",sans-serif;font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,4.6vw,58px)}h2{font-size:clamp(26px,3.2vw,40px)}h3{font-size:18px;font-weight:600;letter-spacing:-.01em}
+p{margin:0 0 1em}a{color:inherit}img,video{max-width:100%;display:block}
+.band{padding-block:clamp(52px,7vw,104px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.dark{background:var(--esp);color:var(--cream)}.rust{background:var(--rust);color:var(--cream)}.paper{background:var(--bg)}
+.dark .mute,.rust .mute{color:#f6e7cfc4}
+.wrap{max-width:1200px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 24px;border-radius:999px;font:700 16px "DM Sans",sans-serif;text-decoration:none;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.btn.cream{background:var(--cream);color:var(--rust);border-color:var(--cream)}
+.btn.red{background:var(--rust);color:#fff;border-color:var(--rust)}
+.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+.eyebrow{font:700 14px "DM Sans";letter-spacing:.02em;color:var(--rust);margin:0 0 12px}
+.dark .eyebrow,.rust .eyebrow{color:#e8a585}
+.lead{font-size:clamp(17px,1.5vw,19px);color:var(--mute);max-width:36em}
+.dark .lead,.rust .lead{color:#f6e7cfd6}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 48px;margin-bottom:clamp(26px,3vw,44px)}
+.head p{margin:0;max-width:34em}
+.media{border-radius:20px;overflow:hidden;background:#0002;position:relative}
+.media img,.media video{width:100%;height:100%;object-fit:cover}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.g3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.g2{grid-template-columns:minmax(0,1fr)}}
+.nowrap{white-space:nowrap}.view[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="logo" viewBox="0 0 1145 599" fill="currentColor"><path d="M695.529,545.946l-11.356,0c-3.892,-12.133 -13.847,-20.381 -27.228,-20.381c-17.111,0 -30.181,13.536 -30.181,30.961c0,17.578 13.222,31.114 30.028,31.114c13.533,0 23.334,-8.245 27.223,-20.225l11.67,0c-4.514,18.045 -19.914,30.65 -38.892,30.65c-22.872,0 -41.698,-18.67 -41.698,-41.539c0,-22.714 18.825,-41.384 41.698,-41.384c18.978,0 34.536,12.758 38.737,30.803"/><path d="M756.035,587.484c16.647,0 29.87,-13.378 29.87,-30.959c0,-17.581 -13.222,-30.806 -29.87,-30.806c-16.8,0 -29.87,13.225 -29.87,30.806c0,17.734 13.07,30.959 29.87,30.959m41.539,-30.959c0,22.87 -18.978,41.539 -41.539,41.539c-22.714,0 -41.539,-18.67 -41.539,-41.539c0,-22.714 18.825,-41.384 41.539,-41.384c22.714,0 41.539,18.67 41.539,41.384"/><path d="M811.72,517.477l21.778,0l0,-38.428l41.698,0l0,10.578l-30.025,0l0,27.85l30.025,0l0,10.578l-30.025,0l0,67.676l-11.672,0l0,-67.676l-21.778,0l0,-10.578Z"/><path d="M885.142,517.477l21.778,0l0,-38.428l41.698,0l0,10.578l-30.025,0l0,27.85l30.025,0l0,10.578l-30.025,0l0,67.676l-11.672,0l0,-67.676l-21.778,0l0,-10.578Z"/><path d="M999.792,587.796c15.403,0 27.848,-11.514 29.714,-26.914l-59.584,0c2.022,15.4 14.467,26.914 29.87,26.914m29.714,-36.095c-2.178,-15.089 -14.47,-26.289 -29.714,-26.289c-15.247,0 -27.692,11.2 -29.87,26.289l59.584,0Zm11.825,4.825c0,22.87 -18.828,41.539 -41.539,41.539c-22.714,0 -41.539,-18.67 -41.539,-41.539c0,-22.714 18.825,-41.384 41.539,-41.384c22.711,0 41.539,18.67 41.539,41.384"/><path d="M1102.612,587.796c15.403,0 27.848,-11.514 29.717,-26.914l-59.587,0c2.022,15.4 14.467,26.914 29.87,26.914m29.717,-36.095c-2.178,-15.089 -14.47,-26.289 -29.717,-26.289c-15.247,0 -27.692,11.2 -29.87,26.289l59.587,0Zm11.822,4.825c0,22.87 -18.825,41.539 -41.539,41.539c-22.714,0 -41.539,-18.67 -41.539,-41.539c0,-22.714 18.825,-41.384 41.539,-41.384c22.714,0 41.539,18.67 41.539,41.384"/><path d="M1056.001,226.312l0,43.07l86.572,0l0,150.749l-189.373,0l0,-64.608l86.569,0l0,-43.07l-86.569,0l0,-88.831l102.9,-108.02l86.474,0l0,110.71l-86.572,0Z"/><rect x="341.818" y="226.311" width="146.087" height="193.819"/><rect x="863.945" y="0" width="54.107" height="199.201"/><path d="M497.902,115.701c0,-46.116 -37.386,-83.502 -83.502,-83.502c-46.116,0 -83.502,37.386 -83.502,83.502c0,46.116 37.386,83.502 83.502,83.502c46.116,0 83.502,-37.386 83.502,-83.502"/><path d="M674.491,340.774c-40.036,0 -72.49,-32.457 -72.49,-72.49c0,-40.036 32.454,-72.492 72.49,-72.492c40.036,0 72.49,32.457 72.49,72.492c0,40.033 -32.454,72.49 -72.49,72.49m-154.122,81.632l308.244,0l0,-308.247l-308.244,0l0,308.247Z"/><path d="M168.641,340.774l-87.12,0l0,-141.571l87.12,0l0,141.571Zm27.343,-313.664l-195.983,0l0,393.02l284.561,0l24.791,-150.14l-113.369,-242.88Z"/></symbol></defs></svg>
+
+<style>
+.ann{background:var(--esp);color:var(--cream);text-align:center;font-size:14px;padding:8px 16px}
+.top{position:sticky;top:0;z-index:20;background:var(--rust);color:var(--cream);box-shadow:0 1px 0 #0003}
+.top .in{display:flex;align-items:center;gap:18px;padding:8px max(5vw,16px);max-width:calc(1200px + 10vw);margin:0 auto}
+.top .brand{display:block;width:84px;height:44px;color:var(--cream);flex:none}
+.tabs{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;text-decoration:none;font-weight:500;font-size:15px;padding:10px 14px;border-radius:999px;white-space:nowrap}
+.tabs a:hover{background:#f6e7cf1f}
+.tabs a[aria-current=page]{background:var(--cream);color:var(--rust);font-weight:700}
+.cartbtn{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--cream);color:var(--cream);text-decoration:none;font:700 15px "DM Sans"}
+.cartbtn b{min-width:24px;height:24px;border-radius:12px;background:var(--cream);color:var(--rust);display:grid;place-items:center;font-size:13px}
+@media(max-width:920px){.top .in{flex-wrap:wrap;gap:6px 12px}.top .brand{width:70px;height:36px}.cartbtn{margin-left:auto}.tabs{order:3;width:100%;margin:0 -6px}}
+</style>
+<div class="ann" id="ann" hidden></div>
+<header class="top"><div class="in">
+  <a class="brand" href="#inicio" aria-label="Dio's Coffee, início"><svg width="100%" height="100%" viewBox="0 0 1145 599"><use href="#logo"/></svg></a>
+  <nav class="tabs" aria-label="Páginas"><a href="#inicio">Início</a><a href="#loja">Loja</a><a href="#carta">Carta</a><a href="#mercado">Mercado da Vila</a><a href="#historia">História</a><a href="#coldbrew">Cold brew</a></nav>
+  <a class="cartbtn" href="#loja-pedido" aria-label="Ver o meu pedido">Pedido <b id="ccount">0</b></a>
+</div></header>
+
+<main>
+<!-- ================= INÍCIO ================= -->
+<section class="view" data-view="inicio">
+<style>
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,80px);align-items:center}
+.hero .vid{aspect-ratio:9/14;max-height:min(80vh,740px);width:100%;border-radius:28px;box-shadow:0 0 0 1px #f6e7cf22,0 40px 80px -30px #000}
+.hero .lead{margin:22px 0 30px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px}
+.next{margin-top:36px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 18px;align-items:center;background:var(--esp2);border:1px solid #f6e7cf26;border-radius:20px;padding:16px 18px}
+.next .cal{width:62px;height:66px;border-radius:14px;background:var(--rust);display:grid;place-content:center;text-align:center;line-height:1}
+.next .cal b{font:800 26px Unbounded,sans-serif}.next .cal small{font-size:12px;text-transform:lowercase}
+.next h3{font-size:17px}.next p{margin:2px 0 0;font-size:14px;color:#f6e7cfbf}
+.next a{font-weight:700;font-size:14px;white-space:nowrap}
+.vctl{position:absolute;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;border:0;background:#000a;color:#fff;font:700 15px "DM Sans";cursor:pointer}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .vid{aspect-ratio:4/5;max-height:none}.next{grid-template-columns:auto minmax(0,1fr)}.next a{grid-column:2}}
+</style>
+<div class="band dark hero"><div class="wrap">
+  <div class="media vid"><video id="v-hero" poster="video/vinil.jpg" autoplay muted loop playsinline preload="auto" aria-label="Café de filtro a ser servido no carrinho Dio's, com um vinil a rodar"></video><button class="vctl" type="button" data-toggle="v-hero" aria-label="Pausar vídeo">❚❚</button></div>
+  <div>
+    <p class="eyebrow" id="t-kick"></p>
+    <h1 id="t-tit"></h1>
+    <p class="lead" id="t-txt"></p>
+    <div class="cta"><a class="btn cream" href="#carta">Ver a carta</a><a class="btn" href="#loja">Comprar café</a></div>
+    <div class="next" id="next"></div>
+  </div>
+</div></div>
+
+<style>
+.serve .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.05fr);gap:18px;align-items:stretch}
+.serve .media{aspect-ratio:3/4}
+.serve figcaption{margin-top:12px;font-size:15px;color:var(--mute)}
+.serve figure{margin:0}
+.serve .txt{background:var(--card);border-radius:24px;padding:26px;display:flex;flex-direction:column}
+.list{list-style:none;margin:16px 0 22px;padding:0}
+.list li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
+.list li span:last-child{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.serve .txt .btn{margin-top:auto;align-self:start}
+@media(max-width:900px){.serve .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.serve .txt{grid-column:1/-1}}
+@media(max-width:520px){.serve .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="band paper serve">
+  <div class="wrap head" style="display:flex"><div><p class="eyebrow">No carrinho</p><h2>O que servimos ao sábado</h2></div><p class="mute">Expresso e café de filtro tirados na hora, com um disco a tocar. O filtro muda de origem consoante o que está a torrar.</p></div>
+  <div class="wrap">
+    <figure><div class="media"><video data-auto src="video/banca.mp4" poster="video/banca.jpg" muted loop playsinline preload="none" aria-label="O carrinho Dio's montado no Mercado da Vila, num sábado de chuva"></video></div><figcaption>A banca montada no Mercado da Vila.</figcaption></figure>
+    <figure><div class="media"><img src="img/coracao-bolo.jpg" width="900" height="1200" loading="lazy" alt="Latte com coração em latte art e bolo de banana no carrinho"></div><figcaption>Latte e bolo de banana com chocolate.</figcaption></figure>
+    <div class="txt"><h3>Carta</h3><ul class="list" id="mini-carta"></ul><a class="btn red" href="#carta">Carta completa</a></div>
+  </div>
+</div>
+
+<style>
+.bags .card{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:center;text-decoration:none;background:var(--card);color:var(--ink);border-radius:26px;padding:16px;transition:transform .2s}
+.bags .card:hover{transform:translateY(-3px)}
+.bags .card .media{aspect-ratio:1;border-radius:18px}
+.tag{display:inline-block;font:700 12px "DM Sans";background:var(--esp);color:var(--cream);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.bags .card p{margin:6px 0 12px;color:var(--mute);font-size:15px}
+.bags .pr{font:800 22px Unbounded,sans-serif}
+.perks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px;font-size:15px}
+.perks div{border-top:2px solid #f6e7cf55;padding-top:12px;color:#f6e7cfd9}
+.perks b{display:block;color:var(--cream);font-size:16px}
+@media(max-width:980px){.bags .card{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.perks{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="band rust bags"><div class="wrap">
+  <div class="head"><div><p class="eyebrow">Para casa</p><h2>Coffee bags</h2></div><p class="mute">O mesmo café de especialidade do carrinho, torrado pela Roastberry em Lisboa. Escolha pelo seu método.</p></div>
+  <div class="g3" id="home-bags"></div>
+  <div class="perks"><div><b>Moído à medida</b>Em grão, ou moído para expresso, moka, V60, Aeropress ou prensa.</div><div><b>Levantar</b><span id="perk-lev">No Mercado da Vila ao sábado, ou em Cascais com aviso prévio.</span></div><div><b>Entrega em casa</b><span id="perk-ent">Portugal continental.</span></div></div>
+</div></div>
+
+<style>
+.areia .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(24px,4vw,56px);align-items:center}
+.areia .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.areia .media{aspect-ratio:3/4}
+@media(max-width:860px){.areia .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="band dark areia"><div class="wrap">
+  <div><p class="eyebrow">Como começou</p><h2>Começou na areia.</h2><p class="lead" style="margin:16px 0 24px">Antes do carrinho, a Dio's andava em garrafa nas praias do Tamariz e das Moitas. Foi lá que Cascais a conheceu.</p><a class="btn cream" href="#historia">Ler a história</a></div>
+  <div class="row"><div class="media"><img src="img/areia.jpg" width="640" height="854" loading="lazy" alt="Garrafa Dio's na areia da praia"></div><div class="media"><img src="img/pack-praia.jpg" width="640" height="854" loading="lazy" alt="Quatro garrafas Dio's com a praia ao fundo"></div><div class="media"><img src="img/rochas-mao.jpg" width="640" height="854" loading="lazy" alt="Garrafa Dio's segura sobre as rochas"></div></div>
+</div></div>
+
+<style>
+.sats .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:start}
+.satlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.satlist li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;background:var(--card);border-radius:18px;padding:14px 18px}
+.satlist .d{font:800 18px Unbounded,sans-serif;color:var(--rust);grid-row:1/3}
+.satlist small{color:var(--mute);font-size:14px}
+@media(max-width:860px){.sats .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="band paper sats"><div class="wrap">
+  <div><p class="eyebrow">Mercado da Vila · Cascais</p><h2>Próximos sábados</h2><p class="lead" style="margin:16px 0 24px">Os dias variam. Estas são as datas confirmadas; reserve o seu café para levantar num deles.</p><div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn red" href="#loja">Reservar café</a><a class="btn" href="#mercado">Como chegar</a></div></div>
+  <ul class="satlist" id="satlist"></ul>
+</div></div>
+</section>
+
+<!-- ================= LOJA ================= -->
+<section class="view" data-view="loja" hidden>
+<style>
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:32px;counter-reset:f}
+.flow div{border-top:2px solid #f6e7cf55;padding-top:12px;font-size:15px;color:#f6e7cfd0;counter-increment:f}
+.flow b{display:block;color:var(--cream);font-size:16px}
+.flow b::before{content:counter(f) ". "}
+@media(max-width:760px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.shop .wrap{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:32px;align-items:start}
+.shop h2{font-size:clamp(22px,2.4vw,28px);margin:0 0 16px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 18px}
+.filters button{min-height:40px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px "DM Sans";cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--esp);color:var(--cream);border-color:var(--esp)}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
+.prod{background:var(--card);border-radius:24px;padding:14px 14px 18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 0 var(--line)}
+.prod .media{aspect-ratio:1;border-radius:16px}
+.prod h3{font-size:18px;line-height:1.2;overflow-wrap:break-word}
+.prod .meta{font-size:14px;color:var(--mute);margin:-4px 0 0}
+.prod .d{font-size:15px;color:var(--mute);margin:0}
+.notes{display:flex;flex-wrap:wrap;gap:6px}
+.notes span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.buy{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.price{font:800 22px Unbounded,sans-serif;white-space:nowrap;letter-spacing:-.02em}
+.price small{font:500 13px "DM Sans";color:var(--mute);margin-left:4px;letter-spacing:0}
+.size{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:#fff}
+.size button{min-height:36px;padding:4px 14px;border:0;border-radius:999px;background:transparent;font:700 14px "DM Sans";color:var(--ink);cursor:pointer;white-space:nowrap}
+.size button[aria-pressed=true]{background:var(--esp);color:var(--cream)}
+.prod label{font-size:14px;font-weight:700;display:block}
+.prod select{width:100%;min-height:46px;font:16px "DM Sans";padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);margin-top:6px}
+.qrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:auto}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:#fff}
+.qty button{width:44px;height:44px;border:0;background:transparent;color:var(--ink);font:700 18px "DM Sans";cursor:pointer}
+.qty output{min-width:22px;text-align:center;font-weight:700}
+.qrow .btn{flex:1 1 140px;min-height:46px;font-size:15px;padding:10px 14px;white-space:nowrap}
+.order{position:sticky;top:100px;background:var(--esp);color:var(--cream);border-radius:24px;padding:22px}
+.order .empty{opacity:.75;font-size:15px;margin:6px 0 10px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid #f6e7cf2e;font-size:15px}
+.line small{opacity:.75;grid-column:1}
+.line .q{display:flex;align-items:center;gap:6px;grid-column:1}
+.line .q button{width:32px;height:32px;border-radius:50%;border:1px solid #f6e7cf66;background:transparent;color:inherit;font:700 16px "DM Sans";cursor:pointer}
+.line .p{grid-row:1;grid-column:2;font-weight:700;white-space:nowrap;text-align:right}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:16px 0 8px}
+.seg label{position:relative;display:block;border:1px solid #f6e7cf55;border-radius:14px;padding:10px 12px;cursor:pointer;font-size:14px}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg label:has(input:checked){background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.seg label:has(input:focus-visible){outline:3px solid var(--blue)}
+.seg b{display:block;font-size:15px}
+.order .fl{display:block;font-size:14px;margin:12px 0 4px;opacity:.85}
+.order input[type=text],.order input[type=tel],.order input[type=date],.order textarea,.order select{width:100%;min-height:44px;font:16px "DM Sans";padding:9px 12px;border-radius:12px;border:1px solid #f6e7cf4d;background:#f6e7cf12;color:inherit}
+.order select option{color:#22100a}
+.order textarea{min-height:60px;resize:vertical}
+.note{background:#f6e7cf17;border-radius:14px;padding:12px 14px;font-size:14px;margin:12px 0}
+.note b{display:block;font-size:15px}
+.sum{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin:14px 0 4px;font-size:15px}
+.sum span:nth-child(even){text-align:right;white-space:nowrap}
+.sum .t{font:800 20px Unbounded,sans-serif;margin-top:6px}
+.order .send{width:100%;margin-top:14px;background:var(--rust);border-color:var(--rust);color:#fff}
+.order .err{color:#ffb59c;font-size:14px;margin:8px 0 0;min-height:1em}
+.order .hint{font-size:13px;opacity:.75;margin:10px 0 0}
+@media(max-width:1100px){.shop .wrap{grid-template-columns:minmax(0,1fr)}.order{position:static}}
+.faq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
+.faq div{border-top:2px solid var(--rust);padding-top:14px}
+.faq p{color:var(--mute);font-size:15px;margin:6px 0 0}
+@media(max-width:760px){.faq{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="band rust"><div class="wrap">
+  <h1>Loja</h1>
+  <p class="lead" style="margin-top:14px">Coffee bags de especialidade e cold brew. Faça o pedido aqui; confirmamos por WhatsApp e só depois paga, por transferência bancária.</p>
+  <div class="flow"><div><b>Pedido</b>Escolha o café, a moagem e como recebe.</div><div><b>Confirmação</b>Confirmamos o sábado de levantamento ou o envio.</div><div><b>Pagamento</b>Transferência bancária para a conta da Dio's.</div><div><b>Café</b>Moído na hora e pronto no dia combinado.</div></div>
+</div></div>
+<div class="band paper shop"><div class="wrap">
+  <div>
+    <h2>Coffee bags</h2>
+    <div class="filters" role="group" aria-label="Filtrar por método"><button type="button" data-f="todos" aria-pressed="true">Todos</button><button type="button" data-f="filtro" aria-pressed="false">Para filtro</button><button type="button" data-f="expresso" aria-pressed="false">Para expresso</button></div>
+    <div class="prods" id="g-bag"></div>
+    <h2 style="margin-top:44px" id="loja-cold">Cold brew</h2>
+    <div class="prods" id="g-cb"></div>
+    <div class="faq">
+      <div><h3>Levantamento</h3><p id="faq-lev">No Mercado da Vila, num dos sábados confirmados, ou em Cascais com aviso prévio. Confirmamos por WhatsApp antes.</p></div>
+      <div><h3>Entrega</h3><p id="faq-ent"></p></div>
+      <div><h3>Pagamento</h3><p>Transferência bancária depois da confirmação. Enviamos os dados da conta por WhatsApp; o pedido segue quando o pagamento entra.</p></div>
+    </div>
+  </div>
+  <aside class="order" id="loja-pedido" aria-labelledby="ped-t">
+    <h2 id="ped-t">O meu pedido</h2>
+    <div id="lines"></div>
+    <div class="seg" role="radiogroup" aria-label="Como recebe">
+      <label><input type="radio" name="modo" value="mercado" checked><b>Mercado</b>Sábado</label>
+      <label><input type="radio" name="modo" value="cascais"><b>Cascais</b>Combinar</label>
+      <label><input type="radio" name="modo" value="casa"><b>Entrega</b>Em casa</label>
+    </div>
+    <div id="m-lev"><label class="fl" for="f-sab">Sábado</label><select id="f-sab"></select></div>
+    <div id="m-cas" hidden><label class="fl" for="f-dia">Dia para levantar em Cascais</label><input type="date" id="f-dia"><p class="hint" id="cas-hint" style="margin-top:6px"></p></div>
+    <div id="m-ent" hidden><label class="fl" for="f-morada">Morada de entrega</label><textarea id="f-morada" autocomplete="street-address" placeholder="Rua, número, código postal, localidade"></textarea></div>
+    <div class="note" id="when" aria-live="polite"></div>
+    <div class="sum" id="sum"></div>
+    <label class="fl" for="f-nome">Nome</label><input type="text" id="f-nome" autocomplete="name" placeholder="O seu nome">
+    <label class="fl" for="f-nota">Nota (opcional)</label><textarea id="f-nota" placeholder="Ex.: chego por volta das 11h"></textarea>
+    <a class="btn send" id="send" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido pelo WhatsApp</a>
+    <p class="err" id="err" aria-live="polite"></p>
+    <p class="hint">O pedido fica sujeito a confirmação. Respondemos pelo WhatsApp com a confirmação e os dados para transferência.</p>
+  </aside>
+</div></div>
+</section>
+
+<!-- ================= CARTA ================= -->
+<section class="view" data-view="carta" hidden>
+<style>
+.menu .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,80px);align-items:start}
+.menu .media{aspect-ratio:4/5;position:sticky;top:110px}
+.mlist{list-style:none;margin:26px 0 0;padding:0}
+.mlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:16px 0;border-bottom:1px solid #f6e7cf2e}
+.mlist b{font:600 19px Unbounded,sans-serif;letter-spacing:-.01em}
+.mlist small{grid-column:1;color:#f6e7cfb8;font-size:14px}
+.mlist span{grid-row:1/3;grid-column:2;font:800 20px Unbounded,sans-serif;white-space:nowrap;align-self:center;font-variant-numeric:tabular-nums}
+.mlist .hl{background:var(--esp2);border:1px solid #f6e7cf26;border-radius:16px;padding:16px 18px;margin:8px 0}
+.mlist .tg{display:inline-block;font:700 12px "DM Sans";background:var(--rust);color:#fff;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:middle}
+@media(max-width:860px){.menu .wrap{grid-template-columns:minmax(0,1fr)}.menu .media{aspect-ratio:4/3;position:static}}
+</style>
+<div class="band dark menu"><div class="wrap">
+  <div class="media"><img id="carta-foto" src="img/carta.jpg" width="960" height="1200" loading="lazy" alt="Copos Dio's e chávenas no carrinho, com as tendas do Mercado da Vila ao fundo"></div>
+  <div><p class="eyebrow">No carrinho, ao sábado</p><h1>Carta</h1><p class="lead" style="margin-top:14px">Tirado na hora, no Mercado da Vila.</p>
+    <ul class="mlist" id="carta"></ul>
+    <p class="mute" style="font-size:14px;margin-top:18px">Leite de aveia sem custo extra. Bolo de banana contém glúten. Tem alguma alergia ou intolerância? Fale connosco.</p>
+  </div>
+</div></div>
+</section>
+
+<!-- ================= MERCADO ================= -->
+<section class="view" data-view="mercado" hidden>
+<style>
+.mk .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,80px);align-items:center}
+.mk .big{font:800 clamp(52px,8vw,104px)/.95 Unbounded,sans-serif;letter-spacing:-.04em;margin:16px 0 18px}
+.mk .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.mk .media{aspect-ratio:9/14;max-height:680px;border-radius:28px}
+.mk .satlist li{background:#f6e7cf14;color:var(--cream)}.mk .satlist .d{color:#f3b08f}.mk .satlist small{color:#f6e7cfb8}
+.info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.info div{border-top:2px solid var(--rust);padding-top:16px}
+.info h3{margin-bottom:8px}.info p{margin:0;color:var(--mute);font-size:16px}
+.info a{font-weight:700;color:var(--rust)}
+@media(max-width:860px){.mk .wrap,.info{grid-template-columns:minmax(0,1fr)}.mk .media{aspect-ratio:4/5}}
+</style>
+<div class="band rust mk"><div class="wrap">
+  <div>
+    <h1>Mercado da Vila, Cascais</h1>
+    <div class="big">Sábados</div>
+    <p class="lead" id="mk-txt"></p>
+    <ul class="satlist" id="satlist2" style="margin-top:18px"></ul>
+    <div class="cta"><a class="btn cream" href="https://www.google.com/maps/search/?api=1&query=Mercado+da+Vila+Cascais" target="_blank" rel="noopener">Abrir no mapa</a><a class="btn" href="https://instagram.com/dioscoffeee" target="_blank" rel="noopener">Ver o Instagram</a></div>
+  </div>
+  <div class="media"><video id="v-mk" data-auto muted loop playsinline preload="none" aria-label="O Giovani a levar o carrinho Dio's pelas ruas de Cascais"></video></div>
+</div></div>
+<div class="band paper"><div class="wrap info">
+  <div><h3>Reservar para sábado</h3><p>Faça o pedido na loja e escolha o sábado. Confirmamos e fica separado à sua espera. <a href="#loja">Ir à loja</a></p></div>
+  <div><h3>Eventos</h3><p>Levamos o carrinho a eventos e mercados. <a href="https://wa.me/351931998513?text=Ol%C3%A1%20Dio's!%20Queria%20falar%20sobre%20um%20evento." target="_blank" rel="noopener">Falar no WhatsApp</a></p></div>
+  <div><h3>Contactos</h3><p>Instagram <a href="https://instagram.com/dioscoffeee" target="_blank" rel="noopener">@dioscoffeee</a><br>WhatsApp <a class="nowrap" href="https://wa.me/351931998513" target="_blank" rel="noopener">931 998 513</a></p></div>
+</div></div>
+</section>
+
+<!-- ================= HISTÓRIA ================= -->
+<section class="view" data-view="historia" hidden>
+<style>
+.tl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:36px;max-width:760px}
+.tl div{border-top:2px solid #f6e7cf55;padding-top:12px;color:#f6e7cfd0;font-size:15px}
+.tl b{display:block;color:var(--cream);font:800 18px Unbounded,sans-serif;margin-bottom:4px}
+.chap .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.chap.flip .pics{order:2}
+.chap h2{margin-bottom:18px}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pics.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pics .media{aspect-ratio:3/4}
+@media(max-width:860px){.chap .wrap{grid-template-columns:minmax(0,1fr)}.chap.flip .pics{order:0}}
+</style>
+<div class="band rust"><div class="wrap">
+  <p class="eyebrow">História</p>
+  <h1>Uma marca de café nascida em Cascais.</h1>
+  <p class="lead" style="margin-top:16px">Criada e desenvolvida em Cascais, servida pelo próprio fundador.</p>
+  <div class="tl"><div><b>Início</b>Cold brew em garrafa nas praias do Tamariz e das Moitas.</div><div><b>Hoje</b>O carrinho no Mercado da Vila e coffee bags para casa.</div></div>
+</div></div>
+<div class="band paper chap"><div class="wrap">
+  <div class="pics"><div class="media"><img src="img/hist-1.jpg" width="900" height="1200" loading="lazy" alt="O Giovani, fundador da Dio's, com um café na mão"></div><div class="media"><img src="img/hist-2.jpg" width="900" height="1200" loading="lazy" alt="Máquina La Marzocco e moinhos de café"></div></div>
+  <div><p class="eyebrow">A Dio's</p><h2>Café feito por quem o serve</h2>
+    <p>A Dio's Coffee nasceu da vontade de perceber cada detalhe do café: a origem do grão, a torra, a moagem, a extração. E de o servir bem, sem pressa, a quem passa.</p>
+    <p>É uma operação pequena e cuidada. Um carrinho, uma máquina, um barista, que é o próprio fundador, o Giovani. Cada chávena passa pelas mãos de quem criou a marca.</p></div>
+</div></div>
+<div class="band dark chap flip"><div class="wrap">
+  <div class="pics three"><div class="media"><img src="img/praia-mao.jpg" width="489" height="869" loading="lazy" alt="Garrafa Dio's na praia, com a serra ao fundo"></div><div class="media"><img src="img/hist-praia-muro.jpg" width="720" height="1280" loading="lazy" alt="Garrafa Dio's num muro sobre a praia"></div><div class="media"><img src="img/hist-rochas.jpg" width="640" height="641" loading="lazy" alt="Garrafa Dio's nas rochas junto ao mar"></div></div>
+  <div><p class="eyebrow">O início</p><h2>As praias que nos deram a conhecer</h2>
+    <p class="mute">No início, a Dio's era cold brew em garrafa, levado às praias do Tamariz e das Moitas. Foi aí, de toalha em toalha, que muita gente provou a marca pela primeira vez.</p>
+    <p class="mute">Já não vendemos na praia, mas foi lá que a Dio's ganhou nome.</p></div>
+</div></div>
+<div class="band paper chap"><div class="wrap">
+  <div class="pics"><div class="media"><img src="img/carrinho-dio.jpg" width="720" height="1090" loading="lazy" alt="O Giovani no carrinho Dio's no Mercado da Vila"></div><div class="media"><img src="img/hist-3.jpg" width="619" height="1100" loading="lazy" alt="O carrinho Dio's a caminho do mercado, numa rua de Cascais"></div></div>
+  <div><p class="eyebrow">Hoje</p><h2>O carrinho no Mercado da Vila</h2>
+    <p>Hoje o carrinho está no Mercado da Vila, em Cascais, aos sábados: expresso e café de filtro tirados na hora, com um disco a tocar, e coffee bags de especialidade para levar para casa.</p>
+    <p>Também levamos o carrinho a eventos e mercados. Siga o Instagram para saber onde estamos.</p></div>
+</div></div>
+</section>
+
+<!-- ================= COLD BREW ================= -->
+<section class="view" data-view="coldbrew" hidden>
+<style>
+.cbh .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.cbh .media{aspect-ratio:3/4;max-height:640px}
+.cbh ul{padding-left:20px;margin:18px 0 0}
+.packs a{text-decoration:none;display:grid;gap:10px;background:var(--card);border-radius:22px;padding:12px}
+.packs .media{aspect-ratio:1;border-radius:14px}
+.packs .r{display:flex;justify-content:space-between;gap:10px;padding:0 4px 4px}
+.packs .r b{font:800 18px Unbounded,sans-serif;white-space:nowrap}
+@media(max-width:860px){.cbh .wrap{grid-template-columns:minmax(0,1fr)}.cbh .media{aspect-ratio:4/3}}
+</style>
+<div class="band dark cbh"><div class="wrap">
+  <div class="media"><img src="img/coldbrew-mar.jpg" width="720" height="960" alt="Garrafa de cold brew Dio's junto ao mar"></div>
+  <div><p class="eyebrow">Por encomenda</p><h1>Cold brew</h1>
+    <p class="lead" style="margin-top:16px">O cold brew que deu a conhecer a Dio's: café 100% arábica em infusão a frio durante 24 horas. Sem açúcar adicionado, sem conservantes e sem aromas artificiais. Na banca a 4 € o copo, ou em garrafa por encomenda.</p>
+    <ul class="mute"><li>Guardar no frio e beber bem gelado.</li><li>Garrafas por encomenda, sujeito a confirmação.</li></ul>
+    <a class="btn cream" href="#loja-cold" style="margin-top:24px">Encomendar garrafas</a>
+  </div>
+</div></div>
+<div class="band paper"><div class="wrap g3 packs" id="packs"></div></div>
+<style>.fruta .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}.fruta .media{aspect-ratio:3/4}@media(max-width:760px){.fruta .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fruta .wrap>div:first-child{grid-column:1/-1}}</style>
+<div class="band rust fruta"><div class="wrap">
+  <div><p class="eyebrow">Com fruta da estação</p><h2>Café e fruta do mercado</h2><p class="lead" style="margin-top:14px">Em algumas receitas o café descansa com fruta fresca durante a infusão: figo, morango, laranja, conforme a época. A doçura vem só da fruta.</p></div>
+  <div class="media"><img src="img/cb-fruta.jpg" width="900" height="1200" loading="lazy" alt="Copo de cold brew com fruta"></div>
+  <div class="media"><img src="img/cb-figos.jpg" width="900" height="1200" loading="lazy" alt="Figos frescos para o cold brew"></div>
+</div></div>
+</section>
+</main>
+
+<style>
+footer{background:var(--esp);color:#f6e7cf;padding:44px max(5vw,16px) 28px;font-size:15px}
+footer .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:24px 40px;align-items:start}
+footer .lg{width:110px;height:58px;color:var(--cream)}
+footer ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:8px 24px}
+footer a{color:#f6e7cf;text-underline-offset:3px}
+footer .btn{min-height:44px;font-size:15px;padding:8px 18px}
+footer .fine{grid-column:1/-1;border-top:1px solid #f6e7cf26;padding-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:#f6e7cfa6;font-size:14px}
+@media(max-width:760px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer><div class="wrap">
+  <svg class="lg" viewBox="0 0 1145 599" aria-label="Dio's Coffee"><use href="#logo"/></svg>
+  <ul><li><a href="#loja">Loja</a></li><li><a href="#carta">Carta</a></li><li><a href="#mercado">Mercado da Vila</a></li><li><a href="#historia">História</a></li><li>Instagram <a href="https://instagram.com/dioscoffeee" target="_blank" rel="noopener">@dioscoffeee</a></li><li>WhatsApp <a class="nowrap" href="https://wa.me/351931998513" target="_blank" rel="noopener">931 998 513</a></li></ul>
+  <a class="btn cream" href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener">Livro de Reclamações</a>
+  <div class="fine"><span>© <span id="yr">2026</span> Dio's Coffee · Cascais</span><span><a href="https://diostock.pt/gestao/?site=dios">Área de gestão</a> · Site por Dio'Stock</span></div>
+</div></footer>
+
+<script>
+const CMS={url:'https://brisrzuvvxkkzhmhsgro.supabase.co',key:'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs',site:'dios'};
+const DEFAULTS={"sabados": [{"data": "2026-12-12", "horario": "8:00 às 14:00", "nota": ""}], "aviso": {"texto": "Coffee bags com entrega em Portugal continental · portes grátis a partir de 35 €"}, "topo": {"kick": "Mercado da Vila · Cascais", "titulo": "Café de especialidade, tirado na hora.", "texto": "Um carrinho com máquina, moinho e gira-discos. Expresso e café de filtro aos sábados no Mercado da Vila, e coffee bags para continuar em casa.", "video": {"src": "video/vinil.mp4", "poster": "video/vinil.jpg"}}, "produtos": [{"nome": "Etiópia Lalesa", "metodo": "filtro", "origem": "Gedeb, Etiópia · natural", "peso": "250 g", "preco": "17", "notas": "Uva preta, Cereja escura, Figo, Nibs de cacau", "texto": "Frutado e encorpado, com doçura de compota. Torrado para filtro.", "foto": {"src": "img/bag-etiopia.jpg"}, "preco_kg": "58"}, {"nome": "Etiópia Danche Honey", "metodo": "filtro", "origem": "Gedeb, Etiópia · hydro honey", "peso": "250 g", "preco": "19", "notas": "Manga, Ananás, Floral, Chocolate negro", "texto": "Tropical e delicado, com final de chocolate. Torrado para filtro.", "foto": {"src": "img/bag-honey.jpg"}, "preco_kg": "64"}, {"nome": "Brasil Jaguara", "metodo": "expresso", "origem": "Fazenda Jaguara, Brasil · natural", "peso": "250 g", "preco": "16", "notas": "Chocolate negro, Cereja, Amêndoa, Avelã", "texto": "Doce e reconfortante, de corpo denso. Torrado para expresso e ótimo com leite.", "foto": {"src": "img/bag-brasil.jpg"}, "preco_kg": "40"}], "coldbrew": [{"nome": "Cold brew · 1 garrafa", "meta": "Garrafa individual", "preco": "4", "foto": {"src": "img/cb-1.jpg"}}, {"nome": "Cold brew · pack 2", "meta": "2 garrafas", "preco": "8", "foto": {"src": "img/cb-2.jpg"}}, {"nome": "Cold brew · pack 4", "meta": "4 garrafas", "preco": "15", "foto": {"src": "img/cb-4.jpg"}}], "entrega": {"portes": "3.90", "gratis": "35", "prazo": "2 a 4 dias úteis depois do pagamento", "whatsapp": "351931998513", "cascais_dias": "2", "cascais_texto": "Em Cascais, em local e hora a combinar por WhatsApp."}, "carta": [{"nome": "Expresso", "descricao": "", "preco": "1.20", "destaque": ""}, {"nome": "Expresso duplo", "descricao": "", "preco": "2", "destaque": ""}, {"nome": "Macchiato", "descricao": "", "preco": "2.20", "destaque": ""}, {"nome": "Americano", "descricao": "", "preco": "3", "destaque": ""}, {"nome": "Latte", "descricao": "Leite de aveia sem custo extra", "preco": "4", "destaque": ""}, {"nome": "Café de filtro", "descricao": "A origem muda: pergunte qual está hoje no moinho", "preco": "3", "destaque": "Muda sempre"}, {"nome": "Cold brew", "descricao": "Infusão a frio de 24 horas", "preco": "4", "destaque": ""}, {"nome": "Bolo de banana", "descricao": "Com chocolate, à fatia", "preco": "2", "destaque": ""}], "mercado": {"texto": "O carrinho da Dio's está no Mercado da Vila aos sábados. Os dias e o horário variam, por isso veja aqui os próximos sábados ou confirme no Instagram antes de vir.", "video": {"src": "video/mercado.mp4", "poster": "video/mercado.jpg"}}};
+function cmsMerge(a,b){if(Array.isArray(b))return b;if(b&&typeof b==='object'&&a&&typeof a==='object'&&!Array.isArray(a)){const o={...a};for(const k in b)o[k]=cmsMerge(a[k],b[k]);return o}return b===undefined||b===null?a:b}
+async function cmsLoad(){
+  try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),3000);
+    const r=await fetch(`${CMS.url}/rest/v1/site_conteudo?site_slug=eq.${CMS.site}&select=dados`,{headers:{apikey:CMS.key},signal:ctl.signal});clearTimeout(t);
+    const j=await r.json();return cmsMerge(DEFAULTS,(j&&j[0]&&j[0].dados)||{})}
+  catch(e){try{const d=JSON.parse(localStorage.getItem('cms-demo-'+CMS.site)||'null');if(d)return cmsMerge(DEFAULTS,d)}catch(x){}return DEFAULTS}}
+cmsLoad().then(C=>{try{init(C)}catch(e){console.error(e);init(DEFAULTS)}});
+
+function init(C){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v==null?'':v).replace(',','.').replace(/[^\d.]/g,''));return isFinite(n)?n:0};
+const eur=n=>n.toFixed(2).replace('.',',')+' €';
+const src=m=>m&&(m.src||m)||'';
+const E=C.entrega||{},WA=String(E.whatsapp||'351931998513').replace(/\D/g,''),PORTES=num(E.portes),GRATIS=num(E.gratis),PRAZO=E.prazo||'';
+const CASD=Math.max(0,Math.round(num(E.cascais_dias||2))),CASTXT=E.cascais_texto||'Em Cascais, em local e hora a combinar por WhatsApp.';
+const MINCAS=new Date();MINCAS.setHours(0,0,0,0);MINCAS.setDate(MINCAS.getDate()+CASD);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+/* ---------- textos ---------- */
+const ann=$('#ann');if(C.aviso&&C.aviso.texto){ann.textContent=C.aviso.texto;ann.hidden=false}
+$('#t-kick').textContent=C.topo.kick||'';$('#t-tit').textContent=C.topo.titulo||'';$('#t-txt').textContent=C.topo.texto||'';
+const vh=$('#v-hero');vh.poster=src(C.topo.video&&C.topo.video.poster)||vh.poster;vh.src=src(C.topo.video);
+$('#mk-txt').textContent=C.mercado.texto||'';const vm=$('#v-mk');vm.poster=src(C.mercado.video&&C.mercado.video.poster);vm.src=src(C.mercado.video);
+$('#perk-ent').textContent='Portugal continental. Portes grátis a partir de '+eur(GRATIS)+'.';
+$('#faq-ent').textContent=`Portugal continental. Enviamos ${PRAZO}. Portes ${eur(PORTES)}, grátis a partir de ${eur(GRATIS)}.`;
+
+/* ---------- sábados ---------- */
+const hoje=new Date();hoje.setHours(0,0,0,0);
+const SAB=(C.sabados||[]).map(s=>({...s,d:new Date(String(s.data||'').slice(0,10)+'T12:00:00')})).filter(s=>!isNaN(s.d)&&s.d>=hoje).sort((a,b)=>a.d-b.d);
+const longo=d=>d.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'});
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const satLi=s=>`<li><span class="d">${s.d.getDate()} ${esc(s.d.toLocaleDateString('pt-PT',{month:'short'}).replace('.',''))}</span><span>${esc(cap(longo(s.d)))}</span><small>${esc([s.horario,s.nota].filter(Boolean).join(' · ')||'Horário a confirmar no Instagram')}</small></li>`;
+const vazio='<li><span>Sem datas confirmadas de momento. Veja o Instagram ou fale connosco.</span></li>';
+$('#satlist').innerHTML=SAB.length?SAB.map(satLi).join(''):vazio;
+$('#satlist2').innerHTML=SAB.length?SAB.slice(0,4).map(satLi).join(''):vazio;
+const n0=SAB[0];
+$('#next').innerHTML=n0?`<div class="cal"><b>${n0.d.getDate()}</b><small>${esc(n0.d.toLocaleDateString('pt-PT',{month:'short'}).replace('.',''))}</small></div><div><h3>Próximo sábado no Mercado da Vila</h3><p>${esc(cap(longo(n0.d)))}${n0.horario?' · '+esc(n0.horario):''}</p></div><a href="#mercado">Como chegar →</a>`:`<div><h3>Próximas datas em breve</h3><p>Veja o Instagram para saber onde estamos.</p></div>`;
+
+/* ---------- abas ---------- */
+const VIEWS=['inicio','loja','carta','mercado','historia','coldbrew'];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sync=()=>$$('video').forEach(v=>{const vis=!v.closest('.view').hidden;if(!vis||reduce)v.pause();else if(v.dataset.inview==='1'||v.id==='v-hero')v.play().catch(()=>{})});
+const route=()=>{const h=location.hash.slice(1);const v=VIEWS.find(x=>h===x||h.startsWith(x+'-'))||'inicio';
+  $$('.view').forEach(s=>s.hidden=s.dataset.view!==v);
+  $$('.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  const t=h&&h!==v?document.getElementById(h):null;t?t.scrollIntoView():window.scrollTo(0,0);
+  const cur=$('.tabs a[aria-current]');document.title=v==='inicio'||!cur?"Dio's Coffee · Café de especialidade em Cascais":cur.textContent+" · Dio's Coffee";sync()};
+window.addEventListener('hashchange',route);
+const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;v.dataset.inview=e.isIntersecting?'1':'0';if(e.isIntersecting&&!reduce&&!v.closest('.view').hidden){if(v.preload==='none')v.preload='auto';v.play().catch(()=>{})}else v.pause()}),{threshold:.25});
+$$('video').forEach(v=>io.observe(v));
+$$('[data-toggle]').forEach(b=>b.addEventListener('click',()=>{const v=document.getElementById(b.dataset.toggle);if(v.paused){v.play().catch(()=>{});b.textContent='❚❚';b.setAttribute('aria-label','Pausar vídeo')}else{v.pause();b.textContent='▶';b.setAttribute('aria-label','Reproduzir vídeo')}}));
+
+/* ---------- produtos ---------- */
+const MET={filtro:'Para filtro',expresso:'Para expresso',ambos:'Filtro e expresso'};
+const MOAGEM=['Em grão','Moído para expresso','Moído para moka','Moído para V60 / filtro','Moído para Aeropress','Moído para prensa francesa','Moído para cold brew'];
+const P=[...(C.produtos||[]).map((x,i)=>({id:'b'+i,cat:'bag',nome:x.nome,met:x.metodo,meta:[x.peso,x.origem].filter(Boolean).join(' · '),p:num(x.preco),pk:num(x.preco_kg),img:src(x.foto),notas:String(x.notas||'').split(',').map(s=>s.trim()).filter(Boolean),d:x.texto})),
+ ...(C.coldbrew||[]).map((x,i)=>({id:'c'+i,cat:'cb',nome:x.nome,meta:x.meta,p:num(x.preco),img:src(x.foto)}))];
+const card=x=>`<article class="prod" data-met="${esc(x.met||'')}"><div class="media"><img src="${esc(x.img)}" width="1000" height="1000" loading="lazy" alt="${esc(x.nome)}"></div>${x.met?`<span class="tag" style="align-self:start;margin:0">${esc(MET[x.met]||'')}</span>`:''}<h3>${esc(x.nome)}</h3><p class="meta">${esc(x.meta||'')}</p>${x.cat==='bag'?`${x.notas.length?`<div class="notes">${x.notas.map(n=>`<span>${esc(n)}</span>`).join('')}</div>`:''}${x.d?`<p class="d">${esc(x.d)}</p>`:''}`:''}<div class="buy"><span class="price" id="pr-${x.id}">${eur(x.p)}${x.cat==='bag'?'<small>250 g</small>':''}</span>${x.cat==='bag'&&x.pk?`<span class="size" role="group" aria-label="Tamanho de ${esc(x.nome)}"><button type="button" data-sz="${x.id}" data-v="250 g" aria-pressed="true">250 g</button><button type="button" data-sz="${x.id}" data-v="1 kg" aria-pressed="false">1 kg</button></span>`:''}</div>${x.cat==='bag'?`<label for="m-${x.id}">Como quer o café?<select id="m-${x.id}">${MOAGEM.map(m=>`<option>${m}</option>`).join('')}</select></label>`:''}<div class="qrow"><div class="qty"><button type="button" data-qd="${x.id}" data-v="-1" aria-label="Menos ${esc(x.nome)}">−</button><output id="q-${x.id}">1</output><button type="button" data-qd="${x.id}" data-v="1" aria-label="Mais ${esc(x.nome)}">+</button></div><button class="btn red" type="button" data-add="${x.id}">Adicionar</button></div></article>`;
+const SZ={};const unit=(x,s)=>s==='1 kg'&&x.pk?x.pk:x.p;
+$('#g-bag').innerHTML=P.filter(x=>x.cat==='bag').map(card).join('');
+$('#g-cb').innerHTML=P.filter(x=>x.cat==='cb').map(card).join('');
+$('#home-bags').innerHTML=P.filter(x=>x.cat==='bag').map(x=>`<a class="card" href="#loja"><div class="media"><img src="${esc(x.img)}" width="1000" height="1000" loading="lazy" alt="Coffee bag ${esc(x.nome)}"></div><div><span class="tag">${esc(MET[x.met]||'')}</span><h3>${esc(x.nome)}</h3><p>${esc(x.notas.join(' · '))}</p><span class="pr">${eur(x.p)}</span><span style="color:var(--mute);font-size:14px"> · 250 g${x.pk?` · 1 kg ${eur(x.pk)}`:''}</span></div></a>`).join('');
+$('#packs').innerHTML=P.filter(x=>x.cat==='cb').map(x=>`<a href="#loja-cold"><div class="media"><img src="${esc(x.img)}" width="900" height="900" loading="lazy" alt="${esc(x.nome)}"></div><div class="r"><h3>${esc(x.nome)}</h3><b>${eur(x.p)}</b></div></a>`).join('');
+$$('.filters button').forEach(b=>b.addEventListener('click',()=>{$$('.filters button').forEach(o=>o.setAttribute('aria-pressed',o===b));const f=b.dataset.f;$$('#g-bag .prod').forEach(c=>c.hidden=!(f==='todos'||c.dataset.met===f||c.dataset.met==='ambos'))}));
+
+/* ---------- carta ---------- */
+const CARTA=(C.carta||[]).map(x=>({n:x.nome,s:x.descricao,p:num(x.preco),t:x.destaque}));
+$('#carta').innerHTML=CARTA.map(x=>`<li${x.t?' class="hl"':''}><b>${esc(x.n)}${x.t?`<span class="tg">${esc(x.t)}</span>`:''}</b>${x.s?`<small>${esc(x.s)}</small>`:''}<span>${eur(x.p)}</span></li>`).join('');
+$('#mini-carta').innerHTML=CARTA.slice(0,6).map(x=>`<li><span>${esc(x.n)}</span><span>${eur(x.p)}</span></li>`).join('');
+
+/* ---------- pedido ---------- */
+$('#f-sab').innerHTML=SAB.length?SAB.map((s,i)=>`<option value="${i}">${esc(cap(longo(s.d)))}${s.horario?' · '+esc(s.horario):''}</option>`).join(''):'<option value="">Sem sábados confirmados</option>';
+let cart=[];try{cart=JSON.parse(localStorage.getItem('dios-pedido5')||'[]').filter(it=>P.some(p=>p.id===it.id&&p.nome===it.nome))}catch(e){cart=[]}
+const save=()=>{try{localStorage.setItem('dios-pedido5',JSON.stringify(cart))}catch(e){}};
+const render=()=>{
+  let sub=0,c=0;
+  $('#lines').innerHTML=cart.length?cart.map((it,i)=>{const x=P.find(p=>p.id===it.id);const u=unit(x,it.s);sub+=u*it.q;c+=it.q;return `<div class="line"><span>${esc(x.nome)}${it.s?` · ${esc(it.s)}`:''}</span><span class="p">${eur(u*it.q)}</span>${it.m?`<small>${esc(it.m)}</small>`:''}<span class="q"><button type="button" data-q="${i}" data-d="-1" aria-label="Menos ${esc(x.nome)}">−</button><b>${it.q}</b><button type="button" data-q="${i}" data-d="1" aria-label="Mais ${esc(x.nome)}">+</button></span></div>`}).join(''):'<p class="empty">Ainda vazio. Escolha um café e carregue em “Adicionar”.</p>';
+  const modo=$('input[name=modo]:checked').value,casa=modo==='casa',cas=modo==='cascais',mer=modo==='mercado';
+  const port=casa&&cart.length?(sub>=GRATIS?0:PORTES):0,tot=sub+port;
+  $('#m-lev').hidden=!mer;$('#m-ent').hidden=!casa;$('#m-cas').hidden=!cas;
+  const s=SAB[+$('#f-sab').value];
+  const sabTxt=s?cap(longo(s.d))+(s.horario?' · '+s.horario:''):'';
+  const dv=$('#f-dia').value,dd=dv?new Date(dv+'T12:00:00'):null,diaOk=dd&&dd>=MINCAS;
+  const casTxt=diaOk?cap(longo(dd)):'';
+  $('#when').innerHTML=casa?`<b>Entrega em casa</b>Enviamos ${esc(PRAZO)}. Recebe a confirmação e os dados para transferência por WhatsApp.`:cas?`<b>Levantar em Cascais${casTxt?': '+esc(casTxt):''}</b>${esc(CASTXT)} Avise com ${CASD} dias de antecedência.`:(s?`<b>Levantar: ${esc(sabTxt)}</b>No Mercado da Vila. Confirmamos por WhatsApp e enviamos os dados para transferência.`:`<b>Sem sábados confirmados</b>Escolha levantar em Cascais ou entrega em casa.`);
+  $('#sum').innerHTML=`<span>Subtotal</span><span>${eur(sub)}</span>${casa?`<span>Portes${port===0&&cart.length?' (grátis)':''}</span><span>${eur(port)}</span>`:''}<span class="t">Total</span><span class="t">${eur(tot)}</span>`;
+  $('#ccount').textContent=c;
+  const nome=$('#f-nome').value.trim(),nota=$('#f-nota').value.trim(),mor=$('#f-morada').value.trim();
+  let falta='';if(!cart.length)falta='Junte pelo menos um produto.';else if(!nome)falta='Escreva o seu nome.';else if(casa&&mor.length<8)falta='Escreva a morada de entrega.';else if(mer&&!s)falta='Não há sábados confirmados: escolha Cascais ou entrega.';else if(cas&&!dv)falta='Escolha o dia para levantar em Cascais.';else if(cas&&!diaOk)falta=`Em Cascais, escolha um dia a partir de ${longo(MINCAS)} (${CASD} dias de antecedência).`;
+  const b=$('#send');b.setAttribute('aria-disabled',falta?'true':'false');$('#err').textContent=cart.length?falta:'';
+  const onde=casa?`Entrega em casa: ${mor}`:cas?`Levantar em Cascais: ${casTxt} (local e hora a combinar)`:`Levantar no Mercado da Vila: ${sabTxt}`;
+  const msg=["Olá Dio's! Gostava de fazer este pedido:",...cart.map(it=>{const x=P.find(p=>p.id===it.id);return `• ${it.q}× ${x.nome}${it.s?` ${it.s}`:''}${it.m?` (${it.m})`:''} = ${eur(unit(x,it.s)*it.q)}`}),casa?`Portes: ${eur(port)}`:'',`Total: ${eur(tot)}`,onde,'Pagamento: transferência bancária após confirmação.',`Nome: ${nome}`,nota?`Nota: ${nota}`:''].filter(Boolean).join('\n');
+  b.href=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;save()};
+document.addEventListener('click',e=>{
+  const sz=e.target.closest('[data-sz]');
+  if(sz){const id=sz.dataset.sz,x=P.find(p=>p.id===id);SZ[id]=sz.dataset.v;document.querySelectorAll(`[data-sz="${id}"]`).forEach(b=>b.setAttribute('aria-pressed',b===sz));document.getElementById('pr-'+id).innerHTML=`${eur(unit(x,SZ[id]))}<small>${esc(SZ[id])}</small>`;return}
+  const qd=e.target.closest('[data-qd]');
+  if(qd){const o=document.getElementById('q-'+qd.dataset.qd);o.textContent=Math.max(1,(+o.textContent)+(+qd.dataset.v));return}
+  const a=e.target.closest('[data-add]');
+  if(a){const id=a.dataset.add,x=P.find(p=>p.id===id),sel=document.getElementById('m-'+id),m=sel?sel.value:'',q=+document.getElementById('q-'+id).textContent;const s=x.cat==='bag'?(SZ[id]||'250 g'):'';const ex=cart.find(it=>it.id===id&&it.m===m&&(it.s||'')===s);ex?ex.q+=q:cart.push({id,nome:x.nome,m,q,s});render();a.textContent='Adicionado ✓';setTimeout(()=>a.textContent='Adicionar',1400);return}
+  const q=e.target.closest('[data-q]');
+  if(q){const i=+q.dataset.q;cart[i].q+=+q.dataset.d;if(cart[i].q<1)cart.splice(i,1);render()}});
+$$('input[name=modo]').forEach(r=>r.addEventListener('change',render));
+$('#f-dia').min=iso(MINCAS);$('#cas-hint').textContent=`Avise com ${CASD} dias de antecedência: o primeiro dia possível é ${longo(MINCAS)}.`;
+['#f-nome','#f-nota','#f-morada','#f-sab','#f-dia'].forEach(s=>$(s).addEventListener('input',render));
+render();route();
+$('#yr').textContent=new Date().getFullYear();
+}
+</script>
+</body>
+</html>
