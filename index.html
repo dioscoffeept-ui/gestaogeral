@@ -4532,16 +4532,16 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                 const opts = { shouldCreateUser: authMode !== 'reset' };
                 if (authEmpresaPending) opts.data = { empresa: authEmpresaPending };
                 const { error } = await sb.auth.signInWithOtp({ email: authEmail, options: opts });
-                if (error) throw error;
+                // recuperar acesso: a resposta é igual com ou sem conta, para não revelar que e-mails têm conta
+                if (error && !(authMode === 'reset' && /signups? not allowed|user not found/i.test(String(error.message)))) throw error;
                 document.getElementById('auth-form-first').classList.add('hidden');
                 document.getElementById('auth-form-code').classList.remove('hidden');
                 document.getElementById('code-email-label').textContent = authEmail;
                 document.getElementById('code-input').value = '';
                 document.getElementById('code-input').focus();
-                authMsg('Código enviado.', 'ok');
+                authMsg(authMode === 'reset' ? 'Se existir uma conta com este e-mail, enviámos um código. Veja também o spam.' : 'Código enviado.', 'ok');
             } catch (err) {
-                authMsg(/signups? not allowed|user not found/i.test(String(err.message)) && authMode === 'reset'
-                    ? 'Não existe conta com este e-mail. Use "Primeiro acesso".' : authError(err));
+                authMsg(authError(err));
             } finally { authBusy(false); }
         }
 
