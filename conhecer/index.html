@@ -42,7 +42,7 @@
 </script>
 <style>
 :root{
-  --ink:#24150E; --ink-2:#5B4A40; --ink-3:#8A7A70;
+  --ink:#24150E; --ink-2:#5B4A40; --ink-3:#6B5D55;
   --brand:#9C3815; --brand-deep:#6E2509; --brand-soft:#F6E7DF;
   --foam:#F2ECE4; --paper:#FFFFFF; --line:#E6DED4; --green:#2F7D4F; --green-soft:#E3F1E8;
   --display:'Bricolage Grotesque', 'Schibsted Grotesk', system-ui, sans-serif;
@@ -238,6 +238,7 @@ section.bloco.esc-sec{padding:72px 0 16px}.esc-sec .func{padding:0}
 .pl .btn{justify-content:center}
 .pl .btn-line{border-color:#F5EEE6;color:#F5EEE6}
 .pl .btn-line:hover{background:#F5EEE6;color:var(--ink)}
+.pl.dest .btn-line{border-color:var(--ink);color:var(--ink)}.pl.dest .btn-line:hover{background:var(--ink);color:#fff}
 .pl.dest .rot{align-self:flex-start;font-size:13px;font-weight:700;background:var(--brand-soft);color:var(--brand-deep);padding:5px 11px;border-radius:999px;margin-bottom:14px}
 .pl-nota{margin-top:28px;font-size:14px;color:#BFAEA0;max-width:70ch}
 @media (max-width:920px){.planos{grid-template-columns:1fr}}
@@ -826,7 +827,7 @@ body{background:#F6F3F0}
       <div class="ecra">
         <div class="ui">
           <div class="ui-t">Escala · sala <small>preenchida sozinha</small></div>
-          <div class="esc" role="table" aria-label="Exemplo de escala semanal">
+          <div class="esc" role="img" aria-label="Exemplo de escala semanal">
             <span></span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span>
             <b>Ana</b><i>M</i><i>M</i><i class="f">folga</i><i>M</i><i>T</i><i>T</i><i class="f">folga</i>
             <b>Rui</b><i>T</i><i class="f">folga</i><i>T</i><i>T</i><i>M</i><i>M</i><i>M</i>
@@ -1123,7 +1124,7 @@ body{background:#F6F3F0}
     $('f-linhas').innerHTML = b.l.map((x, i) => `<div class="lin num">
         <label for="f-p${i}">${x[0]}</label>
         <span class="in"><input id="f-p${i}" type="number" inputmode="decimal" step="${x[2] === '€' ? 0.01 : x[6]}" min="0" value="${x[1]}"> ${x[2]}</span>
-        ${x[4] ? `<span class="in"><input id="f-q${i}" type="number" inputmode="decimal" step="${x[4] === 'un' ? 1 : x[4] === 'g' ? 0.5 : 10}" min="0" value="${x[3]}"> ${x[4]}</span>` : '<span></span>'}
+        ${x[4] ? `<span class="in"><input id="f-q${i}" aria-label="Quantidade de ${x[0]} na receita (${x[4]})" type="number" inputmode="decimal" step="${x[4] === 'un' ? 1 : x[4] === 'g' ? 0.5 : 10}" min="0" value="${x[3]}"> ${x[4]}</span>` : '<span></span>'}
         <output id="f-o${i}">0,00 €</output></div>`).join('');
     $('f-linhas').querySelectorAll('input').forEach(el => el.addEventListener('input', draw));
   }

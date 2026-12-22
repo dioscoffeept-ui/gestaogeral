@@ -23,3 +23,5 @@ jobs:
       - run: node tests/copia.test.mjs
       - run: node tests/reler.test.mjs
       - run: node tests/legal.test.mjs
+      - run: node tests/xss.test.mjs
+      - run: node tests/seguranca.test.mjs
