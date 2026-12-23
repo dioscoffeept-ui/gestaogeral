@@ -1,0 +1,5 @@
+-- 23/12/2026: dias especiais (fechado, só um turno, horário especial) e 2.º turno por dia da semana nas reservas do site.
+-- Aplicado no Supabase pela migração "reservas_dias_especiais_turnos":
+--   public.reserva_turnos(p_hor jsonb, p_data date) -> turnos do dia [{abre,cozinha}]
+--   public.site_horario_guardar valida dias[].t2 e excecoes[] {de, ate, modo: fechado|so1|so2|horas, abre, cozinha, nota} e apaga as passadas
+--   public.reserva_site usa reserva_turnos para validar o dia e a hora

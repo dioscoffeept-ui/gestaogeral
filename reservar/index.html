@@ -194,12 +194,24 @@
   const diaInfo = s => (horario && horario.dias && horario.dias[String(dow(s))]) || null;
   const fmtDia = (s, o) => new Intl.DateTimeFormat(LOC[lang], Object.assign({ timeZone: 'UTC' }, o)).format(new Date(s + 'T12:00:00Z'));
 
+  // turnos do dia: dias especiais (fechado, só um turno, horário especial) e 2.º turno — igual à validação do servidor
+  function turnos(s) {
+    const x = diaInfo(s);
+    const ex = ((horario && horario.excecoes) || []).filter(e => s >= e.de && s <= (e.ate || e.de)).pop();
+    if (ex && ex.modo === 'fechado') return [];
+    if (ex && ex.modo === 'horas') return [[ex.abre, ex.cozinha]];
+    if (!x || !x.aberto) return [];
+    const t = [];
+    if (!ex || ex.modo === 'so1') t.push([x.abre, x.cozinha]);
+    if ((!ex || ex.modo === 'so2') && x.t2) t.push([x.t2.abre, x.t2.cozinha]);
+    return t;
+  }
   function horasDe(s) {
-    const x = diaInfo(s); if (!x || !x.aberto) return [];
-    const passo = horario.passo || 30, ini = min(x.abre), fim = min(x.cozinha) - 30, out = [];
-    const ag = agoraLx();
-    for (let m = ini; m <= fim; m += passo) { const h = hh(m); if (s === ag.d && h <= ag.h) continue; out.push(h); }
-    return out;
+    const passo = horario.passo || 30, out = [], ag = agoraLx();
+    turnos(s).forEach(([a, c]) => {
+      for (let m = min(a); m <= min(c) - 30; m += passo) { const h = hh(m); if (s === ag.d && h <= ag.h) continue; if (!out.includes(h)) out.push(h); }
+    });
+    return out.sort();
   }
 
   function traduzir() {
