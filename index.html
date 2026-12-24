@@ -1360,7 +1360,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 24/12/2026 14:14</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 24/12/2026 14:29</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -21322,7 +21322,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798121646';
+        const DS_BUILD = '1798122592';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -30071,7 +30071,7 @@ async function dsTrPreparar() {
             function pintar() {
                 const box = $('vp-box'); if (!box) return;
                 const V = appState.vendasPeriodo;
-                if (!V || !Object.keys(V.dias || {}).length) { box.innerHTML = `<p class="text-xs text-slate-500">Ainda sem vendas do período. Carregue o SAF-T de faturação (um ficheiro por mês serve) exportado do programa de faturação ou do Portal das Finanças.</p>`; return; }
+                if (!V || !Object.keys(V.dias || {}).length) { box.innerHTML = `<p class="text-xs text-slate-500">Ainda sem vendas do período. Carregue o SAF-T de faturação (um ficheiro por mês serve) exportado do programa de faturação ou do Portal das Finanças. Quem vende pela SumUp carrega o relatório de vendas em CSV (na SumUp não há SAF-T).</p>`; return; }
                 const de = ($('vp-de') || {}).value || '', ate = ($('vp-ate') || {}).value || '';
                 const A = analisar(de, ate), P = A.P;
                 const semLig = A.linhas.filter(l => !l.lig && l.qtd > 0).sort((a, b) => b.liquido - a.liquido);
@@ -30203,7 +30203,7 @@ async function dsTrPreparar() {
                 if (venc.length) t.push({ txt: `${venc.length} fatura${venc.length > 1 ? 's' : ''} em atraso (${eur2(venc.reduce((a, p) => a + N(p.total), 0))})`, btn: 'Ver faturas', go: `dsTarefaIr('faturas')` });
                 if (pend.length) t.push({ txt: `${pend.length} fatura${pend.length > 1 ? 's' : ''} pendente${pend.length > 1 ? 's' : ''} de PDF (linhas sem detalhe ou acerto)`, btn: 'Ver quais', go: `dsTarefaIr('faturas')` });
                 if (porConf.length) t.push({ txt: `${porConf.length} fatura${porConf.length > 1 ? 's' : ''} paga${porConf.length > 1 ? 's' : ''} sem prova (por confirmar)`, btn: 'Confirmar', go: `dsTarefaIr('faturas')` });
-                if (!(appState.vendasPeriodo && Object.keys(appState.vendasPeriodo.dias || {}).length) && R.length) t.push({ txt: 'Sem vendas importadas: a margem real e o desperdício ficam por calcular', btn: 'Carregar SAF-T', go: `dsTarefaIr('vendas')` });
+                if (!(appState.vendasPeriodo && Object.keys(appState.vendasPeriodo.dias || {}).length) && R.length) t.push({ txt: 'Sem vendas importadas: a margem real e o desperdício ficam por calcular', btn: 'Carregar vendas', go: `dsTarefaIr('vendas')` });
                 return { t, fechadas: fechadas.length, comPreco: comPreco.length, fechadasPvp: fechadasPvp.length, total: R.length };
             }
             window.dsTarefas = tarefas;
@@ -31441,6 +31441,188 @@ async function dsTrPreparar() {
                 return x;
             };
             if (typeof invSearchApply === 'function') { const o = invSearchApply; invSearchApply = function () { const x = o.apply(this, arguments); try { if ($('stk-flat') && !$('stk-flat').classList.contains('hidden')) pintarLista(); } catch (_) {} return x; }; }
+        })();
+    </script>
+
+    <script>
+        // ======================================================= RELATÓRIO DE VENDAS DA SUMUP (CSV) (24/12/2026)
+        // A SumUp não dá SAF-T: dá "Relatório de vendas" em CSV ou XLS (Modo de pagamento, Categoria, SKU, Moeda, Preço antes do desconto,
+        // Desconto, Preço líquido, IVA, Taxa de IVA, Conta, Motivo do reembolso…). Lemos o CSV em Vendas do dia (desconta o stock pelas fichas)
+        // e em Vendas do período (análise de margem, não mexe no stock). Cabeçalhos em português, inglês ou espanhol.
+        (function () {
+            const $ = id => document.getElementById(id);
+            const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+            const r2 = v => Math.round(v * 100) / 100;
+            // nº em formato PT (1.234,56) ou EN (1,234.56)
+            function num(s) {
+                let t = String(s ?? '').replace(/[€\s\u00a0]/g, '').replace(/^\((.*)\)$/, '-$1');
+                if (!t) return null;
+                if (/,\d{1,3}$/.test(t) && (t.match(/,/g) || []).length === 1) t = t.replace(/\./g, '').replace(',', '.');
+                else t = t.replace(/,/g, '');
+                const v = parseFloat(t); return isFinite(v) ? v : null;
+            }
+            function csvLinhas(txt) {
+                txt = String(txt).replace(/^\uFEFF/, '');
+                const pri = txt.split(/\r?\n/).find(l => l.trim()) || '';
+                const sep = [';', ',', '\t'].map(c => [c, (pri.match(new RegExp(c === '\t' ? '\t' : '\\' + c, 'g')) || []).length]).sort((a, b) => b[1] - a[1])[0][0];
+                const out = []; let row = [], cell = '', q = false;
+                for (let i = 0; i < txt.length; i++) {
+                    const c = txt[i];
+                    if (q) { if (c === '"') { if (txt[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; continue; }
+                    if (c === '"') q = true;
+                    else if (c === sep) { row.push(cell); cell = ''; }
+                    else if (c === '\n' || c === '\r') { if (c === '\r' && txt[i + 1] === '\n') i++; row.push(cell); cell = ''; if (row.some(x => x.trim())) out.push(row); row = []; }
+                    else cell += c;
+                }
+                row.push(cell); if (row.some(x => x.trim())) out.push(row);
+                return out;
+            }
+            // nomes possíveis de cada coluna (a SumUp muda a língua conforme a conta)
+            const COL = {
+                data: ['data', 'date', 'fecha', 'data e hora', 'data hora', 'date time', 'datetime', 'data da transacao', 'transaction date', 'criado em', 'created at'],
+                hora: ['hora', 'time', 'hour'],
+                tx: ['id da transacao', 'codigo da transacao', 'transaction id', 'transaction code', 'id de transaccion', 'codigo de transaccion', 'id da venda', 'receipt number', 'numero do recibo', 'n do recibo', 'recibo', 'id'],
+                nome: ['descricao', 'description', 'produto', 'nome do produto', 'artigo', 'item', 'product', 'product name', 'nombre', 'producto', 'articulo', 'nome', 'name', 'item name'],
+                variante: ['variante', 'variant', 'opcao', 'option', 'tamanho', 'size'],
+                qtd: ['quantidade', 'quantity', 'qtd', 'qty', 'cantidad', 'qtde', 'unidades', 'units'],
+                antes: ['preco antes do desconto', 'price before discount', 'precio antes del descuento', 'preco bruto', 'gross price'],
+                desc: ['desconto', 'discount', 'descuento'],
+                liquido: ['preco liquido', 'net price', 'precio neto', 'valor liquido', 'total', 'valor', 'amount', 'preco', 'price', 'importe', 'precio'],
+                iva: ['iva', 'vat', 'tax', 'imposto', 'impuesto', 'valor do iva', 'vat amount', 'tax amount'],
+                taxa: ['taxa de iva', 'vat rate', 'tax rate', 'tipo de iva', 'tasa de iva', 'tipo de iva'],
+                tipo: ['tipo', 'type', 'tipo de transacao', 'transaction type', 'estado', 'status', 'situacao'],
+                reemb: ['motivo do reembolso', 'refund reason', 'motivo del reembolso', 'motivo da devolucao'],
+                cat: ['categoria', 'category'], sku: ['sku', 'referencia', 'reference'], pag: ['modo de pagamento', 'payment method', 'metodo de pago', 'forma de pagamento'],
+                moeda: ['moeda', 'currency', 'moneda'], conta: ['conta', 'account', 'cuenta', 'funcionario', 'employee']
+            };
+            function mapa(cab) {
+                const h = cab.map(norm), m = {};
+                Object.entries(COL).forEach(([k, nomes]) => { for (const n of nomes) { const i = h.indexOf(n); if (i >= 0 && !Object.values(m).includes(i)) { m[k] = i; break; } } });
+                // segunda volta: o cabeçalho começa pelo nome (ex.: "Quantidade vendida")
+                Object.entries(COL).forEach(([k, nomes]) => { if (m[k] !== undefined) return; for (const n of nomes) { const i = h.findIndex((x, j) => !Object.values(m).includes(j) && x.startsWith(n + ' ')); if (i >= 0) { m[k] = i; break; } } });
+                return m;
+            }
+            function dataIso(s) {
+                const t = String(s || '').trim();
+                let x = t.match(/(\d{4})-(\d{2})-(\d{2})/); if (x) return x[1] + '-' + x[2] + '-' + x[3];
+                x = t.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/); if (x) return x[3] + '-' + x[2].padStart(2, '0') + '-' + x[1].padStart(2, '0');
+                x = t.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2})\b/); if (x) return '20' + x[3] + '-' + x[2].padStart(2, '0') + '-' + x[1].padStart(2, '0');
+                return '';
+            }
+            // lê o CSV: uma linha por artigo vendido
+            function ler(txt, ficheiro) {
+                const L = csvLinhas(txt); if (!L.length) throw new Error(ficheiro + ': o ficheiro está vazio.');
+                // o cabeçalho pode não ser a 1.ª linha (títulos por cima)
+                let hi = L.findIndex(r => { const m = mapa(r); return m.nome !== undefined && (m.qtd !== undefined || m.liquido !== undefined); });
+                if (hi < 0) {
+                    const m0 = mapa(L[0]);
+                    if (m0.data !== undefined && m0.liquido !== undefined) throw new Error('Este relatório da SumUp tem só os pagamentos, sem os produtos. Na SumUp escolha o relatório de vendas com os artigos (ex.: "Vendas por produto" ou com a coluna Descrição/Quantidade) em CSV.');
+                    throw new Error(ficheiro + ': não encontrei as colunas de produto e quantidade. É o relatório de vendas da SumUp em CSV?');
+                }
+                const m = mapa(L[hi]), cab = L[hi];
+                const g = (r, k) => m[k] === undefined ? '' : String(r[m[k]] ?? '').trim();
+                const linhas = [];
+                L.slice(hi + 1).forEach((r, k) => {
+                    const nome = g(r, 'nome'); if (!nome || /^(total|subtotal|totais)\b/i.test(nome)) return;
+                    let qtd = m.qtd !== undefined ? num(g(r, 'qtd')) : 1; if (qtd === null) qtd = 1;
+                    const tipo = norm(g(r, 'tipo')), motivo = g(r, 'reemb');
+                    if (/falh|fail|recus|declin|cancel|anul|pendente|pending/.test(tipo)) return;
+                    let liq = num(g(r, 'liquido'));
+                    const antes = num(g(r, 'antes')), desc = num(g(r, 'desc'));
+                    if (liq === null && antes !== null) liq = antes - Math.abs(desc || 0);
+                    const reemb = !!motivo || /reemb|refund|devol|estorno|reembolso/.test(tipo) || qtd < 0 || (liq !== null && liq < 0);
+                    const s = reemb ? -1 : 1;
+                    let iva = num(g(r, 'iva')); const taxaTxt = g(r, 'taxa'); let taxa = num(taxaTxt.replace('%', ''));
+                    if (taxa !== null && taxa > 0 && taxa < 1) taxa = taxa * 100;
+                    const bruto = liq === null ? 0 : Math.abs(liq);
+                    let semIva = bruto;
+                    if (iva !== null && Math.abs(iva) < bruto) semIva = bruto - Math.abs(iva);
+                    else if (taxa !== null && taxa >= 0) semIva = bruto / (1 + taxa / 100);
+                    const variante = g(r, 'variante');
+                    linhas.push({ data: dataIso(g(r, 'data')), tx: g(r, 'tx') || ('l' + k), nome: variante && !nome.includes(variante) ? nome + ' ' + variante : nome, qtd: s * Math.abs(qtd), bruto: s * r2(bruto), liquido: s * r2(semIva), reemb });
+                });
+                if (!linhas.length) throw new Error(ficheiro + ': não encontrei vendas com produto.');
+                if (linhas.every(l => !l.data)) throw new Error(ficheiro + ': não encontrei a coluna da data.');
+                return { linhas, colunas: cab, mapa: m };
+            }
+            window.dsSumupLer = ler;
+            async function texto(file) {
+                if (/\.xlsx?$/i.test(file.name) || /spreadsheet|excel/.test(file.type)) throw new Error('Escolha CSV na SumUp (em "Formato do ficheiro"). O Dio’Stock lê o CSV; o XLS não.');
+                const buf = await file.arrayBuffer();
+                let t = new TextDecoder('utf-8').decode(buf);
+                if (t.includes('\uFFFD')) t = new TextDecoder('windows-1252').decode(buf);
+                return t;
+            }
+            const diaTxt = d => d.split('-').reverse().join('/');
+
+            // ---------- Vendas do dia: desconta o stock pelas fichas
+            window.dsSumupDia = async function (input) {
+                const file = input.files && input.files[0]; input.value = ''; if (!file) return;
+                let R; try { R = ler(await texto(file), file.name); } catch (e) { dsToast(e.message, true); return; }
+                const porDia = {};
+                R.linhas.forEach(l => { if (!l.data) return; const d = porDia[l.data] = porDia[l.data] || { itens: {}, n: 0, total: 0, reemb: 0 }; d.itens[l.nome] = (d.itens[l.nome] || 0) + l.qtd; d.total += l.bruto; if (l.reemb) d.reemb++; d.n++; });
+                const dias = Object.keys(porDia).sort();
+                const aplicar = async dia => {
+                    const d = porDia[dia];
+                    // já há vendas de OUTRO dia por aplicar: não se juntam dias diferentes
+                    const rv = $('sales-review'), aberto = rv && !rv.classList.contains('hidden') && salesRows.length, dAntes = ($('sales-date') || {}).value;
+                    if (aberto && dAntes && dAntes !== dia) {
+                        const sim = await dsConfirm('Trocar as vendas por aplicar?', `Tem vendas de ${diaTxt(dAntes)} na lista, ainda por aplicar. A SumUp é de ${diaTxt(dia)}: dias diferentes não se juntam.`, { ok: 'Trocar pela SumUp de ' + diaTxt(dia), cancel: 'Manter as de ' + diaTxt(dAntes) });
+                        if (!sim) return;
+                        salesCancel();
+                    }
+                    const items = Object.entries(d.itens).map(([name, qty]) => ({ name, qty: Math.round(qty * 1000) / 1000 })).filter(x => x.qty > 0);
+                    if (!items.length) { dsToast('Nesse dia só há reembolsos.', true); return; }
+                    salesSource = 'sumup';
+                    startReview({ date: dia, items });
+                    try { if (typeof salesFontes !== 'undefined') salesFontes.push({ src: 'sumup', info: true, txt: `SumUp (relatório CSV) ${diaTxt(dia)}: ${items.length} produto${items.length === 1 ? '' : 's'} · ${eur2(r2(d.total))}${d.reemb ? ' · ' + d.reemb + ' reembolso' + (d.reemb > 1 ? 's' : '') + ' descontado' + (d.reemb > 1 ? 's' : '') : ''}` }); renderSalesRows(); } catch (_) {}
+                };
+                if (dias.length === 1) return aplicar(dias[0]);
+                dsModal('su-csv-dia', `<div class="flex items-start justify-between gap-3"><h3>Que dia quer descontar?</h3><button type="button" class="x" onclick="dsModalFechar('su-csv-dia')" aria-label="Fechar"><i class="fas fa-xmark"></i></button></div>
+                    <p class="text-sm text-slate-600">O relatório tem vendas de ${dias.length} dias. O stock desconta um dia de cada vez. Para ver vários meses (sem mexer no stock), use "Vendas do período".</p>
+                    <div style="display:grid;gap:8px;margin-top:10px;max-height:55vh;overflow:auto">${dias.slice().reverse().map(d => `<button type="button" data-d="${d}" style="display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid #E4DCCF;border-radius:12px;min-height:48px;text-align:left"><b>${diaTxt(d)}</b><span class="text-slate-500">${porDia[d].n} linha${porDia[d].n === 1 ? '' : 's'} · ${eur2(r2(porDia[d].total))}</span></button>`).join('')}</div>`);
+                $('su-csv-dia').onclick = ev => { const b = ev.target.closest('button[data-d]'); if (!b) return; dsModalFechar('su-csv-dia'); aplicar(b.dataset.d); };
+            };
+
+            // ---------- Vendas do período: só análise (não mexe no stock)
+            window.dsSumupPeriodo = async function (input) {
+                const files = [...(input.files || [])]; input.value = ''; if (!files.length) return;
+                const res = [];
+                for (const f of files) {
+                    try {
+                        const R = ler(await texto(f), f.name);
+                        const docs = {}; R.linhas.forEach(l => {
+                            if (!l.data) return;
+                            const k = l.tx + (l.reemb ? '#R' : '');
+                            const d = docs[k] = docs[k] || { n: 'SUMUP-' + l.data + '-' + k, data: l.data, tipo: l.reemb ? 'NC' : 'FR', estado: 'N', linhas: [], liquido: 0, bruto: 0 };
+                            d.linhas.push({ nome: l.nome, qtd: l.qtd, liquido: l.liquido }); d.liquido = r2(d.liquido + l.liquido); d.bruto = r2(d.bruto + l.bruto);
+                        });
+                        const D = Object.values(docs); const datas = D.map(d => d.data).sort();
+                        const cred = D.filter(d => d.tipo !== 'NC').reduce((a, d) => a + Math.abs(d.liquido), 0), deb = D.filter(d => d.tipo === 'NC').reduce((a, d) => a + Math.abs(d.liquido), 0);
+                        res.push(window.dsVpJuntar({ fonte: { ficheiro: f.name, nif: 'sumup', empresa: '', inicio: datas[0], fim: datas[datas.length - 1], programa: 'SumUp (CSV)', nDocs: D.length, totalCredit: r2(cred), totalDebit: r2(deb) }, docs: D }));
+                    } catch (e) { res.push({ ficheiro: f.name, erro: e.message }); }
+                }
+                saveStorage(); try { window.dsVpPintar(); } catch (_) {}
+                const ok = res.filter(r => !r.erro), mal = res.filter(r => r.erro);
+                dsToast((ok.length ? ok.map(r => `${r.ficheiro}: ${r.novos} vendas novas${r.repetidos ? ', ' + r.repetidos + ' já importadas' : ''}`).join(' · ') : '') + (mal.length ? (ok.length ? ' · ' : '') + mal.map(r => r.erro).join(' · ') : ''), !!mal.length);
+                return res;
+            };
+
+            // ---------- botões
+            function botoes() {
+                const inp = document.querySelector('input[onchange="salesFromSaft(this)"]'); const grid = inp && inp.closest('.grid');
+                if (grid && !$('su-csv-bt')) {
+                    grid.insertAdjacentHTML('beforeend', `<label id="su-csv-bt" class="cursor-pointer px-3 py-3 text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl flex items-center justify-center gap-2 transition" title="Na SumUp: Relatórios → Relatório de vendas → Formato CSV">
+                        <i class="fas fa-file-csv"></i> SumUp (CSV)<input type="file" accept=".csv,text/csv,.xls,.xlsx" class="hidden" onchange="dsSumupDia(this)"></label>`);
+                    grid.classList.remove('sm:grid-cols-4'); grid.classList.add('sm:grid-cols-5');
+                }
+                const vp = $('vp-sec'), saftVp = vp && vp.querySelector('label');
+                if (saftVp && !$('su-csv-vp')) saftVp.insertAdjacentHTML('afterend', `<label id="su-csv-vp" class="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold" style="background:#FBEDE6;color:#983808"><i class="fas fa-file-csv mr-1"></i>Relatório SumUp (CSV)<input type="file" multiple accept=".csv,text/csv,.xls,.xlsx" class="hidden" onchange="dsSumupPeriodo(this)"></label>`);
+            }
+            botoes(); setTimeout(botoes, 1500);
+            const oSw = switchTab; switchTab = function (t) { const x = oSw.apply(this, arguments); if (t === 'sales') setTimeout(botoes, 50); return x; };
+            // textos: a SumUp não dá SAF-T
+            if (typeof vxSaft === 'function') { const o = vxSaft; vxSaft = function () { const x = o.apply(this, arguments); try { const m = $('vx-saft'); if (m) m.querySelectorAll('p').forEach(p => { if (/SumUp…\)/.test(p.innerHTML)) p.innerHTML = p.innerHTML.replace('(Vendus, Moloni, InvoiceXpress, SumUp…)', '(Vendus, Moloni, InvoiceXpress…)') + ' <b>Na SumUp</b> não há SAF-T: em Vendas, use o botão <b>SumUp (CSV)</b> com o relatório de vendas.'; }); } catch (_) {} return x; }; }
         })();
     </script>
 
