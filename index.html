@@ -1360,7 +1360,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 23/12/2026 17:32</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 24/12/2026 13:51</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -21322,7 +21322,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798047161';
+        const DS_BUILD = '1798120261';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -30505,5 +30505,501 @@ async function dsTrPreparar() {
         })();
     </script>
 <!-- /RELER PDF -->
+    <script>
+        // ======================================================= FICHA RÁPIDA (24/12/2026)
+        // Criar ficha começa pelo que importa: nome, PVP, categoria e foto no topo; ingredientes logo abaixo com pesquisa
+        // (Enter adiciona e volta à pesquisa; cria insumo novo sem sair); custo, margem e lucro sempre à vista numa barra fixa;
+        // rascunho guardado sozinho (Esc fecha sem perder nada); copiar uma ficha existente; o que falta, sem bloquear.
+        // Só muda a ordem e a forma de preencher: os campos (ids) e a forma de guardar são os de sempre.
+        (function () {
+            const $ = id => document.getElementById(id);
+            const form = $('recipe-form'), modal = $('recipe-modal');
+            if (!form || !modal) return;
+            const card = form.parentElement;
+            const N = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isNaN(n) ? null : n; };
+            const esc = s => escapeHtml(String(s ?? ''));
+            const aberto = () => !modal.classList.contains('hidden');
+
+            // ---------------------------------------------------------------- estilos
+            document.head.insertAdjacentHTML('beforeend', `<style id="fr-css">
+                #fr-top { display: grid; gap: 10px; }
+                #fr-top .fr-l { display: block; font-size: 11px; font-weight: 800; color: #5B4A40; margin-bottom: 4px; }
+                #fr-top #recipe-name { font-size: 18px; font-weight: 800; padding: 12px 14px; }
+                #fr-top .fr-r2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 10px; }
+                #fr-pvp-w { position: relative; }
+                #fr-pvp-w::after { content: '€'; position: absolute; right: 12px; bottom: 12px; font-weight: 800; color: #7A6A60; pointer-events: none; }
+                #fr-top #recipe-pvp { font-size: 16px; font-weight: 800; padding-right: 28px; }
+                #fr-top .fr-r3 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+                .fr-seg { display: inline-flex; border: 1px solid #E4DCCF; border-radius: 12px; overflow: hidden; }
+                .fr-seg button { padding: 10px 14px; font-size: 13px; font-weight: 800; color: #5B4A40; background: #fff; min-height: 44px; }
+                .fr-seg button.on { background: #983808; color: #fff; }
+                .fr-seg button:disabled { opacity: .5; }
+                .fr-bt { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; min-height: 44px; border-radius: 12px; font-size: 13px; font-weight: 800; background: #F6F3F0; color: #231F20; border: 1px solid #E4DCCF; }
+                .fr-bt.cafe { background: #FBEDE6; color: #983808; border-color: #F3D9CC; }
+                #fr-foto { width: 44px; height: 44px; padding: 0; justify-content: center; background-size: cover; background-position: center; overflow: hidden; }
+                #fr-foto.tem i { display: none; }
+                #fr-ing { border: 1px solid #E4DCCF; border-radius: 16px; padding: 12px; background: #FFFCFA; }
+                #fr-ing h4 { font-size: 13px; font-weight: 800; color: #231F20; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+                #fr-add { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; position: relative; }
+                #fr-add.qtd { grid-template-columns: minmax(0, 1fr) 84px 82px auto; }
+                #fr-q, #fr-qtd, #fr-un { min-height: 46px; font-size: 16px !important; }
+                #fr-qtd, #fr-un { display: none; }
+                #fr-add.qtd #fr-qtd, #fr-add.qtd #fr-un, #fr-add.qtd #fr-ok { display: block; }
+                #fr-ok { display: none; min-height: 46px; padding: 0 14px; border-radius: 12px; background: #983808; color: #fff; font-weight: 800; }
+                #fr-sug { position: absolute; left: 0; right: 0; top: 52px; z-index: 40; background: #fff; border: 1px solid #E4DCCF; border-radius: 14px; box-shadow: 0 10px 30px rgba(35,31,32,.12); max-height: 280px; overflow: auto; }
+                #fr-sug button { display: flex; width: 100%; justify-content: space-between; gap: 10px; text-align: left; padding: 12px 14px; font-size: 14px; border-bottom: 1px solid #F1ECE6; min-height: 46px; }
+                #fr-sug button.sel { background: #FBEDE6; }
+                #fr-sug small { color: #7A6A60; white-space: nowrap; }
+                #fr-novo.hidden { display: none !important; }
+                #fr-novo { display: grid; gap: 8px; margin-top: 8px; padding: 10px; border: 1px dashed #983808; border-radius: 12px; background: #fff; }
+                #fr-novo .g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+                #fr-novo input, #fr-novo select { min-height: 44px; font-size: 15px !important; }
+                #fr-ing #recipe-ingredients-list { margin-top: 10px; }
+                #fr-ing #recipe-ingredients-list .ingredient-row { display: grid !important; grid-template-columns: minmax(0, 1fr) 70px 74px 40px 40px; gap: 6px; align-items: start; padding: 6px 0 8px; border-bottom: 1px dashed #E4DCCF; flex-wrap: nowrap; }
+                #fr-ing #recipe-ingredients-list .ingredient-row > * { grid-column: auto; min-width: 0; width: auto !important; flex: none !important; }
+                #fr-ing #recipe-ingredients-list .ingredient-row > div:not(.relative) { grid-column: 1 / -1; }
+                #fr-ing #recipe-ingredients-list .ing-name, #fr-ing #recipe-ingredients-list .ing-qty, #fr-ing #recipe-ingredients-list .ing-unit { font-size: 16px !important; min-height: 44px; width: 100% !important; }
+                #fr-ing #recipe-ingredients-list .ing-unit { padding-left: 8px; padding-right: 22px; }
+                #fr-ing #recipe-ingredients-list .ing-alts-btn { font-size: 0 !important; width: 40px; height: 44px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; }
+                #fr-ing #recipe-ingredients-list .ing-alts-btn i { font-size: 14px; margin: 0 !important; }
+                #fr-ing #recipe-ingredients-list .ingredient-row > button:last-child { width: 40px; height: 44px; }
+                #fr-ing #recipe-ingredients-list:empty::before { content: 'Ainda sem ingredientes. Pesquise acima e carregue em Enter.'; display: block; font-size: 12px; color: #7A6A60; padding: 4px 2px; }
+                #fr-mais-t { font-size: 12px; font-weight: 800; color: #7A6A60; margin: 22px 0 0; padding-top: 14px; border-top: 1px solid #E4DCCF; }
+                #fr-barra { border-top: 1px solid #E4DCCF; background: #fff; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); display: grid; gap: 8px; }
+                #fr-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+                #fr-nums div { background: #F6F3F0; border-radius: 10px; padding: 6px 8px; min-width: 0; }
+                #fr-nums small { display: block; font-size: 10.5px; font-weight: 700; color: #7A6A60; }
+                #fr-nums b { display: block; font-size: 16px; font-weight: 800; color: #231F20; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                #fr-nums b.bom { color: #15803D; } #fr-nums b.mau { color: #B91C1C; } #fr-nums b.meh { color: #B45309; }
+                #fr-fim { display: flex; align-items: center; gap: 8px; }
+                #fr-chips { flex: 1; display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+                #fr-chips span { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #FEF3C7; color: #92400E; }
+                #fr-chips span.ok { background: #DCFCE7; color: #15803D; }
+                #fr-guardar { min-height: 48px; padding: 0 20px; border-radius: 12px; background: #983808; color: #fff; font-weight: 800; font-size: 15px; white-space: nowrap; }
+                #fr-rasc-w:empty { display: none; }
+                #fr-rasc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #FEF3C7; color: #78350F; font-size: 13px; }
+                #fr-rasc button { font-weight: 800; text-decoration: underline; }
+                #fr-salvo { font-size: 11px; color: #7A6A60; text-align: right; min-height: 14px; }
+                #recipe-form.fr-on > .fr-velho { display: none !important; }
+                @media (max-width: 639px) {
+                    #recipe-modal.fr-m { padding: 0 !important; align-items: stretch !important; }
+                    #recipe-modal.fr-m > div { max-height: none !important; height: 100% !important; border-radius: 0 !important; max-width: none !important; }
+                    #recipe-form.fr-on { padding: 14px !important; }
+                    #fr-add.qtd { grid-template-columns: minmax(0, 1fr) 76px 78px; }
+                    #fr-add.qtd #fr-q { grid-column: 1 / -1; }
+                    #fr-add.qtd #fr-ok { grid-column: 3; }
+                    #fr-add.qtd #fr-qtd { grid-column: 1; } #fr-add.qtd #fr-un { grid-column: 2; }
+                    #fr-ing #recipe-ingredients-list .ingredient-row { grid-template-columns: minmax(0, 1fr) 58px 70px 34px 34px; gap: 5px; }
+                    #fr-ing #recipe-ingredients-list .ing-unit { padding-left: 6px; padding-right: 16px; background-position: right 2px center; }
+                    #fr-ing #recipe-ingredients-list .ing-alts-btn, #fr-ing #recipe-ingredients-list .ingredient-row > button:last-child { width: 34px; }
+                    #fr-ing { padding: 10px; }
+                    #recipe-modal.fr-m #imp-modal-lk { font-size: 11px; }
+                    #recipe-modal.fr-m > div > div:first-child { flex-wrap: wrap; padding: 10px 14px; }
+                    #recipe-modal.fr-m > div > div:first-child > h3 { flex: 1; }
+                    #recipe-modal.fr-m > div > div:first-child > #imp-modal-lk { order: 3; width: 100%; text-align: left; margin-top: 2px; }
+                }
+                html.dark #fr-ing { background: transparent; border-color: #334155; }
+                html.dark #fr-top .fr-l, html.dark #fr-novo label, html.dark #fr-mais-t, html.dark #fr-salvo, html.dark #fr-nums small { color: #94a3b8 !important; }
+                html.dark #fr-ing h4, html.dark #fr-nums b:not(.bom):not(.mau):not(.meh) { color: #e2e8f0; }
+                html.dark #fr-barra { background: #111827; border-color: #334155; }
+                html.dark #fr-nums div, html.dark .fr-bt { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+                html.dark .fr-bt.cafe { background: #3b1d10; color: #E0794F; }
+                html.dark .fr-seg { border-color: #334155; } html.dark .fr-seg button:not(.on) { background: #111827; color: #e2e8f0; }
+                html.dark #fr-sug, html.dark #fr-novo { background: #111827; border-color: #334155; }
+                html.dark #fr-sug button { border-color: #1e293b; color: #e2e8f0; } html.dark #fr-sug button.sel { background: #3b1d10; }
+                html.dark #fr-mais-t { border-color: #334155; }
+            </style>`);
+
+            // ---------------------------------------------------------------- montar o novo formulário (uma vez)
+            let montado = false;
+            function montar() {
+                if (montado) return; montado = true;
+                const nome = $('recipe-name'), pvp = $('recipe-pvp'), cat = $('recipe-category'), tipo = $('recipe-type');
+                const velhos = [...form.children].filter(c => c.id !== 'recipe-id');
+                const top = document.createElement('div'); top.id = 'fr-top';
+                top.innerHTML = `<div id="fr-rasc-w"></div>
+                    <div><label class="fr-l" for="recipe-name">Nome da ficha</label><div id="fr-nome-w"></div></div>
+                    <div class="fr-r2"><div id="fr-pvp-w"><label class="fr-l" for="recipe-pvp">PVP com IVA</label></div><div><label class="fr-l" for="recipe-category">Categoria</label><div id="fr-cat-w"></div></div></div>
+                    <div class="fr-r3"><div class="fr-seg" role="group" aria-label="Bar ou cozinha"><button type="button" data-t="BAR">Bar</button><button type="button" data-t="KITCHEN">Cozinha</button></div>
+                        <button type="button" id="fr-foto" class="fr-bt" title="Foto (opcional)" aria-label="Foto (opcional)"><i class="fas fa-camera"></i></button>
+                        <button type="button" id="fr-dup" class="fr-bt"><i class="fas fa-copy"></i>Copiar ficha</button></div>`;
+                const ing = document.createElement('div'); ing.id = 'fr-ing';
+                ing.innerHTML = `<h4><span>Ingredientes</span><small id="fr-ing-n" style="font-weight:700;color:#7A6A60"></small></h4>
+                    <div id="fr-add"><input id="fr-q" type="text" autocomplete="off" enterkeyhint="next" placeholder="Procurar insumo (ex.: leite)" class="w-full rounded-xl border-slate-300" role="combobox" aria-autocomplete="list" aria-controls="fr-sug" aria-expanded="false">
+                        <input id="fr-qtd" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Qtd" class="rounded-xl border-slate-300" aria-label="Quantidade">
+                        <select id="fr-un" class="rounded-xl border-slate-300" aria-label="Unidade"></select>
+                        <button type="button" id="fr-ok" aria-label="Adicionar ingrediente"><i class="fas fa-plus"></i></button>
+                        <div id="fr-sug" class="hidden" role="listbox"></div></div>
+                    <div id="fr-novo" class="hidden"></div>`;
+                const mais = document.createElement('p'); mais.id = 'fr-mais-t'; mais.textContent = 'Mais detalhes (opcional): ecrã, descrição, rendimento, IVA, alergénios, preparação';
+                // mover os campos principais para o topo
+                // os rótulos antigos destes campos (e as caixas que ficam vazias) saem do sítio de onde os campos vieram
+                [nome, pvp, cat].forEach(el => { const w = el.parentElement, l = el.previousElementSibling; if (l && l.tagName === 'LABEL') l.remove(); w._frVazio = true; el._frDe = w; });
+                form.insertBefore(top, form.children[1] || null);
+                top.querySelector('#fr-nome-w').appendChild(nome);
+                top.querySelector('#fr-pvp-w').appendChild(pvp);
+                top.querySelector('#fr-cat-w').appendChild(cat);
+                nome.placeholder = 'Ex.: Cappuccino'; nome.setAttribute('enterkeyhint', 'next'); nome.autocomplete = 'off';
+                pvp.placeholder = '0,00'; pvp.setAttribute('inputmode', 'decimal'); pvp.setAttribute('enterkeyhint', 'next'); pvp.step = 'any';
+                [nome, pvp, cat].forEach(e => e.classList.add('w-full'));
+                [nome, pvp, cat].forEach(el => { const w = el._frDe; if (w && !w.querySelector('input, select, textarea') && !w.id) w.style.display = 'none'; });
+                top.after(ing);
+                // a lista de ingredientes de sempre fica dentro do bloco novo
+                const lista = $('recipe-ingredients-list'), blocoIngVelho = lista.closest('#recipe-form > div');
+                ing.appendChild(lista);
+                if (blocoIngVelho) blocoIngVelho.classList.add('fr-velho');
+                ing.after(mais);
+                // o resto dos campos fica depois, pela ordem de sempre; o rodapé antigo dá lugar à barra fixa
+                const rodape = velhos[velhos.length - 1];
+                if (rodape && /guardar/i.test(rodape.textContent)) rodape.classList.add('fr-velho');
+                velhos.filter(v => v !== rodape && v !== blocoIngVelho).forEach(v => form.appendChild(v));
+                // blocos que ficaram vazios (tipo/categoria) escondem-se; o tipo passa a ser o botão Bar/Cozinha
+                const tipoBox = tipo.closest('#recipe-form > div'); if (tipoBox) tipoBox.classList.add('fr-velho');
+                // foto: o quadrado de sempre fica nos detalhes; o botão do topo abre a câmara/galeria
+                const fotoBox = $('recipe-photo-zone') && $('recipe-photo-zone').closest('#recipe-form > div');
+                // barra fixa
+                const barra = document.createElement('div'); barra.id = 'fr-barra';
+                barra.innerHTML = `<div id="fr-nums" aria-live="polite"><div><small>Custo</small><b id="fr-custo">—</b></div><div><small>Margem</small><b id="fr-margem">—</b></div><div><small>Lucro por venda</small><b id="fr-lucro">—</b></div></div>
+                    <div id="fr-fim"><div id="fr-chips"></div><button type="submit" form="recipe-form" id="fr-guardar">Guardar ficha</button></div><div id="fr-salvo"></div>`;
+                card.appendChild(barra);
+                form.classList.add('fr-on'); modal.classList.add('fr-m');
+
+                // Bar / Cozinha
+                top.querySelectorAll('.fr-seg button').forEach(b => b.addEventListener('click', () => {
+                    const o = [...tipo.options].find(x => x.value === b.dataset.t);
+                    if (o && o.disabled) { if (typeof openUpgrade === 'function') openUpgrade('pro', 'Fichas da cozinha'); return; }
+                    if (tipo.value === b.dataset.t) return;
+                    tipo.value = b.dataset.t; tipo.dispatchEvent(new Event('change', { bubbles: true }));
+                    pintarTipo(); rascunhoAgendar();
+                }));
+                // foto: abre o seletor de sempre (galeria ou câmara, no telemóvel o sistema pergunta)
+                $('fr-foto').addEventListener('click', () => {
+                    const inp = fotoBox && [...fotoBox.querySelectorAll('input[type=file]')].find(i => !i.hasAttribute('capture')) || (fotoBox && fotoBox.querySelector('input[type=file]'));
+                    if (inp) inp.click();
+                });
+                $('fr-dup').addEventListener('click', duplicarEscolher);
+                ligarPesquisa();
+                // teclado: Enter passa ao campo seguinte e nunca guarda sem querer; Ctrl/Cmd+Enter guarda
+                form.addEventListener('keydown', ev => {
+                    if (ev.key !== 'Enter' || ev.isComposing) return;
+                    const t = ev.target;
+                    if ((ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); form.requestSubmit ? form.requestSubmit() : $('fr-guardar').click(); return; }
+                    if (t.tagName !== 'INPUT') return;
+                    if (t.id === 'fr-q' || t.id === 'fr-qtd' || t.closest('#fr-novo')) return;          // tratados abaixo
+                    if (t.closest('.ingredient-row')) { const d = t.closest('.ingredient-row').querySelector('.ing-drop'); if (d && !d.classList.contains('hidden')) return; ev.preventDefault(); $('fr-q').focus(); return; }
+                    ev.preventDefault();
+                    if (t === nome) return pvp.focus();
+                    if (t === pvp) return $('fr-q').focus();
+                    const f = [...form.querySelectorAll('input:not([type=hidden]):not([type=file]), select, textarea, button')].filter(x => x.offsetParent && !x.disabled);
+                    const i = f.indexOf(t); if (i >= 0 && f[i + 1]) f[i + 1].focus();
+                });
+                form.addEventListener('input', () => { rascunhoAgendar(); contasAgendar(); });
+                form.addEventListener('change', () => { rascunhoAgendar(); contasAgendar(); });
+                new MutationObserver(() => contasAgendar()).observe(lista, { childList: true, subtree: true, attributes: true, attributeFilter: ['value'] });
+            }
+            function pintarTipo() {
+                const t = $('recipe-type').value;
+                document.querySelectorAll('#fr-top .fr-seg button').forEach(b => {
+                    b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-pressed', b.dataset.t === t);
+                    const o = [...$('recipe-type').options].find(x => x.value === b.dataset.t);
+                    b.innerHTML = (b.dataset.t === 'BAR' ? 'Bar' : 'Cozinha') + (o && o.disabled ? ' <i class="fas fa-lock text-[10px]"></i>' : '');
+                });
+            }
+            function pintarFoto() {
+                const b = $('fr-foto'); if (!b) return;
+                const f = typeof recipePhotoData === 'string' && recipePhotoData ? recipePhotoData : '';
+                b.style.backgroundImage = f ? `url('${f.replace(/'/g, '%27')}')` : ''; b.classList.toggle('tem', !!f);
+            }
+
+            // ---------------------------------------------------------------- pesquisa de insumos
+            const UN_FICHA = { kg: 'g', L: 'ml', l: 'ml', cl: 'ml' };
+            const UNS = ['g', 'ml', 'un', 'porções', 'doses', 'gotas', 'pitadas', 'pedaços', 'punhado'];
+            let sug = [], sel = -1, escolhido = null;
+            function ligarPesquisa() {
+                const q = $('fr-q'), qtd = $('fr-qtd'), un = $('fr-un'), box = $('fr-sug');
+                un.innerHTML = UNS.map(u => `<option value="${u}">${u}</option>`).join('');
+                q.addEventListener('input', () => { escolhido = null; $('fr-add').classList.remove('qtd'); $('fr-novo').classList.add('hidden'); procurar(); });
+                q.addEventListener('focus', () => { if (q.value.trim() && !escolhido) procurar(); });
+                q.addEventListener('blur', () => setTimeout(() => { if (document.activeElement && box.contains(document.activeElement)) return; fecharSug(); }, 150));
+                q.addEventListener('keydown', ev => {
+                    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { if (!sug.length) return; ev.preventDefault(); sel = (sel + (ev.key === 'ArrowDown' ? 1 : -1) + sug.length) % sug.length; pintarSug(); return; }
+                    if (ev.key === 'Escape' && !box.classList.contains('hidden')) { ev.preventDefault(); ev.stopPropagation(); fecharSug(); return; }
+                    if (ev.key !== 'Enter') return;
+                    ev.preventDefault();
+                    if (escolhido) return qtd.focus();
+                    if (!q.value.trim()) return;
+                    if (sug.length) escolher(sug[Math.max(0, sel)]);
+                });
+                box.addEventListener('mousedown', ev => ev.preventDefault());
+                box.addEventListener('click', ev => { const b = ev.target.closest('button[data-k]'); if (b) escolher(sug[+b.dataset.k]); });
+                qtd.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); adicionar(); } });
+                un.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); adicionar(); } });
+                $('fr-ok').addEventListener('click', adicionar);
+            }
+            function procurar() {
+                const q = $('fr-q').value.trim(), nq = normTxt(q);
+                if (!nq) { fecharSug(); return; }
+                const palavras = nq.split(' ').filter(Boolean);
+                const inv = (appState.inventory || []).map(i => {
+                    const n = normTxt(i.name); if (!palavras.every(p => n.includes(p))) return null;
+                    return { i, s: (n === nq ? 0 : n.startsWith(nq) ? 1 : n.split(' ').some(w => w.startsWith(palavras[0])) ? 2 : 3) + n.length / 1000 };
+                }).filter(Boolean).sort((a, b) => a.s - b.s).slice(0, 7).map(x => ({ tipo: 'inv', item: x.i }));
+                const mep = (appState.recipes || []).filter(r => r.mep || r.isMep || r.tipoFicha === 'mep').filter(r => palavras.every(p => normTxt(r.name).includes(p))).slice(0, 3).map(r => ({ tipo: 'mep', rec: r }));
+                sug = inv.concat(mep);
+                const exato = sug.some(s => normTxt(s.item ? s.item.name : s.rec.name) === nq);
+                if (!exato) sug.push({ tipo: 'novo', nome: q });
+                sel = 0; pintarSug();
+            }
+            function precoTxt(i) {
+                const p = N(i.price), pq = N(i.priceQty); if (!(p > 0 && pq > 0)) return 'sem preço';
+                return eur2(p) + ' / ' + (pq === 1 ? '' : String(pq).replace('.', ',') + ' ') + i.unit;
+            }
+            function pintarSug() {
+                const box = $('fr-sug');
+                box.innerHTML = sug.map((s, k) => {
+                    if (s.tipo === 'novo') return `<button type="button" role="option" data-k="${k}" class="${k === sel ? 'sel' : ''}" style="color:#983808;font-weight:800"><span><i class="fas fa-plus mr-1"></i>Criar insumo «${esc(s.nome)}»</span></button>`;
+                    if (s.tipo === 'mep') return `<button type="button" role="option" data-k="${k}" class="${k === sel ? 'sel' : ''}"><span>${esc(s.rec.name)}</span><small>preparação</small></button>`;
+                    return `<button type="button" role="option" data-k="${k}" class="${k === sel ? 'sel' : ''}"><span>${esc(s.item.name)}</span><small>${esc(precoTxt(s.item))}</small></button>`;
+                }).join('');
+                box.classList.toggle('hidden', !sug.length); $('fr-q').setAttribute('aria-expanded', !!sug.length);
+                const b = box.querySelector('.sel'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' });
+            }
+            function fecharSug() { const box = $('fr-sug'); if (box) { box.classList.add('hidden'); box.innerHTML = ''; } sug = []; sel = -1; const q = $('fr-q'); if (q) q.setAttribute('aria-expanded', 'false'); }
+            function unFicha(u) { const x = UN_FICHA[u] || u; return UNS.includes(x) ? x : 'un'; }
+            function escolher(s) {
+                if (!s) return;
+                fecharSug();
+                if (s.tipo === 'novo') return novoInsumo(s.nome);
+                const nome = s.item ? s.item.name : s.rec.name;
+                const u = s.item ? unFicha(s.item.unit) : unFicha(s.rec.mepUnit || s.rec.unit || 'g');
+                escolhido = { nome, u };
+                $('fr-q').value = nome; $('fr-un').value = u;
+                $('fr-add').classList.add('qtd'); $('fr-qtd').value = ''; $('fr-qtd').placeholder = u === 'un' ? '1' : 'Qtd';
+                $('fr-qtd').focus();
+            }
+            function adicionar() {
+                if (!escolhido) { const q = $('fr-q').value.trim(); if (q) procurar(); return; }
+                const qv = N($('fr-qtd').value);
+                const qtd = qv === null ? ($('fr-un').value === 'un' ? 1 : '') : qv;
+                // tira a linha vazia que a ficha nova traz
+                document.querySelectorAll('#recipe-ingredients-list .ingredient-row').forEach(r => { const n = r.querySelector('.ing-name'), q = r.querySelector('.ing-qty'); if (n && !n.value.trim() && q && !q.value) r.remove(); });
+                addRecipeIngredientRow(escolhido.nome, qtd, $('fr-un').value);
+                const rows = document.querySelectorAll('#recipe-ingredients-list .ingredient-row'), row = rows[rows.length - 1];
+                if (row) { ['input', 'change'].forEach(t => row.querySelector('.ing-name') && row.querySelector('.ing-name').dispatchEvent(new Event(t, { bubbles: true }))); try { if (typeof ingStatus === 'function') ingStatus(row); } catch (_) {} try { const d = row.querySelector('.ing-drop'); if (d) { d.classList.add('hidden'); d.innerHTML = ''; } } catch (_) {} }
+                try { if (typeof recipeYieldUpdate === 'function') recipeYieldUpdate(false); } catch (_) {}
+                escolhido = null; $('fr-q').value = ''; $('fr-qtd').value = ''; $('fr-add').classList.remove('qtd');
+                $('fr-q').focus(); rascunhoAgendar(); contas();
+            }
+            // insumo novo sem sair da ficha
+            function novoInsumo(nome) {
+                const box = $('fr-novo'), cats = appState.inventoryCategories || [];
+                const tipoFicha = $('recipe-type').value;
+                const palpite = cats.find(c => (tipoFicha === 'BAR' ? /bebid|bar|latic|caf/ : /mercear|horti|fresc|cozinh/).test(normTxt(c))) || cats[0] || 'Outros';
+                box.innerHTML = `<p class="text-sm font-black">Insumo novo: ${esc(nome)}</p>
+                    <div class="g"><div><label class="fr-l" for="fr-n-un" style="font-size:11px;font-weight:800;color:#5B4A40">Unidade</label><select id="fr-n-un" class="w-full rounded-xl border-slate-300">${['g', 'ml', 'un', 'kg', 'L'].map(u => `<option>${u}</option>`).join('')}</select></div>
+                        <div><label style="font-size:11px;font-weight:800;color:#5B4A40" for="fr-n-p">Paguei €</label><input id="fr-n-p" inputmode="decimal" placeholder="opcional" class="w-full rounded-xl border-slate-300"></div>
+                        <div><label style="font-size:11px;font-weight:800;color:#5B4A40" for="fr-n-pq">Por (qtd)</label><input id="fr-n-pq" inputmode="decimal" placeholder="ex.: 1000" class="w-full rounded-xl border-slate-300"></div></div>
+                    <div><label style="font-size:11px;font-weight:800;color:#5B4A40" for="fr-n-cat">Categoria do stock</label><select id="fr-n-cat" class="w-full rounded-xl border-slate-300">${(cats.length ? cats : ['Outros']).map(c => `<option ${c === palpite ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+                    <div class="flex gap-2"><button type="button" id="fr-n-ok" class="fr-bt cafe" style="flex:1;justify-content:center">Criar e adicionar</button><button type="button" id="fr-n-x" class="fr-bt">Cancelar</button></div>`;
+                box.classList.remove('hidden');
+                const g = /\b(leite|agua|sumo|xarope|natas|oleo|azeite|vinho|cerveja|licor|gin|vodka|rum|calda|bebida)\b/.test(normTxt(nome)) ? 'ml' : /\b(ovo|ovos|limao|lima|abacate|pao|croissant|garrafa|lata|copo|tampa|palhinha)\b/.test(normTxt(nome)) ? 'un' : 'g';
+                $('fr-n-un').value = g;
+                $('fr-n-pq').placeholder = g === 'un' ? 'ex.: 1' : 'ex.: 1000';
+                $('fr-n-un').addEventListener('change', () => { $('fr-n-pq').placeholder = $('fr-n-un').value === 'un' ? 'ex.: 1' : $('fr-n-un').value === 'g' || $('fr-n-un').value === 'ml' ? 'ex.: 1000' : 'ex.: 1'; });
+                const criar = () => {
+                    const p = N($('fr-n-p').value), pq = N($('fr-n-pq').value), u = $('fr-n-un').value;
+                    if (p !== null && !(pq > 0)) { $('fr-n-pq').focus(); dsToast('Diga a quantidade que esse preço compra (ex.: 1000 g).', true); return; }
+                    if ((appState.inventory || []).some(i => normTxt(i.name) === normTxt(nome))) { const it = appState.inventory.find(i => normTxt(i.name) === normTxt(nome)); box.classList.add('hidden'); return escolher({ tipo: 'inv', item: it }); }
+                    const it = { id: 'inv_' + Date.now(), name: nome.trim().slice(0, 80), category: $('fr-n-cat').value, unit: u, stock: 0, minStock: 0, supplierId: '', iva: 6, priceHasIva: true };
+                    if (p !== null && pq > 0) { it.price = p; it.priceQty = pq; it.priceDate = new Date().toISOString().slice(0, 10); }
+                    appState.inventory = appState.inventory || []; appState.inventory.push(it);
+                    if (it.category && !(appState.inventoryCategories || []).includes(it.category)) (appState.inventoryCategories = appState.inventoryCategories || []).push(it.category);
+                    saveStorage(); try { renderInventory(); } catch (_) {}
+                    box.classList.add('hidden'); box.innerHTML = '';
+                    dsToast('Insumo criado: ' + it.name + (it.price ? '' : '. Sem preço, o custo fica por fechar.'));
+                    escolher({ tipo: 'inv', item: it });
+                };
+                $('fr-n-ok').addEventListener('click', criar);
+                $('fr-n-x').addEventListener('click', () => { box.classList.add('hidden'); $('fr-q').focus(); });
+                box.querySelectorAll('input').forEach(i => i.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); criar(); } }));
+                $('fr-n-p').focus();
+            }
+
+            // ---------------------------------------------------------------- custo, margem, lucro e o que falta
+            function lerFicha() {
+                const ings = [...document.querySelectorAll('#recipe-ingredients-list .ingredient-row')].map(r => ({
+                    name: ((r.querySelector('.ing-name') || {}).value || '').trim(), quantity: N((r.querySelector('.ing-qty') || {}).value), unit: (r.querySelector('.ing-unit') || {}).value || ''
+                })).filter(g => g.name);
+                const ivaSel = $('recipe-iva') ? $('recipe-iva').value : '';
+                return {
+                    id: $('recipe-id').value || '__fr', type: $('recipe-type').value, name: $('recipe-name').value.trim(), category: $('recipe-category').value,
+                    pvp: N($('recipe-pvp').value), ingredients: ings, iva: ivaSel === '' ? undefined : Number(ivaSel),
+                    rende: $('recipe-rende') ? N($('recipe-rende').value) : null, vendeLote: $('recipe-vende-lote') ? $('recipe-vende-lote').checked : false
+                };
+            }
+            let tC = 0;
+            function contasAgendar() { clearTimeout(tC); tC = setTimeout(contas, 120); }
+            function contas() {
+                if (!aberto() || !$('fr-custo')) return;
+                const r = lerFicha(), set = (id, t, cls) => { const e = $(id); e.textContent = t; e.className = cls || ''; };
+                let c = null; try { c = recipeCost(r); } catch (_) {}
+                const falta = c ? c.lines.filter(l => !l.skip && l.cost === null).map(l => l.g.name) : [];
+                const semQtd = c ? c.lines.filter(l => l.skip).length : 0;
+                if (c && c.known) set('fr-custo', eur2(c.total) + (falta.length ? '*' : '')); else set('fr-custo', '—');
+                let iv = 0; try { iv = typeof ivaDe === 'function' ? ivaDe(r) : (r.iva ?? 13); } catch (_) { iv = 13; }
+                const liq = r.pvp > 0 ? r.pvp / (1 + iv / 100) : 0;
+                let fee = 0; try { fee = r.pvp > 0 && typeof tpaFee === 'function' ? tpaFee(r.pvp) : 0; } catch (_) {}
+                if (liq > 0 && c && c.known) {
+                    const lucro = liq - c.total - fee, pct = lucro / liq * 100;
+                    set('fr-margem', Math.round(pct) + '%' + (falta.length ? '*' : ''), pct >= 65 ? 'bom' : pct >= 50 ? 'meh' : 'mau');
+                    set('fr-lucro', eur2(lucro) + (falta.length ? '*' : ''), lucro > 0 ? '' : 'mau');
+                } else { set('fr-margem', '—'); set('fr-lucro', '—'); }
+                $('fr-ing-n').textContent = r.ingredients.length ? r.ingredients.length + (r.ingredients.length === 1 ? ' ingrediente' : ' ingredientes') : '';
+                const chips = [];
+                if (!r.name) chips.push(['Falta nome']);
+                if (!(r.pvp > 0)) chips.push(['Falta PVP']);
+                if (!r.ingredients.length) chips.push(['Falta ingrediente']);
+                else if (semQtd) chips.push(['Falta quantidade (' + semQtd + ')']);
+                else if (falta.length) chips.push(['Falta preço: ' + falta.slice(0, 2).join(', ') + (falta.length > 2 ? '…' : '')]);
+                else if (c && c.known) chips.push(['Custo fechado', 'ok']);
+                $('fr-chips').innerHTML = chips.map(([t, k]) => `<span class="${k || ''}">${esc(t)}</span>`).join('') + (falta.length && c && c.known ? '<span title="Custo e margem contam só os ingredientes com preço">* parcial</span>' : '');
+            }
+
+            // ---------------------------------------------------------------- rascunho (fica neste aparelho até guardar)
+            const KEY = () => 'ds_ficha_rasc_' + ((typeof dataOwnerId !== 'undefined' && dataOwnerId) || 'local');
+            const lerR = () => { try { return JSON.parse(localStorage.getItem(KEY()) || 'null'); } catch (_) { return null; } };
+            let tR = 0, bloqueado = false, emEdicao = false;
+            function rascunhoAgendar() { if (bloqueado) return; clearTimeout(tR); tR = setTimeout(rascunhoGuardar, 400); }
+            function rascunhoGuardar() {
+                if (!aberto() || bloqueado) return;
+                const r = lerFicha();
+                const vazio = !r.name && !r.pvp && !r.ingredients.length && !($('recipe-steps').value || '').trim();
+                try {
+                    if (vazio) { const v = lerR(); if (v && (v.id || '') === ($('recipe-id').value || '')) localStorage.removeItem(KEY()); return; }
+                    const d = {
+                        id: $('recipe-id').value || '', type: r.type, category: r.category, name: r.name, pvp: $('recipe-pvp').value,
+                        ings: [...document.querySelectorAll('#recipe-ingredients-list .ingredient-row')].map(x => [(x.querySelector('.ing-name') || {}).value || '', (x.querySelector('.ing-qty') || {}).value || '', (x.querySelector('.ing-unit') || {}).value || '']).filter(x => x[0].trim()),
+                        steps: $('recipe-steps').value || '', descricao: $('recipe-descricao') ? $('recipe-descricao').value : '', t: Date.now()
+                    };
+                    localStorage.setItem(KEY(), JSON.stringify(d));
+                    const s = $('fr-salvo'); if (s) s.textContent = 'Rascunho guardado neste aparelho às ' + new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+                } catch (_) {}
+            }
+            function rascunhoApagar() { try { localStorage.removeItem(KEY()); } catch (_) {} }
+            function rascunhoOferecer(idAtual) {
+                const w = $('fr-rasc-w'); if (!w) return; w.innerHTML = '';
+                const d = lerR(); if (!d || (d.id || '') !== (idAtual || '')) return;
+                if (d.id && !(appState.recipes || []).some(x => x.id === d.id)) return;
+                const min = Math.max(1, Math.round((Date.now() - d.t) / 60000));
+                const quando = min < 60 ? 'há ' + min + ' min' : min < 1440 ? 'há ' + Math.round(min / 60) + ' h' : 'em ' + new Date(d.t).toLocaleDateString('pt-PT');
+                w.innerHTML = `<div id="fr-rasc"><span style="flex:1;min-width:0"><i class="fas fa-clock-rotate-left mr-1"></i>Tem um rascunho${d.name ? ' de <b>' + esc(d.name) + '</b>' : ''} (${quando}, ${d.ings.length} ingrediente${d.ings.length === 1 ? '' : 's'}).</span>
+                    <button type="button" id="fr-rasc-ok">Continuar</button><button type="button" id="fr-rasc-x">Descartar</button></div>`;
+                $('fr-rasc-ok').onclick = () => { rascunhoAplicar(d); w.innerHTML = ''; };
+                $('fr-rasc-x').onclick = () => { rascunhoApagar(); w.innerHTML = ''; $('recipe-name').focus(); };
+            }
+            function rascunhoAplicar(d) {
+                bloqueado = true;
+                try {
+                    if (d.type && $('recipe-type').value !== d.type) { $('recipe-type').value = d.type; $('recipe-type').dispatchEvent(new Event('change', { bubbles: true })); pintarTipo(); }
+                    if (d.category && [...$('recipe-category').options].some(o => o.value === d.category)) $('recipe-category').value = d.category;
+                    $('recipe-name').value = d.name || ''; $('recipe-pvp').value = d.pvp || '';
+                    if ($('recipe-descricao') && d.descricao) $('recipe-descricao').value = d.descricao;
+                    if (d.steps) $('recipe-steps').value = d.steps;
+                    $('recipe-ingredients-list').innerHTML = '';
+                    (d.ings || []).forEach(([n, q, u]) => addRecipeIngredientRow(n, q, u));
+                    document.querySelectorAll('#recipe-ingredients-list .ingredient-row').forEach(r => { try { if (typeof ingStatus === 'function') ingStatus(r); } catch (_) {} });
+                    try { recipeYieldUpdate(false); } catch (_) {}
+                } finally { bloqueado = false; }
+                modal.dataset.dsSujo = '1'; contas(); $('fr-q').focus();
+            }
+
+            // ---------------------------------------------------------------- copiar uma ficha existente
+            function duplicarEscolher() {
+                const R = (appState.recipes || []).slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'pt'));
+                if (!R.length) return dsToast('Ainda não há fichas para copiar.');
+                const lista = q => R.filter(r => !q || normTxt(r.name).includes(normTxt(q))).slice(0, 40).map(r => `<button type="button" data-id="${esc(r.id)}" style="display:flex;width:100%;justify-content:space-between;gap:8px;text-align:left;padding:12px;border-bottom:1px solid #F1ECE6;min-height:46px"><span><b>${esc(r.name)}</b></span><small style="color:#7A6A60">${esc(r.category || '')}</small></button>`).join('') || '<p class="text-sm text-slate-500 p-3">Nenhuma ficha com esse nome.</p>';
+                dsModal('fr-dup-m', `<div class="flex items-start justify-between gap-3"><h3>Copiar uma ficha</h3><button type="button" class="x" onclick="dsModalFechar('fr-dup-m')" aria-label="Fechar"><i class="fas fa-xmark"></i></button></div>
+                    <p class="text-sm text-slate-600">A ficha nova começa com os ingredientes, o preço e a categoria da que escolher. A original não muda.</p>
+                    <input id="fr-dup-q" type="text" placeholder="Procurar ficha" autocomplete="off" class="w-full rounded-xl border-slate-300 mt-2" style="min-height:46px;font-size:16px">
+                    <div id="fr-dup-l" style="max-height:50vh;overflow:auto;margin-top:8px">${lista('')}</div>`);
+                const q = $('fr-dup-q'), l = $('fr-dup-l');
+                q.addEventListener('input', () => { l.innerHTML = lista(q.value); });
+                q.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); const b = l.querySelector('button[data-id]'); if (b) b.click(); } });
+                l.addEventListener('click', ev => { const b = ev.target.closest('button[data-id]'); if (!b) return; dsModalFechar('fr-dup-m'); duplicar(b.dataset.id); });
+                setTimeout(() => q.focus(), 30);
+            }
+            function duplicar(id) {
+                const o = (appState.recipes || []).find(r => r.id === id); if (!o) return;
+                bloqueado = true;
+                try { editRecipe(id); } finally { bloqueado = false; }
+                $('recipe-id').value = '';
+                $('recipe-name').value = o.name + ' (cópia)';
+                $('recipe-modal-title').innerText = 'Nova ficha (cópia de ' + o.name + ')';
+                const w = $('fr-rasc-w'); if (w) w.innerHTML = '';
+                modal.dataset.dsSujo = '1'; rascunhoAgendar(); contas();
+                const n = $('recipe-name'); n.focus(); try { n.setSelectionRange(0, n.value.length); } catch (_) {}
+                dsToast('Copiada. Mude o nome e o que for diferente, e guarde.');
+            }
+
+            // ---------------------------------------------------------------- abrir, editar, fechar, guardar
+            function preparar(nova) {
+                montar(); pintarTipo(); pintarFoto(); fecharSug(); escolhido = null;
+                $('fr-add').classList.remove('qtd'); $('fr-q').value = ''; $('fr-novo').classList.add('hidden');
+                const s = $('fr-salvo'); if (s) s.textContent = '';
+                form.scrollTop = 0; contas();
+                if (nova) {
+                    $('recipe-modal-title').innerText = 'Nova ficha';
+                    // a linha vazia de sempre não faz falta: a pesquisa adiciona
+                    document.querySelectorAll('#recipe-ingredients-list .ingredient-row').forEach(r => { const n = r.querySelector('.ing-name'); if (n && !n.value.trim()) r.remove(); });
+                    rascunhoOferecer('');
+                    setTimeout(() => { if (aberto() && !document.querySelector('.dsm.on')) $('recipe-name').focus(); }, 60);
+                }
+            }
+            const oOpen = openRecipeModal;
+            openRecipeModal = function () { const r = oOpen.apply(this, arguments); try { preparar(!emEdicao); } catch (e) { console.warn(e); } return r; };
+            const oEdit = editRecipe;
+            editRecipe = function (id) {
+                bloqueado = true;
+                emEdicao = true;
+                let r; try { r = oEdit.apply(this, arguments); } finally { bloqueado = false; emEdicao = false; }
+                try { preparar(false); rascunhoOferecer(id); } catch (e) { console.warn(e); }
+                return r;
+            };
+            ['renderRecipePhotoPreview'].forEach(fn => { const o = window[fn]; if (typeof o === 'function') window[fn] = function () { const r = o.apply(this, arguments); try { pintarFoto(); } catch (_) {} return r; }; });
+            const oSave = saveRecipe;
+            saveRecipe = function (e) {
+                const r = oSave.apply(this, arguments);
+                const fim = () => { if (!aberto()) { rascunhoApagar(); const w = $('fr-rasc-w'); if (w) w.innerHTML = ''; } };
+                fim(); if (r && typeof r.then === 'function') r.then(fim, () => {});
+                return r;
+            };
+            // Esc ou fechar: guarda o rascunho e fecha, sem perguntar (nada se perde)
+            function fecharGuardando() {
+                clearTimeout(tR); rascunhoGuardar();
+                const tem = !!lerR();
+                delete modal.dataset.dsSujo; closeRecipeModal();
+                if (tem && !$('recipe-id').value) dsToast('Rascunho guardado. Ao abrir uma ficha nova, pode continuar.');
+            }
+            window.addEventListener('keydown', ev => {
+                if (ev.key !== 'Escape' || !aberto()) return;
+                if (document.querySelector('.dsm.on') || document.getElementById('dlg-ov') || ($('ds-dlg') || {}).classList?.contains('on')) return;
+                if (!$('fr-sug').classList.contains('hidden')) return;
+                const topo = [...document.querySelectorAll('body > div')].filter(d => d !== modal && getComputedStyle(d).position === 'fixed' && !d.classList.contains('hidden') && getComputedStyle(d).display !== 'none' && (+getComputedStyle(d).zIndex || 0) > 50 && d.getBoundingClientRect().width > 0 && d.querySelector('input,select,textarea'));
+                if (topo.length) return;
+                ev.preventDefault(); ev.stopImmediatePropagation(); fecharGuardando();
+            }, true);
+            window.addEventListener('click', ev => {
+                if (!aberto()) return;
+                const b = ev.target.closest && ev.target.closest('button'); if (!b || !card.contains(b) || form.contains(b)) return;
+                if (!/closeRecipeModal\(\)\s*$/.test(b.getAttribute('onclick') || '')) return;
+                ev.preventDefault(); ev.stopImmediatePropagation(); fecharGuardando();
+            }, true);
+
+            // ---------------------------------------------------------------- outras entradas rápidas: começam pelo campo principal
+            const oInv = window.openInventoryModal;
+            if (typeof oInv === 'function') openInventoryModal = function () { const r = oInv.apply(this, arguments); setTimeout(() => { const n = $('inv-name'); if (n && n.offsetParent && !n.value) n.focus(); }, 60); return r; };
+        })();
+    </script>
+
 </body>
 </html>

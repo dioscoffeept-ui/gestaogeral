@@ -47,7 +47,7 @@ await page.evaluate(() => { switchTab('kitchen'); openRecipeModal('KITCHEN'); })
 await page.fill('#recipe-name', 'Panqueca teste');
 await page.evaluate(() => { const l = document.getElementById('recipe-ingredients-list'); l.innerHTML = ''; addRecipeIngredientRow('Farinha T55', 100, 'g'); addRecipeIngredientRow('Ovo', 1, 'un'); }); cliques += 2;
 await page.fill('#recipe-pvp', '6');
-await clica('#recipe-form button[type="submit"]');
+await clica('#fr-guardar');
 await page.waitForTimeout(250);
 fim('Criar ficha com custo e preço');
 const fx = await page.evaluate(() => { const r = appState.recipes.find(x => x.name === 'Panqueca teste'); const c = recipeCost(r); renderKitchenRecipes(); const selo = [...document.querySelectorAll('#kitchen-recipes-grouped .ds-comp')].map(e => e.textContent.trim()); return { r: !!r, custo: c.total, comp: dsCompletude(r).estado, selo, pvp: r && r.pvp }; });

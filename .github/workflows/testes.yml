@@ -25,3 +25,4 @@ jobs:
       - run: node tests/legal.test.mjs
       - run: node tests/xss.test.mjs
       - run: node tests/seguranca.test.mjs
+      - run: node tests/ficha-rapida.test.mjs
