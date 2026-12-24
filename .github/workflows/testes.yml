@@ -26,3 +26,4 @@ jobs:
       - run: node tests/xss.test.mjs
       - run: node tests/seguranca.test.mjs
       - run: node tests/ficha-rapida.test.mjs
+      - run: node tests/usabilidade.test.mjs
