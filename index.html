@@ -1360,7 +1360,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 24/12/2026 14:29</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 24/12/2026 14:43</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -5572,7 +5572,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                 moves,
                 prepMoves: prepApplied
             });
-            appState.salesHistory = appState.salesHistory.slice(0, 60);
+            appState.salesHistory = appState.salesHistory.slice(0, 400);
             saveStorage();
             salesCancel();
             renderInventory();
@@ -21322,7 +21322,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798122592';
+        const DS_BUILD = '1798123380';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -27209,7 +27209,7 @@ async function dsTrPreparar() {
         }
         function stkSaft(input) {
             // as vendas do SAF-T descontam pelas fichas: segue o mesmo caminho das Vendas do Dia
-            switchTab('sales'); setTimeout(() => salesFromSaft(input), 60);
+            switchTab('sales'); setTimeout(() => salesFromSaftImp(input), 60);
         }
         function stkRever(l) {
             stkLinhas = l;
@@ -31445,31 +31445,36 @@ async function dsTrPreparar() {
     </script>
 
     <script>
-        // ======================================================= RELATÓRIO DE VENDAS DA SUMUP (CSV) (24/12/2026)
-        // A SumUp não dá SAF-T: dá "Relatório de vendas" em CSV ou XLS (Modo de pagamento, Categoria, SKU, Moeda, Preço antes do desconto,
-        // Desconto, Preço líquido, IVA, Taxa de IVA, Conta, Motivo do reembolso…). Lemos o CSV em Vendas do dia (desconta o stock pelas fichas)
-        // e em Vendas do período (análise de margem, não mexe no stock). Cabeçalhos em português, inglês ou espanhol.
+        // ======================================================= IMPORTAR VENDAS (24/12/2026)
+        // Um só caminho para vendas reais sem SAF-T: CSV, XLSX, XLS (HTML/XML do Excel) e o SAF-T de sempre.
+        // Deteta colunas (data, produto, quantidade, valor, desconto, IVA, reembolso, gorjeta/taxa), mostra a prévia,
+        // liga produtos às fichas (fica guardado), não importa duas vezes e desconta o stock dia a dia.
+        // O .xlsx lê-se aqui mesmo (é um ZIP com XML): sem bibliotecas de fora.
         (function () {
             const $ = id => document.getElementById(id);
-            const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-            const r2 = v => Math.round(v * 100) / 100;
-            // nº em formato PT (1.234,56) ou EN (1,234.56)
+            const esc = s => escapeHtml(String(s ?? ''));
+            const r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000;
+            const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9%]+/g, ' ').trim();
+            const diaTxt = d => d ? d.split('-').reverse().join('/') : '';
+            const hoje = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
             function num(s) {
-                let t = String(s ?? '').replace(/[€\s\u00a0]/g, '').replace(/^\((.*)\)$/, '-$1');
+                let t = String(s ?? '').replace(/[€$£\s\u00a0]/g, '').replace(/^\((.*)\)$/, '-$1');
                 if (!t) return null;
                 if (/,\d{1,3}$/.test(t) && (t.match(/,/g) || []).length === 1) t = t.replace(/\./g, '').replace(',', '.');
                 else t = t.replace(/,/g, '');
                 const v = parseFloat(t); return isFinite(v) ? v : null;
             }
-            function csvLinhas(txt) {
+
+            // ---------------------------------------------------------------- ler ficheiros → tabela (linhas × colunas)
+            function csvTabela(txt) {
                 txt = String(txt).replace(/^\uFEFF/, '');
                 const pri = txt.split(/\r?\n/).find(l => l.trim()) || '';
-                const sep = [';', ',', '\t'].map(c => [c, (pri.match(new RegExp(c === '\t' ? '\t' : '\\' + c, 'g')) || []).length]).sort((a, b) => b[1] - a[1])[0][0];
+                const sep = [';', ',', '\t'].map(c => [c, pri.split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
                 const out = []; let row = [], cell = '', q = false;
                 for (let i = 0; i < txt.length; i++) {
                     const c = txt[i];
                     if (q) { if (c === '"') { if (txt[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; continue; }
-                    if (c === '"') q = true;
+                    if (c === '"' && !cell.trim()) { q = true; cell = ''; }
                     else if (c === sep) { row.push(cell); cell = ''; }
                     else if (c === '\n' || c === '\r') { if (c === '\r' && txt[i + 1] === '\n') i++; row.push(cell); cell = ''; if (row.some(x => x.trim())) out.push(row); row = []; }
                     else cell += c;
@@ -31477,152 +31482,469 @@ async function dsTrPreparar() {
                 row.push(cell); if (row.some(x => x.trim())) out.push(row);
                 return out;
             }
-            // nomes possíveis de cada coluna (a SumUp muda a língua conforme a conta)
+            async function unzip(buf) {
+                const dv = new DataView(buf), u8 = new Uint8Array(buf), out = {};
+                let e = -1; for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+                if (e < 0) throw new Error('O ficheiro Excel está danificado.');
+                let p = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true);
+                const dec = new TextDecoder();
+                for (let k = 0; k < n; k++) {
+                    if (dv.getUint32(p, true) !== 0x02014b50) break;
+                    const met = dv.getUint16(p + 10, true), cs = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+                    const nome = dec.decode(u8.subarray(p + 46, p + 46 + nl));
+                    const ini = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+                    out[nome] = { met, dados: u8.subarray(ini, ini + cs) };
+                    p += 46 + nl + xl + cl;
+                }
+                return async nome => {
+                    const f = out[nome]; if (!f) return null;
+                    if (f.met === 0) return dec.decode(f.dados);
+                    if (f.met !== 8 || typeof DecompressionStream === 'undefined') throw new Error('Este navegador não abre este Excel. Escolha CSV.');
+                    const s = new Blob([f.dados]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+                    return new TextDecoder().decode(await new Response(s).arrayBuffer());
+                };
+            }
+            const colIdx = ref => { const m = String(ref || '').match(/^([A-Z]+)/); if (!m) return -1; let n = 0; for (const ch of m[1]) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+            async function xlsxTabela(buf) {
+                const ler = await unzip(buf), xml = t => new DOMParser().parseFromString(t, 'application/xml');
+                const ss = [], sst = await ler('xl/sharedStrings.xml');
+                if (sst) [...xml(sst).getElementsByTagNameNS('*', 'si')].forEach(si => ss.push([...si.getElementsByTagNameNS('*', 't')].map(t => t.textContent).join('')));
+                let alvo = 'xl/worksheets/sheet1.xml';
+                try {
+                    const wb = xml(await ler('xl/workbook.xml')), rels = xml(await ler('xl/_rels/workbook.xml.rels'));
+                    const sh = wb.getElementsByTagNameNS('*', 'sheet')[0], rid = sh && (sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'));
+                    const rel = [...rels.getElementsByTagNameNS('*', 'Relationship')].find(r => r.getAttribute('Id') === rid);
+                    if (rel) { const t = rel.getAttribute('Target').replace(/^\//, ''); alvo = t.startsWith('xl/') ? t : 'xl/' + t; }
+                } catch (_) {}
+                const folha = await ler(alvo); if (!folha) throw new Error('Não encontrei a folha de vendas no Excel.');
+                const rows = [];
+                [...xml(folha).getElementsByTagNameNS('*', 'row')].forEach(r => {
+                    const linha = [];
+                    [...r.getElementsByTagNameNS('*', 'c')].forEach((c, k) => {
+                        const i = colIdx(c.getAttribute('r')); const t = c.getAttribute('t');
+                        const v = c.getElementsByTagNameNS('*', 'v')[0], is = c.getElementsByTagNameNS('*', 'is')[0];
+                        let val = t === 's' ? ss[+(v ? v.textContent : -1)] ?? '' : t === 'inlineStr' ? (is ? [...is.getElementsByTagNameNS('*', 't')].map(x => x.textContent).join('') : '') : v ? v.textContent : '';
+                        linha[i >= 0 ? i : k] = val;
+                    });
+                    for (let i = 0; i < linha.length; i++) if (linha[i] === undefined) linha[i] = '';
+                    if (linha.some(x => String(x).trim())) rows.push(linha.map(String));
+                });
+                return rows;
+            }
+            function htmlTabela(txt) {
+                const d = new DOMParser().parseFromString(txt, 'text/html');
+                const t = [...d.querySelectorAll('table')].sort((a, b) => b.rows.length - a.rows.length)[0];
+                if (t) return [...t.rows].map(r => [...r.cells].map(c => c.textContent.trim())).filter(r => r.some(Boolean));
+                const x = new DOMParser().parseFromString(txt, 'application/xml');           // SpreadsheetML (Excel 2003 XML)
+                return [...x.getElementsByTagNameNS('*', 'Row')].map(r => [...r.getElementsByTagNameNS('*', 'Cell')].map(c => (c.getElementsByTagNameNS('*', 'Data')[0] || {}).textContent || '')).filter(r => r.some(v => String(v).trim()));
+            }
+            async function abrirFicheiro(file) {
+                const buf = await file.arrayBuffer(), u8 = new Uint8Array(buf.slice(0, 8));
+                let hash = '';
+                try { hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join(''); } catch (_) { hash = file.name + '|' + file.size; }
+                if (u8[0] === 0x50 && u8[1] === 0x4b) return { tipo: 'xlsx', tabela: await xlsxTabela(buf), hash };
+                if (u8[0] === 0xd0 && u8[1] === 0xcf) throw new Error('Este .xls é do Excel antigo. Na SumUp escolha CSV ou XLSX (ou abra no Excel e guarde como .xlsx).');
+                let txt = new TextDecoder('utf-8').decode(buf); if (txt.includes('\uFFFD')) txt = new TextDecoder('windows-1252').decode(buf);
+                const ini = txt.replace(/^\uFEFF/, '').trimStart();
+                if (ini.startsWith('<')) {
+                    if (/<AuditFile[\s>]/i.test(ini.slice(0, 2000)) || /SalesInvoices/.test(txt)) return { tipo: 'saft', texto: txt, hash };
+                    return { tipo: 'xls', tabela: htmlTabela(txt), hash };
+                }
+                return { tipo: 'csv', tabela: csvTabela(txt), hash };
+            }
+
+            // ---------------------------------------------------------------- colunas
             const COL = {
-                data: ['data', 'date', 'fecha', 'data e hora', 'data hora', 'date time', 'datetime', 'data da transacao', 'transaction date', 'criado em', 'created at'],
+                data: ['data', 'date', 'fecha', 'data e hora', 'data hora', 'date time', 'datetime', 'data da transacao', 'transaction date', 'criado em', 'created at', 'dia'],
                 hora: ['hora', 'time', 'hour'],
-                tx: ['id da transacao', 'codigo da transacao', 'transaction id', 'transaction code', 'id de transaccion', 'codigo de transaccion', 'id da venda', 'receipt number', 'numero do recibo', 'n do recibo', 'recibo', 'id'],
-                nome: ['descricao', 'description', 'produto', 'nome do produto', 'artigo', 'item', 'product', 'product name', 'nombre', 'producto', 'articulo', 'nome', 'name', 'item name'],
+                tx: ['id da transacao', 'codigo da transacao', 'transaction id', 'transaction code', 'id de transaccion', 'codigo de transaccion', 'id da venda', 'receipt number', 'numero do recibo', 'n do recibo', 'recibo', 'documento', 'id'],
+                nome: ['descricao', 'description', 'produto', 'nome do produto', 'artigo', 'item', 'product', 'product name', 'nombre', 'producto', 'articulo', 'nome', 'name', 'item name', 'designacao'],
                 variante: ['variante', 'variant', 'opcao', 'option', 'tamanho', 'size'],
-                qtd: ['quantidade', 'quantity', 'qtd', 'qty', 'cantidad', 'qtde', 'unidades', 'units'],
+                qtd: ['quantidade', 'quantity', 'qtd', 'qty', 'cantidad', 'qtde', 'unidades', 'units', 'quant'],
                 antes: ['preco antes do desconto', 'price before discount', 'precio antes del descuento', 'preco bruto', 'gross price'],
                 desc: ['desconto', 'discount', 'descuento'],
-                liquido: ['preco liquido', 'net price', 'precio neto', 'valor liquido', 'total', 'valor', 'amount', 'preco', 'price', 'importe', 'precio'],
-                iva: ['iva', 'vat', 'tax', 'imposto', 'impuesto', 'valor do iva', 'vat amount', 'tax amount'],
-                taxa: ['taxa de iva', 'vat rate', 'tax rate', 'tipo de iva', 'tasa de iva', 'tipo de iva'],
+                liquido: ['preco liquido', 'net price', 'precio neto', 'valor liquido', 'total', 'valor', 'amount', 'total com iva', 'preco', 'price', 'importe', 'precio', 'pvp'],
+                iva: ['iva', 'vat', 'valor do iva', 'vat amount', 'tax amount', 'imposto', 'impuesto'],
+                taxa: ['taxa de iva', 'vat rate', 'tax rate', 'tipo de iva', 'tasa de iva', '% iva', 'iva %'],
                 tipo: ['tipo', 'type', 'tipo de transacao', 'transaction type', 'estado', 'status', 'situacao'],
-                reemb: ['motivo do reembolso', 'refund reason', 'motivo del reembolso', 'motivo da devolucao'],
-                cat: ['categoria', 'category'], sku: ['sku', 'referencia', 'reference'], pag: ['modo de pagamento', 'payment method', 'metodo de pago', 'forma de pagamento'],
-                moeda: ['moeda', 'currency', 'moneda'], conta: ['conta', 'account', 'cuenta', 'funcionario', 'employee']
+                reemb: ['motivo do reembolso', 'refund reason', 'motivo del reembolso', 'motivo da devolucao', 'reembolso', 'refund'],
+                gorjeta: ['gorjeta', 'gorjetas', 'tip', 'tips', 'gratificacao', 'propina'],
+                comissao: ['taxa sumup', 'comissao', 'fee', 'fees', 'transaction fee', 'tarifa']
             };
-            function mapa(cab) {
-                const h = cab.map(norm), m = {};
-                Object.entries(COL).forEach(([k, nomes]) => { for (const n of nomes) { const i = h.indexOf(n); if (i >= 0 && !Object.values(m).includes(i)) { m[k] = i; break; } } });
-                // segunda volta: o cabeçalho começa pelo nome (ex.: "Quantidade vendida")
-                Object.entries(COL).forEach(([k, nomes]) => { if (m[k] !== undefined) return; for (const n of nomes) { const i = h.findIndex((x, j) => !Object.values(m).includes(j) && x.startsWith(n + ' ')); if (i >= 0) { m[k] = i; break; } } });
+            const CAMPOS = [['data', 'Data'], ['nome', 'Produto'], ['qtd', 'Quantidade'], ['liquido', 'Valor (com IVA)'], ['iva', 'IVA (€)'], ['reemb', 'Reembolso'], ['tx', 'Nº da venda']];
+            function mapaAuto(cab) {
+                const h = cab.map(norm), m = {}, usada = new Set();
+                const pega = (k, i) => { m[k] = i; usada.add(i); };
+                Object.entries(COL).forEach(([k, nomes]) => { for (const n of nomes) { const i = h.findIndex((x, j) => x === n && !usada.has(j)); if (i >= 0) { pega(k, i); break; } } });
+                Object.entries(COL).forEach(([k, nomes]) => { if (m[k] !== undefined) return; for (const n of nomes) { const i = h.findIndex((x, j) => !usada.has(j) && x.startsWith(n + ' ')); if (i >= 0) { pega(k, i); break; } } });
                 return m;
             }
+            const assinatura = cab => cab.map(norm).join('|');
+            function cabecalho(T) {
+                for (let i = 0; i < Math.min(T.length, 30); i++) { const m = mapaAuto(T[i]); if (m.nome !== undefined && (m.qtd !== undefined || m.liquido !== undefined)) return i; }
+                for (let i = 0; i < Math.min(T.length, 30); i++) if (T[i].filter(x => /[a-zA-Z]/.test(x)).length >= 3) return i;
+                return 0;
+            }
             function dataIso(s) {
-                const t = String(s || '').trim();
-                let x = t.match(/(\d{4})-(\d{2})-(\d{2})/); if (x) return x[1] + '-' + x[2] + '-' + x[3];
+                const t = String(s ?? '').trim();
+                if (/^\d{5}(\.\d+)?$/.test(t) && +t > 20000 && +t < 80000) return new Date(Date.UTC(1899, 11, 30) + Math.floor(+t) * 864e5).toISOString().slice(0, 10);
+                let x = t.match(/(\d{4})-(\d{1,2})-(\d{1,2})/); if (x) return x[1] + '-' + x[2].padStart(2, '0') + '-' + x[3].padStart(2, '0');
                 x = t.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/); if (x) return x[3] + '-' + x[2].padStart(2, '0') + '-' + x[1].padStart(2, '0');
                 x = t.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2})\b/); if (x) return '20' + x[3] + '-' + x[2].padStart(2, '0') + '-' + x[1].padStart(2, '0');
                 return '';
             }
-            // lê o CSV: uma linha por artigo vendido
-            function ler(txt, ficheiro) {
-                const L = csvLinhas(txt); if (!L.length) throw new Error(ficheiro + ': o ficheiro está vazio.');
-                // o cabeçalho pode não ser a 1.ª linha (títulos por cima)
-                let hi = L.findIndex(r => { const m = mapa(r); return m.nome !== undefined && (m.qtd !== undefined || m.liquido !== undefined); });
-                if (hi < 0) {
-                    const m0 = mapa(L[0]);
-                    if (m0.data !== undefined && m0.liquido !== undefined) throw new Error('Este relatório da SumUp tem só os pagamentos, sem os produtos. Na SumUp escolha o relatório de vendas com os artigos (ex.: "Vendas por produto" ou com a coluna Descrição/Quantidade) em CSV.');
-                    throw new Error(ficheiro + ': não encontrei as colunas de produto e quantidade. É o relatório de vendas da SumUp em CSV?');
-                }
-                const m = mapa(L[hi]), cab = L[hi];
-                const g = (r, k) => m[k] === undefined ? '' : String(r[m[k]] ?? '').trim();
-                const linhas = [];
-                L.slice(hi + 1).forEach((r, k) => {
-                    const nome = g(r, 'nome'); if (!nome || /^(total|subtotal|totais)\b/i.test(nome)) return;
-                    let qtd = m.qtd !== undefined ? num(g(r, 'qtd')) : 1; if (qtd === null) qtd = 1;
-                    const tipo = norm(g(r, 'tipo')), motivo = g(r, 'reemb');
-                    if (/falh|fail|recus|declin|cancel|anul|pendente|pending/.test(tipo)) return;
+            const EXTRA = /^(gorjeta|gorjetas|tip|tips|gratifica|propina|taxa sumup|comiss|fee\b|tarifa|portes|servico de entrega)/;
+            function linhasDe(f, mapa, diaFixo) {
+                const T = f.tabela, hi = f.hi, g = (r, k) => mapa[k] === undefined || mapa[k] === '' ? '' : String(r[mapa[k]] ?? '').trim();
+                const out = [], extras = { n: 0, v: 0 }, conta = {};
+                T.slice(hi + 1).forEach((r, k) => {
+                    let nome = g(r, 'nome'); if (!nome || /^(total|subtotal|totais|soma)\b/i.test(nome)) return;
+                    const tipo = norm(g(r, 'tipo'));
+                    if (/falh|fail|recus|declin|cancelad[ao]? antes|pendente|pending/.test(tipo)) return;
+                    let qtd = mapa.qtd !== undefined && mapa.qtd !== '' ? num(g(r, 'qtd')) : 1; if (qtd === null) qtd = 1;
                     let liq = num(g(r, 'liquido'));
                     const antes = num(g(r, 'antes')), desc = num(g(r, 'desc'));
                     if (liq === null && antes !== null) liq = antes - Math.abs(desc || 0);
-                    const reemb = !!motivo || /reemb|refund|devol|estorno|reembolso/.test(tipo) || qtd < 0 || (liq !== null && liq < 0);
+                    if (EXTRA.test(norm(nome)) || /gorjeta|tip|comiss|fee/.test(tipo)) { extras.n++; extras.v += Math.abs(liq || 0); return; }
+                    const reemb = !!g(r, 'reemb') && !/^(nao|no|false|0|-)$/i.test(g(r, 'reemb')) || /reemb|refund|devol|estorno|anulad|cancel/.test(tipo) || qtd < 0 || (liq !== null && liq < 0);
                     const s = reemb ? -1 : 1;
-                    let iva = num(g(r, 'iva')); const taxaTxt = g(r, 'taxa'); let taxa = num(taxaTxt.replace('%', ''));
-                    if (taxa !== null && taxa > 0 && taxa < 1) taxa = taxa * 100;
-                    const bruto = liq === null ? 0 : Math.abs(liq);
+                    const iva = num(g(r, 'iva')); let taxa = num(g(r, 'taxa').replace('%', '')); if (taxa !== null && taxa > 0 && taxa < 1) taxa *= 100;
+                    const bruto = Math.abs(liq || 0);
                     let semIva = bruto;
-                    if (iva !== null && Math.abs(iva) < bruto) semIva = bruto - Math.abs(iva);
-                    else if (taxa !== null && taxa >= 0) semIva = bruto / (1 + taxa / 100);
-                    const variante = g(r, 'variante');
-                    linhas.push({ data: dataIso(g(r, 'data')), tx: g(r, 'tx') || ('l' + k), nome: variante && !nome.includes(variante) ? nome + ' ' + variante : nome, qtd: s * Math.abs(qtd), bruto: s * r2(bruto), liquido: s * r2(semIva), reemb });
+                    if (iva !== null && Math.abs(iva) < bruto) semIva = bruto - Math.abs(iva); else if (taxa !== null && taxa >= 0) semIva = bruto / (1 + taxa / 100);
+                    const v = g(r, 'variante'); if (v && !nome.includes(v)) nome += ' ' + v;
+                    const data = diaFixo || dataIso(g(r, 'data'));
+                    const tx = g(r, 'tx');
+                    const chave0 = [data, tx, norm(nome), s * Math.abs(qtd), r2(s * bruto)].join('|'); conta[chave0] = (conta[chave0] || 0) + 1;
+                    out.push({ data, tx: tx || 'L' + (hi + 1 + k), nome, qtd: s * Math.abs(qtd), bruto: r2(s * bruto), liquido: r2(s * semIva), reemb, chave: chave0 + '#' + conta[chave0] });
                 });
-                if (!linhas.length) throw new Error(ficheiro + ': não encontrei vendas com produto.');
-                if (linhas.every(l => !l.data)) throw new Error(ficheiro + ': não encontrei a coluna da data.');
-                return { linhas, colunas: cab, mapa: m };
+                return { linhas: out, extras };
             }
-            window.dsSumupLer = ler;
-            async function texto(file) {
-                if (/\.xlsx?$/i.test(file.name) || /spreadsheet|excel/.test(file.type)) throw new Error('Escolha CSV na SumUp (em "Formato do ficheiro"). O Dio’Stock lê o CSV; o XLS não.');
-                const buf = await file.arrayBuffer();
-                let t = new TextDecoder('utf-8').decode(buf);
-                if (t.includes('\uFFFD')) t = new TextDecoder('windows-1252').decode(buf);
-                return t;
+            function linhasSaft(texto, nome) {
+                const lido = window.dsVpLerSaft(texto, nome), out = [], conta = {};
+                lido.docs.forEach(d => {
+                    if (d.estado === 'A' || d.estado === 'F') return;
+                    const s = d.tipo === 'NC' ? -1 : 1, fator = d.liquido ? Math.abs(d.bruto / d.liquido) : 1;
+                    d.linhas.forEach(l => {
+                        if (!l.nome || !l.qtd) return;
+                        const liq = Math.abs(l.liquido), ch0 = [d.data, d.n, norm(l.nome), s * Math.abs(l.qtd)].join('|'); conta[ch0] = (conta[ch0] || 0) + 1;
+                        out.push({ data: d.data, tx: d.n, nome: l.nome, qtd: s * Math.abs(l.qtd), bruto: r2(s * liq * fator), liquido: r2(s * liq), reemb: s < 0, chave: ch0 + '#' + conta[ch0] });
+                    });
+                });
+                return { linhas: out, extras: { n: 0, v: 0 }, nif: lido.fonte.nif };
             }
-            const diaTxt = d => d.split('-').reverse().join('/');
 
-            // ---------- Vendas do dia: desconta o stock pelas fichas
-            window.dsSumupDia = async function (input) {
-                const file = input.files && input.files[0]; input.value = ''; if (!file) return;
-                let R; try { R = ler(await texto(file), file.name); } catch (e) { dsToast(e.message, true); return; }
-                const porDia = {};
-                R.linhas.forEach(l => { if (!l.data) return; const d = porDia[l.data] = porDia[l.data] || { itens: {}, n: 0, total: 0, reemb: 0 }; d.itens[l.nome] = (d.itens[l.nome] || 0) + l.qtd; d.total += l.bruto; if (l.reemb) d.reemb++; d.n++; });
-                const dias = Object.keys(porDia).sort();
-                const aplicar = async dia => {
-                    const d = porDia[dia];
-                    // já há vendas de OUTRO dia por aplicar: não se juntam dias diferentes
-                    const rv = $('sales-review'), aberto = rv && !rv.classList.contains('hidden') && salesRows.length, dAntes = ($('sales-date') || {}).value;
-                    if (aberto && dAntes && dAntes !== dia) {
-                        const sim = await dsConfirm('Trocar as vendas por aplicar?', `Tem vendas de ${diaTxt(dAntes)} na lista, ainda por aplicar. A SumUp é de ${diaTxt(dia)}: dias diferentes não se juntam.`, { ok: 'Trocar pela SumUp de ' + diaTxt(dia), cancel: 'Manter as de ' + diaTxt(dAntes) });
-                        if (!sim) return;
-                        salesCancel();
+            // ---------------------------------------------------------------- estado da importação
+            let IMP = null;   // { ficheiros:[{nome,tipo,hash,tabela,hi,cab,mapa,assin,origem}], linhas, extras, lig:{}, descontar, diaFixo }
+            const origemDe = (f) => {
+                if (f.tipo === 'saft') return 'saft';
+                const h = (f.cab || []).map(norm).join('|');
+                return /sumup/i.test(f.nome) || (/modo de pagamento|payment method/.test(h) && /motivo do reembolso|refund reason/.test(h)) ? 'sumup' : 'ficheiro';
+            };
+            const ORIG = { sumup: 'SumUp', saft: 'SAF-T', ficheiro: 'Ficheiro de vendas' };
+            try { SALES_FONTE.ficheiro = 'Ficheiro'; } catch (_) {}
+            const store = () => (appState.vendasImport = appState.vendasImport || { linhas: {}, ficheiros: [] });
+            function recalcular() {
+                IMP.linhas = []; IMP.extras = { n: 0, v: 0 }; IMP.falta = []; IMP.semData = false;
+                IMP.ficheiros.forEach(f => {
+                    let r;
+                    if (f.tipo === 'saft') r = linhasSaft(f.texto, f.nome);
+                    else {
+                        const m = f.mapa;
+                        if (m.nome === undefined || m.nome === '') { IMP.falta.push({ f, campo: 'nome', txt: 'Não encontrei a coluna do produto. Escolha qual é.' }); return; }
+                        if (m.data === undefined || m.data === '') IMP.semData = true;
+                        r = linhasDe(f, m, (m.data === undefined || m.data === '') ? IMP.diaFixo : '');
+                        if (m.qtd === undefined || m.qtd === '') f.semQtd = true; else f.semQtd = false;
                     }
-                    const items = Object.entries(d.itens).map(([name, qty]) => ({ name, qty: Math.round(qty * 1000) / 1000 })).filter(x => x.qty > 0);
-                    if (!items.length) { dsToast('Nesse dia só há reembolsos.', true); return; }
-                    salesSource = 'sumup';
-                    startReview({ date: dia, items });
-                    try { if (typeof salesFontes !== 'undefined') salesFontes.push({ src: 'sumup', info: true, txt: `SumUp (relatório CSV) ${diaTxt(dia)}: ${items.length} produto${items.length === 1 ? '' : 's'} · ${eur2(r2(d.total))}${d.reemb ? ' · ' + d.reemb + ' reembolso' + (d.reemb > 1 ? 's' : '') + ' descontado' + (d.reemb > 1 ? 's' : '') : ''}` }); renderSalesRows(); } catch (_) {}
-                };
-                if (dias.length === 1) return aplicar(dias[0]);
-                dsModal('su-csv-dia', `<div class="flex items-start justify-between gap-3"><h3>Que dia quer descontar?</h3><button type="button" class="x" onclick="dsModalFechar('su-csv-dia')" aria-label="Fechar"><i class="fas fa-xmark"></i></button></div>
-                    <p class="text-sm text-slate-600">O relatório tem vendas de ${dias.length} dias. O stock desconta um dia de cada vez. Para ver vários meses (sem mexer no stock), use "Vendas do período".</p>
-                    <div style="display:grid;gap:8px;margin-top:10px;max-height:55vh;overflow:auto">${dias.slice().reverse().map(d => `<button type="button" data-d="${d}" style="display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid #E4DCCF;border-radius:12px;min-height:48px;text-align:left"><b>${diaTxt(d)}</b><span class="text-slate-500">${porDia[d].n} linha${porDia[d].n === 1 ? '' : 's'} · ${eur2(r2(porDia[d].total))}</span></button>`).join('')}</div>`);
-                $('su-csv-dia').onclick = ev => { const b = ev.target.closest('button[data-d]'); if (!b) return; dsModalFechar('su-csv-dia'); aplicar(b.dataset.d); };
-            };
+                    r.linhas.forEach(l => { l.origem = f.origem; l.ficheiro = f.nome; l.chaveG = f.origem + '|' + l.chave; });
+                    IMP.linhas.push(...r.linhas); IMP.extras.n += r.extras.n; IMP.extras.v += r.extras.v;
+                });
+                // ligações: memória > ficha com o mesmo nome
+                const al = appState.salesAliases || {};
+                [...new Set(IMP.linhas.map(l => l.nome))].forEach(n => {
+                    const k = normTxt(n); if (IMP.lig[k] !== undefined) return;
+                    const a = al[k];
+                    if (a && a.target && targetExists(a.target)) { IMP.lig[k] = { t: a.target, perSale: a.perSale, como: 'memo' }; return; }
+                    const b = bestRecipeFor(n); IMP.lig[k] = b && b.auto ? { t: 'rec:' + b.id, como: 'auto' } : { t: '', como: '' };
+                });
+            }
+            // linhas já importadas antes (a mesma venda, mesmo ficheiro)
+            function repetidas() { const S = store().linhas; return IMP.linhas.filter(l => S[l.chaveG]); }
+            function produtos(linhas) {
+                const P = {};
+                linhas.forEach(l => { const k = normTxt(l.nome); const p = P[k] = P[k] || { k, nome: l.nome, qtd: 0, bruto: 0, liquido: 0, reemb: 0 }; p.qtd = r3(p.qtd + l.qtd); p.bruto = r2(p.bruto + l.bruto); p.liquido = r2(p.liquido + l.liquido); if (l.reemb) p.reemb += Math.abs(l.qtd); });
+                return Object.values(P);
+            }
+            function consumo(linhas) {
+                const keep = salesRows;
+                try {
+                    salesRows = produtos(linhas).filter(p => p.qtd > 0).map(p => { const L = IMP.lig[p.k] || {}; return { name: p.nome, qty: p.qtd, target: L.t || '', perSale: L.perSale || 1 }; });
+                    return computeConsumption();
+                } finally { salesRows = keep; }
+            }
 
-            // ---------- Vendas do período: só análise (não mexe no stock)
-            window.dsSumupPeriodo = async function (input) {
-                const files = [...(input.files || [])]; input.value = ''; if (!files.length) return;
-                const res = [];
-                for (const f of files) {
+            // ---------------------------------------------------------------- janela
+            document.head.insertAdjacentHTML('beforeend', `<style id="iv-css">
+                #iv-ov { position: fixed; inset: 0; z-index: 48; background: rgba(35,31,32,.45); display: none; align-items: flex-start; justify-content: center; padding: 24px 16px; overflow-y: auto; }
+                #iv-ov.on { display: flex; }
+                #iv-card { background: #fff; border-radius: 18px; width: 100%; max-width: 760px; box-shadow: 0 20px 60px rgba(0,0,0,.2); display: flex; flex-direction: column; max-height: calc(100vh - 48px); }
+                #iv-h { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #E4DCCF; }
+                #iv-h h3 { flex: 1; font: 800 18px/1.2 'Bricolage Grotesque', system-ui, sans-serif; margin: 0; color: #231F20; }
+                #iv-h button { width: 40px; height: 40px; border-radius: 10px; color: #7A6A60; }
+                #iv-b { padding: 14px 16px; overflow-y: auto; flex: 1; }
+                #iv-f { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid #E4DCCF; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+                .iv-drop { border: 2px dashed #E4DCCF; border-radius: 16px; padding: 22px 16px; text-align: center; background: #FFFCFA; cursor: pointer; }
+                .iv-drop.on { border-color: #983808; background: #FBEDE6; }
+                .iv-drop b { display: block; font-size: 16px; color: #231F20; margin-top: 6px; }
+                .iv-drop small { color: #7A6A60; font-size: 13px; }
+                .iv-res { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+                .iv-res div { background: #F6F3F0; border-radius: 12px; padding: 8px 10px; min-width: 0; }
+                .iv-res small { display: block; font-size: 11px; font-weight: 700; color: #7A6A60; }
+                .iv-res b { display: block; font-size: 16px; font-weight: 800; color: #231F20; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                @media (max-width: 639px) { .iv-res { grid-template-columns: repeat(2, minmax(0, 1fr)); } #iv-ov { padding: 0; } #iv-card { border-radius: 0; max-height: none; min-height: 100%; } }
+                .iv-av { border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-top: 10px; }
+                .iv-av.am { background: #FEF3C7; color: #78350F; } .iv-av.er { background: #FEE2E2; color: #7F1D1D; } .iv-av.ok { background: #DCFCE7; color: #14532D; } .iv-av.ne { background: #F6F3F0; color: #5B4A40; }
+                .iv-p { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 6px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #F1ECE6; }
+                .iv-p .n b { font-size: 14px; color: #231F20; } .iv-p .n small { display: block; color: #7A6A60; font-size: 12px; }
+                .iv-p select { width: 100%; min-height: 44px; border-radius: 12px; border-color: #E4DCCF; font-size: 14px; }
+                .iv-p .sem { color: #B45309; font-weight: 800; }
+                @media (max-width: 639px) { .iv-p { grid-template-columns: 1fr; } }
+                .iv-bt1 { min-height: 48px; padding: 0 18px; border-radius: 12px; background: #983808; color: #fff; font-weight: 800; font-size: 15px; }
+                .iv-bt1:disabled { opacity: .45; }
+                .iv-bt2 { min-height: 48px; padding: 0 16px; border-radius: 12px; background: #F6F3F0; color: #231F20; border: 1px solid #E4DCCF; font-weight: 800; font-size: 14px; }
+                .iv-map { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+                .iv-map label { font-size: 12px; font-weight: 800; color: #5B4A40; }
+                .iv-map select { width: 100%; min-height: 42px; border-radius: 10px; border-color: #E4DCCF; font-size: 14px; margin-top: 2px; }
+                .iv-sec { font-size: 13px; font-weight: 800; color: #231F20; margin: 16px 0 4px; }
+                #iv-zona { margin-bottom: 12px; }
+                html.dark #iv-card { background: #111827; } html.dark #iv-h h3, html.dark .iv-res b, html.dark .iv-p .n b, html.dark .iv-sec, html.dark .iv-drop b { color: #e2e8f0; }
+                html.dark .iv-res div, html.dark .iv-drop { background: #1e293b; border-color: #334155; } html.dark #iv-h, html.dark #iv-f, html.dark .iv-p { border-color: #334155; }
+            </style>`);
+            document.body.insertAdjacentHTML('beforeend', `<div id="iv-ov" role="dialog" aria-modal="true" aria-labelledby="iv-tit"><div id="iv-card"><div id="iv-h"><h3 id="iv-tit">Importar vendas</h3><button type="button" onclick="dsImpFechar()" aria-label="Fechar"><i class="fas fa-xmark"></i></button></div><div id="iv-b"></div><div id="iv-f"></div></div></div>
+                <input type="file" id="iv-inp" class="hidden" multiple accept=".csv,.xlsx,.xls,.xml,.txt,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/xml,application/xml">`);
+            $('iv-inp').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) carregar(f); });
+            const ov = $('iv-ov');
+            window.dsImpFechar = () => { ov.classList.remove('on'); IMP = null; };
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov.classList.contains('on') && !document.querySelector('#ds-dlg.on')) { e.stopImmediatePropagation(); dsImpFechar(); } }, true);
+            function abrirJanela() { ov.classList.add('on'); }
+            window.dsImpVendas = function (descontar) {
+                IMP = null; abrirJanela();
+                $('iv-tit').textContent = 'Importar vendas';
+                $('iv-b').innerHTML = `<label class="iv-drop" id="iv-drop" tabindex="0"><i class="fas fa-file-import" style="font-size:26px;color:#983808"></i><b>Arraste o ficheiro ou toque para escolher</b>
+                    <small>SumUp (CSV ou XLSX), Excel de outro programa ou SAF-T (.xml). Dia, semana ou mês.</small></label>
+                    <p class="text-xs text-slate-500 mt-3"><b>Na SumUp:</b> Relatórios → Relatório de vendas → Formato CSV ou XLS → Descarregar.</p>`;
+                $('iv-f').innerHTML = '<button type="button" class="iv-bt2" onclick="dsImpFechar()">Cancelar</button>';
+                const d = $('iv-drop');
+                d.onclick = e => { e.preventDefault(); $('iv-inp').click(); };
+                d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('iv-inp').click(); } };
+                ['dragover', 'dragenter'].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.add('on'); }));
+                d.addEventListener('dragleave', () => d.classList.remove('on'));
+                d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('on'); const f = [...(e.dataTransfer.files || [])]; if (f.length) carregar(f); });
+                ov.dataset.descontar = descontar === false ? '0' : '1';
+            };
+            window.dsImpFicheiros = (files, descontar) => { dsImpVendas(descontar); return carregar([...files]); };
+            async function carregar(files) {
+                abrirJanela();
+                $('iv-b').innerHTML = '<p class="text-sm text-slate-600 py-6 text-center"><i class="fas fa-spinner fa-spin mr-1"></i>A ler o ficheiro…</p>'; $('iv-f').innerHTML = '';
+                const fs = [], erros = [];
+                for (const file of files) {
                     try {
-                        const R = ler(await texto(f), f.name);
-                        const docs = {}; R.linhas.forEach(l => {
-                            if (!l.data) return;
-                            const k = l.tx + (l.reemb ? '#R' : '');
-                            const d = docs[k] = docs[k] || { n: 'SUMUP-' + l.data + '-' + k, data: l.data, tipo: l.reemb ? 'NC' : 'FR', estado: 'N', linhas: [], liquido: 0, bruto: 0 };
-                            d.linhas.push({ nome: l.nome, qtd: l.qtd, liquido: l.liquido }); d.liquido = r2(d.liquido + l.liquido); d.bruto = r2(d.bruto + l.bruto);
-                        });
-                        const D = Object.values(docs); const datas = D.map(d => d.data).sort();
-                        const cred = D.filter(d => d.tipo !== 'NC').reduce((a, d) => a + Math.abs(d.liquido), 0), deb = D.filter(d => d.tipo === 'NC').reduce((a, d) => a + Math.abs(d.liquido), 0);
-                        res.push(window.dsVpJuntar({ fonte: { ficheiro: f.name, nif: 'sumup', empresa: '', inicio: datas[0], fim: datas[datas.length - 1], programa: 'SumUp (CSV)', nDocs: D.length, totalCredit: r2(cred), totalDebit: r2(deb) }, docs: D }));
-                    } catch (e) { res.push({ ficheiro: f.name, erro: e.message }); }
+                        const r = await abrirFicheiro(file);
+                        const f = { nome: file.name, tipo: r.tipo, hash: r.hash, texto: r.texto, tabela: r.tabela };
+                        if (r.tipo !== 'saft') {
+                            if (!f.tabela.length) throw new Error(file.name + ': o ficheiro está vazio.');
+                            f.hi = cabecalho(f.tabela); f.cab = f.tabela[f.hi].map(x => String(x).trim()); f.assin = assinatura(f.cab);
+                            const guardado = (appState.vendasModelos || {})[f.assin];
+                            f.mapa = Object.assign(mapaAuto(f.cab), guardado || {}); f.modelo = !!guardado;
+                        }
+                        f.origem = origemDe(f);
+                        fs.push(f);
+                    } catch (e) { erros.push(e.message || String(e)); }
                 }
-                saveStorage(); try { window.dsVpPintar(); } catch (_) {}
-                const ok = res.filter(r => !r.erro), mal = res.filter(r => r.erro);
-                dsToast((ok.length ? ok.map(r => `${r.ficheiro}: ${r.novos} vendas novas${r.repetidos ? ', ' + r.repetidos + ' já importadas' : ''}`).join(' · ') : '') + (mal.length ? (ok.length ? ' · ' : '') + mal.map(r => r.erro).join(' · ') : ''), !!mal.length);
-                return res;
-            };
+                if (!fs.length) { $('iv-b').innerHTML = `<div class="iv-av er">${esc(erros.join(' '))}</div>`; $('iv-f').innerHTML = '<button type="button" class="iv-bt1" onclick="dsImpVendas()">Escolher outro ficheiro</button><button type="button" class="iv-bt2" onclick="dsImpFechar()">Fechar</button>'; return; }
+                IMP = { ficheiros: fs, lig: {}, erros, descontar: ov.dataset.descontar !== '0', diaFixo: hoje() };
+                recalcular(); previa();
+            }
+            window.dsImpEstado = () => IMP;
 
-            // ---------- botões
+            // ---------------------------------------------------------------- prévia
+            function previa() {
+                const L = IMP.linhas, rep = new Set(repetidas().map(l => l.chaveG));
+                const novas = L.filter(l => !rep.has(l.chaveG));
+                const dias = [...new Set(novas.map(l => l.data).filter(Boolean))].sort();
+                const todosDias = [...new Set(L.map(l => l.data).filter(Boolean))].sort();
+                const P = produtos(novas).sort((a, b) => (!!(IMP.lig[a.k] || {}).t - !!(IMP.lig[b.k] || {}).t) || b.qtd - a.qtd);
+                const ligados = P.filter(p => (IMP.lig[p.k] || {}).t && (IMP.lig[p.k] || {}).t !== '__ignore__'), semFicha = P.filter(p => !(IMP.lig[p.k] || {}).t);
+                const bruto = r2(novas.reduce((a, l) => a + l.bruto, 0)), liq = r2(novas.reduce((a, l) => a + l.liquido, 0));
+                const reemb = novas.filter(l => l.reemb);
+                const f0 = IMP.ficheiros[0], origem = [...new Set(IMP.ficheiros.map(f => ORIG[f.origem]))].join(' + ');
+                const jaFich = IMP.ficheiros.map(f => (store().ficheiros || []).find(x => x.hash === f.hash)).filter(Boolean);
+                // dias que já têm vendas aplicadas por outro caminho (foto, à mão…)
+                const outrosDias = dias.filter(d => (appState.salesHistory || []).some(h => h.reportDate === d && !h.importId));
+                const c = consumo(novas);
+                let custo = 0, receita = 0, comCusto = 0;
+                ligados.forEach(p => { const t = IMP.lig[p.k].t; if (!t.startsWith('rec:')) return; const rec = appState.recipes.find(r => r.id === t.slice(4)); if (!rec) return; let cc; try { cc = recipeCost(rec); } catch (_) { return; } if (cc && cc.known && !cc.missing && p.qtd > 0) { custo += cc.total * p.qtd; receita += p.liquido; comCusto++; } });
+                const faltasStock = Object.entries(c.moves).map(([id, amt]) => { const i = appState.inventory.find(x => x.id === id); return i && amt - (Number(i.stock) || 0) > 0.0005 ? i.name : ''; }).filter(Boolean);
+                const fmtP = d => dias.length ? (dias.length === 1 ? diaTxt(dias[0]) : diaTxt(dias[0]) + ' a ' + diaTxt(dias[dias.length - 1]) + ' (' + dias.length + ' dias)') : '—';
+                $('iv-tit').textContent = 'Prévia: ' + origem;
+                let h = `<p class="text-sm text-slate-600 mb-2"><i class="fas fa-file-lines mr-1"></i>${IMP.ficheiros.map(f => esc(f.nome)).join(', ')}${IMP.ficheiros.some(f => f.modelo) ? ' · <span class="text-xs">colunas do modelo guardado</span>' : ''}</p>
+                    <div class="iv-res"><div><small>Período</small><b>${fmtP()}</b></div><div><small>Total com IVA</small><b>${eur2(bruto)}</b></div><div><small>Linhas</small><b>${novas.length}</b></div><div><small>Produtos</small><b>${P.length}</b></div></div>`;
+                if (IMP.erros.length) h += `<div class="iv-av er">${esc(IMP.erros.join(' '))}</div>`;
+                IMP.falta.forEach(x => { h += `<div class="iv-av er"><b>${esc(x.txt)}</b></div>`; });
+                if (IMP.semData) h += `<div class="iv-av am"><b>Não encontrei a coluna da data.</b> De que dia são estas vendas?<input type="date" id="iv-dia" value="${IMP.diaFixo}" class="block mt-2 rounded-xl border-slate-300" style="min-height:44px"></div>`;
+                if (IMP.ficheiros.some(f => f.semQtd)) h += `<div class="iv-av am">Não encontrei a coluna de quantidade: conto 1 por linha. Se existir, escolha-a em "Colunas".</div>`;
+                if (jaFich.length) h += `<div class="iv-av er"><i class="fas fa-copy mr-1"></i><b>Este ficheiro já foi importado</b> em ${jaFich.map(x => new Date(x.em).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' })).join(', ')}.</div>`;
+                if (rep.size) h += `<div class="iv-av ${novas.length ? 'am' : 'er'}"><i class="fas fa-shield-halved mr-1"></i>${rep.size} linha${rep.size > 1 ? 's' : ''} já importada${rep.size > 1 ? 's' : ''} (${[...new Set(L.filter(l => rep.has(l.chaveG)).map(l => diaTxt(l.data)))].join(', ')}) ${novas.length ? 'ficam de fora: o stock não desconta duas vezes.' : '— nada novo para importar.'}</div>`;
+                if (outrosDias.length && IMP.descontar) h += `<div class="iv-av am"><b>Atenção:</b> ${outrosDias.map(diaTxt).join(', ')} já ${outrosDias.length > 1 ? 'têm' : 'tem'} vendas aplicadas por outro caminho (foto, à mão…). Importar desconta o stock outra vez.<label class="flex items-center gap-2 mt-2 font-bold"><input type="checkbox" id="iv-rep-ok"> Sei, descontar na mesma</label></div>`;
+                if (reemb.length) h += `<div class="iv-av ne"><i class="fas fa-rotate-left mr-1"></i>${reemb.length} reembolso${reemb.length > 1 ? 's' : ''} (${eur2(Math.abs(reemb.reduce((a, l) => a + l.bruto, 0)))}) já descontado${reemb.length > 1 ? 's' : ''} das quantidades.</div>`;
+                if (IMP.extras.n) h += `<div class="iv-av ne"><i class="fas fa-hand-holding-dollar mr-1"></i>${IMP.extras.n} linha${IMP.extras.n > 1 ? 's' : ''} de gorjetas ou taxas (${eur2(IMP.extras.v)}) não ${IMP.extras.n > 1 ? 'contam' : 'conta'} como produto nem ${IMP.extras.n > 1 ? 'tiram' : 'tira'} stock.</div>`;
+                // produtos
+                if (P.length) {
+                    h += `<p class="iv-sec">Produtos <span class="text-xs font-semibold text-slate-500">${ligados.length} ligado${ligados.length === 1 ? '' : 's'} a fichas · ${semFicha.length} sem ficha</span></p>`;
+                    if (semFicha.length > 1) h += `<button type="button" class="text-xs font-bold underline" style="color:#983808" onclick="dsImpIgnorarResto()">Não descontar os ${semFicha.length} sem ficha</button>`;
+                    h += P.map(p => { const L = IMP.lig[p.k] || {}; return `<div class="iv-p" data-k="${esc(p.k)}"><div class="n"><b>${esc(p.nome)}</b><small>${String(p.qtd).replace('.', ',')} vendido${p.qtd === 1 ? '' : 's'} · ${eur2(p.bruto)}${p.reemb ? ' · ' + p.reemb + ' reembolsado' + (p.reemb > 1 ? 's' : '') : ''}${L.como === 'memo' ? ' · ligação guardada' : L.como === 'auto' ? ' · mesmo nome' : ''}</small>${!L.t ? '<small class="sem">Sem ficha: não desconta</small>' : ''}</div>
+                        <select aria-label="Ficha de ${esc(p.nome)}" data-k="${esc(p.k)}">${targetOptions(L.t || '').replace('<option value="" ', '<option value="__nova">+ Criar ficha rápida</option><option value="" ')}</select></div>`; }).join('');
+                }
+                // consumo e margem
+                if (IMP.descontar) {
+                    const nMov = Object.keys(c.moves).length;
+                    h += `<p class="iv-sec">Stock a descontar</p><p class="text-sm text-slate-600">${nMov ? nMov + ' insumo' + (nMov > 1 ? 's' : '') + ' pelas fichas dos produtos ligados.' : 'Nada a descontar (ligue os produtos às fichas).'}</p>`;
+                    if (nMov) h += `<details class="mt-1"><summary class="text-xs font-bold cursor-pointer" style="color:#983808">Ver consumo teórico</summary><table class="w-full text-xs mt-1">${Object.entries(c.moves).map(([id, a]) => { const i = appState.inventory.find(x => x.id === id); return i ? `<tr><td class="py-1">${esc(i.name)}</td><td class="text-right">${fmtNum(a)} ${esc(i.unit)}</td><td class="text-right text-slate-500">fica ${fmtNum(Math.max(0, (Number(i.stock) || 0) - a))}</td></tr>` : ''; }).join('')}</table></details>`;
+                    if (faltasStock.length) h += `<div class="iv-av am">O stock não chega para: ${faltasStock.slice(0, 6).map(esc).join(', ')}${faltasStock.length > 6 ? '…' : ''}. Esses ficam a 0.</div>`;
+                    if (Object.keys(c.missing || {}).length) h += `<div class="iv-av ne">Ingredientes das fichas sem insumo no stock (não descontam): ${Object.keys(c.missing).slice(0, 6).map(esc).join(', ')}.</div>`;
+                }
+                if (comCusto) h += `<p class="iv-sec">Margem dos produtos com custo fechado (${comCusto})</p><p class="text-sm text-slate-700">Vendas sem IVA ${eur2(receita)} · custo ${eur2(custo)} · <b>margem ${eur2(receita - custo)}${receita > 0 ? ' (' + Math.round((receita - custo) / receita * 100) + '%)' : ''}</b></p>`;
+                // colunas
+                const tab = IMP.ficheiros.filter(f => f.tipo !== 'saft');
+                if (tab.length) {
+                    const f = tab[0], ex = f.tabela[f.hi + 1] || [];
+                    h += `<details class="mt-4" ${IMP.falta.length || IMP.semData || IMP.mapAberto || IMP.ficheiros.some(x => x.semQtd) ? 'open' : ''}><summary class="text-sm font-bold cursor-pointer" style="color:#983808">Colunas${f.modelo ? ' (modelo guardado)' : ' (detetadas sozinhas)'}</summary>
+                        <p class="text-xs text-slate-500 mt-1">Se alguma estiver errada, escolha a certa. Fica guardado para os próximos ficheiros com estas colunas.</p>
+                        <div class="iv-map">${CAMPOS.map(([k, t]) => `<label>${t}<select data-campo="${k}"><option value="">— nenhuma —</option>${f.cab.map((c, i) => `<option value="${i}" ${String(f.mapa[k]) === String(i) ? 'selected' : ''}>${esc(c || 'Coluna ' + (i + 1))}${ex[i] ? ' · ex.: ' + esc(String(ex[i]).slice(0, 18)) : ''}</option>`).join('')}</select></label>`).join('')}</div></details>`;
+                }
+                h += `<label class="flex items-center gap-2 mt-4 text-sm font-bold"><input type="checkbox" id="iv-desc" ${IMP.descontar ? 'checked' : ''}> Descontar o stock pelas fichas</label>
+                    <p class="text-xs text-slate-500">Desligado: só entra nas vendas do período (análise), o stock não mexe.</p>`;
+                $('iv-b').innerHTML = h;
+                const bloquear = !novas.length || IMP.falta.some(x => x.campo === 'nome');
+                $('iv-f').innerHTML = `<button type="button" class="iv-bt1" id="iv-ok" ${bloquear ? 'disabled' : ''}>${IMP.descontar ? 'Importar e descontar stock' : 'Importar vendas'}${dias.length > 1 ? ' (' + dias.length + ' dias)' : ''}</button><button type="button" class="iv-bt2" onclick="dsImpFechar()">Cancelar</button>`;
+                // eventos
+                $('iv-b').querySelectorAll('.iv-p select').forEach(s => s.addEventListener('change', () => ligar(s.dataset.k, s.value)));
+                $('iv-b').querySelectorAll('.iv-map select').forEach(s => s.addEventListener('change', () => { const f = tab[0]; f.mapa[s.dataset.campo] = s.value === '' ? '' : +s.value; appState.vendasModelos = appState.vendasModelos || {}; appState.vendasModelos[f.assin] = Object.assign({}, f.mapa); f.modelo = true; IMP.mapAberto = true; saveStorage(); recalcular(); previa(); }));
+                const dia = $('iv-dia'); if (dia) dia.addEventListener('change', () => { IMP.diaFixo = dia.value; recalcular(); previa(); });
+                $('iv-desc').addEventListener('change', e => { IMP.descontar = e.target.checked; previa(); });
+                $('iv-ok').addEventListener('click', () => {
+                    if (outrosDias.length && IMP.descontar && !($('iv-rep-ok') || {}).checked) { dsToast('Confirme primeiro que quer descontar outra vez nesses dias (ou desligue "Descontar o stock").', true); $('iv-rep-ok').focus(); return; }
+                    importar(novas);
+                });
+            }
+            window.dsImpIgnorarResto = () => { Object.values(IMP.lig).forEach(l => { if (!l.t) { l.t = '__ignore__'; l.como = 'user'; } }); previa(); };
+            function ligar(k, v) {
+                if (v === '__nova') return criarFicha(k);
+                IMP.lig[k] = { t: v, como: 'user', perSale: v.startsWith('inv:') ? 1 : undefined };
+                previa();
+            }
+            // ficha rápida para um produto sem ficha: abre a ficha nova já com o nome e o preço
+            function criarFicha(k) {
+                const p = produtos(IMP.linhas).find(x => x.k === k); if (!p) return;
+                ov.classList.remove('on');
+                const antes = new Set(appState.recipes.map(r => r.id));
+                openRecipeModal('BAR');
+                $('recipe-name').value = p.nome;
+                const pvp = p.qtd > 0 ? r2(p.bruto / p.qtd) : 0; if (pvp > 0) $('recipe-pvp').value = pvp;
+                ['recipe-name', 'recipe-pvp'].forEach(id => $(id).dispatchEvent(new Event('input', { bubbles: true })));
+                setTimeout(() => { const q = $('fr-q'); if (q) q.focus(); }, 80);
+                const m = $('recipe-modal');
+                const ob = new MutationObserver(() => {
+                    if (!m.classList.contains('hidden')) return;
+                    ob.disconnect();
+                    const nova = appState.recipes.find(r => !antes.has(r.id));
+                    if (nova && IMP) { IMP.lig[k] = { t: 'rec:' + nova.id, como: 'user' }; dsToast('Ficha criada e ligada: ' + nova.name); }
+                    if (IMP) { ov.classList.add('on'); previa(); }
+                });
+                ob.observe(m, { attributes: true, attributeFilter: ['class'] });
+            }
+
+            // ---------------------------------------------------------------- importar
+            function importar(novas) {
+                const S = store(), id0 = 'imp_' + Date.now();
+                // ligações ficam guardadas para a próxima vez
+                appState.salesAliases = appState.salesAliases || {};
+                Object.entries(IMP.lig).forEach(([k, l]) => { if (l.t && l.como === 'user') appState.salesAliases[k] = { target: l.t, perSale: l.t.startsWith('inv:') ? (l.perSale || 1) : undefined }; });
+                const dias = [...new Set(novas.map(l => l.data).filter(Boolean))].sort();
+                const antesStock = new Map(appState.inventory.map(i => [i, Number(i.stock) || 0]));   // pelo próprio insumo (há contas com ids repetidos)
+                const criados = [];
+                if (IMP.descontar) {
+                    const keep = salesRows;
+                    try {
+                        dias.forEach(dia => {
+                            const doDia = novas.filter(l => l.data === dia), P = produtos(doDia);
+                            salesRows = P.filter(p => p.qtd > 0).map(p => { const L = IMP.lig[p.k] || {}; return { name: p.nome, qty: p.qtd, target: L.t || '', perSale: L.perSale || 1 }; });
+                            const c = computeConsumption(), moves = [], prepMoves = [];
+                            Object.entries(c.moves).forEach(([id, amt]) => {
+                                const inv = appState.inventory.find(i => i.id === id); if (!inv) return;
+                                const before = Number(inv.stock) || 0, after = Math.max(0, r3(before - amt));
+                                inv.stock = after;
+                                const mv = { invId: id, name: inv.name, unit: inv.unit, amount: r3(before - after) }; const falta = r3(amt - (before - after)); if (falta > 0) mv.falta = falta;
+                                moves.push(mv);
+                            });
+                            Object.entries(c.prepMoves || {}).forEach(([rid, n]) => { const p = appState.prepStock && appState.prepStock[rid]; if (!p) return; const b = Number(p.tenho) || 0, a = Math.max(0, b - n); p.tenho = a; prepMoves.push({ recipeId: rid, amount: b - a }); });
+                            const src = [...new Set(doDia.map(l => l.origem))];
+                            const h = { id: 'sale_' + Date.now() + '_' + dia.replace(/-/g, ''), appliedAt: new Date().toISOString(), reportDate: dia, source: src.length === 1 ? src[0] : 'misto', importId: id0,
+                                items: salesRows.filter(r => r.name && r.qty).map(r => ({ name: r.name, qty: r.qty, target: r.target, perSale: r.target && r.target.startsWith('inv:') ? (Number(r.perSale) || 0) : undefined })), moves, prepMoves,
+                                fontes: [`${IMP.ficheiros.map(f => f.nome).join(', ')}: ${doDia.length} linha${doDia.length > 1 ? 's' : ''} · ${eur2(r2(doDia.reduce((a, l) => a + l.bruto, 0)))}`] };
+                            appState.salesHistory = appState.salesHistory || []; appState.salesHistory.unshift(h); criados.push(h);
+                        });
+                    } finally { salesRows = keep; }
+                    appState.salesHistory.sort((a, b) => String(b.appliedAt).localeCompare(String(a.appliedAt)));
+                }
+                // vendas do período (análise): um documento por venda; não repete
+                try {
+                    const porOrig = {};
+                    novas.forEach(l => { const o = porOrig[l.origem] = porOrig[l.origem] || {}; const k = l.tx + (l.reemb ? '#R' : ''); const d = o[k + '|' + l.data] = o[k + '|' + l.data] || { n: l.origem.toUpperCase() + '-' + l.data + '-' + k, data: l.data, tipo: l.reemb ? 'NC' : 'FR', estado: 'N', linhas: [], liquido: 0, bruto: 0 }; d.linhas.push({ nome: l.nome, qtd: l.qtd, liquido: l.liquido }); d.liquido = r2(d.liquido + l.liquido); d.bruto = r2(d.bruto + l.bruto); });
+                    Object.entries(porOrig).forEach(([o, docs]) => {
+                        if (o === 'saft') return;   // o SAF-T entra pelo caminho dele nas vendas do período
+                        const D = Object.values(docs).filter(d => d.data), datas = D.map(d => d.data).sort();
+                        if (!D.length) return;
+                        window.dsVpJuntar({ fonte: { ficheiro: IMP.ficheiros.map(f => f.nome).join(', '), nif: o, empresa: '', inicio: datas[0], fim: datas[datas.length - 1], programa: ORIG[o], nDocs: D.length, totalCredit: r2(D.filter(d => d.tipo !== 'NC').reduce((a, d) => a + Math.abs(d.liquido), 0)), totalDebit: r2(D.filter(d => d.tipo === 'NC').reduce((a, d) => a + Math.abs(d.liquido), 0)) }, docs: D });
+                    });
+                    IMP.ficheiros.filter(f => f.tipo === 'saft').forEach(f => { try { window.dsVpJuntar(window.dsVpLerSaft(f.texto, f.nome)); } catch (_) {} });
+                } catch (e) { console.warn(e); }
+                novas.forEach(l => { S.linhas[l.chaveG] = dias.length ? l.data : hoje(); });
+                IMP.ficheiros.forEach(f => S.ficheiros.push({ hash: f.hash, nome: f.nome, origem: f.origem, em: new Date().toISOString(), de: dias[0] || '', ate: dias[dias.length - 1] || '', linhas: novas.filter(l => l.ficheiro === f.nome).length, importId: id0 }));
+                S.ficheiros = S.ficheiros.slice(-300);
+                saveStorage();
+                try { renderInventory(); renderSalesHistory(); window.dsVpPintar && window.dsVpPintar(); } catch (_) {}
+                // resultado: antes / depois
+                const mexeu = appState.inventory.filter(i => antesStock.has(i) && antesStock.get(i) !== (Number(i.stock) || 0));
+                $('iv-tit').textContent = 'Vendas importadas';
+                $('iv-b').innerHTML = `<div class="iv-av ok"><i class="fas fa-check mr-1"></i><b>${novas.length} linha${novas.length > 1 ? 's' : ''} de ${dias.length > 1 ? diaTxt(dias[0]) + ' a ' + diaTxt(dias[dias.length - 1]) : diaTxt(dias[0])}</b> · ${eur2(r2(novas.reduce((a, l) => a + l.bruto, 0)))} com IVA.
+                    ${IMP.descontar ? (mexeu.length ? mexeu.length + ' insumo' + (mexeu.length > 1 ? 's' : '') + ' descontado' + (mexeu.length > 1 ? 's' : '') + '.' : 'Nenhum insumo descontado (produtos sem ficha).') : 'Só nas vendas do período: o stock não mexeu.'}</div>
+                    ${mexeu.length ? `<table class="w-full text-sm mt-3"><tr class="text-xs text-slate-500"><th class="text-left">Insumo</th><th class="text-right">Antes</th><th class="text-right">Depois</th></tr>${mexeu.map(i => `<tr><td class="py-1">${esc(i.name)}</td><td class="text-right">${fmtNum(antesStock.get(i))} ${esc(i.unit)}</td><td class="text-right font-bold">${fmtNum(i.stock)} ${esc(i.unit)}</td></tr>`).join('')}</table>` : ''}
+                    <p class="text-xs text-slate-500 mt-3">Enganou-se? Em "Relatórios aplicados", cada dia tem "Desfazer", que devolve o stock.</p>`;
+                $('iv-f').innerHTML = '<button type="button" class="iv-bt1" onclick="dsImpFechar()">Feito</button><button type="button" class="iv-bt2" onclick="dsImpVendas()">Importar outro</button>';
+                IMP.feito = { criados, dias, linhas: novas.length };
+            }
+
+            // ---------------------------------------------------------------- entrada na página de vendas
             function botoes() {
                 const inp = document.querySelector('input[onchange="salesFromSaft(this)"]'); const grid = inp && inp.closest('.grid');
-                if (grid && !$('su-csv-bt')) {
-                    grid.insertAdjacentHTML('beforeend', `<label id="su-csv-bt" class="cursor-pointer px-3 py-3 text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl flex items-center justify-center gap-2 transition" title="Na SumUp: Relatórios → Relatório de vendas → Formato CSV">
-                        <i class="fas fa-file-csv"></i> SumUp (CSV)<input type="file" accept=".csv,text/csv,.xls,.xlsx" class="hidden" onchange="dsSumupDia(this)"></label>`);
-                    grid.classList.remove('sm:grid-cols-4'); grid.classList.add('sm:grid-cols-5');
+                if (grid && !$('iv-zona')) {
+                    grid.insertAdjacentHTML('beforebegin', `<div id="iv-zona"><button type="button" class="iv-drop w-full" id="iv-abrir" onclick="dsImpVendas()" style="display:block"><i class="fas fa-file-import" style="font-size:22px;color:#983808"></i><b>Importar vendas</b><small>SumUp (CSV ou XLSX), Excel ou SAF-T · dia, semana ou mês</small></button></div>`);
+                    const z = $('iv-abrir');
+                    ['dragover', 'dragenter'].forEach(t => z.addEventListener(t, e => { e.preventDefault(); z.classList.add('on'); }));
+                    z.addEventListener('dragleave', () => z.classList.remove('on'));
+                    z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('on'); const f = [...(e.dataTransfer.files || [])]; if (f.length) dsImpFicheiros(f); });
                 }
-                const vp = $('vp-sec'), saftVp = vp && vp.querySelector('label');
-                if (saftVp && !$('su-csv-vp')) saftVp.insertAdjacentHTML('afterend', `<label id="su-csv-vp" class="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold" style="background:#FBEDE6;color:#983808"><i class="fas fa-file-csv mr-1"></i>Relatório SumUp (CSV)<input type="file" multiple accept=".csv,text/csv,.xls,.xlsx" class="hidden" onchange="dsSumupPeriodo(this)"></label>`);
+                // o botão SAF-T da página passa pelo mesmo importador (prévia, sem duplicar)
+                if (inp && !inp.dataset.iv) { inp.dataset.iv = '1'; inp.setAttribute('onchange', ''); inp.accept = '.xml,text/xml,application/xml'; inp.addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) dsImpFicheiros(f); }); }
+                const vp = $('vp-sec'), lb = vp && vp.querySelector('label');
+                if (lb && !$('iv-vp')) lb.insertAdjacentHTML('afterend', `<button type="button" id="iv-vp" class="px-3 py-1.5 rounded-lg text-xs font-bold" style="background:#FBEDE6;color:#983808" onclick="dsImpVendas(false)"><i class="fas fa-file-import mr-1"></i>SumUp, Excel ou CSV</button>`);
             }
             botoes(); setTimeout(botoes, 1500);
             const oSw = switchTab; switchTab = function (t) { const x = oSw.apply(this, arguments); if (t === 'sales') setTimeout(botoes, 50); return x; };
-            // textos: a SumUp não dá SAF-T
-            if (typeof vxSaft === 'function') { const o = vxSaft; vxSaft = function () { const x = o.apply(this, arguments); try { const m = $('vx-saft'); if (m) m.querySelectorAll('p').forEach(p => { if (/SumUp…\)/.test(p.innerHTML)) p.innerHTML = p.innerHTML.replace('(Vendus, Moloni, InvoiceXpress, SumUp…)', '(Vendus, Moloni, InvoiceXpress…)') + ' <b>Na SumUp</b> não há SAF-T: em Vendas, use o botão <b>SumUp (CSV)</b> com o relatório de vendas.'; }); } catch (_) {} return x; }; }
+            // o "SAF-T" do cartão Atualizar o stock também vem para aqui
+            window.salesFromSaftImp = input => { const f = [...(input.files || [])]; input.value = ''; if (f.length) { switchTab('sales'); dsImpFicheiros(f); } };
+            if (typeof vxSaft === 'function') { const o = vxSaft; vxSaft = function () { const x = o.apply(this, arguments); try { const m = $('vx-saft'); if (m) m.querySelectorAll('p').forEach(p => { if (/SumUp…\)/.test(p.innerHTML)) p.innerHTML = p.innerHTML.replace('(Vendus, Moloni, InvoiceXpress, SumUp…)', '(Vendus, Moloni, InvoiceXpress…)') + ' <b>Na SumUp</b> não há SAF-T: use <b>Importar vendas</b> com o relatório de vendas (CSV ou XLSX).'; }); } catch (_) {} return x; }; }
         })();
     </script>
 

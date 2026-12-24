@@ -1,0 +1,7 @@
+﻿Data;Hora;ID da transação;Descrição;Variante;Quantidade;Modo de pagamento;Categoria;SKU;Moeda;Preço antes do desconto;Desconto;Preço líquido;IVA;Taxa de IVA;Conta;Motivo do reembolso
+22/12/2026;09:10;TX1;Cappuccino;;2;Cartão;Cafés;CAP;EUR;5,00;0,00;5,00;0,58;13%;Ana;
+22/12/2026;09:10;TX1;Brownie;;1;Cartão;Doces;BRO;EUR;3,00;0,00;3,00;0,35;13%;Ana;
+22/12/2026;10:00;TX2;Cappuccino;;1;Dinheiro;Cafés;CAP;EUR;2,50;0,00;2,50;0,29;13%;Rui;
+22/12/2026;10:00;TX2;Gorjeta;;1;Dinheiro;;;EUR;1,00;0,00;1,00;0,00;0%;Rui;
+23/12/2026;11:00;TX3;Latte;Aveia;3;Cartão;Cafés;LAT;EUR;10,50;0,00;10,50;1,21;13%;Ana;
+23/12/2026;11:30;TX3;Latte;Aveia;-1;Cartão;Cafés;LAT;EUR;-3,50;0,00;-3,50;-0,40;13%;Ana;Bebida errada

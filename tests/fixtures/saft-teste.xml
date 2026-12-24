@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AuditFile xmlns="urn:OECD:StandardAuditFile-Tax:PT_1.04_01"><Header><TaxRegistrationNumber>999999990</TaxRegistrationNumber><CompanyName>CÓPIA DE TESTE</CompanyName><StartDate>2026-12-20</StartDate><EndDate>2026-12-20</EndDate><ProductID>Teste/1</ProductID></Header>
+<SourceDocuments><SalesInvoices><NumberOfEntries>1</NumberOfEntries><TotalDebit>0</TotalDebit><TotalCredit>4.42</TotalCredit>
+<Invoice><InvoiceNo>FR T/1</InvoiceNo><DocumentStatus><InvoiceStatus>N</InvoiceStatus></DocumentStatus><InvoiceDate>2026-12-20</InvoiceDate><InvoiceType>FR</InvoiceType>
+<Line><ProductDescription>Cappuccino</ProductDescription><Quantity>2</Quantity><CreditAmount>4.42</CreditAmount></Line>
+<DocumentTotals><NetTotal>4.42</NetTotal><GrossTotal>5.00</GrossTotal></DocumentTotals></Invoice></SalesInvoices></SourceDocuments></AuditFile>
