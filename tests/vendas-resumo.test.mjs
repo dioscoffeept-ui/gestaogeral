@@ -3,10 +3,15 @@
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import fs from 'node:fs';
+import http from 'node:http';
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FX = n => path.join(raiz, 'tests', 'fixtures', n);
 let falhas = 0, ok = 0;
 const testar = (nome, cond, info) => { if (cond) { ok++; console.log('✓', nome); } else { falhas++; console.log('✗', nome, info !== undefined ? JSON.stringify(info) : ''); } };
+// servido por http: com file:// o Chromium às vezes abre a página seguinte com o armazenamento vazio
+const srv = http.createServer((q, r) => { const f = path.join(raiz, decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/, '') || 'index.html'); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.css') ? 'text/css' : 'application/octet-stream' }); r.end(d); }); }).listen(0);
+const URL0 = `http://127.0.0.1:${srv.address().port}/index.html?t=1`;
 const browser = await chromium.launch();
 const INV = [
     { id: 'i_cafe', name: 'Café em grão', unit: 'g', stock: 1000, price: 18, priceQty: 1000, priceHasIva: false, iva: 6, category: 'Mercearia' },
@@ -28,8 +33,8 @@ async function abrir(w, h, opt = {}) {
     page.on('pageerror', e => { if (/Failed to fetch/.test(e.message)) return; falhas++; console.log('✗ erro na página:', e.message); });
     page.on('dialog', d => { falhas++; console.log('✗ janela nativa:', d.message()); d.dismiss(); });
     await page.addInitScript(() => { localStorage.setItem('ds_lang', 'pt'); localStorage.setItem('ds_guias_local_local', '{"home":1,"sales":1,"bar":1}'); });
-    await page.route(/supabase\.co|googleapis|jsdelivr|unpkg|cdnjs|gstatic/, r => r.abort());
-    await page.goto('file://' + path.join(raiz, 'index.html')); await page.waitForTimeout(1500);
+    await page.route(/supabase\.co|googleapis|jsdelivr|unpkg|cdnjs|gstatic|\/sw\.js/, r => r.abort());
+    await page.goto(URL0); await page.waitForTimeout(1500);
     await page.evaluate(([inv, rec, docs, opt]) => {
         document.getElementById('auth-screen').style.display = 'none'; document.body.classList.add('ds-entrou');
         currentPlan = 'pro'; dsAcesso.balcao = true; dsAcesso.pos = false; if (opt.user) currentUser = { id: opt.user };
@@ -131,6 +136,6 @@ const kk = page => page.evaluate(() => Object.fromEntries([...document.querySele
     await page.screenshot({ path: '/tmp/work/vd-telemovel-2.png' });
     await ctxM.close();
 }
-await browser.close();
+await browser.close(); srv.close();
 console.log(`\n${ok} certos, ${falhas} falhas`);
 process.exit(falhas ? 1 : 0);
