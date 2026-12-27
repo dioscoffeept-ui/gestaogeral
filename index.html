@@ -21322,7 +21322,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798411820';
+        const DS_BUILD = '1798412065';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -31138,7 +31138,7 @@ async function dsTrPreparar() {
                 tirarSeta(); if (!el || !el.isConnected) return;
                 const s = document.createElement('div'); s.className = 'dsg-seta'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = `<span>${esc(txt)}</span><i class="fas fa-arrow-down"></i>`;
                 document.body.appendChild(s); setaEl = el;
-                const por = () => { if (!s.isConnected) return; if (!el.isConnected || !el.offsetParent) return tirarSeta(); const r = el.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + Math.min(r.height / 2, 12), em = document.elementFromPoint(cx, cy); s.style.visibility = em && (el.contains(em) || em.contains(el)) ? '' : 'hidden'; s.style.left = Math.max(8, Math.min(innerWidth - s.offsetWidth - 8, r.left + r.width / 2 - s.offsetWidth / 2)) + 'px'; s.style.top = Math.max(4, r.top - s.offsetHeight - 6) + 'px'; s._raf = requestAnimationFrame(por); };
+                const por = () => { if (!s.isConnected) return; if (!el.isConnected || !el.offsetParent) return tirarSeta(); const r = el.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + Math.min(r.height / 2, 12), em = document.elementFromPoint(cx, cy); const fora = cy < 0 || cy > innerHeight || cx < 0 || cx > innerWidth; s.style.visibility = fora || (em && (el.contains(em) || em.contains(el))) ? '' : 'hidden'; s.style.left = Math.max(8, Math.min(innerWidth - s.offsetWidth - 8, r.left + r.width / 2 - s.offsetWidth / 2)) + 'px'; s.style.top = Math.max(4, r.top - s.offsetHeight - 6) + 'px'; s._raf = requestAnimationFrame(por); };
                 por(); el.classList.add('dsg-alvo');
                 setaT = setTimeout(tirarSeta, 6000);
             }
