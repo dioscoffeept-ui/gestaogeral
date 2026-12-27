@@ -28,7 +28,7 @@ const fim = nome => medidas.push({ tarefa: nome, cliques, ms: Date.now() - t0 })
 
 // 1. pesquisar e criar insumo
 inicio();
-await clica('#nav-inventory, button[onclick="switchTab(\'inventory\')"]');
+await clica('#ds-lado [data-k="ingredientes"]:visible, #ds-nav2 [data-k="ingredientes"]:visible');   // 27/12/2026: menu novo (lateral / barra de baixo)
 await page.fill('#inv-search', 'farinha'); await page.evaluate(() => invSearchApply());
 const antes = await page.evaluate(() => appState.inventory.filter(i => /farinha/i.test(i.name)).length);
 await page.evaluate(() => openInventoryModal()); cliques++;
