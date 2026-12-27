@@ -1360,7 +1360,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 24/12/2026 14:43</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 27/12/2026 21:02</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -21322,7 +21322,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798123380';
+        const DS_BUILD = '1798405333';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -31505,14 +31505,15 @@ async function dsTrPreparar() {
                 };
             }
             const colIdx = ref => { const m = String(ref || '').match(/^([A-Z]+)/); if (!m) return -1; let n = 0; for (const ch of m[1]) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
-            async function xlsxTabela(buf) {
+            async function xlsxTabela(buf, nomeFolha) {
                 const ler = await unzip(buf), xml = t => new DOMParser().parseFromString(t, 'application/xml');
                 const ss = [], sst = await ler('xl/sharedStrings.xml');
                 if (sst) [...xml(sst).getElementsByTagNameNS('*', 'si')].forEach(si => ss.push([...si.getElementsByTagNameNS('*', 't')].map(t => t.textContent).join('')));
                 let alvo = 'xl/worksheets/sheet1.xml';
                 try {
                     const wb = xml(await ler('xl/workbook.xml')), rels = xml(await ler('xl/_rels/workbook.xml.rels'));
-                    const sh = wb.getElementsByTagNameNS('*', 'sheet')[0], rid = sh && (sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'));
+                    const shs = [...wb.getElementsByTagNameNS('*', 'sheet')];
+                    const sh = (nomeFolha && shs.find(x => norm(x.getAttribute('name')) === norm(nomeFolha))) || shs[0], rid = sh && (sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'));
                     const rel = [...rels.getElementsByTagNameNS('*', 'Relationship')].find(r => r.getAttribute('Id') === rid);
                     if (rel) { const t = rel.getAttribute('Target').replace(/^\//, ''); alvo = t.startsWith('xl/') ? t : 'xl/' + t; }
                 } catch (_) {}
@@ -31538,11 +31539,11 @@ async function dsTrPreparar() {
                 const x = new DOMParser().parseFromString(txt, 'application/xml');           // SpreadsheetML (Excel 2003 XML)
                 return [...x.getElementsByTagNameNS('*', 'Row')].map(r => [...r.getElementsByTagNameNS('*', 'Cell')].map(c => (c.getElementsByTagNameNS('*', 'Data')[0] || {}).textContent || '')).filter(r => r.some(v => String(v).trim()));
             }
-            async function abrirFicheiro(file) {
+            async function abrirFicheiro(file, nomeFolha) {
                 const buf = await file.arrayBuffer(), u8 = new Uint8Array(buf.slice(0, 8));
                 let hash = '';
                 try { hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join(''); } catch (_) { hash = file.name + '|' + file.size; }
-                if (u8[0] === 0x50 && u8[1] === 0x4b) return { tipo: 'xlsx', tabela: await xlsxTabela(buf), hash };
+                if (u8[0] === 0x50 && u8[1] === 0x4b) return { tipo: 'xlsx', tabela: await xlsxTabela(buf, nomeFolha), hash };
                 if (u8[0] === 0xd0 && u8[1] === 0xcf) throw new Error('Este .xls é do Excel antigo. Na SumUp escolha CSV ou XLSX (ou abra no Excel e guarde como .xlsx).');
                 let txt = new TextDecoder('utf-8').decode(buf); if (txt.includes('\uFFFD')) txt = new TextDecoder('windows-1252').decode(buf);
                 const ini = txt.replace(/^\uFEFF/, '').trimStart();
@@ -31766,6 +31767,8 @@ async function dsTrPreparar() {
                 recalcular(); previa();
             }
             window.dsImpEstado = () => IMP;
+            // leitores partilhados (tips em Excel, etc.)
+            window.dsTab = { abrir: abrirFicheiro, dataIso, num, norm };
 
             // ---------------------------------------------------------------- prévia
             function previa() {
@@ -31947,6 +31950,575 @@ async function dsTrPreparar() {
             if (typeof vxSaft === 'function') { const o = vxSaft; vxSaft = function () { const x = o.apply(this, arguments); try { const m = $('vx-saft'); if (m) m.querySelectorAll('p').forEach(p => { if (/SumUp…\)/.test(p.innerHTML)) p.innerHTML = p.innerHTML.replace('(Vendus, Moloni, InvoiceXpress, SumUp…)', '(Vendus, Moloni, InvoiceXpress…)') + ' <b>Na SumUp</b> não há SAF-T: use <b>Importar vendas</b> com o relatório de vendas (CSV ou XLSX).'; }); } catch (_) {} return x; }; }
         })();
     </script>
+
+<style>
+/* ===== Equipa: arrastar na escala + tips em Excel (27/12/2026) */
+#tab-equipa .eq-pal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; padding: 10px 12px; background: var(--eq-card); border: 1px solid var(--eq-linha); border-radius: 16px; }
+#tab-equipa .eq-pal > b { font-size: 12.5px; font-weight: 800; color: var(--eq-txt2); margin-right: 2px; }
+#tab-equipa .eq-pal .pc { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--eq-linha); background: var(--eq-fundo); color: var(--eq-txt); font-size: 13px; font-weight: 800; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#tab-equipa .eq-pal .pc small { font-weight: 600; color: var(--eq-txt3); font-size: 11.5px; }
+#tab-equipa .eq-pal .pc.on { border-color: var(--eq-cafe); background: var(--eq-suave); color: var(--eq-cafe); box-shadow: 0 0 0 3px rgba(152,56,8,.15); }
+#tab-equipa .eq-pal .pc i { font-size: 11px; opacity: .7; }
+#tab-equipa .eq-pal .modo { margin-left: auto; display: inline-flex; border: 1px solid var(--eq-linha); border-radius: 999px; overflow: hidden; }
+#tab-equipa .eq-pal .modo button { padding: 6px 12px; font-size: 12.5px; font-weight: 700; color: var(--eq-txt2); min-height: 34px; }
+#tab-equipa .eq-pal .modo button.on { background: var(--eq-cafe); color: #fff; }
+#tab-equipa .eq-pal .dica { flex-basis: 100%; font-size: 12px; color: var(--eq-txt3); line-height: 1.4; }
+#tab-equipa .eq-pal .dica b { color: var(--eq-txt2); }
+#tab-equipa .eq-t td.c > button { position: relative; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#tab-equipa.eq-pincel .eq-t td.c > button { cursor: copy; }
+#tab-equipa .eq-t td.c.eq-alvo > button { border-color: var(--eq-cafe); border-style: solid; background: var(--eq-suave); }
+#tab-equipa .eq-t td.c.eq-orig > button { opacity: .35; }
+#tab-equipa .eq-al { position: absolute; top: 6px; bottom: 6px; width: 14px; display: flex; align-items: center; justify-content: center; cursor: ew-resize; touch-action: none; z-index: 2; opacity: 0; transition: opacity .15s; }
+#tab-equipa .eq-al::after { content: ''; width: 4px; height: 22px; border-radius: 4px; background: var(--eq-cafe); }
+#tab-equipa .eq-al.l { left: -2px; } #tab-equipa .eq-al.r { right: -2px; }
+#tab-equipa .eq-t td.c > button:hover .eq-al, #tab-equipa .eq-t td.c > button:focus-visible .eq-al, #tab-equipa .eq-t td.c.eq-estica .eq-al { opacity: 1; }
+@media (hover: none) { #tab-equipa .eq-al { opacity: .55; width: 18px; } #tab-equipa .eq-al.l { left: -4px; } #tab-equipa .eq-al.r { right: -4px; } }
+#tab-equipa .eq-t td.c.eq-estica > button { border-color: var(--eq-cafe); border-style: solid; }
+.eq-fantasma { position: fixed; z-index: 120; pointer-events: none; min-width: 90px; max-width: 150px; padding: 6px 8px; border-radius: 12px; background: #fff; border: 2px solid #983808; box-shadow: 0 10px 28px rgba(35,31,32,.22); font-size: 12px; font-weight: 800; color: #231F20; text-align: center; transform: translate(-50%, -115%) rotate(-2deg); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+html.dark .eq-fantasma { background: #2A1B14; color: #F2ECE4; }
+.eq-fantasma .eq-al { display: none; }
+.eq-hora-dica { position: fixed; z-index: 120; pointer-events: none; padding: 6px 10px; border-radius: 10px; background: #231F20; color: #fff; font: 800 13px 'Schibsted Grotesk', sans-serif; transform: translate(-50%, -130%); white-space: nowrap; }
+.ds-toast2.desf.on { pointer-events: auto; }
+.ds-toast2.desf { min-width: min(92vw, 360px); }
+@media (max-width: 600px) { #tab-equipa .eq-pal { gap: 6px; padding: 9px 10px; } #tab-equipa .eq-pal .pc small { display: none; } #tab-equipa .eq-pal .pc { min-height: 36px; padding: 5px 11px; } #tab-equipa .eq-pal > b { flex-basis: 100%; } }
+.ds-toast2 .desf-b { margin-left: 10px; padding: 5px 10px; border-radius: 999px; background: var(--brand, #983808); color: #fff; font-weight: 800; font-size: 12.5px; white-space: nowrap; }
+/* tips: Excel */
+#tab-equipa .eq-tx-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.eq-tx-zona { margin-top: 12px; border: 2px dashed #E4DCCF; border-radius: 16px; padding: 22px 14px; text-align: center; cursor: pointer; display: block; }
+.eq-tx-zona:hover, .eq-tx-zona.on { border-color: #983808; background: #FBEDE6; }
+.eq-tx-zona i { font-size: 26px; color: #983808; }
+.eq-tx-zona b { display: block; margin-top: 6px; font-size: 15px; }
+.eq-tx-zona small { display: block; color: #7A6A60; font-size: 12.5px; margin-top: 4px; }
+html.dark .eq-tx-zona { border-color: #44332A; } html.dark .eq-tx-zona:hover { background: rgba(152,56,8,.22); }
+.eq-tx-res { margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.eq-tx-res div { background: #F6F3F0; border-radius: 12px; padding: 8px 10px; }
+.eq-tx-res small { display: block; font-size: 11.5px; color: #7A6A60; font-weight: 700; }
+.eq-tx-res b { font-size: 16px; }
+html.dark .eq-tx-res div { background: #1F130E; }
+.eq-tx-tab { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 13px; }
+.eq-tx-tab th { text-align: left; font-size: 11.5px; color: #7A6A60; font-weight: 800; padding: 6px 6px; border-bottom: 1px solid #E4DCCF; }
+.eq-tx-tab td { padding: 7px 6px; border-bottom: 1px solid #E4DCCF; }
+.eq-tx-tab td.n, .eq-tx-tab th.n { text-align: right; white-space: nowrap; }
+.eq-tx-tab tr.sem td { background: #F6F3F0; font-weight: 800; font-size: 12.5px; }
+html.dark .eq-tx-tab tr.sem td { background: #1F130E; } html.dark .eq-tx-tab td, html.dark .eq-tx-tab th { border-color: #44332A; }
+.eq-tx-tab .tg { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+.eq-tx-tab .tg.novo { background: #DCFCE7; color: #15803D; } .eq-tx-tab .tg.muda { background: #FEF3C7; color: #B45309; } .eq-tx-tab .tg.igual { background: #F6F3F0; color: #7A6A60; }
+.eq-tx-lista { max-height: 46vh; overflow: auto; margin-top: 6px; }
+.eq-tx-op { display: grid; gap: 6px; margin-top: 12px; }
+.eq-tx-op label { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.eq-tx-op input { width: 18px; height: 18px; margin-top: 2px; accent-color: #983808; }
+.eq-tx-op small { display: block; color: #7A6A60; font-weight: 500; font-size: 12px; }
+.eq-tx-aviso { margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: #FEF3C7; color: #7C2D12; font-size: 13px; font-weight: 600; }
+.eq-tx-erro { margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: #FEE2E2; color: #B91C1C; font-size: 13px; font-weight: 700; }
+.eq-tx-periodo { display: grid; gap: 8px; margin-top: 12px; }
+.eq-tx-periodo button { text-align: left; padding: 12px 14px; border: 1.5px solid #E4DCCF; border-radius: 14px; font-weight: 800; font-size: 14px; }
+.eq-tx-periodo button small { display: block; font-weight: 500; color: #7A6A60; font-size: 12.5px; margin-top: 2px; }
+.eq-tx-periodo button:hover { border-color: #983808; }
+html.dark .eq-tx-periodo button { border-color: #44332A; }
+@media (prefers-reduced-motion: reduce) { #tab-equipa .eq-al { transition: none; } }
+</style>
+<script>
+// ======================================================= EQUIPA: TIPS EM EXCEL + ARRASTAR NA ESCALA (27/12/2026)
+// Escala: arrastar um dia para outro dia ou outra pessoa (mover ou copiar), arrastar um turno da barra para um dia
+// (ou tocar no turno e depois nos dias), e esticar as bordas de um dia para mudar a hora de entrada e de saída.
+// Tips: descarregar em Excel (.xlsx feito aqui, sem bibliotecas) e carregar de um Excel/CSV (relatório da SumUp com a coluna Gorjeta, ou o modelo).
+(function () {
+    if (typeof eqPintarEscala !== 'function') return;
+    const esc = s => escapeHtml(String(s ?? ''));
+    const r2 = v => Math.round(v * 100) / 100;
+    const nrm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9%]+/g, ' ').trim();
+    const hhmm = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+    const dm = k => { const d = eqData(k); return d.getDate() + ' ' + eqMes(d); };
+
+    // ---------------------------------------------------------------- desfazer
+    function toastDesfazer(msg, fn) {
+        dsToast(msg);
+        const t = document.getElementById('ds-toast2'); if (!t) return;
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'desf-b'; b.textContent = 'Desfazer';
+        b.onclick = () => { t.classList.remove('on', 'desf'); try { fn(); } catch (e) { console.error(e); } };
+        t.appendChild(b); t.classList.add('desf');
+        clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on', 'desf'), 7000);
+    }
+    const copia = o => o == null ? null : JSON.parse(JSON.stringify(o));
+    function fotoCelulas(lista) { const e = eqDados(); return lista.map(([k, sid]) => [k, sid, copia((e.escala[k] || {})[sid])]); }
+    function repor(foto) {
+        const e = eqDados();
+        foto.forEach(([k, sid, v]) => { if (v) { (e.escala[k] = e.escala[k] || {})[sid] = v; } else if (e.escala[k]) { delete e.escala[k][sid]; if (!Object.keys(e.escala[k]).length) delete e.escala[k]; } });
+        eqGuardar(); eqPintar();
+    }
+    function por(k, sid, v) {
+        const e = eqDados();
+        if (v) (e.escala[k] = e.escala[k] || {})[sid] = v;
+        else if (e.escala[k]) { delete e.escala[k][sid]; if (!Object.keys(e.escala[k]).length) delete e.escala[k]; }
+    }
+    // o que passa para outro dia/pessoa: turnos, horário, folga ou férias (as faltas ficam: são de quem faltou)
+    function semFaltas(c) { if (!c) return null; const v = copia(c); delete v.ft; delete v.fd; delete v.fm; if (!v.folga && !(v.t || []).length && !(v.ini && v.fim)) return null; return v; }
+
+    // ---------------------------------------------------------------- estado
+    let modoCopiar = false, pincel = null, D = null;
+    try { modoCopiar = localStorage.getItem('ds_eq_arrasto') === 'copiar'; } catch (_) {}
+    const nomeP = sid => (eqPessoaDe(sid) || {}).nome || '';
+    const diaL = k => EQ_DIAS_L[(eqData(k).getDay() + 6) % 7].toLowerCase();
+
+    // ---------------------------------------------------------------- escala: barra de turnos + pegas
+    const oEsc = eqPintarEscala;
+    eqPintarEscala = function () {
+        const r = oEsc.apply(this, arguments);
+        try { enfeitar(); } catch (err) { console.warn(err); }
+        return r;
+    };
+    function enfeitar() {
+        const el = document.getElementById('eq-corpo'), e = eqDados(), tab = document.getElementById('tab-equipa');
+        if (!el || !e.staff.length) return;
+        el.querySelectorAll('td.c > button').forEach(b => {
+            const m = /eqCelula\('([^']+)','([^']+)'\)/.exec(b.getAttribute('onclick') || ''); if (!m) return;
+            b.dataset.k = m[1]; b.dataset.s = m[2];
+        });
+        if (!eqPodeEditar()) { if (tab) tab.classList.remove('eq-pincel'); pincel = null; return; }
+        if (pincel && !(pincel === 'folga' || eqTurno(pincel))) pincel = null;
+        el.querySelectorAll('td.c > button[data-k]').forEach(b => {
+            const c = eqCel(b.dataset.k, b.dataset.s);
+            if (eqTrab(c)) b.insertAdjacentHTML('beforeend', '<span class="eq-al l" data-lado="ini" aria-hidden="true"></span><span class="eq-al r" data-lado="fim" aria-hidden="true"></span>');
+        });
+        const card = el.querySelector('.eq-card'); if (!card) return;
+        card.insertAdjacentHTML('beforebegin', `<div class="eq-pal" id="eq-pal"><b>Arrastar:</b>${e.turnos.map(t => `<button type="button" class="pc ${pincel === t.id ? 'on' : ''}" data-pal="${esc(t.id)}" aria-pressed="${pincel === t.id}"><i class="fas fa-grip-vertical"></i>${esc(t.nome)}<small>${esc(t.ini)}–${esc(t.fim)}</small></button>`).join('')}<button type="button" class="pc ${pincel === 'folga' ? 'on' : ''}" data-pal="folga" aria-pressed="${pincel === 'folga'}"><i class="fas fa-grip-vertical"></i>Folga</button>
+            <span class="modo" role="group" aria-label="Ao arrastar um dia"><button type="button" class="${modoCopiar ? '' : 'on'}" onclick="eqArrastoModo(false)">Mover</button><button type="button" class="${modoCopiar ? 'on' : ''}" onclick="eqArrastoModo(true)">Copiar</button></span>
+            <span class="dica">${pincel ? `<b>A pintar com ${esc(pincel === 'folga' ? 'Folga' : eqTurnoNome(pincel))}:</b> toque nos dias. Toque outra vez no turno para parar.` : (matchMedia('(hover: none)').matches ? `<b>Segure um dia</b> e arraste para outro dia ou pessoa. Puxe as <b>bordas</b> para mudar as horas. Toque num turno e depois nos dias.` : `<b>Arraste</b> um dia para outro dia ou outra pessoa (Ctrl para copiar). Puxe as <b>bordas</b> de um dia para mudar as horas. Toque num turno e depois nos dias para os preencher.`)}</span></div>`);
+        if (tab) tab.classList.toggle('eq-pincel', !!pincel);
+    }
+    window.eqArrastoModo = v => { modoCopiar = !!v; try { localStorage.setItem('ds_eq_arrasto', v ? 'copiar' : 'mover'); } catch (_) {} eqPintar(); };
+
+    // ---------------------------------------------------------------- aplicar
+    function aplicarPaleta(pal, k, sid, comToast) {
+        const c = eqCel(k, sid), foto = fotoCelulas([[k, sid]]); let v, msg;
+        if (pal === 'folga') { if (c && c.folga && !c.ferias) return false; v = { folga: true }; msg = `${nomeP(sid)}: folga na ${diaL(k)}.`; }
+        else {
+            const t = eqTurno(pal); if (!t) return false;
+            if (c && !c.folga && !c.fd && (c.t || []).includes(pal)) { if (comToast) dsToast(`${nomeP(sid)} já está no ${t.nome} na ${diaL(k)}.`); return false; }
+            v = c && !c.folga && !c.fd ? Object.assign(copia(c), { t: (c.t || []).filter(eqTurno).concat(pal) }) : { t: [pal] };
+            msg = `${nomeP(sid)} no ${t.nome} na ${diaL(k)}.`;
+        }
+        por(k, sid, v); eqGuardar(); eqPintar();
+        if (comToast) toastDesfazer(msg, () => repor(foto));
+        return true;
+    }
+    function moverCelula(de, para, copiar) {
+        const [k1, s1] = de, [k2, s2] = para; if (k1 === k2 && s1 === s2) return;
+        const a = eqCel(k1, s1), b = eqCel(k2, s2), va = semFaltas(a); if (!va) return dsToast('Esse dia só tem uma falta: não há turno para passar.', true);
+        const foto = fotoCelulas([[k1, s1], [k2, s2]]);
+        let msg;
+        if (copiar) { por(k2, s2, va); msg = `Copiado para ${nomeP(s2)}, ${diaL(k2)} ${dm(k2)}.`; }
+        else if (b) { por(k2, s2, va); por(k1, s1, semFaltas(b)); msg = `Trocado: ${nomeP(s1)} ${diaL(k1)} ↔ ${nomeP(s2)} ${diaL(k2)}.`; }
+        else { por(k2, s2, va); por(k1, s1, null); msg = `Passado para ${nomeP(s2)}, ${diaL(k2)} ${dm(k2)}.`; }
+        eqGuardar(); eqPintar(); toastDesfazer(msg, () => repor(foto));
+    }
+    function horasDe(c, s) {
+        if (c.ini && c.fim) { const a = eqMin(c.ini); let b = eqMin(c.fim); if (b <= a) b += 1440; return [a, b]; }
+        let a = null, b = null;
+        eqTurnosEf(c).forEach(id => { const h = eqTurnoH(s, id); const x = eqMin(h.ini); let y = eqMin(h.fim); if (x == null || y == null) return; if (y <= x) y += 1440; if (a == null || x < a) a = x; if (b == null || y > b) b = y; });
+        return a == null ? null : [a, b];
+    }
+    window.eqArrastoApi = { aplicarPaleta, moverCelula, horasDe, estado: () => ({ modoCopiar, pincel }) };
+
+    // ---------------------------------------------------------------- ponteiro (rato, caneta e dedo)
+    const celDe = (x, y) => { const el = document.elementFromPoint(x, y); const b = el && el.closest && el.closest('#eq-corpo td.c > button[data-k]'); return b || null; };
+    function fantasma(html, x, y) { const g = document.createElement('div'); g.className = 'eq-fantasma'; g.innerHTML = html; document.body.appendChild(g); mexerF(g, x, y); return g; }
+    function mexerF(g, x, y) { if (g) { g.style.left = x + 'px'; g.style.top = y + 'px'; } }
+    function limparAlvos() { document.querySelectorAll('#eq-corpo td.eq-alvo').forEach(t => t.classList.remove('eq-alvo')); }
+    function autoScroll(x, y) {
+        const sc = document.querySelector('#eq-corpo .eq-scroll'); if (!sc) return;
+        const r = sc.getBoundingClientRect(), m = 40;
+        if (x < r.left + m) sc.scrollLeft -= 14; else if (x > r.right - m) sc.scrollLeft += 14;
+        if (y < 70) window.scrollBy(0, -14); else if (y > innerHeight - 70) window.scrollBy(0, 14);
+    }
+    function comecar() {
+        if (!D || D.ativo) return; D.ativo = true;
+        if (navigator.vibrate && D.toque) try { navigator.vibrate(12); } catch (_) {}
+        if (D.tipo === 'cel') { D.btn.closest('td').classList.add('eq-orig'); D.g = fantasma(D.btn.innerHTML, D.x, D.y); }
+        else if (D.tipo === 'pal') D.g = fantasma(D.el.innerHTML, D.x, D.y);
+        else if (D.tipo === 'esticar') { D.btn.closest('td').classList.add('eq-estica'); D.g = document.createElement('div'); D.g.className = 'eq-hora-dica'; document.body.appendChild(D.g); esticarMostrar(D.x); }
+    }
+    function esticarMostrar(x) {
+        const passos = Math.round((x - D.x0) / 7), dm15 = passos * 15;
+        let [a, b] = D.h0;
+        if (D.lado === 'ini') a = Math.min(b - 30, Math.max(b - 960, D.h0[0] + dm15)); else b = Math.max(a + 30, Math.min(a + 960, D.h0[1] + dm15));
+        D.h = [a, b];
+        const dur = (b - a) / 60, txt = `${hhmm(a)}–${hhmm(b)}`;
+        if (D.g) { D.g.textContent = `${txt} · ${eqHtxt(dur)}`; const r = D.btn.getBoundingClientRect(); D.g.style.left = (r.left + r.width / 2) + 'px'; D.g.style.top = r.top + 'px'; }
+        const hr = D.btn.querySelectorAll('.eq-hr'); if (hr.length) { hr[0].textContent = txt; for (let i = 1; i < hr.length; i++) hr[i].textContent = ''; }
+    }
+    function acabar(ev, cancel) {
+        if (!D) return; const d = D; D = null;
+        clearTimeout(d.tm);
+        if (d.g) d.g.remove();
+        document.querySelectorAll('#eq-corpo td.eq-orig, #eq-corpo td.eq-estica').forEach(t => t.classList.remove('eq-orig', 'eq-estica'));
+        limparAlvos();
+        if (!d.ativo) {
+            if (d.tipo === 'pal' && !cancel) { pincel = pincel === d.id ? null : d.id; eqPintar(); if (pincel) dsToast(`Toque nos dias para pôr ${pincel === 'folga' ? 'Folga' : eqTurnoNome(pincel)}.`); }
+            return;
+        }
+        window._eqSemClique = Date.now();
+        if (cancel) { if (d.tipo === 'esticar') eqPintar(); return; }
+        if (d.tipo === 'esticar') {
+            const c = eqCel(d.k, d.sid); if (!c || !d.h) return eqPintar();
+            if (d.h[0] === d.h0[0] && d.h[1] === d.h0[1]) return eqPintar();
+            const foto = fotoCelulas([[d.k, d.sid]]), v = copia(c); v.ini = hhmm(d.h[0]); v.fim = hhmm(d.h[1]);
+            por(d.k, d.sid, v); eqGuardar(); eqPintar();
+            return toastDesfazer(`${nomeP(d.sid)}, ${diaL(d.k)}: ${v.ini}–${v.fim} (${eqHtxt((d.h[1] - d.h[0]) / 60)}).`, () => repor(foto));
+        }
+        const alvo = celDe(ev.clientX, ev.clientY); if (!alvo) return;
+        if (d.tipo === 'pal') return aplicarPaleta(d.id, alvo.dataset.k, alvo.dataset.s, true);
+        moverCelula([d.k, d.sid], [alvo.dataset.k, alvo.dataset.s], modoCopiar || ev.ctrlKey || ev.altKey || ev.metaKey);
+    }
+    document.addEventListener('pointerdown', ev => {
+        window._eqSemClique = 0;   // novo gesto: o clique seguinte é a sério
+        if (ev.button > 0 || D) return;
+        const corpo = ev.target.closest && ev.target.closest('#eq-corpo'); if (!corpo || !eqPodeEditar() || eqVista !== 'escala') return;
+        const toque = ev.pointerType === 'touch';
+        const al = ev.target.closest('.eq-al'), pc = ev.target.closest('.eq-pal .pc'), btn = ev.target.closest('td.c > button[data-k]');
+        if (al && btn) {
+            const c = eqCel(btn.dataset.k, btn.dataset.s), s = eqPessoaDe(btn.dataset.s), h = c && s && horasDe(c, s); if (!h) return;
+            ev.preventDefault(); ev.stopPropagation();
+            D = { tipo: 'esticar', btn, k: btn.dataset.k, sid: btn.dataset.s, lado: al.dataset.lado, x0: ev.clientX, x: ev.clientX, y: ev.clientY, h0: h, h, toque };
+            comecar(); return;
+        }
+        if (pc) { D = { tipo: 'pal', el: pc, id: pc.dataset.pal, x: ev.clientX, y: ev.clientY, toque }; return; }
+        if (btn && !pincel && eqCel(btn.dataset.k, btn.dataset.s)) {
+            D = { tipo: 'cel', btn, k: btn.dataset.k, sid: btn.dataset.s, x: ev.clientX, y: ev.clientY, toque };
+            if (toque) D.tm = setTimeout(comecar, 380);
+        }
+    }, true);
+    document.addEventListener('pointermove', ev => {
+        if (!D) return;
+        const dx = ev.clientX - D.x, dy = ev.clientY - D.y, longe = Math.hypot(dx, dy);
+        if (!D.ativo) {
+            if (D.tipo === 'cel' && D.toque) { if (longe > 10) { clearTimeout(D.tm); D = null; } return; }   // dedo a deslizar: é scroll
+            if (longe > 6) { D.x = ev.clientX; D.y = ev.clientY; comecar(); } else return;
+        }
+        if (D.tipo === 'esticar') { esticarMostrar(ev.clientX); return; }
+        mexerF(D.g, ev.clientX, ev.clientY); autoScroll(ev.clientX, ev.clientY);
+        limparAlvos(); const a = celDe(ev.clientX, ev.clientY); if (a && !(D.tipo === 'cel' && a === D.btn)) a.closest('td').classList.add('eq-alvo');
+    });
+    document.addEventListener('pointerup', ev => { if (D) acabar(ev, false); });
+    document.addEventListener('pointercancel', ev => { if (D) acabar(ev, true); });
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { if (D) acabar(ev, true); else if (pincel) { pincel = null; eqPintar(); } } });
+    // enquanto arrasta com o dedo, a página não desliza
+    document.addEventListener('touchmove', ev => { if (D && D.ativo) ev.preventDefault(); }, { passive: false });
+    document.addEventListener('contextmenu', ev => { if (ev.target.closest && ev.target.closest('#eq-corpo td.c, #eq-pal')) ev.preventDefault(); });
+    // clique: depois de arrastar não abre a janela; com o pincel, pinta
+    document.addEventListener('click', ev => {
+        const b = ev.target.closest && ev.target.closest('#eq-corpo td.c > button[data-k]'); if (!b) return;
+        if (window._eqSemClique && Date.now() - window._eqSemClique < 400) { ev.stopPropagation(); ev.preventDefault(); return; }
+        if (pincel && eqVista === 'escala' && eqPodeEditar()) { ev.stopPropagation(); ev.preventDefault(); aplicarPaleta(pincel, b.dataset.k, b.dataset.s, true); }
+    }, true);
+
+    // ================================================================ TIPS EM EXCEL
+    // ---------------------------------------------------------------- escrever .xlsx (ZIP sem compressão)
+    const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+    const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+    function zipar(files) {
+        const enc = new TextEncoder(), partes = [], cen = []; let off = 0;
+        files.forEach(f => {
+            const nm = enc.encode(f.nome), d = typeof f.dados === 'string' ? enc.encode(f.dados) : f.dados, c = crc32(d);
+            const h = new DataView(new ArrayBuffer(30));
+            h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, 0, true); h.setUint16(12, 0x5D9B, true);
+            h.setUint32(14, c, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+            partes.push(new Uint8Array(h.buffer), nm, d);
+            const ce = new DataView(new ArrayBuffer(46));
+            ce.setUint32(0, 0x02014b50, true); ce.setUint16(4, 20, true); ce.setUint16(6, 20, true); ce.setUint16(8, 0x0800, true); ce.setUint16(10, 0, true); ce.setUint16(12, 0, true); ce.setUint16(14, 0x5D9B, true);
+            ce.setUint32(16, c, true); ce.setUint32(20, d.length, true); ce.setUint32(24, d.length, true); ce.setUint16(28, nm.length, true); ce.setUint32(42, off, true);
+            cen.push(new Uint8Array(ce.buffer), nm);
+            off += 30 + nm.length + d.length;
+        });
+        const cl = cen.reduce((a, x) => a + x.length, 0), e = new DataView(new ArrayBuffer(22));
+        e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cl, true); e.setUint32(16, off, true);
+        return new Blob([...partes, ...cen, new Uint8Array(e.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    }
+    const xe = s => String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const colL = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+    // células: texto, número, ou { v, s: 1 negrito | 2 euros | 3 euros negrito | 4 data, f: fórmula }
+    function folhaXml(rows, larg) {
+        const sd = rows.map((r, ri) => `<row r="${ri + 1}">${r.map((c, ci) => {
+            if (c == null || c === '') return '';
+            const o = typeof c === 'object' ? c : { v: c }, ref = colL(ci) + (ri + 1), st = o.s ? ` s="${o.s}"` : '';
+            if (o.f) return `<c r="${ref}"${st}><f>${xe(o.f)}</f><v>${+o.v || 0}</v></c>`;
+            return typeof o.v === 'number' ? `<c r="${ref}"${st}><v>${o.v}</v></c>` : `<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${xe(o.v)}</t></is></c>`;
+        }).join('')}</row>`).join('');
+        const cols = larg ? `<cols>${larg.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>` : '';
+        return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${cols}<sheetData>${sd}</sheetData></worksheet>`;
+    }
+    function livro(folhas) {   // [{ nome, rows, larg }]
+        const N = folhas.length, ns = 'http://schemas.openxmlformats.org/';
+        const files = [
+            { nome: '[Content_Types].xml', dados: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${folhas.map((f, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>` },
+            { nome: '_rels/.rels', dados: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+            { nome: 'xl/workbook.xml', dados: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${ns}spreadsheetml/2006/main" xmlns:r="${ns}officeDocument/2006/relationships"><sheets>${folhas.map((f, i) => `<sheet name="${xe(f.nome.slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>` },
+            { nome: 'xl/_rels/workbook.xml.rels', dados: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${ns}package/2006/relationships">${folhas.map((f, i) => `<Relationship Id="rId${i + 1}" Type="${ns}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${N + 1}" Type="${ns}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+            { nome: 'xl/styles.xml', dados: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${ns}spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00\\ &quot;€&quot;"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>` }
+        ];
+        folhas.forEach((f, i) => files.push({ nome: `xl/worksheets/sheet${i + 1}.xml`, dados: folhaXml(f.rows, f.larg) }));
+        return zipar(files);
+    }
+    const serial = k => { const [y, m, d] = k.split('-').map(Number); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 864e5); };
+    const H = v => ({ v, s: 1 }), E = v => ({ v: r2(v || 0), s: 2 }), EB = v => ({ v: r2(v || 0), s: 3 }), DT = k => ({ v: serial(k), s: 4 });
+    function baixar(blob, nome) {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    }
+    // ---------------------------------------------------------------- tips → livro
+    function tipsLivro(semanas) {   // semanas: [segunda (Date)]
+        const e = eqDados(), MODO = { turno: 'Por turno', dia: 'Por dia', semana: 'Por semana' }, DIV = { iguais: 'Partes iguais', turnos: 'Pelos turnos trabalhados', horas: 'Pelas horas' };
+        const calc = semanas.map(seg => ({ seg, r: eqCalcular(seg) }));
+        const pessoas = e.staff.filter(s => s.tipsModo !== 'nao' || calc.some(x => x.r.res[s.id] && x.r.res[s.id].total > 0));
+        const uma = semanas.length === 1;
+        // 1) Por pessoa
+        let cab, rows = [];
+        if (uma) {
+            const { r } = calc[0], ks = r.ks, mSem = r.cfg.modo === 'semana';
+            cab = ['Pessoa', 'Função'].concat(ks.map((k, i) => `${EQ_DIAS[i]} ${eqData(k).getDate()}/${eqData(k).getMonth() + 1}`), ['Semana']).map(H);
+            pessoas.forEach(s => { const x = r.res[s.id] || { dias: [0, 0, 0, 0, 0, 0, 0], total: 0 }; rows.push([s.nome, s.funcao || ''].concat(ks.map((k, d) => mSem ? '' : E(x.dias[d])), [EB(x.total)])); });
+        } else {
+            cab = ['Pessoa', 'Função'].concat(calc.map(x => 'Semana ' + eqSemanaTxt(x.seg)), ['Total']).map(H);
+            pessoas.forEach(s => { const v = calc.map(x => (x.r.res[s.id] || { total: 0 }).total); rows.push([s.nome, s.funcao || ''].concat(v.map(E), [EB(v.reduce((a, b) => a + b, 0))])); });
+        }
+        const nCol = cab.length, n = rows.length;
+        const tot = ['Total', ''].concat(Array.from({ length: nCol - 2 }, (_, j) => { const L = colL(j + 2), soma = rows.reduce((a, r) => a + (typeof r[j + 2] === 'object' ? r[j + 2].v : 0), 0); return { f: `SUM(${L}2:${L}${n + 1})`, v: r2(soma), s: 3 }; }));
+        const por = { nome: 'Por pessoa', rows: [cab].concat(rows, [tot]), larg: [22, 16].concat(Array(nCol - 2).fill(uma ? 11 : 20)) };
+        // 2) Linhas (uma por pessoa e por dia): para a contabilidade
+        const lin = [['Data', 'Dia', 'Pessoa', 'Função', 'Turnos', 'Horas', 'Tips', 'Notas'].map(H)];
+        calc.forEach(({ r }) => {
+            const mSem = r.cfg.modo === 'semana';
+            r.ks.forEach((k, d) => pessoas.forEach(s => {
+                const c = eqCel(k, s.id), x = r.res[s.id], v = x && !mSem ? x.dias[d] : 0, trab = eqTrab(c);
+                if (!trab && !(v > 0) && !(c && (c.fd || (c.ft || []).length))) return;
+                const nota = c && c.fd ? 'Faltou' + (c.fm ? ': ' + c.fm : '') : c && (c.ft || []).length ? 'Faltou ao ' + c.ft.map(eqTurnoNome).join(', ') : s.tipsModo === 'sempre' && !trab ? 'Recebe todos os dias' : s.tipsModo === 'nao' ? 'Não recebe tips' : '';
+                lin.push([DT(k), EQ_DIAS_L[d], s.nome, s.funcao || '', eqTurnosEf(c).map(eqTurnoNome).join(' + ') || (trab && c.ini ? `${c.ini}–${c.fim}` : ''), trab ? r2(eqHorasCel(c, s)) : '', mSem ? '' : E(v), nota]);
+            }));
+            if (mSem) pessoas.forEach(s => { const x = r.res[s.id]; if (x && x.total > 0) lin.push([DT(r.ks[0]), 'Semana', s.nome, s.funcao || '', '', '', E(x.total), 'Tips da semana inteira']); });
+        });
+        // 3) Tips recebidas (o mesmo formato do modelo: pode voltar a carregar)
+        const rec = [['Data', 'Turno', 'Tips'].map(H)];
+        calc.forEach(({ seg, r }) => {
+            const ks = r.ks, mo = r.cfg.modo;
+            if (mo === 'semana') { const v = eqNum(e.tipsSemana[ks[0]]); if (v) rec.push([DT(ks[0]), 'Semana', E(v)]); return; }
+            ks.forEach(k => { const t = e.tips[k] || {};
+                if (mo === 'dia') { if (eqNum(t.d)) rec.push([DT(k), '', E(t.d)]); }
+                else e.turnos.forEach(tt => { const v = eqNum((t.t || {})[tt.id]); if (v) rec.push([DT(k), tt.nome, E(v)]); });
+            });
+        });
+        // 4) Info
+        const info = [[H('Empresa'), (typeof currentEmpresa !== 'undefined' && currentEmpresa) || '']];
+        calc.forEach(({ seg, r }) => {
+            if (!uma && !r.total && !r.vem) return;
+            info.push([H('Semana'), eqSemanaTxt(seg)], ['Como entram', MODO[r.cfg.modo]], ['Como dividir', r.cfg.modo === 'turno' ? 'Por turno, em partes iguais' : DIV[r.cfg.divisao]], ['Tips recebidas', E(r.total)]);
+            if (r.vem) info.push(['Veio da semana anterior', E(r.vem)]);
+            if (r.sobra) info.push(['Passa para a semana seguinte', E(r.sobra)]);
+            r.avisos.forEach(a => info.push(['Aviso', a]));
+        });
+        info.push([], ['Feito no Dio\'Stock em', new Date().toLocaleString('pt-PT')]);
+        return livro([por, { nome: 'Por dia', rows: lin, larg: [12, 11, 22, 16, 18, 8, 11, 30] }, { nome: 'Tips recebidas', rows: rec, larg: [12, 14, 11] }, { nome: 'Info', rows: info, larg: [28, 40] }]);
+    }
+    function nomeFicheiro(txt) { return ('Tips ' + txt).replace(/[–]/g, '-').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim() + '.xlsx'; }
+    window.eqTipsExcel = function () {
+        const seg = eqSeg || eqSegunda(new Date());
+        dsModal('eq-tx', `<div class="eq-m"><div class="flex items-start justify-between gap-3"><div><h3>Descarregar tips em Excel</h3><p class="sub">Uma folha por pessoa, outra com cada dia (para a contabilidade ou para pagar) e as tips recebidas.</p></div><button type="button" class="p-2 text-slate-400" onclick="dsModalFechar('eq-tx')" aria-label="Fechar"><i class="fas fa-xmark text-lg"></i></button></div>
+            <div class="eq-tx-periodo"><button type="button" id="eqx-sem" onclick="eqTipsExcelBaixar(1)">Esta semana<small>${esc(eqSemanaTxt(seg))}</small></button><button type="button" id="eqx-4" onclick="eqTipsExcelBaixar(4)">Últimas 4 semanas<small>${esc(dm(eqKey(eqMais(seg, -21))))} a ${esc(dm(eqKey(eqMais(seg, 6))))}, com o total de cada pessoa</small></button></div></div>`);
+    };
+    window.eqTipsExcelBaixar = function (n) {
+        const seg = eqSeg || eqSegunda(new Date()), semanas = Array.from({ length: n }, (_, i) => eqMais(seg, -7 * (n - 1 - i)));
+        const blob = tipsLivro(semanas);
+        const nome = nomeFicheiro(n === 1 ? eqSemanaTxt(seg) : `${dm(eqKey(semanas[0]))} a ${dm(eqKey(eqMais(seg, 6)))} ${eqMais(seg, 6).getFullYear()}`);
+        window._eqUltimoExcel = { blob, nome };
+        baixar(blob, nome); dsModalFechar('eq-tx'); dsToast(`Excel descarregado: ${nome}`);
+    };
+    window.eqTipsModelo = function () {
+        const seg = eqSeg || eqSegunda(new Date()), e = eqDados(), ks = eqSemanaKeys(seg);
+        const rows = [['Data', 'Turno', 'Tips'].map(H)]; ks.forEach(k => e.turnos.forEach(t => rows.push([DT(k), t.nome, ''])));
+        const ajuda = [[H('Como preencher')], ['Uma linha por dia (e por turno, se dividir por turno).'], ['Data: dd/mm/aaaa. Turno: o nome como está na app (' + e.turnos.map(t => t.nome).join(', ') + '), ou em branco para o total do dia.'], ['Tips: o valor em euros, ex.: 23,50'], ['Depois, na app: Equipa → Tips → Carregar do Excel.']];
+        const blob = livro([{ nome: 'Tips recebidas', rows, larg: [12, 14, 11] }, { nome: 'Como preencher', rows: ajuda, larg: [90] }]);
+        baixar(blob, 'Modelo tips.xlsx'); dsToast('Modelo descarregado.');
+    };
+
+    // ---------------------------------------------------------------- carregar tips de um Excel/CSV
+    const TC = {
+        data: ['data', 'date', 'fecha', 'dia', 'data e hora', 'data hora', 'data da transacao', 'transaction date', 'date time', 'datetime', 'criado em', 'created at'],
+        hora: ['hora', 'time', 'hour'],
+        turno: ['turno', 'shift', 'servico', 'turn'],
+        gorjeta: ['gorjeta', 'gorjetas', 'tips', 'tip', 'gorjeta eur', 'valor da gorjeta', 'tip amount', 'gratificacao', 'gratificacoes', 'propina', 'propinas'],
+        desc: ['descricao', 'description', 'produto', 'artigo', 'item', 'nome', 'product', 'product name', 'designacao', 'producto'],
+        valor: ['valor', 'total', 'amount', 'montante', 'importe', 'preco liquido', 'net price', 'valor liquido', 'preco', 'price'],
+        tx: ['id da transacao', 'codigo da transacao', 'transaction id', 'transaction code', 'id de transaccion', 'receipt number', 'numero do recibo', 'recibo', 'id'],
+        estado: ['estado', 'status', 'tipo de transacao', 'transaction type', 'situacao']
+    };
+    function mapaTips(cab) {
+        const h = cab.map(nrm), m = {}, usada = new Set();
+        const pega = (k, test) => { if (m[k] !== undefined) return; const i = h.findIndex((x, j) => !usada.has(j) && test(x)); if (i >= 0) { m[k] = i; usada.add(i); } };
+        ['gorjeta', 'data', 'hora', 'turno', 'tx', 'estado', 'desc', 'valor'].forEach(k => TC[k].forEach(n => pega(k, x => x === n)));
+        ['gorjeta', 'data', 'turno', 'desc', 'valor'].forEach(k => TC[k].forEach(n => pega(k, x => x.startsWith(n + ' '))));
+        return m;
+    }
+    const RX_TIP = /^(gorjeta|gorjetas|tip|tips|gratific|propina)\b/;
+    function turnoPorNome(txt) {
+        const t = nrm(txt); if (!t) return null; const l = eqDados().turnos;
+        return (l.find(x => nrm(x.nome) === t) || l.find(x => nrm(x.nome).startsWith(t) || t.startsWith(nrm(x.nome))) || {}).id || null;
+    }
+    function turnoPorHora(min) {
+        const l = eqDados().turnos; let melhor = null, dist = 1e9;
+        for (const t of l) { const a = eqMin(t.ini); let b = eqMin(t.fim); if (a == null || b == null) continue; if (b <= a) b += 1440;
+            const m = min < a && min + 1440 < b ? min + 1440 : min; if (m >= a && m < b) return t.id;
+            const d = Math.min(Math.abs(m - a), Math.abs(m - b)); if (d < dist) { dist = d; melhor = t.id; } }
+        return melhor;
+    }
+    // ficheiro → { dias: { 'aaaa-mm-dd': { total, t: { turnoId: v }, sem: v } }, origem, n }
+    function lerTips(T) {
+        const tab = window.dsTab; let hi = -1, m = null;
+        for (let i = 0; i < Math.min(T.length, 30); i++) { const mm = mapaTips(T[i]); if (mm.data !== undefined && (mm.gorjeta !== undefined || mm.valor !== undefined)) { hi = i; m = mm; break; } }
+        if (hi < 0) {
+            const temData = T.slice(0, 30).some(r => mapaTips(r).data !== undefined);
+            throw new Error(temData ? 'Não encontrei a coluna das tips (Gorjeta). Na SumUp, inclua a coluna "Gorjeta" no relatório, ou use o modelo.' : 'Não encontrei a coluna da data. Use o relatório da SumUp ou o modelo (Data, Turno, Tips).');
+        }
+        let modo;
+        if (m.gorjeta !== undefined) modo = 'coluna';
+        else if (m.desc !== undefined && T.slice(hi + 1).some(r => RX_TIP.test(nrm(r[m.desc])))) modo = 'linha';
+        else if (m.desc === undefined) modo = 'valor';
+        else throw new Error('Este ficheiro tem vendas mas não tem gorjetas. Na SumUp, inclua a coluna "Gorjeta" no relatório.');
+        const dias = {}, porTx = {}; let n = 0, ignoradas = 0, semData = 0;
+        T.slice(hi + 1).forEach(r => {
+            const g = k => m[k] === undefined ? '' : String(r[m[k]] ?? '').trim();
+            if (m.estado !== undefined && /falh|fail|cancel|recus|declin|rejeit|anulad/.test(nrm(g('estado')))) { ignoradas++; return; }
+            let v;
+            if (modo === 'coluna') v = tab.num(g('gorjeta'));
+            else if (modo === 'linha') { if (!RX_TIP.test(nrm(g('desc')))) return; v = tab.num(g('valor')); }
+            else v = tab.num(g('valor'));
+            if (v == null || !v) return;
+            const dRaw = g('data'), k = tab.dataIso(dRaw); if (!k) { semData++; return; }
+            const hm = (/\b(\d{1,2}):(\d{2})/.exec(g('hora')) || /\d.*?\b(\d{1,2}):(\d{2})/.exec(dRaw.replace(/^\d{4}-\d{2}-\d{2}T/, '0 ')));
+            let hora = hm ? (+hm[1]) * 60 + (+hm[2]) : null;
+            if (hora == null && /^\d{5}\.\d+$/.test(dRaw)) hora = Math.round((+dRaw % 1) * 1440);
+            let tid = null, semana = false;
+            const tt = g('turno'); if (tt) { if (/^semana|^week/.test(nrm(tt))) semana = true; else tid = turnoPorNome(tt); }
+            if (!tid && !semana && hora != null) tid = turnoPorHora(hora);
+            // relatório por artigos: a gorjeta repete-se em cada linha da mesma transação → conta uma vez
+            if (modo === 'coluna' && m.tx !== undefined && g('tx')) { const key = k + '|' + g('tx'); if (porTx[key] !== undefined) { if (Math.abs(porTx[key]) >= Math.abs(v)) return; v -= porTx[key]; porTx[key] += v; } else porTx[key] = v; }
+            const d = dias[k] = dias[k] || { total: 0, t: {}, semT: 0, sem: 0 };
+            d.total += v; n++;
+            if (semana) d.sem += v; else if (tid) d.t[tid] = (d.t[tid] || 0) + v; else d.semT += v;
+        });
+        Object.values(dias).forEach(d => { d.total = r2(d.total); d.semT = r2(d.semT); d.sem = r2(d.sem); Object.keys(d.t).forEach(x => d.t[x] = r2(d.t[x])); });
+        Object.keys(dias).forEach(k => { if (!(dias[k].total > 0)) delete dias[k]; });
+        if (!Object.keys(dias).length) throw new Error(n ? 'As gorjetas do ficheiro somam 0,00 €.' : 'Não há gorjetas neste ficheiro.');
+        return { dias, modo, n, ignoradas, semData, temTurno: m.turno !== undefined || Object.values(dias).some(d => Object.keys(d.t).length) };
+    }
+    let TX = null;
+    window.eqTipsCarregar = function () {
+        if (!eqPodeEditar()) return dsToast('Só o responsável da conta altera as tips.', true);
+        TX = null;
+        dsModal('eq-tx', `<div class="eq-m"><div class="flex items-start justify-between gap-3"><div><h3>Carregar tips do Excel</h3><p class="sub">O relatório de vendas da SumUp (com a coluna Gorjeta) ou qualquer Excel/CSV com a data e as tips.</p></div><button type="button" class="p-2 text-slate-400" onclick="dsModalFechar('eq-tx')" aria-label="Fechar"><i class="fas fa-xmark text-lg"></i></button></div>
+            <div id="eqx-corpo"><label class="eq-tx-zona" id="eqx-zona"><input type="file" id="eqx-inp" accept=".csv,.xlsx,.xls,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden onchange="eqTipsFicheiro(this.files[0]);this.value=''"><i class="fas fa-file-excel"></i><b>Escolher ficheiro</b><small>CSV, XLSX ou XLS · ou arraste para aqui</small></label>
+            <p class="sub" style="margin-top:10px">Não tem ficheiro? <button type="button" style="color:#983808;font-weight:800;text-decoration:underline" onclick="eqTipsModelo()">Descarregue o modelo</button> (Data, Turno, Tips) e preencha.</p></div></div>`);
+        const z = document.getElementById('eqx-zona');
+        if (z) { z.addEventListener('dragover', ev => { ev.preventDefault(); z.classList.add('on'); }); z.addEventListener('dragleave', () => z.classList.remove('on'));
+            z.addEventListener('drop', ev => { ev.preventDefault(); z.classList.remove('on'); const f = ev.dataTransfer.files[0]; if (f) eqTipsFicheiro(f); }); }
+    };
+    window.eqTipsFicheiro = async function (file) {
+        const box = document.getElementById('eqx-corpo'); if (!file || !box) return;
+        const erro = msg => { box.querySelectorAll('.eq-tx-erro').forEach(x => x.remove()); box.insertAdjacentHTML('beforeend', `<div class="eq-tx-erro"><i class="fas fa-triangle-exclamation mr-1"></i>${esc(msg)}</div>`); };
+        if (!window.dsTab) return erro('Recarregue a página e tente de novo.');
+        try {
+            const f = await window.dsTab.abrir(file, 'Tips recebidas');
+            if (f.tipo === 'saft') return erro('O SAF-T não traz as gorjetas. Use o relatório de vendas da SumUp em CSV ou XLSX.');
+            const lido = lerTips(f.tabela);
+            TX = { nome: file.name, lido, subst: false, semTurno: null };
+            previa();
+        } catch (err) { console.warn(err); erro(err && err.message ? err.message : 'Não consegui ler este ficheiro.'); }
+    };
+    // o que vai ser escrito em cada semana, conforme o modo de cada semana
+    function plano() {
+        const e = eqDados(), out = []; const sem = {};
+        Object.keys(TX.lido.dias).sort().forEach(k => { const sg = eqKey(eqSegunda(eqData(k))); (sem[sg] = sem[sg] || []).push(k); });
+        Object.keys(sem).sort().forEach(sg => {
+            let modo = eqTipsCfg(sg).modo;
+            const ks = sem[sg], dias = ks.map(k => TX.lido.dias[k]);
+            const soSemana = dias.every(d => d.sem === d.total);
+            if (soSemana) modo = 'semana';
+            const faltaTurno = modo === 'turno' && dias.some(d => d.semT > 0);
+            let novoModo = null;
+            if (faltaTurno && TX.semTurno === '__dia') { modo = 'dia'; novoModo = 'dia'; }
+            if (soSemana && eqTipsCfg(sg).modo !== 'semana') novoModo = 'semana';
+            const linhas = [];
+            if (modo === 'semana') {
+                const v = r2(dias.reduce((a, d) => a + d.total, 0)), at = eqNum(e.tipsSemana[sg]);
+                linhas.push({ k: sg, txt: 'Semana inteira', v, at, campo: ['s', sg] });
+            } else if (modo === 'dia') ks.forEach(k => { const d = TX.lido.dias[k]; linhas.push({ k, txt: EQ_DIAS_L[(eqData(k).getDay() + 6) % 7] + ', ' + dm(k), v: d.total, at: eqNum((e.tips[k] || {}).d), campo: ['d', k] }); });
+            else ks.forEach(k => {
+                const d = TX.lido.dias[k], t = Object.assign({}, d.t);
+                if (d.semT > 0) { const alvo = TX.semTurno && TX.semTurno !== '__dia' ? TX.semTurno : e.turnos[0] && e.turnos[0].id; if (alvo) t[alvo] = r2((t[alvo] || 0) + d.semT); }
+                e.turnos.forEach(tt => { if (!(t[tt.id] > 0)) return; linhas.push({ k, txt: EQ_DIAS_L[(eqData(k).getDay() + 6) % 7] + ', ' + dm(k) + ' · ' + tt.nome, v: t[tt.id], at: eqNum(((e.tips[k] || {}).t || {})[tt.id]), campo: ['t', k, tt.id] }); });
+            });
+            out.push({ sg, modo, novoModo, faltaTurno, linhas });
+        });
+        return out;
+    }
+    function previa() {
+        const box = document.getElementById('eqx-corpo'); if (!box || !TX) return;
+        const e = eqDados(), P = plano(), L = P.flatMap(p => p.linhas);
+        const muda = L.filter(l => l.at && Math.abs(l.at - l.v) > 0.004), novo = L.filter(l => !l.at), igual = L.filter(l => l.at && Math.abs(l.at - l.v) <= 0.004);
+        const aplicar = L.filter(l => !l.at || (TX.subst && Math.abs(l.at - l.v) > 0.004));
+        const total = r2(Object.values(TX.lido.dias).reduce((a, d) => a + d.total, 0)), ks = Object.keys(TX.lido.dias).sort();
+        const MODO = { turno: 'por turno', dia: 'por dia', semana: 'por semana' };
+        const faltaT = P.some(p => p.faltaTurno);
+        box.innerHTML = `<div class="eq-tx-res"><div><small>Período</small><b>${ks.length === 1 ? dm(ks[0]) : dm(ks[0]) + ' – ' + dm(ks[ks.length - 1])}</b></div><div><small>Tips no ficheiro</small><b>${eqEur(total)}</b></div><div><small>Dias</small><b>${ks.length}</b></div></div>
+            <p class="sub" style="margin-top:8px"><i class="fas fa-file-lines mr-1"></i>${esc(TX.nome)} · ${TX.lido.modo === 'coluna' ? 'coluna Gorjeta' : TX.lido.modo === 'linha' ? 'linhas "Gorjeta"' : 'coluna de valor'}${TX.lido.ignoradas ? ` · ${TX.lido.ignoradas === 1 ? '1 transação falhada ou cancelada ficou' : TX.lido.ignoradas + ' transações falhadas ou canceladas ficaram'} de fora` : ''}${TX.lido.semData ? ` · ${TX.lido.semData} linhas sem data ignoradas` : ''}</p>
+            ${faltaT ? `<div class="eq-tx-aviso"><b>O ficheiro não diz o turno de algumas tips.</b> Estas semanas dividem por turno. O que fazer com o total do dia?
+                <div class="eq-tx-op"><label><input type="radio" name="eqx-st" value="__dia" ${TX.semTurno === '__dia' ? 'checked' : ''} onchange="eqTipsSemTurno(this.value)"><span>Dividir por dia nestas semanas<small>Muda "Como entram" para Por dia: o total do dia é dividido por quem trabalhou nesse dia.</small></span></label>
+                ${e.turnos.map(t => `<label><input type="radio" name="eqx-st" value="${esc(t.id)}" ${TX.semTurno === t.id ? 'checked' : ''} onchange="eqTipsSemTurno(this.value)"><span>Pôr tudo no ${esc(t.nome)}</span></label>`).join('')}</div></div>` : ''}
+            <div class="eq-tx-lista"><table class="eq-tx-tab"><thead><tr><th>Dia</th><th class="n">No ficheiro</th><th class="n">Na app</th><th></th></tr></thead><tbody>
+                ${P.map(p => `<tr class="sem"><td colspan="4">Semana ${esc(eqSemanaTxt(eqData(p.sg)))} · ${MODO[p.modo]}${p.novoModo ? ' <span class="tg muda">muda para ' + MODO[p.novoModo] + '</span>' : ''}</td></tr>` + p.linhas.map(l => `<tr><td>${esc(l.txt)}</td><td class="n">${eqEur(l.v)}</td><td class="n">${l.at ? eqEur(l.at) : '—'}</td><td class="n">${!l.at ? '<span class="tg novo">novo</span>' : Math.abs(l.at - l.v) <= 0.004 ? '<span class="tg igual">igual</span>' : '<span class="tg muda">diferente</span>'}</td></tr>`).join('')).join('')}
+            </tbody></table></div>
+            ${muda.length ? `<div class="eq-tx-op"><label><input type="checkbox" id="eqx-subst" ${TX.subst ? 'checked' : ''} onchange="eqTipsSubst(this.checked)"><span>${muda.length === 1 ? 'Substituir o valor diferente que já está na app' : `Substituir os ${muda.length} valores diferentes que já estão na app`}<small>Desligado: só preenche o que está vazio. Pode desfazer a seguir.</small></span></label></div>` : ''}
+            ${faltaT && !TX.semTurno ? '<div class="eq-tx-erro">Escolha acima o que fazer com as tips sem turno.</div>' : ''}
+            <div class="acoes"><button type="button" onclick="eqTipsCarregar()">Outro ficheiro</button><button type="button" class="p" id="eqx-ok" ${aplicar.length && !(faltaT && !TX.semTurno) ? '' : 'disabled'} onclick="eqTipsAplicar()">${aplicar.length ? `Pôr ${aplicar.length} ${aplicar.length === 1 ? 'valor' : 'valores'} nas tips` : igual.length === L.length ? 'Já está tudo igual' : 'Nada para pôr'}</button></div>`;
+    }
+    window.eqTipsSemTurno = v => { if (TX) { TX.semTurno = v; previa(); } };
+    window.eqTipsSubst = v => { if (TX) { TX.subst = !!v; previa(); } };
+    window.eqTipsAplicar = function () {
+        if (!TX || !eqPodeEditar()) return;
+        const e = eqDados(), P = plano();
+        const antes = { tips: copia(e.tips), tipsSemana: copia(e.tipsSemana), tipsCfg: copia(e.tipsCfg) };
+        let n = 0, soma = 0, semanas = new Set();
+        P.forEach(p => {
+            if (p.novoModo) { const c = Object.assign({}, eqTipsCfg(p.sg), { modo: p.novoModo }); e.tipsCfg[p.sg] = c; }
+            p.linhas.forEach(l => {
+                if (l.at && !(TX.subst && Math.abs(l.at - l.v) > 0.004)) return;
+                const [tipo, k, tid] = l.campo;
+                if (tipo === 's') e.tipsSemana[k] = l.v;
+                else { e.tips[k] = e.tips[k] || {}; if (tipo === 'd') e.tips[k].d = l.v; else { e.tips[k].t = e.tips[k].t || {}; e.tips[k].t[tid] = l.v; } }
+                n++; soma += l.v; semanas.add(p.sg);
+            });
+        });
+        if (!n) return dsToast('Nada para pôr.', true);
+        eqGuardar(); dsModalFechar('eq-tx');
+        const primeira = [...semanas].sort()[0]; if (primeira) eqSeg = eqData(primeira);
+        eqVista = 'tips'; eqPintar(); TX = null;
+        toastDesfazer(`${n} ${n === 1 ? 'valor posto' : 'valores postos'} nas tips (${eqEur(soma)}).`, () => { Object.assign(e, antes); eqGuardar(); eqPintar(); dsToast('Tips como estavam.'); });
+    };
+    window.eqTipsTeste = { lerTips, plano: () => plano(), estado: () => TX, livro: tipsLivro };
+
+    // ---------------------------------------------------------------- botões nas Tips
+    const oTips = eqPintarTips;
+    eqPintarTips = function () {
+        const r = oTips.apply(this, arguments);
+        try {
+            const tb = document.getElementById('tab-equipa'); if (tb) tb.classList.remove('eq-pincel');
+            const el = document.getElementById('eq-corpo'), e = eqDados(); if (!el || !e.staff.length) return r;
+            const op = el.querySelector('.eq-opc'); if (!op) return r;
+            op.insertAdjacentHTML('afterend', `<div class="eq-tx-bar">${eqPodeEditar() ? '<button type="button" class="eq-b" id="eq-tx-carregar" onclick="eqTipsCarregar()"><i class="fas fa-file-arrow-up"></i>Carregar do Excel</button>' : ''}<button type="button" class="eq-b" id="eq-tx-baixar" onclick="eqTipsExcel()"><i class="fas fa-file-excel"></i>Descarregar Excel</button></div>`);
+        } catch (err) { console.warn(err); }
+        return r;
+    };
+    if (document.getElementById('eq-corpo')) try { eqPintar(); } catch (_) {}
+})();
+</script>
 
 </body>
 </html>

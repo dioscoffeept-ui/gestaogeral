@@ -1,0 +1,8 @@
+﻿Data;Hora;ID da transação;Estado;Descrição;Quantidade;Preço líquido;Gorjeta
+21/12/2026;12:15;T1;Concluída;Brunch;2;24,00;3,00
+21/12/2026;12:15;T1;Concluída;Café;2;3,00;3,00
+21/12/2026;13:40;T2;Concluída;Tosta;1;6,50;1,50
+21/12/2026;20:05;T3;Concluída;Jantar;2;40,00;5,00
+21/12/2026;21:00;T4;Falhada;Jantar;1;20,00;2,00
+22/12/2026;19:30;T5;Concluída;Vinho;1;18,00;4,25
+23/12/2026;;T6;Concluída;Café;1;1,50;0,75
