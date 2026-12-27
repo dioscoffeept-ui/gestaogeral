@@ -21,7 +21,10 @@ await p.setInputFiles('input[type=file][onchange*="importBackup"]', fich);
 await p.waitForSelector('#dlg-ov .ok', { timeout: 5000 });
 const pergunta = (await p.locator('#dlg-card').innerText()).replace(/\s+/g, ' ');
 testar('pergunta antes de substituir e diz o que vem no ficheiro', /60 fichas, 300 insumos, 40 faturas/.test(pergunta), pergunta);
-await p.click('#dlg-ov .ok'); await p.waitForTimeout(2500); await p.waitForLoadState('load'); await p.waitForTimeout(800);
+await p.click('#dlg-ov .ok'); await p.waitForTimeout(2500); await p.waitForLoadState('load');
+// a página recarrega depois de repor: espera (até 15 s) que os dados estejam lá, em vez de um tempo fixo
+await p.waitForFunction(() => { try { return (JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}').inventory || []).length === 300; } catch (_) { return false; } }, null, { timeout: 15000 }).catch(() => {});
+await p.waitForTimeout(300);
 const r = await p.evaluate(() => { const n = JSON.parse(sessionStorage.getItem('nuvem') || '{}'), a = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); return { n: JSON.stringify({ r: n.recipes, i: n.inventory, p: n.purchases }), a: JSON.stringify({ r: a.recipes, i: a.inventory, p: a.purchases }) }; });
 testar('depois de confirmar, os dados voltam iguais (nuvem)', r.n === ref, r.n.slice(0, 80));
 testar('depois de confirmar, os dados voltam iguais (aparelho)', r.a === ref, r.a.slice(0, 80));
