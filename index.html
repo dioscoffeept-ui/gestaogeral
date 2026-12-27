@@ -1360,7 +1360,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 27/12/2026 21:22</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 27/12/2026 21:45</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -21322,7 +21322,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798406530';
+        const DS_BUILD = '1798407953';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -22972,15 +22972,8 @@ var qrcode = function() {
             sobraC += porJuntarC;   // semana sem tips: o que veio de trás continua a passar
             const dsN = Object.keys(semDias).map(Number).sort((a, b) => a - b);
             if (dsN.length) { const soma = dsN.reduce((a, d) => a + semDias[d], 0), nomes = dsN.map(d => EQ_DIAS_L[d]); avisos.unshift(`${eqEur(soma)} de tips ${dsN.length === 1 ? 'em ' + nomes[0] : 'em ' + nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1]} sem ninguém a trabalhar ${dsN.length === 1 ? 'nesse dia' : 'nesses dias'}.`); }
-            if (xl) {
-                const totC = quem.reduce((a, s) => a + exC[s.id], 0), ex = {}; quem.forEach(s => ex[s.id] = exF[s.id] / 100);
-                const arr = eqArredondar(ex, totC);
-                quem.forEach(s => {
-                    exC[s.id] = Math.round(arr[s.id] * 100); delete extraC[s.id];
-                    const dd = diaF[s.id].map(x => Math.round(x)); let dif = exC[s.id] - dd.reduce((a, x) => a + x, 0);
-                    if (dif) { const i = dd.indexOf(Math.max(...dd)); dd[i] += dif; }
-                    diaC[s.id] = dd;
-                });
+            if (xl) {   // como nas folhas de Excel: a parte de cada pessoa em cada dia é arredondada ao cêntimo e a semana é a soma dos dias
+                quem.forEach(s => { const dd = diaF[s.id].map(x => Math.round(x + 1e-9)); diaC[s.id] = dd; exC[s.id] = dd.reduce((a, x) => a + x, 0); delete extraC[s.id]; });
             }
             const res = {}; quem.forEach(s => res[s.id] = { exato: exC[s.id] / 100, dias: diaC[s.id].map(x => x / 100), total: exC[s.id] / 100 });
             return { res, porDia: porDia.map(x => Math.round(x * 100) / 100), total: Math.round(total * 100) / 100, avisos, cfg, ks, sobraC, vemC, sobra: sobraC / 100, vem: vemC / 100, extraC, semFerias };
@@ -23276,7 +23269,7 @@ var qrcode = function() {
                 <ul>
                     <li>${r.cfg.modo === 'turno' ? 'Cada turno é dividido em partes iguais por quem trabalhou nesse turno.' : r.cfg.modo === 'dia' ? 'Cada dia é dividido por quem trabalhou nesse dia' + (r.cfg.divisao === 'horas' ? ', pelas horas.' : r.cfg.divisao === 'turnos' ? ', pelos turnos.' : ', em partes iguais.') : 'A semana é dividida por quem trabalhou' + (r.cfg.divisao === 'horas' ? ', pelas horas.' : r.cfg.divisao === 'turnos' ? ', pelos turnos.' : ', em partes iguais.')}</li>
                     <li>${fixos.length ? `Recebem todos os dias (fixos): ${fixos.join(', ')}. Recebem a sua parte de todas as tips, mesmo sem estar escalados.` : 'Não há ninguém marcado para receber todos os dias.'}</li>
-                    <li>${r.cfg.arred === 'excel' ? 'Esta semana os cêntimos são arredondados como no Excel: cada turno é dividido exato e só o total da semana de cada pessoa é arredondado (a soma bate com o total).' : `Tudo é dividido ao cêntimo e nada fica por distribuir. Quando um valor não dá para dividir por igual, os cêntimos que faltam vão para os fixos${fixos.length ? '' : ' (sem fixos: para quem tem menos)'}, um a um, a começar pelo que tem menos.`}</li>
+                    <li>${r.cfg.arred === 'excel' ? 'Esta semana os cêntimos são arredondados como na folha de Excel: a parte de cada pessoa em cada dia é arredondada ao cêntimo e a semana é a soma dos dias. Por isso o total pago pode ficar uns cêntimos acima ou abaixo do recebido.' : `Tudo é dividido ao cêntimo e nada fica por distribuir. Quando um valor não dá para dividir por igual, os cêntimos que faltam vão para os fixos${fixos.length ? '' : ' (sem fixos: para quem tem menos)'}, um a um, a começar pelo que tem menos.`}</li>
                     ${r.cfg.arred === 'excel' ? '' : `<li>${extra.length ? 'Esta semana: ' + extra.join(' · ') + '.' : 'Esta semana não houve cêntimos a arredondar.'}</li>`}
                 </ul>
                 <label class="eq-fer-op"><input type="checkbox" ${e.feriasSemTips !== false ? 'checked' : ''} onchange="eqFeriasTips(this.checked)"> <span><b>Quem está de férias não recebe tips</b><small>Também vale para os fixos: nos dias de férias não recebem.</small></span></label>
@@ -32570,35 +32563,51 @@ html.dark .eqg-pes td, html.dark .eqg-pes th { border-color: #44332A; } html.dar
     function lerGrelha(T, num) {
         let hr = -1, cols = [];
         for (let r = 0; r < Math.min(T.length, 20) && hr < 0; r++) {
-            const c = []; T[r].forEach((v, i) => { const tid = turnoDe(v); if (tid) c.push({ c: i, tid }); });
-            if (c.length >= 2) { hr = r; cols = c; }
+            const c = []; T[r].forEach((v, i) => { const tid = turnoDe(v); if (tid) c.push({ c: i, tid }); else if (/^gorjet/.test(nrm(v))) c.push({ c: i, g: true }); });
+            if (c.filter(x => x.tid).length < 2) continue;
+            hr = r; cols = c;
         }
         if (hr < 0) return null;
+        const usadas0 = new Set();
         // dia de cada coluna: na própria célula ou nas 2 linhas de cima (células juntas: só a 1.ª tem o texto)
         const anoTxt = T.slice(0, hr + 1).flat().join(' ').match(/\b(20\d{2})\b/);
         const hoje = new Date();
-        const dataDe = txt => { const m = String(txt || '').match(/(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?/); if (!m) return null;
+        const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], MESES_EN = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+        const dataDe = txt => { let m = String(txt || '').match(/(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?/);
+            if (!m) { const t = nrm(txt).match(/^(\d{1,2}) ?([a-z]{3})[a-z]*(?: (\d{2,4}))?$/); if (t) { let mi = MESES.indexOf(t[2]); if (mi < 0) mi = MESES_EN.indexOf(t[2]); if (mi >= 0) m = [t[0], t[1], String(mi + 1), t[3]]; } }
+            if (!m) return null;
             let y = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : anoTxt ? +anoTxt[1] : hoje.getFullYear();
             let d = new Date(y, +m[2] - 1, +m[1]); if (!m[3] && !anoTxt && d - hoje > 200 * 864e5) d = new Date(y - 1, +m[2] - 1, +m[1]);
             return isNaN(d) ? null : d; };
-        for (const r of [hr, hr - 1, hr - 2]) {
+        for (const r of [hr - 2, hr - 1, hr]) {
             if (r < 0) continue; let cur = null;
             const lin = T[r]; const prim = Math.min(...cols.map(x => x.c));
             for (let i = prim; i <= Math.max(...cols.map(x => x.c)); i++) {
                 const v = lin[i]; const di = diaIdx(v), dt = dataDe(v);
                 if (di >= 0 || dt) cur = { di: dt ? (dt.getDay() + 6) % 7 : di, dt };
-                const col = cols.find(x => x.c === i); if (col && cur && col.d === undefined) { col.d = cur.di; if (cur.dt) col.dt = cur.dt; }
+                else if (r !== hr && String(v ?? '').trim()) cur = 'fora';   // "A RECEBER", "Total"…: já não é um dia
+                const col = cols.find(x => x.c === i);
+                if (col && cur && !col.fora) {
+                    if (cur === 'fora') { if (col.d === undefined) col.fora = true; }
+                    else if (col.d === undefined) { col.d = cur.di; if (cur.dt) col.dt = cur.dt; }
+                    else if (!col.dt && cur.dt && cur.di === col.d) col.dt = cur.dt;
+                }
             }
         }
         cols = cols.filter(x => x.d !== undefined);
+        const gcols = cols.filter(x => x.g); cols = cols.filter(x => x.tid);   // "Gorjeta" dentro de cada dia: o que o Excel dá a cada pessoa nesse dia
         if (cols.length < 2) return null;
-        const usadas = new Set(cols.map(x => x.c)), abaixo = T.slice(hr + 1);
+        gcols.forEach(x => usadas0.add(x.c));
+        const usadas = new Set(cols.map(x => x.c).concat([...usadas0])), abaixo = T.slice(hr + 1);
         // coluna dos nomes: a primeira (fora dos dias) com texto na maioria das linhas
         let nc = -1;
         for (let i = 0; i < Math.max(...T.map(r => r.length)); i++) { if (usadas.has(i)) continue; const n = abaixo.filter(r => /[a-zA-ZÀ-ÿ]/.test(r[i] || '')).length; if (n >= 2) { nc = i; break; } }
         if (nc < 0) return null;
         let tc = -1;
         for (const r of [hr, hr - 1, hr - 2]) { if (r < 0 || tc >= 0) continue; T[r].forEach((v, i) => { if (tc < 0 && !usadas.has(i) && i !== nc && /total|receber|recebe|a pagar|valor/.test(nrm(v))) tc = i; }); }
+        // o total por pessoa pode estar na coluna ao lado do título ("A RECEBER" por cima de "Diária | Gorjeta")
+        const temNum = i => abaixo.some(r => num(r[i]) != null && /[a-zA-ZÀ-ÿ]/.test(r[nc] || '') && !RX_GORJ.test(nrm(r[nc])));
+        if (tc >= 0 && !temNum(tc)) { let alt = -1; for (let i = tc + 1; i <= tc + 3; i++) if (!usadas.has(i) && temNum(i)) { alt = i; break; } tc = alt; }
         const pessoas = [], tips = {}; let totalExcel = null, achouG = false;
         abaixo.forEach(r => {
             const nome = String(r[nc] || '').trim(), k = nrm(nome); if (!nome) return;
@@ -32607,13 +32616,19 @@ html.dark .eqg-pes td, html.dark .eqg-pes th { border-color: #44332A; } html.dar
             const marcas = cols.filter(x => MARCA.test(String(r[x.c] || '').trim())).map(x => x.c);
             const tot = tc >= 0 ? num(r[tc]) : null;
             if (!marcas.length && tot == null) return;
-            pessoas.push({ nome, k, marcas, excel: tot });
+            const dias = {}; gcols.forEach(x => { const v = num(r[x.c]); dias[x.d] = v == null ? 0 : v; });
+            pessoas.push({ nome, k, marcas, excel: tot, dias: gcols.length ? dias : null });
         });
         if (!pessoas.length) return null;
         if (!achouG) throw new Error('Encontrei a grelha das pessoas mas não a linha "Gorjeta" com o valor de cada turno.');
         const datas = cols.filter(x => x.dt).map(x => x.dt);
         const seg = datas.length ? eqSegunda(datas[0]) : null;
-        return { cols, pessoas, tips, totalExcel, seg };
+        // erros dentro da própria folha: X num turno com gorjeta mas 0,00 € nesse dia; soma a receber ≠ gorjetas
+        const avisos = [], totG = r2(Object.values(tips).reduce((a, v) => a + v, 0));
+        pessoas.forEach(p => { if (!p.dias) return; for (let d = 0; d < 7; d++) { const com = cols.filter(x => x.d === d && p.marcas.includes(x.c) && (tips[x.c] || 0) > 0); if (com.length && !(p.dias[d] > 0)) avisos.push(`${p.nome} tem X ${com.map(x => 'no ' + eqTurnoNome(x.tid)).join(' e ')} de ${EQ_DIAS_L[d].toLowerCase()} mas a folha dá-lhe 0,00 € nesse dia.`); } });
+        const somaP = r2(pessoas.reduce((a, p) => a + (p.excel || 0), 0));
+        if (pessoas.some(p => p.excel != null) && Math.abs(somaP - totG) > Math.max(0.1, pessoas.length * 0.01)) avisos.push(`A folha dá ${eqEur(somaP)} às pessoas mas as gorjetas somam ${eqEur(totG)} (${somaP < totG ? 'faltam' : 'sobram'} ${eqEur(Math.abs(totG - somaP))}).`);
+        return { cols, pessoas, tips, totalExcel, seg, avisos };
     }
 
     // ---------------------------------------------------------------- estado
@@ -32624,8 +32639,9 @@ html.dark .eqg-pes td, html.dark .eqg-pes th { border-color: #44332A; } html.dar
         G.lig = {};
         G.g.pessoas.forEach(p => {
             if (mapa[p.k] && (mapa[p.k] === '__no' || eqPessoaDe(mapa[p.k]))) { G.lig[p.k] = mapa[p.k]; return; }
-            const s = e.staff.find(x => nrm(x.nome) === p.k) || e.staff.find(x => nrm(x.nome).split(' ')[0] === p.k.split(' ')[0] && e.staff.filter(y => nrm(y.nome).split(' ')[0] === p.k.split(' ')[0]).length === 1);
-            G.lig[p.k] = s ? s.id : '';
+            const exatos = new Set(G.g.pessoas.map(q => q.k));
+            const s = e.staff.find(x => nrm(x.nome) === p.k) || (!p.k.includes(' ') ? e.staff.find(x => nrm(x.nome).split(' ')[0] === p.k && !exatos.has(nrm(x.nome)) && e.staff.filter(y => nrm(y.nome).split(' ')[0] === p.k).length === 1) : null);
+            G.lig[p.k] = s && !Object.values(G.lig).includes(s.id) ? s.id : '';
         });
     }
     // o que vai mudar (na equipa "e" que for dada: a real ou uma cópia)
@@ -32695,13 +32711,15 @@ html.dark .eqg-pes td, html.dark .eqg-pes th { border-color: #44332A; } html.dar
         box.innerHTML = `<div class="eq-tx-res"><div><small>Semana</small><b>${esc(eqSemanaTxt(G.seg))}</b></div><div><small>Gorjetas no ficheiro</small><b>${eqEur(totF)}</b></div><div><small>Pessoas</small><b>${G.g.pessoas.length - semLig} de ${G.g.pessoas.length} ligadas</b></div></div>
             <p class="sub" style="margin-top:8px"><i class="fas fa-table-cells mr-1"></i>${esc(G.nome)} · folha com X por turno${G.g.totalExcel != null ? ` · o Excel diz ${eqEur(G.g.totalExcel)} no total${Math.abs(G.g.totalExcel - totF) < 0.005 ? ' (confere)' : ' (não confere com a soma da linha Gorjeta!)'}` : ''}</p>
             ${G.g.seg ? '' : `<div class="eqg-sem">O ficheiro não diz as datas. Semana que começa na segunda: <input type="date" id="eqg-seg" value="${eqKey(G.seg)}" onchange="eqGrelhaSemana(this.value)"></div>`}
+            ${(G.g.avisos || []).length ? `<div class="eq-tx-erro" style="background:#FEF3C7;color:#7C2D12"><b><i class="fas fa-triangle-exclamation mr-1"></i>Atenção à folha:</b><ul style="margin:4px 0 0 18px;list-style:disc">${G.g.avisos.map(a => `<li>${esc(a)}</li>`).join('')}</ul><small style="display:block;margin-top:4px;font-weight:500">A app divide pelos X, por isso aqui o valor pode ser diferente do da folha.</small></div>` : ''}
             ${rep ? `<div class="eq-tx-aviso"><i class="fas fa-clone mr-1"></i>Este ficheiro já foi carregado a ${new Date(rep.em).toLocaleDateString('pt-PT')}. Nada se soma duas vezes: só muda o que estiver diferente.</div>` : ''}
             ${semLig ? `<div class="eq-tx-aviso">${semLig === 1 ? '1 nome não tem' : semLig + ' nomes não têm'} correspondência na equipa. Escolha a pessoa (fica guardado para a próxima) ou "Não é da equipa".</div>` : ''}
             <div class="eq-tx-lista"><table class="eqg-pes"><thead><tr><th>No Excel</th><th>Na app</th><th class="n">Turnos</th>${G.g.pessoas.some(p => p.excel != null) ? '<th class="n">Excel</th><th class="n">App</th>' : '<th class="n">App</th>'}</tr></thead><tbody>
                 ${comp.map(({ p, s, app, igual }) => `<tr><td><b>${esc(p.nome)}</b></td><td><select class="${G.lig[p.k] ? '' : 'sem'}" data-k="${esc(p.k)}" onchange="eqGrelhaLigar(this.dataset.k,this.value)" aria-label="Pessoa para ${esc(p.nome)}">${opts(G.lig[p.k])}</select>${nota(s)}</td><td class="n">${p.marcas.length}</td>${G.g.pessoas.some(q => q.excel != null) ? `<td class="n">${p.excel != null ? eqEur(p.excel) : '—'}</td>` : ''}<td class="n">${app != null ? `<span class="${p.excel == null ? '' : igual ? 'ok' : 'dif'}">${eqEur(app)}</span>` : '—'}</td></tr>`).join('')}
             </tbody></table></div>
-            ${G.xlAjuda ? `<div class="eq-tx-op"><label><input type="checkbox" id="eqg-xl" ${G.op.xl ? 'checked' : ''} onchange="eqGrelhaOp('xl',this.checked)"><span>Arredondar os cêntimos como no Excel nesta semana<small>Cada turno é dividido exato e só o total de cada pessoa é arredondado. Sem isto, a app dá os cêntimos que sobram de cada turno a quem tem menos (diferença de poucos cêntimos). As outras semanas não mudam.</small></span></label></div>` : ''}
-            ${comExcel.length ? (iguais === comExcel.length ? `<div class="eqg-ok"><i class="fas fa-check mr-1"></i>Os ${iguais} valores a receber são iguais ao Excel, ao cêntimo.</div>` : `<div class="eq-tx-aviso">${comExcel.length - iguais} de ${comExcel.length} valores a receber são diferentes do Excel. Veja quem é fixo ou não recebe na app, e quem está escalado de forma diferente.</div>`) : ''}
+            ${G.xlAjuda ? `<div class="eq-tx-op"><label><input type="checkbox" id="eqg-xl" ${G.op.xl ? 'checked' : ''} onchange="eqGrelhaOp('xl',this.checked)"><span>Arredondar os cêntimos como na folha nesta semana<small>A parte de cada pessoa em cada dia é arredondada ao cêntimo, como na folha (o total pago pode ficar uns cêntimos acima ou abaixo). Sem isto, a app paga o total exato e dá os cêntimos que sobram a quem tem menos. As outras semanas não mudam.</small></span></label></div>` : ''}
+            ${comExcel.length ? (iguais === comExcel.length ? `<div class="eqg-ok"><i class="fas fa-check mr-1"></i>Os ${iguais} valores a receber são iguais ao Excel, ao cêntimo.</div>` : `<div class="eq-tx-aviso">${comExcel.length - iguais} de ${comExcel.length} valores a receber ${comExcel.length - iguais === 1 ? 'é diferente' : 'são diferentes'} do Excel: ${comExcel.filter(x => !x.igual).map(x => esc(x.p.nome)).join(', ')}. ${(G.g.avisos || []).length ? 'Veja "Atenção à folha" acima.' : 'Veja quem é fixo ou não recebe na app, e quem está escalado de forma diferente.'}</div>`) : ''}
+            ${G.op.xl && G.op.tips ? (() => { const pago = r2(Object.values(r.res).reduce((a, x) => a + x.total, 0)); return Math.abs(pago - r.total) >= 0.005 ? `<p class="sub" style="margin-top:6px">Com o arredondamento da folha paga-se ${eqEur(pago)} para ${eqEur(r.total)} recebidos (${pago > r.total ? '+' : '−'}${eqEur(Math.abs(pago - r.total))}).</p>` : ''; })() : ''}
             <div class="eq-tx-op">
                 <label><input type="checkbox" id="eqg-tips" ${G.op.tips ? 'checked' : ''} onchange="eqGrelhaOp('tips',this.checked)"><span>Pôr as gorjetas por turno<small>${nT('novo')} novas · ${nT('igual')} iguais · ${nT('dif')} diferentes do que está na app</small></span></label>
                 <label><input type="checkbox" id="eqg-esc" ${G.op.esc ? 'checked' : ''} onchange="eqGrelhaOp('esc',this.checked)"><span>Marcar na escala quem trabalhou (os X)<small>${nE('novo')} dias novos · ${nE('igual')} iguais · ${nE('dif')} diferentes · ${nE('soApp')} a trabalhar na app sem X no Excel</small></span></label>
