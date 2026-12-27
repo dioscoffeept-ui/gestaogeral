@@ -1360,7 +1360,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 27/12/2026 21:56</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 27/12/2026 22:19</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -21322,7 +21322,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798408579';
+        const DS_BUILD = '1798409986';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -29982,6 +29982,7 @@ async function dsTrPreparar() {
                     const estado = tx(inv.getElementsByTagNameNS('*', 'DocumentStatus')[0], 'InvoiceStatus');
                     const tipo = tx(inv, 'InvoiceType');
                     const d = { n: tx(inv, 'InvoiceNo'), data: tx(inv, 'InvoiceDate'), tipo, estado, linhas: [] };
+                    const se = /T(\d{2}):/.exec(tx(inv, 'SystemEntryDate') || ''); if (se) d.hora = +se[1];
                     const dt = inv.getElementsByTagNameNS('*', 'DocumentTotals')[0];
                     d.liquido = num(tx(dt, 'NetTotal')); d.bruto = num(tx(dt, 'GrossTotal'));
                     [...inv.getElementsByTagNameNS('*', 'Line')].forEach(l => {
@@ -30010,6 +30011,7 @@ async function dsTrPreparar() {
                     const s = d.tipo === 'NC' ? -1 : 1;
                     const dia = V.dias[d.data] = V.dias[d.data] || { docs: 0, liquido: 0, bruto: 0, itens: {} };
                     dia.docs++; dia.liquido = r2(dia.liquido + s * Math.abs(d.liquido)); dia.bruto = r2(dia.bruto + s * Math.abs(d.bruto));
+                    if (d.hora != null && d.hora >= 0 && d.hora < 24) { dia.horas = dia.horas || {}; dia.horas[d.hora] = r2((dia.horas[d.hora] || 0) + s * Math.abs(d.bruto)); }
                     d.linhas.forEach(l => { if (!l.nome) return; const it = dia.itens[l.nome] = dia.itens[l.nome] || [0, 0]; it[0] = Math.round((it[0] + s * Math.abs(l.qtd)) * 1000) / 1000; it[1] = r2(it[1] + s * Math.abs(l.liquido)); });
                 });
                 // conferência com o próprio ficheiro: soma das linhas (sem IVA) = TotalCredit − TotalDebit
@@ -31624,7 +31626,9 @@ async function dsTrPreparar() {
                     const data = diaFixo || dataIso(g(r, 'data'));
                     const tx = g(r, 'tx');
                     const chave0 = [data, tx, norm(nome), s * Math.abs(qtd), r2(s * bruto)].join('|'); conta[chave0] = (conta[chave0] || 0) + 1;
-                    out.push({ data, tx: tx || 'L' + (hi + 1 + k), nome, qtd: s * Math.abs(qtd), bruto: r2(s * bruto), liquido: r2(s * semIva), reemb, chave: chave0 + '#' + conta[chave0] });
+                    const rawD = g(r, 'data'), hm = /(?:^|[ T])(\d{1,2}):(\d{2})/.exec(g(r, 'hora') ? ' ' + g(r, 'hora') : rawD);
+                    let hora = hm ? +hm[1] : null; if (hora == null && /^\d{5}\.\d+$/.test(rawD)) hora = Math.floor((+rawD % 1) * 24 + 1e-9);
+                    out.push({ data, tx: tx || 'L' + (hi + 1 + k), nome, qtd: s * Math.abs(qtd), bruto: r2(s * bruto), liquido: r2(s * semIva), reemb, chave: chave0 + '#' + conta[chave0], hora: hora != null && hora < 24 ? hora : null });
                 });
                 return { linhas: out, extras };
             }
@@ -31910,7 +31914,7 @@ async function dsTrPreparar() {
                 // vendas do período (análise): um documento por venda; não repete
                 try {
                     const porOrig = {};
-                    novas.forEach(l => { const o = porOrig[l.origem] = porOrig[l.origem] || {}; const k = l.tx + (l.reemb ? '#R' : ''); const d = o[k + '|' + l.data] = o[k + '|' + l.data] || { n: l.origem.toUpperCase() + '-' + l.data + '-' + k, data: l.data, tipo: l.reemb ? 'NC' : 'FR', estado: 'N', linhas: [], liquido: 0, bruto: 0 }; d.linhas.push({ nome: l.nome, qtd: l.qtd, liquido: l.liquido }); d.liquido = r2(d.liquido + l.liquido); d.bruto = r2(d.bruto + l.bruto); });
+                    novas.forEach(l => { const o = porOrig[l.origem] = porOrig[l.origem] || {}; const k = l.tx + (l.reemb ? '#R' : ''); const d = o[k + '|' + l.data] = o[k + '|' + l.data] || { n: l.origem.toUpperCase() + '-' + l.data + '-' + k, data: l.data, tipo: l.reemb ? 'NC' : 'FR', estado: 'N', linhas: [], liquido: 0, bruto: 0, hora: l.hora }; d.linhas.push({ nome: l.nome, qtd: l.qtd, liquido: l.liquido }); d.liquido = r2(d.liquido + l.liquido); d.bruto = r2(d.bruto + l.bruto); });
                     Object.entries(porOrig).forEach(([o, docs]) => {
                         if (o === 'saft') return;   // o SAF-T entra pelo caminho dele nas vendas do período
                         const D = Object.values(docs).filter(d => d.data), datas = D.map(d => d.data).sort();
@@ -32795,6 +32799,19 @@ html.dark #ds-lado .it, html.dark #ds-menu2 .it { color: #E9DFD6; }
 html.dark #ds-lado .it:hover { background: #1F130E; }
 html.dark #ds-lado .it.on, html.dark #ds-menu2 .it.on { background: rgba(152,56,8,.28); color: #E0794F; }
 html.dark #ds-lado .it.on i.ic { color: #E0794F; }
+#ds-lado .tg { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 36px; padding: 6px 12px; margin-bottom: 6px; border-radius: 10px; font: 700 12.5px 'Schibsted Grotesk', sans-serif; color: #7A6A60; }
+#ds-lado .tg i.ic { width: 20px; text-align: center; }
+#ds-lado .tg:hover { background: #F6F3F0; color: #231F20; }
+@media (min-width: 1024px) {
+    body.ds-entrou.ds-lado-min #ds-lado { width: 72px; padding-left: 10px; padding-right: 10px; }
+    body.ds-entrou.ds-lado-min main { margin-left: 72px !important; max-width: calc(100% - 72px) !important; }
+    body.ds-lado-min #ds-lado .lb, body.ds-lado-min #ds-lado .ds-cad { display: none; }
+    body.ds-lado-min #ds-lado .it, body.ds-lado-min #ds-lado .tg { justify-content: center; padding-left: 0; padding-right: 0; }
+    body.ds-lado-min #ds-lado .it.on::before { left: -10px; }
+    body.ds-lado-min #ds-lado .ds-n { position: absolute; top: 3px; right: 3px; min-width: 18px; height: 18px; font-size: 10.5px; padding: 0 5px; margin: 0; }
+    #ds-lado, main { transition: width .18s ease, margin-left .18s ease; }
+}
+@media (prefers-reduced-motion: reduce) { #ds-lado, main { transition: none !important; } }
 /* barra de baixo + menu completo */
 @media (max-width: 1023px) {
     body.ds-entrou #main-nav { display: none !important; }
@@ -32907,14 +32924,16 @@ html.dark .ds-tr, html.dark .ds-vazio2 { background: #2A1B14; border-color: #443
     // ---------------------------------------------------------------- menu lateral, barra de baixo e menu completo
     function itemHtml(it, cls) {
         const lock = it.plano && bloqueado(it.plano), n = it.conta ? porTratar().length : 0;
-        return `<button type="button" class="it ${ativo(it) ? 'on' : ''}" data-k="${it.k}" ${ativo(it) ? 'aria-current="page"' : ''}><i class="fas ${it.ic} ic"></i><span>${esc(it.t)}</span>${lock ? '<i class="fas fa-lock ds-cad" aria-label="Noutro plano"></i>' : n ? `<span class="ds-n" aria-label="${n} por tratar">${n}</span>` : ''}</button>`;
+        return `<button type="button" class="it ${ativo(it) ? 'on' : ''}" data-k="${it.k}" title="${esc(it.t)}" ${ativo(it) ? 'aria-current="page"' : ''}><i class="fas ${it.ic} ic"></i><span class="lb">${esc(it.t)}</span>${lock ? '<i class="fas fa-lock ds-cad" aria-label="Noutro plano"></i>' : n ? `<span class="ds-n" aria-label="${n} por tratar">${n}</span>` : ''}</button>`;
     }
     function pintarNav() {
         if (!document.body) return;
         let lado = $('ds-lado'), bar = $('ds-nav2'), menu = $('ds-menu2');
         if (!lado) { document.body.insertAdjacentHTML('beforeend', '<nav id="ds-lado" aria-label="Menu principal"></nav><nav id="ds-nav2" aria-label="Navegação"></nav><div id="ds-menu2" role="dialog" aria-modal="true" aria-label="Menu"></div>'); lado = $('ds-lado'); bar = $('ds-nav2'); menu = $('ds-menu2'); ligar(); }
         const it = ITENS.filter(disp), mais = MAIS.filter(disp);
-        lado.innerHTML = it.map(x => itemHtml(x)).join('') + (mais.length ? `<div class="mais">${mais.map(x => itemHtml(x)).join('')}</div>` : '');
+        const min = ladoMin(); document.body.classList.toggle('ds-lado-min', min);
+        lado.innerHTML = `<button type="button" class="tg" data-k="__lado" aria-expanded="${!min}" title="${min ? 'Abrir o menu' : 'Recolher o menu'}"><i class="fas ${min ? 'fa-angles-right' : 'fa-angles-left'} ic"></i><span class="lb">Recolher</span></button>`
+            + it.map(x => itemHtml(x)).join('') + (mais.length ? `<div class="mais">${mais.map(x => itemHtml(x)).join('')}</div>` : '');
         const curto = ['home', 'fichas', 'ingredientes', 'vendas'].map(k => ITENS.find(x => x.k === k));
         const nT = porTratar().length, noMenu = !curto.some(ativo);
         bar.innerHTML = curto.map(x => `<button type="button" data-k="${x.k}" class="${ativo(x) ? 'on' : ''}" ${ativo(x) ? 'aria-current="page"' : ''}><i class="fas ${x.ic}"></i><span>${esc(x.t)}</span></button>`).join('')
@@ -32929,7 +32948,11 @@ html.dark .ds-tr, html.dark .ds-vazio2 { background: #2A1B14; border-color: #443
     function abrirMenu() { const m = $('ds-menu2'); pintarMenu(); m.classList.add('on'); setTimeout(() => { const b = m.querySelector('.it.on') || m.querySelector('.it'); if (b) b.focus(); }, 30); }
     function fecharMenu() { const m = $('ds-menu2'); if (m) m.classList.remove('on'); }
     window.dsMenuAbrir = abrirMenu; window.dsMenuFechar = fecharMenu;
+    const ladoK = () => 'ds_lado_min_' + ((typeof currentUser !== 'undefined' && currentUser && currentUser.id) || 'local');
+    function ladoMin() { try { return localStorage.getItem(ladoK()) === '1'; } catch (_) { return false; } }
+    window.dsLadoMin = ladoMin;
     function ir(k) {
+        if (k === '__lado') { try { localStorage.setItem(ladoK(), ladoMin() ? '0' : '1'); } catch (_) {} pintarNav(); return; }
         if (k === '__menu') { const m = $('ds-menu2'); return m.classList.contains('on') ? fecharMenu() : abrirMenu(); }
         const it = ITENS.concat(MAIS).find(x => x.k === k); if (!it) return;
         fecharMenu();
@@ -33037,6 +33060,181 @@ html.dark .ds-tr, html.dark .ds-vazio2 { background: #2A1B14; border-color: #443
     function arrancar() { paginas(); pintarNav(); vigiar(); try { if (!$('tab-home').classList.contains('hidden')) pintarHoje(); } catch (_) {} }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
     setTimeout(() => { try { pintarNav(); medirTopo(); } catch (_) {} }, 1500);
+})();
+</script>
+
+<style>
+/* ===== Vendas: resumo (27/12/2026) — o que o ficheiro prova, o que as fichas estimam e o stock teórico, separados */
+#vd-dash { margin-bottom: 18px; }
+#vd-dash .cab { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+#vd-dash .cab h2 { font: 800 24px/1.1 'Bricolage Grotesque', sans-serif; letter-spacing: -.02em; margin: 0; flex: 1 1 auto; }
+#vd-dash .per { display: inline-flex; border: 1px solid #E4DCCF; border-radius: 999px; overflow: hidden; background: #fff; }
+#vd-dash .per button { padding: 8px 14px; font-size: 13px; font-weight: 800; color: #5B4A40; min-height: 38px; }
+#vd-dash .per button.on { background: #231F20; color: #fff; }
+#vd-dash .imp { padding: 9px 16px; border-radius: 12px; background: #983808; color: #fff; font-weight: 800; font-size: 14px; min-height: 40px; }
+#vd-dash .imp:hover { background: #87300F; }
+#vd-dash .bloco { border-radius: 18px; padding: 14px; margin-bottom: 12px; background: #fff; border: 1px solid #E4DCCF; }
+#vd-dash .bloco.est { background: #FFFDF8; border: 1.5px dashed #D9C9B6; }
+#vd-dash .bt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+#vd-dash .bt b { font-size: 14px; font-weight: 800; color: #231F20; }
+#vd-dash .tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+#vd-dash .tag.fac { background: #DCFCE7; color: #14532D; } #vd-dash .tag.est { background: #FEF3C7; color: #7C2D12; } #vd-dash .tag.opc { background: #F6F3F0; color: #5B4A40; }
+#vd-dash .bt small { color: #7A6A60; font-size: 12px; font-weight: 600; }
+#vd-dash .kk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 900px) { #vd-dash .kk { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#vd-dash .k { text-align: left; padding: 10px 12px; border-radius: 14px; background: #F6F3F0; display: flex; flex-direction: column; gap: 1px; min-height: 82px; }
+#vd-dash button.k:hover { box-shadow: 0 0 0 2px #983808; }
+#vd-dash .k small { font-size: 12px; font-weight: 700; color: #7A6A60; }
+#vd-dash .k b { font: 800 22px/1.15 'Schibsted Grotesk', sans-serif; color: #231F20; }
+#vd-dash .est .k b { color: #5B4A40; }
+#vd-dash .k em { font-style: normal; font-size: 12px; color: #5B4A40; }
+#vd-dash .k .ir { margin-top: auto; font-size: 12px; font-weight: 800; color: #983808; }
+#vd-dash table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+#vd-dash th { text-align: left; font-size: 11.5px; font-weight: 800; color: #7A6A60; padding: 6px 8px; border-bottom: 1px solid #E4DCCF; white-space: nowrap; }
+#vd-dash td { padding: 8px; border-bottom: 1px solid #EFE8DF; vertical-align: middle; }
+#vd-dash td.n, #vd-dash th.n { text-align: right; white-space: nowrap; }
+#vd-dash th.e, #vd-dash td.e { background: #FFFBF2; }
+#vd-dash td .nm { font-weight: 700; color: #231F20; }
+#vd-dash td .ac { padding: 5px 10px; border-radius: 10px; border: 1px solid #E4DCCF; font-size: 12.5px; font-weight: 800; color: #983808; background: #fff; white-space: nowrap; }
+#vd-dash td .ac:hover { border-color: #983808; }
+#vd-dash td .sc { color: #A8998D; font-size: 12px; }
+#vd-dash .tw { overflow-x: auto; }
+#vd-dash .barras { display: grid; gap: 6px; align-items: end; height: 110px; margin-top: 6px; }
+#vd-dash .barras .b { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; font-size: 11px; color: #7A6A60; font-weight: 700; }
+#vd-dash .barras .b span { width: 100%; max-width: 34px; border-radius: 8px 8px 3px 3px; background: #E4DCCF; min-height: 3px; }
+#vd-dash .barras .b.top span { background: #983808; }
+#vd-dash .dois { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 900px) { #vd-dash .dois { grid-template-columns: 1fr; } }
+#vd-dash .nota { font-size: 12.5px; color: #5B4A40; line-height: 1.45; margin: 0; }
+#vd-dash .vazio { text-align: center; padding: 26px 16px; }
+#vd-dash .vazio b { display: block; font-size: 16px; margin: 8px 0 4px; }
+html.dark #vd-dash .bloco { background: #2A1B14; border-color: #44332A; } html.dark #vd-dash .bloco.est { background: #251810; border-color: #5A4535; }
+html.dark #vd-dash .k { background: #1F130E; } html.dark #vd-dash .k b, html.dark #vd-dash td .nm, html.dark #vd-dash .bt b { color: #F2ECE4; }
+html.dark #vd-dash th.e, html.dark #vd-dash td.e { background: #251810; } html.dark #vd-dash .per { background: #2A1B14; border-color: #44332A; }
+</style>
+<script>
+// ======================================================= VENDAS: RESUMO ÚTIL MESMO SEM STOCK PERFEITO (27/12/2026)
+// 1) Vendido — só o que os ficheiros importados provam (SumUp, SAF-T, Excel). 2) Lucro estimado — pelas fichas com custo
+// fechado, sempre marcado como estimativa. 3) Stock teórico — opcional, só muda quando se importa com "Descontar".
+(function () {
+    const $ = id => document.getElementById(id);
+    const esc = s => escapeHtml(String(s ?? ''));
+    const N = v => Number(v) || 0, r2 = v => Math.round(v * 100) / 100;
+    const pct = v => (Math.round(v * 10) / 10).toLocaleString('pt-PT', { maximumFractionDigits: 1 }) + '%';
+    const fq = v => (Math.round(N(v) * 100) / 100).toLocaleString('pt-PT');
+    let PER = 'semana';
+    try { PER = localStorage.getItem('ds_vd_per') || 'semana'; } catch (_) {}
+    const dmyC = k => k ? k.slice(8, 10) + '/' + k.slice(5, 7) : '';
+    function intervalo(p) {
+        const hoje = new Date(), h = isoD(hoje);
+        if (p === 'ontem') { const o = isoD(new Date(Date.now() - 864e5)); return [o, o, 'Ontem']; }
+        if (p === 'mes') return [h.slice(0, 8) + '01', h, hoje.toLocaleDateString('pt-PT', { month: 'long' })];
+        return [isoD(new Date(Date.now() - 6 * 864e5)), h, 'Últimos 7 dias'];
+    }
+    // custo de uma linha vendida: ficha com custo fechado, ou produto do stock vendido tal como está
+    function custoDe(l) {
+        if (!l.lig || l.lig.target === '__ignore__') return { est: 'lig' };
+        const t = String(l.lig.target).split('@')[0];
+        if (t.startsWith('rec:')) {
+            const rec = (appState.recipes || []).find(r => r.id === t.slice(4)); if (!rec) return { est: 'lig' };
+            const rc = recipeCost(rec);
+            if (rc && rc.known && !(rc.missing && rc.missing.length)) return { est: 'ok', custo: rc.total * l.qtd * (l.lig.perSale || 1), rec };
+            return { est: 'custo', rec };
+        }
+        if (t.startsWith('inv:')) {
+            const it = (appState.inventory || []).find(i => i.id === t.slice(4)); const uc = it && typeof itemUnitCost === 'function' ? itemUnitCost(it) : 0;
+            return uc ? { est: 'ok', custo: uc * l.qtd * (l.lig.perSale || 1), item: it } : { est: 'custo', item: it };
+        }
+        return { est: 'lig' };
+    }
+    function contas(de, ate) {
+        const V = appState.vendasPeriodo || { dias: {} };
+        const A = typeof window.dsVpAnalisar === 'function' ? window.dsVpAnalisar(de, ate) : null;
+        const dias = A ? A.P.dias : [];
+        let bruto = 0, liq = 0, docs = 0; dias.forEach(d => { const x = V.dias[d]; bruto += N(x.bruto); liq += N(x.liquido); docs += N(x.docs); });
+        const linhas = (A ? A.linhas : []).filter(l => !(l.lig && l.lig.target === '__ignore__')).map(l => Object.assign({}, l, { c: custoDe(l) }));
+        const comC = linhas.filter(l => l.c.est === 'ok');
+        const vComC = comC.reduce((a, l) => a + l.liquido, 0), custo = comC.reduce((a, l) => a + l.c.custo, 0);
+        const fontes = (V.fontes || []).filter(f => !(f.fim < de || f.inicio > ate));
+        const qtd = linhas.reduce((a, l) => a + Math.max(0, l.qtd), 0);
+        const semCusto = [...new Set(linhas.filter(l => l.c.est === 'custo' && l.c.rec).map(l => l.c.rec.id))];
+        const porLigar = linhas.filter(l => l.c.est === 'lig' && l.qtd > 0);
+        return { dias, bruto: r2(bruto), liq: r2(liq), docs, qtd, linhas, vComC: r2(vComC), custo: r2(custo), lucro: r2(vComC - custo), cobre: liq > 0 ? vComC / liq * 100 : 0, fontes, semCusto, porLigar };
+    }
+    // melhores dias e horas: últimos 30 dias com ficheiro
+    function padroes() {
+        const V = appState.vendasPeriodo || { dias: {} }, lim = isoD(new Date(Date.now() - 29 * 864e5));
+        const ds = Object.keys(V.dias).filter(d => d >= lim);
+        const sem = [0, 0, 0, 0, 0, 0, 0], nSem = [0, 0, 0, 0, 0, 0, 0], horas = {};
+        ds.forEach(d => { const w = (new Date(d + 'T12:00:00').getDay() + 6) % 7; sem[w] += N(V.dias[d].bruto); nSem[w]++; Object.entries(V.dias[d].horas || {}).forEach(([h, v]) => horas[h] = (horas[h] || 0) + N(v)); });
+        return { nDias: ds.length, media: sem.map((v, i) => nSem[i] ? v / nSem[i] : 0), horas };
+    }
+    function barras(vals, rotulos, fmt) {
+        const mx = Math.max(...vals, 0); if (!(mx > 0)) return '';
+        const top = vals.indexOf(mx);
+        return `<div class="barras" style="grid-template-columns:repeat(${vals.length},minmax(0,1fr))">${vals.map((v, i) => `<div class="b ${i === top ? 'top' : ''}" title="${esc(rotulos[i])}: ${esc(fmt(v))}"><span style="height:${Math.max(3, Math.round(v / mx * 80))}px"></span>${esc(rotulos[i])}</div>`).join('')}</div>`;
+    }
+    function pintar() {
+        const tab = $('tab-sales'); if (!tab || !appState) return;
+        let box = $('vd-dash');
+        if (!box) { box = document.createElement('section'); box.id = 'vd-dash'; box.setAttribute('aria-label', 'Resumo das vendas'); const seg = tab.querySelector(':scope > [data-grupo=balcao]'); if (seg) seg.after(box); else tab.prepend(box); }
+        const [de, ate, nomeP] = intervalo(PER), C = contas(de, ate), P = padroes();
+        const temAlgum = appState.vendasPeriodo && Object.keys(appState.vendasPeriodo.dias || {}).length;
+        const pills = `<div class="per" role="group" aria-label="Período">${[['ontem', 'Ontem'], ['semana', '7 dias'], ['mes', 'Este mês']].map(([k, t]) => `<button type="button" class="${PER === k ? 'on' : ''}" onclick="dsVdPer('${k}')">${t}</button>`).join('')}</div>`;
+        const cab = `<div class="cab"><h2>Resumo das vendas</h2>${pills}<button type="button" class="imp" onclick="dsImpVendas()"><i class="fas fa-file-import mr-1"></i>Importar vendas</button></div>`;
+        const manual = (appState.salesHistory || []).filter(h => !h.importId && saleDay(h) >= de && saleDay(h) <= ate).length;
+        if (!temAlgum || !C.dias.length) {
+            box.innerHTML = cab + `<div class="bloco vazio"><i class="fas fa-file-import" style="font-size:26px;color:#983808"></i><b>${temAlgum ? `Sem vendas importadas: ${esc(nomeP.toLowerCase())} (${dmyC(de)}${de !== ate ? '–' + dmyC(ate) : ''})` : 'Ainda sem vendas importadas'}</b>
+                <p class="nota">Importe o relatório da SumUp (CSV ou XLSX), o SAF-T ou um Excel do seu programa. O valor vendido vem do ficheiro; o lucro é estimado pelas fichas.</p>
+                ${manual ? `<p class="nota" style="margin-top:6px">Há ${manual} ${manual === 1 ? 'registo' : 'registos'} à mão ou por foto neste período: contam para o stock, mas não provam o valor vendido.</p>` : ''}
+                <button type="button" class="imp" style="margin-top:12px" onclick="dsImpVendas()">Importar vendas</button></div>`;
+            return;
+        }
+        const tk = C.docs > 0 ? C.bruto / C.docs : 0;
+        const fontesTxt = C.fontes.length ? C.fontes.slice(-3).map(f => `${esc(f.ficheiro || f.programa || 'ficheiro')} (${dmyC(f.inicio)}${f.inicio !== f.fim ? '–' + dmyC(f.fim) : ''})`).join(' · ') : '';
+        const factos = `<div class="bloco"><div class="bt"><span class="tag fac"><i class="fas fa-file-circle-check"></i>Do ficheiro</span><b>Vendido · ${esc(nomeP)}</b><small>${dmyC(de)}${de !== ate ? '–' + dmyC(ate) : ''} · ${C.dias.length} ${C.dias.length === 1 ? 'dia' : 'dias'} com vendas</small></div>
+            <div class="kk">
+                <div class="k" data-k="vendido"><small>Vendido com IVA</small><b>${eur2(C.bruto)}</b><em>${eur2(C.liq)} sem IVA</em></div>
+                <div class="k" data-k="ticket"><small>Ticket médio</small><b>${tk ? eur2(tk) : '—'}</b><em>${C.docs} ${C.docs === 1 ? 'venda' : 'vendas'}</em></div>
+                <div class="k" data-k="qtd"><small>Produtos vendidos</small><b>${fq(C.qtd)}</b><em>${C.linhas.filter(l => l.qtd > 0).length} produtos diferentes</em></div>
+                <div class="k" data-k="dia"><small>Por dia</small><b>${eur2(C.bruto / Math.max(1, C.dias.length))}</b><em>média com IVA</em></div>
+            </div>${fontesTxt ? `<p class="nota" style="margin-top:8px"><i class="fas fa-paperclip mr-1"></i>Provado por: ${fontesTxt}</p>` : ''}</div>`;
+        const mg = C.vComC > 0 ? C.lucro / C.vComC * 100 : null;
+        const estim = `<div class="bloco est"><div class="bt"><span class="tag est"><i class="fas fa-calculator"></i>Estimativa</span><b>Lucro estimado pelas fichas</b><small>Custo das fichas com custo fechado. Não é o lucro da contabilidade.</small></div>
+            <div class="kk">
+                <div class="k" data-k="lucro"><small>Lucro estimado</small><b>${C.vComC > 0 ? '≈ ' + eur2(C.lucro) : '—'}</b><em>sem IVA, antes de pessoal e despesas</em></div>
+                <div class="k" data-k="margem"><small>Margem estimada</small><b>${mg != null ? '≈ ' + pct(mg) : '—'}</b><em>custo ≈ ${eur2(C.custo)}</em></div>
+                <div class="k" data-k="cobre"><small>Calculado sobre</small><b>${pct(C.cobre)}</b><em>${eur2(C.vComC)} de ${eur2(C.liq)} vendidos sem IVA</em></div>
+                ${C.semCusto.length ? `<button type="button" class="k" data-k="semcusto" onclick="dsTarefaIr('fichas','preco')"><small>Fichas vendidas sem custo</small><b>${C.semCusto.length}</b><em>ficam fora do lucro</em><span class="ir">Fechar o custo</span></button>`
+                    : C.porLigar.length ? `<button type="button" class="k" data-k="porligar" onclick="dsVdLigar()"><small>Produtos sem ficha</small><b>${C.porLigar.length}</b><em>ficam fora do lucro</em><span class="ir">Ligar às fichas</span></button>`
+                    : `<div class="k" data-k="semcusto"><small>Fichas vendidas sem custo</small><b>0</b><em>tudo com custo fechado</em></div>`}
+            </div></div>`;
+        const L = C.linhas.filter(l => l.qtd > 0).sort((a, b) => b.liquido - a.liquido);
+        const acao = l => l.c.est === 'ok' ? (l.c.rec ? `<button type="button" class="ac" onclick="openRecipeViewModal('${esc(l.c.rec.id)}')">Ver ficha</button>` : '')
+            : l.c.est === 'custo' ? (l.c.rec ? `<button type="button" class="ac" onclick="openRecipeViewModal('${esc(l.c.rec.id)}')">Fechar custo</button>` : `<button type="button" class="ac" onclick="dsTarefaIr('preco','${esc(String((l.c.item || {}).name || '').replace(/'/g, ''))}')">Pôr preço</button>`)
+            : `<button type="button" class="ac" onclick="dsVdLigar()">Ligar a ficha</button>`;
+        const tabela = `<div class="bloco"><div class="bt"><b>Mais vendidos</b><small>Vendido = do ficheiro · custo, lucro e margem = estimativa pelas fichas</small></div><div class="tw"><table>
+            <thead><tr><th>Produto</th><th class="n">Qtd</th><th class="n">Vendido s/ IVA</th><th class="n e">Custo est.</th><th class="n e">Lucro est.</th><th class="n e">Margem est.</th><th></th></tr></thead><tbody>
+            ${L.slice(0, 12).map(l => { const ok = l.c.est === 'ok', luc = ok ? l.liquido - l.c.custo : 0;
+                return `<tr><td><span class="nm">${esc(l.nome)}</span></td><td class="n">${fq(l.qtd)}</td><td class="n">${eur2(l.liquido)}</td><td class="n e">${ok ? '≈ ' + eur2(l.c.custo) : '<span class="sc">sem custo</span>'}</td><td class="n e">${ok ? '≈ ' + eur2(luc) : '—'}</td><td class="n e">${ok && l.liquido > 0 ? '≈ ' + pct(luc / l.liquido * 100) : '—'}</td><td class="n">${acao(l)}</td></tr>`; }).join('')}
+            </tbody></table></div>${L.length > 12 ? `<p class="nota" style="margin-top:6px">E mais ${L.length - 12} produtos. A lista completa está em "Vendas do período", mais abaixo.</p>` : ''}</div>`;
+        const horasK = Object.keys(P.horas).map(Number).sort((a, b) => a - b);
+        const melhores = P.nDias >= 7 || horasK.length ? `<div class="dois">
+            ${P.nDias >= 7 ? `<div class="bloco"><div class="bt"><span class="tag fac"><i class="fas fa-file-circle-check"></i>Do ficheiro</span><b>Melhores dias</b><small>média com IVA, últimos 30 dias</small></div>${barras(P.media, EQ_DIAS || ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'], eur2)}</div>` : ''}
+            ${horasK.length ? (() => { const ini = horasK[0], fim = horasK[horasK.length - 1], hs = []; for (let h = ini; h <= fim; h++) hs.push(h); return `<div class="bloco"><div class="bt"><span class="tag fac"><i class="fas fa-file-circle-check"></i>Do ficheiro</span><b>Melhores horas</b><small>com IVA, últimos 30 dias</small></div>${barras(hs.map(h => N(P.horas[h])), hs.map(h => h + 'h'), eur2)}</div>`; })() : ''}
+        </div>` : '';
+        const stock = `<div class="bloco" style="padding:12px 14px"><div class="bt" style="margin:0"><span class="tag opc"><i class="fas fa-boxes-stacked"></i>Opcional</span><b>Stock teórico</b></div>
+            <p class="nota" style="margin-top:6px">As vendas só descontam o stock quando importa com "Descontar o stock pelas fichas". Sem isso, este resumo funciona na mesma e o stock não mexe.</p></div>`;
+        box.innerHTML = cab + factos + estim + tabela + melhores + stock;
+    }
+    window.dsVdPintar = pintar;
+    window.dsVdPer = p => { PER = p; try { localStorage.setItem('ds_vd_per', p); } catch (_) {} pintar(); };
+    window.dsVdLigar = () => { const v = $('vp-sec'); if (v) { v.querySelectorAll('details').forEach(d => { if (/Ligar produtos/.test(d.textContent.slice(0, 60))) d.open = true; }); v.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+    window.dsVdContas = (p) => { const [de, ate] = intervalo(p || PER); return contas(de, ate); };
+    const oT = switchTab;
+    switchTab = function (t) { const r = oT.apply(this, arguments); if (t === 'sales') try { pintar(); } catch (e) { console.warn(e); } return r; };
+    ['dsVpPintar'].forEach(fn => { const o = window[fn]; if (typeof o === 'function') window[fn] = function () { const x = o.apply(this, arguments); try { if ($('tab-sales') && !$('tab-sales').classList.contains('hidden')) pintar(); } catch (_) {} return x; }; });
+    if (typeof window.dsImpFechar === 'function') { const o = window.dsImpFechar; window.dsImpFechar = function () { const x = o.apply(this, arguments); try { pintar(); } catch (_) {} return x; }; }
 })();
 </script>
 

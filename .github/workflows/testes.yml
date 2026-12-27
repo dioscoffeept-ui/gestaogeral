@@ -31,3 +31,4 @@ jobs:
       - run: node tests/escala-tips.test.mjs
       - run: node tests/tips-grelha.test.mjs
       - run: node tests/navegacao.test.mjs
+      - run: node tests/vendas-resumo.test.mjs
