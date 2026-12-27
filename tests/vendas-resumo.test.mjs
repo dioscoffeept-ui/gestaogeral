@@ -54,7 +54,7 @@ const kk = page => page.evaluate(() => Object.fromEntries([...document.querySele
     let k = await kk(page), t = await page.evaluate(() => document.getElementById('vd-dash').innerText);
     testar('Vendas abre com o resumo: 7 dias (18–24/12), 2 dias com vendas', /Últimos 7 dias/.test(t) && /18\/12–24\/12 · 2 dias com vendas/.test(t), t.slice(0, 200));
     testar('vendido do ficheiro: 17,50 € com IVA, 15,47 € sem IVA', /Vendido com IVA 17,50 € 15,47 € sem IVA/.test(k.vendido || ''), k.vendido);
-    testar('ticket médio 4,38 € (4 vendas) e 5 produtos (3 Cappuccino + 1 Brownie + 2 Latte, já com o reembolso)', /Ticket médio 4,38 € 4 vendas/.test(k.ticket || '') && /Produtos vendidos 6/.test(k.qtd || ''), [k.ticket, k.qtd]);
+    testar('ticket médio 5,83 € (3 vendas; o reembolso não conta como venda) e 6 produtos', /Ticket médio 5,83 € 3 vendas · 1 reembolso \(não contam\)/.test(k.ticket || '') && /Produtos vendidos 6/.test(k.qtd || ''), [k.ticket, k.qtd]);
     testar('o valor vendido diz de onde vem (Do ficheiro + nome do ficheiro)', /Do ficheiro/.test(t) && /Provado por: sumup-teste\.csv \(22\/12–23\/12\)/.test(t));
     testar('o lucro está marcado como estimativa (Estimativa, ≈) e nunca como facto', /Estimativa/.test(t) && /Lucro estimado ≈ 10,94 €/.test(k.lucro || '') && /Não é o lucro da contabilidade/.test(t), k.lucro);
     testar('margem estimada ≈ 85,3% sobre 82,9% do vendido (só fichas com custo fechado)', /Margem estimada ≈ 85,3%/.test(k.margem || '') && /Calculado sobre 82,9% 12,82 € de 15,47 €/.test(k.cobre || ''), [k.margem, k.cobre]);

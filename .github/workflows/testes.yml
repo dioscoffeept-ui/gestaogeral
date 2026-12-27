@@ -33,3 +33,4 @@ jobs:
       - run: node tests/navegacao.test.mjs
       - run: node tests/vendas-resumo.test.mjs
       - run: node tests/guia-ficha.test.mjs
+      - run: node tests/custo-mise.test.mjs
