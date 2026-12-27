@@ -21322,7 +21322,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798411151';
+        const DS_BUILD = '1798411480';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -31147,8 +31147,9 @@ async function dsTrPreparar() {
             function apontar(el, txt) {
                 if (!el) return;
                 el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
-                document.querySelectorAll('.dsg-alvo').forEach(x => x.classList.remove('dsg-alvo'));
-                setTimeout(() => seta(el, txt || 'Aqui'), 280);
+                tirarSeta(); document.querySelectorAll('.dsg-alvo').forEach(x => x.classList.remove('dsg-alvo'));
+                el.classList.add('dsg-alvo'); setaEl = el;
+                setTimeout(() => { if (setaEl === el) seta(el, txt || 'Aqui'); }, 280);
             }
             // dados que mostram que a pessoa já usa a aba: o guia aparece em versão de uma linha
             function jaUsa(k) {
