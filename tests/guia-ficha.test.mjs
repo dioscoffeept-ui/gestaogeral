@@ -115,7 +115,7 @@ for (const [w, h, nome] of [[1280, 860, 'computador'], [390, 844, 'telemóvel']]
     await page.tap('#ds-nav2 [data-k="ingredientes"]'); await page.waitForTimeout(500);
     testar('telemóvel: guia já visto não aparece', await page.evaluate(() => !document.querySelector('#tab-inventory .dsg')));
     const vz = await page.evaluate(() => { const v = document.querySelector('#tab-inventory .us-vazio'); return v && v.offsetParent && [...v.querySelectorAll('button')].map(b => b.innerText.trim()); });
-    testar('telemóvel: ingredientes vazios com frase curta e ação principal', vz && /Registar fatura/.test(vz.join()) && /Novo insumo/.test(vz.join()), vz);
+    testar('telemóvel: ingredientes vazios com frase curta e ação principal', vz && /Registar fatura/.test(vz.join()) && /Novo ingrediente/.test(vz.join()), vz);
     await page.tap('#ds-nav2 [data-k="__menu"]'); await page.waitForTimeout(250);
     testar('telemóvel: "Rever o guia desta página" no fim do menu', await page.evaluate(() => !!document.querySelector('#ds-menu2 [data-k="__guia"]')));
     await page.tap('#ds-menu2 [data-k="__guia"]'); await page.waitForTimeout(500);

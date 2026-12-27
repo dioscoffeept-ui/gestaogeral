@@ -39,7 +39,7 @@ const aba = page => page.evaluate(() => { const v = [...document.querySelectorAl
 {
     const page = await abrir(1280, 860);
     const nav = await page.evaluate(() => [...document.querySelectorAll('#ds-lado > .it')].map(b => b.querySelector('span').textContent));
-    testar('menu lateral fixo com Início, Fichas, Ingredientes, Vendas, Faturas, Balcão, Equipa, Site, Para tratar', JSON.stringify(nav) === JSON.stringify(['Início', 'Fichas', 'Ingredientes', 'Vendas', 'Faturas', 'Balcão', 'Equipa', 'Site', 'Para tratar']), nav);
+    testar('menu lateral fixo com Início, Fichas, Ingredientes, Vendas, Faturas, Balcão, Equipa, Site, Para tratar', JSON.stringify(nav) === JSON.stringify(['Início', 'Fichas', 'Ingredientes e custos', 'Vendas', 'Faturas', 'Balcão', 'Equipa', 'Site', 'Para tratar']), nav);
     testar('o menu de cima saiu no computador e a barra de baixo não aparece', !(await visivel(page, '#main-nav')) && !(await visivel(page, '#ds-nav2')) && await visivel(page, '#ds-lado'));
     testar('o botão "?" do topo saiu', await page.evaluate(() => !document.getElementById('ds-ajuda')));
     testar('Início ativo e marcado (aria-current)', await page.evaluate(() => { const b = document.querySelector('#ds-lado .it.on'); return b && b.dataset.k === 'home' && b.getAttribute('aria-current') === 'page'; }));
@@ -80,7 +80,7 @@ const aba = page => page.evaluate(() => { const v = [...document.querySelectorAl
     testar('trocar de página não muda os dados', await page.evaluate(() => appState.inventory.length === 2 && appState.recipes.length === 1 && appState.purchases.length === 3 && appState.reservas.length === 2));
     // Site
     await page.click('#ds-lado [data-k="site"]'); await page.waitForTimeout(250);
-    testar('Site: página de reservas e horário do site com botão', await page.evaluate(() => /Página de reservas/.test(document.getElementById('tab-site').innerText) && /Horário do site/.test(document.getElementById('tab-site').innerText)));
+    testar('Site: reservas e horário como secções do site (ligadas ao Balcão), com botão', await page.evaluate(() => { const t = document.getElementById('tab-site').innerText; return /Secções do site/.test(t) && /Reservas/.test(t) && /Horário/.test(t) && document.querySelectorAll('#site-editor .site-sec button').length >= 2; }));
     testar('o título do topo acompanha a página (Site)', await page.evaluate(() => document.getElementById('ds-onde').textContent === 'Site'));
     await page.click('#ds-lado [data-k="home"]'); await page.waitForTimeout(300);
     await page.screenshot({ path: '/tmp/work/e2-computador.png' });

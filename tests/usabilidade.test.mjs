@@ -76,7 +76,7 @@ for (const [w, h, nome] of [[390, 844, 'telemóvel'], [1366, 900, 'computador']]
     await page.keyboard.press('Escape'); await page.waitForTimeout(150);
     await page.evaluate(() => switchTab('inventory')); await page.waitForTimeout(300);
     const vs = await page.evaluate(() => { const v = document.querySelector('#stk-flat .us-vazio'); return v && [...v.querySelectorAll('button')].map(b => b.innerText.trim()); });
-    testar(`${nome}: Stock vazio mostra "Registar fatura" e "Novo insumo"`, vs && /Registar fatura/.test(vs.join()) && /Novo insumo/.test(vs.join()), vs);
+    testar(`${nome}: Stock vazio mostra "Registar fatura" e "Novo ingrediente"`, vs && /Registar fatura/.test(vs.join()) && /Novo ingrediente/.test(vs.join()), vs);
     await page.evaluate(() => { switchTab('balcao'); try { balView('reservas'); } catch (_) {} }); await page.waitForTimeout(300);
     testar(`${nome}: dia sem reservas tem o botão para marcar uma`, await page.evaluate(() => [...document.querySelectorAll('#tab-balcao button')].some(b => b.offsetParent && /Marcar uma reserva/.test(b.textContent))));
     await page.close();

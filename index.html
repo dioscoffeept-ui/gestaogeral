@@ -1360,7 +1360,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 27/12/2026 23:14</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 27/12/2026 23:35</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -1685,14 +1685,14 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                         <i class="fas fa-boxes-stacked text-lg"></i>
                     </div>
                     <div>
-                        <h2 class="text-xl font-black text-slate-900">Stock & Insumos</h2>
-                        <p class="text-xs text-slate-500 font-medium">Controlo de quantidades, stock mínimo e categorias</p>
+                        <h2 class="text-xl font-black text-slate-900">Ingredientes e custos</h2>
+                        <p class="text-xs text-slate-500 font-medium">Custo, unidade e fornecedor de cada ingrediente, para as fichas. A quantidade é teórica e opcional.</p>
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                     <div class="relative">
                         <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input id="inv-search" type="search" oninput="invSearchApply()" placeholder="Procurar insumo…" autocomplete="off" class="text-xs font-semibold rounded-xl border-slate-200 bg-white py-2.5 pl-8 pr-3" style="min-width:210px">
+                        <input id="inv-search" type="search" oninput="invSearchApply()" placeholder="Procurar ingrediente…" autocomplete="off" class="text-xs font-semibold rounded-xl border-slate-200 bg-white py-2.5 pl-8 pr-3" style="min-width:210px">
                     </div>
                     <select id="inventory-cat-filter" onchange="renderInventory()" class="text-xs font-bold rounded-xl border-slate-200 bg-slate-50 py-2.5 px-3 focus:ring-blue-500">
                         <option value="ALL">Todas as Categorias</option>
@@ -1702,7 +1702,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </button>
                     <button onclick="openPurchase()" class="px-4 py-2.5 text-xs text-white font-bold rounded-xl flex items-center gap-2 transition shadow-sm" style="background:var(--brand)"><i class="fas fa-file-invoice-dollar"></i> Registar compra</button>
                     <button onclick="openInventoryModal()" class="px-4 py-2.5 text-xs text-white font-bold rounded-xl flex items-center gap-2 transition shadow-sm" style="background:var(--brand)">
-                        <i class="fas fa-plus"></i> Novo Item de Insumo
+                        <i class="fas fa-plus"></i> Novo ingrediente
                     </button>
                 </div>
             </div>
@@ -2413,7 +2413,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
     <div id="inventory-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
             <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-                <h3 id="inv-modal-title" class="font-bold text-slate-800">Novo Item de Insumo</h3>
+                <h3 id="inv-modal-title" class="font-bold text-slate-800">Novo ingrediente</h3>
                 <button onclick="closeInventoryModal()" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
             </div>
             <form id="inventory-form" onsubmit="saveInventoryItem(event)" class="p-6 space-y-4">
@@ -6053,7 +6053,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             const row = document.createElement('div');
             row.className = "flex gap-2 items-center ingredient-row";
             const qtyVal = (quantity === null || quantity === undefined) ? '' : quantity;
-            const units = ['g', 'ml', 'un', 'porções', 'doses', 'gotas', 'pitadas', 'pedaços', 'punhado'];
+            const units = ['g', 'ml', 'un', 'porções', 'fatias', 'doses', 'gotas', 'pitadas', 'pedaços', 'punhado'];
             const unitOpts = units.map(u => `<option value="${u}" ${unit === u ? 'selected' : ''}>${u}</option>`).join('') +
                 `<option value="" ${unit === '' ? 'selected' : ''}>—</option>`;
             row.innerHTML = `
@@ -6196,8 +6196,8 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                                     <tr>
                                         <th class="px-6 py-2.5 font-bold">Item</th>
                                         <th class="px-6 py-2.5 font-bold">Unidade</th>
-                                        <th class="px-6 py-2.5 font-bold">Stock Atual</th>
-                                        <th class="px-6 py-2.5 font-bold">Stock Mínimo</th>
+                                        <th class="px-6 py-2.5 font-bold" title="Fica certa com uma contagem ou com as vendas importadas">Qtd. teórica</th>
+                                        <th class="px-6 py-2.5 font-bold">Mínimo</th>
                                         <th class="px-6 py-2.5 font-bold">Custo</th>
                                         <th class="px-6 py-2.5 font-bold">Fornecedor</th>
                                         <th class="px-6 py-2.5 font-bold text-right">Ações</th>
@@ -6215,7 +6215,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
         function openInventoryModal() {
             document.getElementById('inventory-form').reset();
             document.getElementById('inv-id').value = '';
-            document.getElementById('inv-modal-title').innerText = 'Novo Item de Insumo';
+            document.getElementById('inv-modal-title').innerText = 'Novo ingrediente';
 
             const catSelect = document.getElementById('inv-category');
             catSelect.innerHTML = appState.inventoryCategories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
@@ -14228,7 +14228,7 @@ var qrcode = function() {
         (function () {
             const seg = (grupo, opts) => `<div class="ds-seg2" data-grupo="${grupo}">${opts.map(([t, ic, l]) => `<button type="button" data-t="${t}" onclick="switchTab('${t}')"><i class="fas ${ic}"></i> ${l}<i class="fas fa-lock text-[10px] opacity-60 ds-seg-lock" style="display:none"></i></button>`).join('')}</div>`;
             const F = seg('fichas', [['bar', 'fa-martini-glass-citrus', 'Bebidas'], ['kitchen', 'fa-utensils', 'Comidas'], ['mep', 'fa-blender', 'Mise en place']]);
-            const E = seg('estoque', [['inventory', 'fa-boxes-stacked', 'Stock'], ['producoes', 'fa-layer-group', 'Produções'], ['suppliers', 'fa-truck', 'Fornecedores']]);
+            const E = seg('estoque', [['inventory', 'fa-boxes-stacked', 'Ingredientes'], ['producoes', 'fa-layer-group', 'Produções'], ['suppliers', 'fa-truck', 'Fornecedores']]);
             ['bar', 'kitchen', 'mep'].forEach(t => { const el = document.getElementById('tab-' + t); if (el) el.insertAdjacentHTML('afterbegin', F); });
             ['inventory', 'producoes', 'suppliers'].forEach(t => { const el = document.getElementById('tab-' + t); if (el) el.insertAdjacentHTML('afterbegin', E); });
             // barra de baixo
@@ -16642,7 +16642,7 @@ var qrcode = function() {
             const oB = balRender;
             balRender = function () { const r = oB.apply(this, arguments); try { limpar(document.getElementById('balcao-vendas')); } catch (_) {} return r; };
             // estoque no telemóvel: rótulos curtos
-            const CURTO = { 'Stock Atual': 'Tem', 'Stock Mínimo': 'Mínimo', 'Unidade': 'Unid.', 'Custo': 'Custo', 'Fornecedor': 'Fornecedor' };
+            const CURTO = { 'Stock Atual': 'Tem', 'Stock Mínimo': 'Mínimo', 'Qtd. teórica': 'Qtd.', 'Unidade': 'Unid.', 'Custo': 'Custo', 'Fornecedor': 'Fornecedor' };
             const enc = () => document.querySelectorAll('#inventory-grouped-container td[data-label]').forEach(td => { const l = td.getAttribute('data-label'); const k = Object.keys(CURTO).find(x => x.toLowerCase() === String(l).toLowerCase()); if (k && l !== CURTO[k]) td.setAttribute('data-label', CURTO[k]); });
             if (typeof renderInventory === 'function') { const oI = renderInventory; renderInventory = function () { const r = oI.apply(this, arguments); try { enc(); } catch (_) {} return r; }; }
             const oT = switchTab;
@@ -21332,7 +21332,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798413291';
+        const DS_BUILD = '1798414523';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -30756,7 +30756,7 @@ async function dsTrPreparar() {
 
             // ---------------------------------------------------------------- pesquisa de insumos
             const UN_FICHA = { kg: 'g', L: 'ml', l: 'ml', cl: 'ml' };
-            const UNS = ['g', 'ml', 'un', 'porções', 'doses', 'gotas', 'pitadas', 'pedaços', 'punhado'];
+            const UNS = ['g', 'ml', 'un', 'porções', 'fatias', 'doses', 'gotas', 'pitadas', 'pedaços', 'punhado'];
             let sug = [], sel = -1, escolhido = null;
             function ligarPesquisa() {
                 const q = $('fr-q'), qtd = $('fr-qtd'), un = $('fr-un'), box = $('fr-sug');
@@ -31139,7 +31139,7 @@ async function dsTrPreparar() {
             const G = {
                 bar: { t: 'Fichas', p: [['Nome e PVP', /^Nova Receita|^Nova ficha/i], ['Ingredientes do stock', null, 'Na ficha, procure cada ingrediente e carregue em Enter.'], ['A margem fecha sozinha', null, 'Custo, margem e lucro aparecem enquanto preenche.']] },
                 kitchen: { t: 'Fichas da cozinha', p: [['Nome e PVP', /^Nova Receita|^Nova ficha/i], ['Ingredientes do stock', null, 'Procure cada ingrediente e carregue em Enter.'], ['A margem fecha sozinha', null, 'Custo, margem e lucro aparecem enquanto preenche.']] },
-                inventory: { t: 'Ingredientes', p: [['Procure ou crie o insumo', '#inv-search'], ['Ponha o preço: fatura ou à mão', /^Registar compra/i], ['Defina o mínimo: o painel avisa', '#stk-dash']] },
+                inventory: { t: 'Ingredientes e custos', p: [['Procure ou crie o insumo', '#inv-search'], ['Ponha o preço: fatura ou à mão', /^Registar compra/i], ['Defina o mínimo: o painel avisa', '#stk-dash']] },
                 sales: { t: 'Vendas', p: [['Importe as vendas', '#vd-dash .imp', 'SumUp (CSV ou XLSX), SAF-T ou Excel do seu programa.'], ['O valor vendido vem do ficheiro', '#vd-dash .bloco:not(.est)', 'É o que o ficheiro prova.'], ['O lucro é estimado pelas fichas', '#vd-dash .bloco.est', 'Feche o custo das fichas para o lucro ficar completo.']] },
                 fidelidade: { t: 'Fidelidade', p: [['Crie o cartão', /Criar (o primeiro )?cartão/i], ['Ponha o QR no balcão', /QR para o balcão/i], ['O cliente junta carimbos no telemóvel', /Partilhar link/i]] },
                 balcao: { t: 'Balcão', p: [['Marque as reservas', /^Nova reserva/i], ['Partilhe o link de reservas', /^Link de reservas/i], ['Abra as mesas no serviço', /^Mesas$/i]] },
@@ -31354,7 +31354,7 @@ async function dsTrPreparar() {
                 d.innerHTML = `<button type="button" data-f="valor" class="${F.ord === 'valor' ? 'on' : ''}"><small>Valor em stock</small><b>${eur2(c.valor)}</b><em>${c.semPreco ? c.semPreco + ' sem preço' : 'sem IVA'}</em></button>
                     <button type="button" data-f="baixo" class="${F.estado === 'baixo' ? 'on' : ''}"><small>Abaixo do mínimo</small><b class="${c.baixo ? 'aviso' : ''}">${c.baixo}</b><em>${c.baixo ? 'Ver quais' : 'Tudo acima do mínimo'}</em></button>
                     <button type="button" data-f="exp" class="${F.estado === 'exp' ? 'on' : ''}"><small>A expirar (3 dias)</small><b class="${c.exp ? 'erro' : ''}">${c.exp}</b><em>${c.exp ? 'Ver quais' : 'Nada a expirar'}</em></button>
-                    <button type="button" data-f="encomendar"><small>Por encomendar</small><b>${!c.baixo ? '0' : c.repor > 0 ? '≈ ' + eur2(c.repor) : c.baixo + ' insumo' + (c.baixo > 1 ? 's' : '')}</b><em>${c.baixo ? c.sups + ' fornecedor' + (c.sups > 1 ? 'es' : '') + ' · preparar pedidos' : 'Nada a repor'}</em></button>`;
+                    <button type="button" data-f="encomendar"><small>Por encomendar</small><b>${!c.baixo ? '0' : c.repor > 0 ? '≈ ' + eur2(c.repor) : c.baixo + ' ingrediente' + (c.baixo > 1 ? 's' : '')}</b><em>${c.baixo ? c.sups + ' fornecedor' + (c.sups > 1 ? 'es' : '') + ' · preparar pedidos' : 'Nada a repor'}</em></button>`;
             }
             function ligarDash() {
                 const d = $('stk-dash'); if (!d || d.dataset.on) return; d.dataset.on = '1';
@@ -31377,7 +31377,7 @@ async function dsTrPreparar() {
             function montarFiltros() {
                 const s = $('inv-search'); if (!s || $('stk-filtros')) return;
                 const card = s.closest('#tab-inventory > div'); if (!card) return;
-                s.placeholder = 'Procurar insumo (nome, categoria ou fornecedor)';
+                s.placeholder = 'Procurar ingrediente (nome, categoria ou fornecedor)';
                 const wrap = s.parentElement; wrap.classList.add('us-busca');
                 const f = document.createElement('div'); f.id = 'stk-filtros';
                 f.innerHTML = `<select id="stk-sup" aria-label="Fornecedor"></select>
@@ -31424,8 +31424,8 @@ async function dsTrPreparar() {
                 const I = appState.inventory || [];
                 if (!I.length) {
                     grp.classList.add('hidden'); fl.classList.remove('hidden');
-                    fl.innerHTML = vazio('fa-boxes-stacked', 'Ainda sem insumos no stock', 'Registe uma fatura: o Dio’Stock lê os produtos e os preços. Ou crie o primeiro insumo à mão.',
-                        '<button type="button" class="us-b1" onclick="openPurchase()"><i class="fas fa-file-invoice"></i>Registar fatura</button>', '<button type="button" class="us-b2" onclick="openInventoryModal()"><i class="fas fa-plus"></i>Novo insumo</button>');
+                    fl.innerHTML = vazio('fa-boxes-stacked', 'Ainda sem ingredientes', 'Registe uma fatura: o Dio’Stock lê os produtos e os preços. Ou crie o primeiro insumo à mão.',
+                        '<button type="button" class="us-b1" onclick="openPurchase()"><i class="fas fa-file-invoice"></i>Registar fatura</button>', '<button type="button" class="us-b2" onclick="openInventoryModal()"><i class="fas fa-plus"></i>Novo ingrediente</button>');
                     return;
                 }
                 const plano = !(F.sup || F.estado || F.ord !== 'cat');
@@ -31444,11 +31444,11 @@ async function dsTrPreparar() {
                 const rat = i => (Number(i.minStock) > 0 ? (Number(i.stock) || 0) / Number(i.minStock) : 99);
                 L.sort(F.ord === 'valor' ? (a, b) => val(b) - val(a) : F.ord === 'baixo' ? (a, b) => rat(a) - rat(b) || String(a.name).localeCompare(b.name, 'pt') : (a, b) => String(a.name).localeCompare(String(b.name), 'pt'));
                 const tit = [F.estado ? ({ baixo: 'Abaixo do mínimo', sem: 'Sem stock', exp: 'A expirar', preco: 'Sem preço', ok: 'OK' })[F.estado] : '', F.sup ? (F.sup === '__nenhum' ? 'Sem fornecedor' : supN(F.sup)) : '', F.ord !== 'cat' ? ({ nome: 'por nome', valor: 'por valor', baixo: 'stock mais baixo primeiro' })[F.ord] : ''].filter(Boolean).join(' · ').replace(/^./, c => c.toUpperCase());
-                if (!L.length) { fl.innerHTML = vazio('fa-filter', 'Nenhum insumo com estes filtros', tit + '.', '<button type="button" class="us-b1" onclick="document.getElementById(\'stk-lim\').click()">Limpar filtros</button>', ''); return; }
+                if (!L.length) { fl.innerHTML = vazio('fa-filter', 'Nenhum ingrediente com estes filtros', tit + '.', '<button type="button" class="us-b1" onclick="document.getElementById(\'stk-lim\').click()">Limpar filtros</button>', ''); return; }
                 fl.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2"><h3 class="font-extrabold text-slate-800 text-sm">${esc(tit)}</h3><span class="text-xs font-bold text-slate-500">${L.length} insumo${L.length > 1 ? 's' : ''}</span></div>
+                    <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2"><h3 class="font-extrabold text-slate-800 text-sm">${esc(tit)}</h3><span class="text-xs font-bold text-slate-500">${L.length} ingrediente${L.length > 1 ? 's' : ''}</span></div>
                     <div class="overflow-x-auto"><table class="w-full text-left ds-mtable"><thead class="bg-slate-50/50 text-xs uppercase text-slate-500 border-b border-slate-200"><tr>
-                        <th class="px-4 py-2.5 font-bold">Insumo</th><th class="px-4 py-2.5 font-bold text-right">Tem</th><th class="px-4 py-2.5 font-bold text-right">Mínimo</th><th class="px-4 py-2.5 font-bold">Custo</th><th class="px-4 py-2.5 font-bold text-right">Valor</th><th class="px-4 py-2.5 font-bold">Estado</th><th class="px-4 py-2.5 font-bold text-right">Ações</th></tr></thead><tbody>
+                        <th class="px-4 py-2.5 font-bold">Ingrediente</th><th class="px-4 py-2.5 font-bold text-right" title="Fica certa com uma contagem ou com as vendas importadas">Qtd. teórica</th><th class="px-4 py-2.5 font-bold text-right">Mínimo</th><th class="px-4 py-2.5 font-bold">Custo</th><th class="px-4 py-2.5 font-bold text-right">Valor</th><th class="px-4 py-2.5 font-bold">Estado</th><th class="px-4 py-2.5 font-bold text-right">Ações</th></tr></thead><tbody>
                     ${L.map(i => { const e = estado(i), p = precoTxt(i), v = custoU(i) !== null ? eur2(val(i)) : '—', id = esc(i.id).replace(/'/g, '');
                         return `<tr class="border-b border-slate-100 text-sm" data-id="${esc(i.id)}">
                             <td class="px-4 py-3" data-label="Insumo"><b class="text-slate-800">${esc(i.name)}</b><br><small class="text-slate-500">${esc(i.category || 'Sem categoria')}${i.supplierId && supN(i.supplierId) ? ' · ' + esc(supN(i.supplierId)) : ''}</small></td>
@@ -32955,7 +32955,7 @@ html.dark .ds-tr, html.dark .ds-vazio2 { background: #2A1B14; border-color: #443
     const ITENS = [
         { k: 'home', t: 'Início', ic: 'fa-house', ir: () => switchTab('home'), abas: ['home'] },
         { k: 'fichas', t: 'Fichas', ic: 'fa-book-open', ir: () => fichasAbrir(), abas: ['bar', 'kitchen', 'mep', 'producoes'] },
-        { k: 'ingredientes', t: 'Ingredientes', ic: 'fa-boxes-stacked', ir: () => estoqueAbrir(), abas: ['inventory', 'production', 'suppliers'], plano: 'inventory' },
+        { k: 'ingredientes', t: 'Ingredientes e custos', curto: 'Ingredientes', ic: 'fa-boxes-stacked', ir: () => estoqueAbrir(), abas: ['inventory', 'production', 'suppliers'], plano: 'inventory' },
         { k: 'vendas', t: 'Vendas', ic: 'fa-receipt', ir: () => switchTab('sales'), abas: ['sales'], plano: 'sales' },
         { k: 'faturas', t: 'Faturas', ic: 'fa-file-invoice', ir: () => faturasIr(), abas: [] },
         { k: 'balcao', t: 'Balcão', ic: 'fa-cash-register', ir: () => switchTab('balcao'), abas: ['balcao'], ver: () => visivel('nav-balcao') },
@@ -32963,7 +32963,7 @@ html.dark .ds-tr, html.dark .ds-vazio2 { background: #2A1B14; border-color: #443
         { k: 'site', t: 'Site', ic: 'fa-globe', ir: () => switchTab('site'), abas: ['site'] },
         { k: 'tratar', t: 'Para tratar', ic: 'fa-list-check', ir: () => switchTab('tratar'), abas: ['tratar'], conta: true }
     ];
-    try { Object.assign(DS_ONDE, { tratar: 'Para tratar', site: 'Site', inventory: 'Ingredientes', sales: 'Vendas', equipa: 'Equipa', fidelidade: 'Fidelidade' }); } catch (_) {}
+    try { Object.assign(DS_ONDE, { tratar: 'Para tratar', site: 'Site', inventory: 'Ingredientes e custos', sales: 'Vendas', equipa: 'Equipa', fidelidade: 'Fidelidade' }); } catch (_) {}
     const MAIS = [
         { k: 'fidelidade', t: 'Fidelidade', ic: 'fa-stamp', ir: () => switchTab('fidelidade'), abas: ['fidelidade'], ver: () => visivel('nav-fidelidade') },
         { k: 'fornecedores', t: 'Fornecedores', ic: 'fa-truck', ir: () => switchTab('suppliers'), abas: [], plano: 'suppliers' },
@@ -33012,7 +33012,7 @@ html.dark .ds-tr, html.dark .ds-vazio2 { background: #2A1B14; border-color: #443
             + it.map(x => itemHtml(x)).join('') + `<div class="mais">${mais.map(x => itemHtml(x)).join('')}${guiaBtn()}</div>`;
         const curto = ['home', 'fichas', 'ingredientes', 'vendas'].map(k => ITENS.find(x => x.k === k));
         const nT = porTratar().length, noMenu = !curto.some(ativo);
-        bar.innerHTML = curto.map(x => `<button type="button" data-k="${x.k}" class="${ativo(x) ? 'on' : ''}" ${ativo(x) ? 'aria-current="page"' : ''}><i class="fas ${x.ic}"></i><span>${esc(x.t)}</span></button>`).join('')
+        bar.innerHTML = curto.map(x => `<button type="button" data-k="${x.k}" class="${ativo(x) ? 'on' : ''}" ${ativo(x) ? 'aria-current="page"' : ''}><i class="fas ${x.ic}"></i><span>${esc(x.curto || x.t)}</span></button>`).join('')
             + `<button type="button" data-k="__menu" class="${noMenu ? 'on' : ''}" aria-haspopup="dialog"><i class="fas fa-bars"></i><span>Menu</span>${nT ? `<span class="ds-n" aria-label="${nT} por tratar">${nT}</span>` : ''}</button>`;
         if (menu.classList.contains('on')) pintarMenu();
         medirTopo();
@@ -33423,6 +33423,158 @@ html.dark .iv-op { background: #2A1B14; border-color: #44332A; color: #F2ECE4; }
     switchTab = function (t) { const r = oT.apply(this, arguments); if (t === 'sales') try { arrumar(); } catch (_) {} return r; };
     ['salesToggleText', 'salesProgress', 'startReview'].forEach(fn => { const o = window[fn]; if (typeof o === 'function') window[fn] = function () { const x = o.apply(this, arguments); try { arrumar(); } catch (_) {} return x; }; });
     setTimeout(() => { try { arrumar(); } catch (_) {} }, 0);
+})();
+</script>
+
+<style>
+/* ===== Etapa 4 (27/12/2026): Ingredientes e custos; títulos das janelas sem texto por baixo; Site preparado */
+#inv-search { min-height: 48px !important; font-size: 16px !important; padding-left: 40px !important; }
+.ing-info { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 600; color: #7A6A60; }
+.ing-info .n { font-weight: 800; color: #5B4A40; }
+.ing-info .fat { color: #15803D; }
+.ing-rap { padding: 6px; color: #94A3B8; } .ing-rap:hover { color: #983808; }
+#stk-teor { margin: 10px 0 0; font-size: 12.5px; color: #5B4A40; background: #F6F3F0; border-radius: 12px; padding: 8px 12px; line-height: 1.4; }
+#stk-teor b { color: #231F20; }
+html.dark #stk-teor { background: #1F130E; color: #C9BBAF; } html.dark #stk-teor b { color: #F2ECE4; }
+.stk-r .g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.stk-r label { font-size: 12px; font-weight: 800; color: #5B4A40; }
+.stk-r input, .stk-r select { width: 100%; min-height: 46px; font-size: 16px; border-radius: 12px; border: 1.5px solid #E4DCCF; padding: 8px 12px; margin-top: 4px; }
+.stk-r .orig { margin-top: 10px; font-size: 12.5px; color: #5B4A40; background: #F6F3F0; border-radius: 12px; padding: 8px 12px; }
+.stk-r .h { font-size: 12px; color: #7A6A60; margin-top: 4px; }
+/* o título das janelas fica no topo; o texto passa por baixo dele, limpo (fundo cheio) */
+:where(.fixed.inset-0[id$="-modal"] > div > div:first-child:not(form)) { background: #fff; padding-bottom: 10px; box-shadow: 0 1px 0 #EFE8DF; }
+html.dark :where(.fixed.inset-0[id$="-modal"] > div > div:first-child:not(form)) { background: #1e293b; box-shadow: 0 1px 0 #334155; }
+#lig-modal > div > div:first-child { margin: -20px -20px 0; padding: 20px 20px 12px; border-radius: 24px 24px 0 0; }
+@media (min-width: 640px) { #lig-modal > div > div:first-child { margin: -28px -28px 0; padding: 24px 28px 12px; } }
+/* Site */
+.site-blk { background: #fff; border: 1px solid #E4DCCF; border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+.site-blk h3 { font: 800 17px 'Bricolage Grotesque', sans-serif; margin: 0 0 4px; }
+.site-blk > p { font-size: 13.5px; color: #5B4A40; margin: 0; }
+.site-sec { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #EFE8DF; }
+.site-sec:first-of-type { margin-top: 10px; }
+.site-sec i.ic { width: 36px; height: 36px; border-radius: 12px; background: #FBEDE6; color: #983808; display: flex; align-items: center; justify-content: center; flex: none; }
+.site-sec .tx { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; color: #231F20; }
+.site-sec .tx small { display: block; font-weight: 500; color: #7A6A60; font-size: 12.5px; }
+.site-sec .tg { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #DCFCE7; color: #14532D; margin-left: 6px; vertical-align: 1px; }
+.site-sec button { flex: none; padding: 9px 14px; border-radius: 12px; border: 1px solid #E4DCCF; background: #fff; font-weight: 800; font-size: 13.5px; color: #983808; }
+.site-sec button:hover { border-color: #983808; }
+@media (max-width: 600px) { .site-sec { flex-wrap: wrap; } .site-sec button { width: 100%; } }
+html.dark .site-blk { background: #2A1B14; border-color: #44332A; } html.dark .site-sec { border-color: #44332A; } html.dark .site-sec .tx { color: #F2ECE4; } html.dark .site-sec button { background: #1F130E; border-color: #44332A; }
+</style>
+<script>
+// ======================================================= ETAPA 4 (27/12/2026): INGREDIENTES E CUSTOS
+// O stock serve as fichas: custo, unidade, fornecedor e a fatura que atualizou o preço. A quantidade é teórica e opcional.
+(function () {
+    const $ = id => document.getElementById(id);
+    const esc = s => escapeHtml(String(s ?? ''));
+    const N = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(n) ? n : null; };
+    const fq = v => (Math.round(Number(v) * 1000) / 1000).toLocaleString('pt-PT');
+    const dmy = d => d ? String(d).slice(0, 10).split('-').reverse().join('/') : '';
+    try { Object.assign(DS_I18N, {
+        'Ingredientes e custos': ['Ingredients and costs', 'Ingredientes y costes'], 'Qtd. teórica': ['Theoretical qty', 'Cant. teórica'], 'Novo ingrediente': ['New ingredient', 'Nuevo ingrediente'],
+        'Custo, unidade e fornecedor de cada ingrediente, para as fichas. A quantidade é teórica e opcional.': ['Cost, unit and supplier of each ingredient, for the recipes. The quantity is theoretical and optional.', 'Coste, unidad y proveedor de cada ingrediente, para las fichas. La cantidad es teórica y opcional.'],
+        'Ainda sem ingredientes': ['No ingredients yet', 'Aún sin ingredientes'], 'Procurar ingrediente…': ['Search ingredient…', 'Buscar ingrediente…'], 'Mínimo': ['Minimum', 'Mínimo'], 'Ingrediente': ['Ingredient', 'Ingrediente'] }); } catch (_) {}
+
+    // ---------------------------------------------------------------- de onde vem o preço e onde se usa
+    function ultimaFatura(i) {
+        let best = null;
+        (appState.purchases || []).forEach(p => { if (p.deleted || p.lixo) return; if (!(p.lines || []).some(l => l.itemId === i.id)) return; if (!best || String(p.date) > String(best.date)) best = p; });
+        return best;
+    }
+    function usoFichas() {
+        const m = {};
+        (appState.recipes || []).forEach(r => (r.ingredients || []).forEach(g => { try { const it = invForCost(g); if (it) (m[it.id] = m[it.id] || new Set()).add(r.id); } catch (_) {} }));
+        (appState.meps || []).forEach(r => (r.ingredients || []).forEach(g => { try { const it = invForCost(g); if (it) (m[it.id] = m[it.id] || new Set()).add('mep:' + r.id); } catch (_) {} }));
+        return m;
+    }
+    function infoHtml(i, uso) {
+        const n = uso[i.id] ? uso[i.id].size : 0, f = ultimaFatura(i);
+        const fat = f && (!i.priceDate || String(f.date).slice(0, 10) >= String(i.priceDate).slice(0, 10)) ? `<span class="fat"> · preço da fatura ${esc(f.number || '')} de ${dmy(f.date)}</span>` : i.priceDate ? ` · preço de ${dmy(i.priceDate)}` : '';
+        return `<span class="ing-info"><span class="n">${n ? `em ${n} ${n === 1 ? 'ficha' : 'fichas'}` : 'sem fichas'}</span>${fat}</span>`;
+    }
+    function decorar() {
+        const uso = usoFichas();
+        // lista por categorias
+        document.querySelectorAll('#inventory-grouped-container tbody tr').forEach(tr => {
+            if (tr.dataset.ing) return;
+            const ed = tr.querySelector('[onclick^="editInventoryItem("]'); if (!ed) return;
+            const m = (ed.getAttribute('onclick') || '').match(/editInventoryItem\('([^']+)'\)/); if (!m) return;
+            const i = (appState.inventory || []).find(x => x.id === m[1]); if (!i) return;
+            tr.dataset.ing = i.id;
+            const c1 = tr.cells[0]; if (c1) c1.insertAdjacentHTML('beforeend', infoHtml(i, uso));
+            const ac = tr.cells[tr.cells.length - 1]; if (ac) ac.insertAdjacentHTML('afterbegin', `<button type="button" class="ing-rap" onclick="stkRapido('${esc(i.id).replace(/'/g, '')}')" title="Editar rápido: quantidade, custo e mínimo" aria-label="Editar rápido ${esc(i.name)}"><i class="fas fa-bolt"></i></button>`);
+        });
+        // lista filtrada
+        document.querySelectorAll('#stk-flat tr[data-id]').forEach(tr => {
+            if (tr.dataset.ing) return; const i = (appState.inventory || []).find(x => x.id === tr.dataset.id); if (!i) return; tr.dataset.ing = '1';
+            const c1 = tr.querySelector('td[data-label="Insumo"]'); if (c1) c1.insertAdjacentHTML('beforeend', infoHtml(i, uso));
+            const ac = tr.querySelector('td[data-label="Ações"]'); if (ac) ac.insertAdjacentHTML('afterbegin', `<button type="button" class="ing-rap" onclick="stkRapido('${esc(i.id).replace(/'/g, '')}')" title="Editar rápido" aria-label="Editar rápido ${esc(i.name)}"><i class="fas fa-bolt"></i></button>`);
+        });
+        // a quantidade é teórica (dito uma vez, por cima da lista)
+        const d = $('stk-dash');
+        if (d && !$('stk-teor')) d.insertAdjacentHTML('afterend', '<p id="stk-teor"><b>A quantidade é teórica.</b> Fica certa com uma contagem ("Atualizar o stock") ou com as vendas importadas. Para as fichas basta o custo, a unidade e o fornecedor.</p>');
+    }
+    window.dsIngDecorar = decorar;
+
+    // ---------------------------------------------------------------- editar rápido: quantidade, custo e mínimo
+    window.stkRapido = function (id) {
+        const i = (appState.inventory || []).find(x => x.id === id); if (!i) return;
+        if (typeof dsPerm !== 'undefined' && dsPerm === 'ver') return dsToast('Pode ver. Só quem pode editar muda os ingredientes.', true);
+        const u = i.unit || 'un', f = ultimaFatura(i), sup = ((appState.suppliers || []).find(s => s.id === i.supplierId) || {}).name || '';
+        const v = x => x === null || x === undefined || x === '' ? '' : String(x).replace('.', ',');
+        dsModal('stk-rap-m', `<div class="stk-r"><div class="flex items-start justify-between gap-3"><div><h3>${esc(i.name)}</h3><p class="text-sm text-slate-600">${esc(u)}${sup ? ' · ' + esc(sup) : ''}</p></div><button type="button" class="x" onclick="dsModalFechar('stk-rap-m')" aria-label="Fechar"><i class="fas fa-xmark"></i></button></div>
+            <div class="g"><label>Paguei (€)<input id="sr-p" inputmode="decimal" value="${v(i.price)}" placeholder="ex.: 1,29"></label><label>Por (${esc(u)})<input id="sr-pq" inputmode="decimal" value="${v(i.priceQty || (u === 'un' ? 1 : ''))}" placeholder="${u === 'g' || u === 'ml' ? 'ex.: 1000' : 'ex.: 1'}"></label></div>
+            <label style="display:block;margin-top:8px">O preço<select id="sr-iva"><option value="1">já tem IVA</option><option value="0">é sem IVA</option></select></label>
+            <p class="h" id="sr-h"></p>
+            <div class="g"><label>Quantidade teórica (${esc(u)})<input id="sr-q" inputmode="decimal" value="${v(i.stock)}" placeholder="opcional"></label><label>Mínimo (${esc(u)})<input id="sr-m" inputmode="decimal" value="${v(i.minStock)}" placeholder="opcional"></label></div>
+            ${f ? `<p class="orig"><i class="fas fa-file-invoice mr-1" style="color:#983808"></i>Última fatura com este ingrediente: ${esc(f.number || 'sem número')} de ${dmy(f.date)}. Uma fatura nova atualiza o preço sozinha.</p>` : '<p class="orig">Ao registar uma fatura com este ingrediente, o preço atualiza sozinho.</p>'}
+            <button type="button" class="bp" id="sr-ok">Guardar</button></div>`);
+        $('sr-iva').value = i.priceHasIva === false ? '0' : '1';
+        const hint = () => { const p = N($('sr-p').value), q = N($('sr-pq').value); $('sr-h').textContent = p > 0 && q > 0 ? '= ' + eur2(p / q * (u === 'g' || u === 'ml' ? 1000 : 1)) + ' por ' + (u === 'g' ? 'kg' : u === 'ml' ? 'L' : u) : ''; };
+        ['sr-p', 'sr-pq'].forEach(x => $(x).addEventListener('input', hint)); hint();
+        const ok = () => {
+            const p = N($('sr-p').value), q = N($('sr-pq').value), st = $('sr-q').value.trim() === '' ? null : N($('sr-q').value), mi = $('sr-m').value.trim() === '' ? null : N($('sr-m').value);
+            if ($('sr-p').value.trim() !== '' && !(p >= 0 && q > 0)) { dsToast('Escreva o valor pago e a quantidade (ex.: 1,29 € por 1000 g).', true); return; }
+            if ((st !== null && !(st >= 0)) || (mi !== null && !(mi >= 0))) { dsToast('A quantidade e o mínimo têm de ser números (ou ficar em branco).', true); return; }
+            const antes = { stock: i.stock, minStock: i.minStock, price: i.price, priceQty: i.priceQty };
+            if (p !== null && q !== null && (p !== Number(i.price) || q !== Number(i.priceQty))) { i.price = p; i.priceQty = q; i.priceDate = new Date().toISOString().slice(0, 10); }
+            i.priceHasIva = $('sr-iva').value === '1';
+            if (st !== null) i.stock = st;
+            if (mi !== null) i.minStock = mi; else delete i.minStock;
+            const mud = Object.keys(antes).filter(k => String(antes[k] ?? '') !== String(i[k] ?? ''));
+            if (mud.length && typeof dsAudit === 'function') try { dsAudit({ id: i.id, nome: i.name, motivo: 'Editado rápido nos ingredientes', antes: Object.fromEntries(mud.map(k => [k, antes[k] ?? null])), depois: Object.fromEntries(mud.map(k => [k, i[k] ?? null])) }); } catch (_) {}
+            saveStorage(); dsModalFechar('stk-rap-m'); renderInventory(); try { renderBarRecipes(); renderKitchenRecipes(); } catch (_) {}
+            dsToast(`${i.name}: guardado.`);
+        };
+        $('sr-ok').addEventListener('click', ok);
+        ['sr-p', 'sr-pq', 'sr-q', 'sr-m'].forEach(x => $(x).addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); ok(); } }));
+        setTimeout(() => { $('sr-p').focus(); $('sr-p').select(); }, 40);
+    };
+    const oRI = renderInventory;
+    renderInventory = function () { const x = oRI.apply(this, arguments); try { decorar(); } catch (e) { console.warn(e); } return x; };
+
+    // ---------------------------------------------------------------- menu lateral: encosta ao topo quando o cabeçalho sai do ecrã
+    let raf = 0;
+    const encostar = () => { raf = 0; const h = document.querySelector('header'), l = $('ds-lado'); if (!h || !l) return; const b = Math.max(0, Math.round(h.getBoundingClientRect().bottom)); l.style.top = b + 'px'; };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(encostar); }, { passive: true });
+    addEventListener('resize', encostar);
+
+    // ---------------------------------------------------------------- Site: onde o cliente monta o site; reservas e horário são secções dele
+    function pintarSite() {
+        const el = $('tab-site'); if (!el) return;
+        const bal = typeof dhBalcaoOn === 'function' ? dhBalcaoOn() : true, fid = !!$('nav-fidelidade') && $('nav-fidelidade').style.display !== 'none' && !$('nav-fidelidade').classList.contains('hidden');
+        const R = (appState.reservas || []).filter(r => r.data >= new Date().toISOString().slice(0, 10) && r.estado !== 'cancelada');
+        el.innerHTML = `<div class="ds-pag"><h2>Site</h2><p>O site do restaurante monta-se e edita-se aqui. As secções abaixo já funcionam e usam os dados reais do Balcão.</p>
+            <div class="site-blk" id="site-editor"><h3>Secções do site</h3><p>O que o cliente vê no site. Cada secção é alimentada pela app: não há nada para copiar à mão.</p>
+                <div class="site-sec" id="site-sec-reservas"><i class="fas fa-calendar-check ic"></i><div class="tx">Reservas ${bal ? '<span class="tg">ligada ao Balcão</span>' : ''}<small>Os clientes escolhem o dia, a hora e as pessoas; a reserva entra no Balcão.${R.length ? ` ${R.length} ${R.length === 1 ? 'reserva marcada' : 'reservas marcadas'} a partir de hoje.` : ''}</small></div><button type="button" onclick="rvLink()">Link da secção</button></div>
+                <div class="site-sec" id="site-sec-horario"><i class="fas fa-clock ic"></i><div class="tx">Horário ${bal ? '<span class="tg">ligada ao Balcão</span>' : ''}<small>Dias, turnos e dias especiais (Natal, passagem de ano). As reservas só aceitam estas horas.</small></div><button type="button" onclick="rvHorario()">Editar horário</button></div>
+                ${fid ? `<div class="site-sec" id="site-sec-fid"><i class="fas fa-stamp ic"></i><div class="tx">Cartão de fidelidade<small>O link e o QR para os clientes guardarem o cartão.</small></div><button type="button" onclick="switchTab('fidelidade')">Abrir</button></div>` : ''}
+            </div></div>`;
+    }
+    window.dsSitePintar = pintarSite;
+    const oT = switchTab;
+    switchTab = function (t) { const r = oT.apply(this, arguments); if (t === 'site') try { pintarSite(); } catch (e) { console.warn(e); } return r; };
+    setTimeout(encostar, 300);
 })();
 </script>
 
