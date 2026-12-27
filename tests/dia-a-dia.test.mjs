@@ -102,10 +102,10 @@ const v = await page.evaluate(async () => {
     const ovo0 = appState.inventory.find(i => i.id === 't_ovo').stock;
     salesApply(); await new Promise(o => setTimeout(o, 600));
     const ovo1 = appState.inventory.find(i => i.id === 't_ovo').stock;
-    // o mesmo dia outra vez: tem de perguntar (aqui responde "não")
-    let perguntou = ''; const oc = window.confirm; window.confirm = m => { perguntou = m; return false; };
-    document.getElementById('sales-text').value = 'Panqueca teste 4'; salesFromText(); await new Promise(o => setTimeout(o, 100)); salesApply(); await new Promise(o => setTimeout(o, 600));
-    window.confirm = oc;
+    // o mesmo dia outra vez: tem de perguntar no cartão da app (aqui responde "não")
+    document.getElementById('sales-text').value = 'Panqueca teste 4'; salesFromText(); await new Promise(o => setTimeout(o, 100)); salesApply(); await new Promise(o => setTimeout(o, 400));
+    const dlg = document.getElementById('ds-dlg'), perguntou = dlg.classList.contains('on') ? dlg.querySelector('.box').innerText : '';
+    if (dlg.classList.contains('on')) dlg.querySelector('.b2').click(); await new Promise(o => setTimeout(o, 300));
     const ovo2 = appState.inventory.find(i => i.id === 't_ovo').stock;
     return { linhas, ovo0, ovo1, ovo2, perguntou: perguntou.slice(0, 200), hist: appState.salesHistory.length };
 });

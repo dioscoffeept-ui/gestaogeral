@@ -41,7 +41,7 @@ const previa = page => page.evaluate(() => ({ res: [...document.querySelectorAll
 for (const [w, h, nome, fich] of [[390, 844, 'telemóvel', 'sumup-teste.csv'], [1366, 900, 'computador', 'sumup-teste.xlsx']]) {
     const page = await abrir(w, h);
     const t0 = Date.now(); let cliques = 0;
-    await page.click('#iv-abrir'); cliques++;
+    await page.click('#vd-dash .imp'); cliques++;
     await page.setInputFiles('#iv-inp', FX(fich)); cliques++;
     await page.waitForTimeout(500);
     let p = await previa(page);
@@ -83,7 +83,7 @@ for (const [w, h, nome, fich] of [[390, 844, 'telemóvel', 'sumup-teste.csv'], [
     if (w < 500) {
         await page.evaluate(() => dsImpFechar());
         const t1 = Date.now();
-        await page.click('#iv-abrir'); await page.setInputFiles('#iv-inp', FX('vendas-teste.xls')); await page.waitForTimeout(400);
+        await page.click('#vd-dash .imp'); await page.setInputFiles('#iv-inp', FX('vendas-teste.xls')); await page.waitForTimeout(400);
         p = await previa(page);
         testar('XLS (tabela) lido: 24/12, Cappuccino 4 e Latte 1', p.res[0] === '24/12/2026' && p.res[2] === '2', p);
         await page.selectOption('#iv-b .iv-p[data-k="latte"] select', 'rec:r_lat');
@@ -98,7 +98,7 @@ for (const [w, h, nome, fich] of [[390, 844, 'telemóvel', 'sumup-teste.csv'], [
 // colunas com nomes estranhos: escolha manual, fica guardado
 {
     const page = await abrir(390, 844);
-    await page.click('#iv-abrir'); await page.setInputFiles('#iv-inp', FX('estranho-teste.csv')); await page.waitForTimeout(400);
+    await page.click('#vd-dash .imp'); await page.setInputFiles('#iv-inp', FX('estranho-teste.csv')); await page.waitForTimeout(400);
     let p = await previa(page);
     testar('colunas desconhecidas: diz em linguagem simples o que falta e não deixa importar', /Não encontrei a coluna do produto/.test(p.txt) && p.ok === false, p.txt.slice(0, 300));
     await page.selectOption('select[data-campo="nome"]', '1'); await page.waitForTimeout(150);
@@ -108,7 +108,7 @@ for (const [w, h, nome, fich] of [[390, 844, 'telemóvel', 'sumup-teste.csv'], [
     p = await previa(page);
     testar('depois de escolher as colunas: 25/12, 2 linhas, 8,50 €', p.res[0] === '25/12/2026' && p.res[2] === '2' && /8,50/.test(p.res[1]) && p.ok === true, p.res);
     await page.evaluate(() => dsImpFechar());
-    await page.click('#iv-abrir'); await page.setInputFiles('#iv-inp', FX('estranho-teste.csv')); await page.waitForTimeout(400);
+    await page.click('#vd-dash .imp'); await page.setInputFiles('#iv-inp', FX('estranho-teste.csv')); await page.waitForTimeout(400);
     p = await previa(page);
     testar('o modelo de colunas fica guardado para a próxima vez', /modelo guardado/.test(p.txt) && p.ok === true, p.txt.slice(0, 200));
     await page.close();
@@ -116,7 +116,7 @@ for (const [w, h, nome, fich] of [[390, 844, 'telemóvel', 'sumup-teste.csv'], [
 // SAF-T pelo mesmo caminho, repetido recusado
 {
     const page = await abrir(1366, 900);
-    await page.click('#iv-abrir'); await page.setInputFiles('#iv-inp', FX('saft-teste.xml')); await page.waitForTimeout(400);
+    await page.click('#vd-dash .imp'); await page.setInputFiles('#iv-inp', FX('saft-teste.xml')); await page.waitForTimeout(400);
     let p = await previa(page);
     testar('SAF-T: prévia de 20/12 com Cappuccino ligado', p.res[0] === '20/12/2026' && p.prods.includes('Cappuccino=rec:r_cap'), p);
     const s0 = await stock(page); await page.click('#iv-ok'); await page.waitForTimeout(300); const s1 = await stock(page);
@@ -129,7 +129,7 @@ for (const [w, h, nome, fich] of [[390, 844, 'telemóvel', 'sumup-teste.csv'], [
 // dia já aplicado por outro caminho (foto): avisa antes de repetir; só análise não mexe no stock
 {
     const page = await abrir(1366, 900, { hist: [{ id: 'sale_x', appliedAt: '2026-12-22T20:00:00Z', reportDate: '2026-12-22', source: 'foto', items: [], moves: [] }] });
-    await page.click('#iv-abrir'); await page.setInputFiles('#iv-inp', FX('sumup-teste.csv')); await page.waitForTimeout(400);
+    await page.click('#vd-dash .imp'); await page.setInputFiles('#iv-inp', FX('sumup-teste.csv')); await page.waitForTimeout(400);
     let p = await previa(page);
     testar('dia que já tem vendas por foto: avisa que desconta outra vez', /22\/12\/2026 já tem vendas aplicadas por outro caminho/.test(p.txt), p.txt.slice(0, 500));
     const s0 = await stock(page);
