@@ -1360,7 +1360,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 27/12/2026 21:45</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 27/12/2026 21:56</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -21322,7 +21322,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798407953';
+        const DS_BUILD = '1798408579';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -31188,6 +31188,7 @@ async function dsTrPreparar() {
             if (typeof openPurchase === 'function') { const oP = openPurchase; openPurchase = function () { const x = oP.apply(this, arguments); setTimeout(() => { try { mostrar('faturas'); } catch (_) {} }, 150); return x; }; }
             // botão "?" no topo, ao lado das mensagens
             function botaoAjuda() {
+                return;   // 27/12/2026: o "?" do topo saiu; o guia volta, só no contexto de cada página, na etapa 3
                 if ($('ds-ajuda')) return; const s = $('ds-sino'); if (!s) return;
                 s.insertAdjacentHTML('beforebegin', '<button type="button" id="ds-ajuda" onclick="dsGuia()" title="Rever o guia desta página" aria-label="Ajuda: rever o guia desta página">?</button>');
             }
@@ -32763,6 +32764,279 @@ html.dark .eqg-pes td, html.dark .eqg-pes th { border-color: #44332A; } html.dar
         const a = conta(Object.assign({}, G.op, { xl: false })), b = conta(Object.assign({}, G.op, { xl: true }));
         G.xlAjuda = b !== a || eqTipsCfg(eqKey(G.seg)).arred === 'excel'; G.op.xl = b > a || eqTipsCfg(eqKey(G.seg)).arred === 'excel';
     }
+})();
+</script>
+
+<style>
+/* ===== Etapa 2 (27/12/2026): menu lateral no computador, barra curta + menu completo no telemóvel, Início com os números do dia */
+#ds-lado, #ds-nav2, #ds-menu2 { display: none; }
+body:not(.ds-entrou) #ds-lado, body:not(.ds-entrou) #ds-nav2 { display: none !important; }
+#ds-bottom-nav { display: none !important; }
+/* menu lateral */
+@media (min-width: 1024px) {
+    body.ds-entrou #main-nav { display: none !important; }
+    body.ds-entrou #ds-lado { display: flex; flex-direction: column; position: fixed; left: 0; top: var(--ds-hdr, 72px); bottom: 0; width: 232px; z-index: 30; padding: 14px 12px 16px; background: #fff; border-right: 1px solid #E4DCCF; overflow-y: auto; }
+    body.ds-entrou main { margin-left: 232px !important; margin-right: 0 !important; max-width: calc(100% - 232px) !important; }
+    body.ds-entrou main > * { max-width: 1180px; margin-left: auto; margin-right: auto; }
+}
+#ds-lado .it, #ds-menu2 .it { position: relative; display: flex; align-items: center; gap: 11px; width: 100%; min-height: 44px; padding: 9px 12px; border-radius: 12px; font: 700 14.5px 'Schibsted Grotesk', sans-serif; color: #3F3229; text-align: left; }
+#ds-lado .it i.ic { width: 20px; text-align: center; font-size: 15px; color: #7A6A60; }
+#ds-lado .it:hover { background: #F6F3F0; }
+#ds-lado .it.on { background: #FBEDE6; color: #983808; }
+#ds-lado .it.on i.ic { color: #983808; }
+#ds-lado .it.on::before { content: ''; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 4px; border-radius: 0 4px 4px 0; background: #983808; }
+#ds-lado .it:focus-visible, #ds-nav2 button:focus-visible, #ds-menu2 .it:focus-visible { outline: 2px solid #983808; outline-offset: 2px; }
+.ds-n { margin-left: auto; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: #983808; color: #fff !important; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.ds-cad { margin-left: auto; font-size: 11px; color: #A8998D; }
+#ds-lado .sep { margin: 14px 12px 6px; font-size: 12px; font-weight: 800; color: #7A6A60; }
+#ds-lado .mais { margin-top: auto; padding-top: 10px; border-top: 1px solid #E4DCCF; }
+html.dark #ds-lado { background: #2A1B14; border-color: #44332A; }
+html.dark #ds-lado .it, html.dark #ds-menu2 .it { color: #E9DFD6; }
+html.dark #ds-lado .it:hover { background: #1F130E; }
+html.dark #ds-lado .it.on, html.dark #ds-menu2 .it.on { background: rgba(152,56,8,.28); color: #E0794F; }
+html.dark #ds-lado .it.on i.ic { color: #E0794F; }
+/* barra de baixo + menu completo */
+@media (max-width: 1023px) {
+    body.ds-entrou #main-nav { display: none !important; }
+    body.ds-entrou #ds-nav2 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; background: rgba(255,255,255,.98); border-top: 1.5px solid #231F20; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
+    body.ds-entrou { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+    body.ds-entrou main { padding-bottom: calc(90px + env(safe-area-inset-bottom)) !important; }
+}
+#ds-nav2 button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 54px; padding: 6px 0 4px; border-radius: 14px; color: #5B4A40; font-size: 11px; font-weight: 800; }
+#ds-nav2 button i { font-size: 18px; }
+#ds-nav2 button.on { background: #231F20; color: #fff; }
+#ds-nav2 .ds-n { position: absolute; top: 2px; right: calc(50% - 22px); min-width: 18px; height: 18px; font-size: 10.5px; padding: 0 5px; margin: 0; }
+html.dark #ds-nav2 { background: #2A1B14; border-color: #44332A; }
+html.dark #ds-nav2 button { color: #C9BBAF; } html.dark #ds-nav2 button.on { background: #983808; color: #fff; }
+#ds-menu2.on { display: block; position: fixed; inset: 0; z-index: 60; background: rgba(35,31,32,.45); }
+#ds-menu2 .fx { position: absolute; left: 0; right: 0; bottom: 0; max-height: 86vh; overflow-y: auto; background: #fff; border-radius: 22px 22px 0 0; padding: 10px 14px calc(16px + env(safe-area-inset-bottom)); }
+#ds-menu2 .pega { width: 44px; height: 5px; border-radius: 4px; background: #E4DCCF; margin: 2px auto 10px; }
+#ds-menu2 h3 { font: 800 18px 'Bricolage Grotesque', sans-serif; margin: 0 4px 8px; }
+#ds-menu2 .grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#ds-menu2 .it { border: 1px solid #E4DCCF; min-height: 56px; }
+#ds-menu2 .it i.ic { width: 22px; text-align: center; color: #983808; font-size: 17px; }
+#ds-menu2 .it.on { background: #FBEDE6; border-color: #983808; color: #983808; }
+#ds-menu2 .sep { margin: 14px 4px 6px; font-size: 12.5px; font-weight: 800; color: #7A6A60; }
+html.dark #ds-menu2 .fx { background: #2A1B14; } html.dark #ds-menu2 .it { border-color: #44332A; }
+@media (prefers-reduced-motion: no-preference) { #ds-menu2.on .fx { animation: dsSobe .18s ease-out; } @keyframes dsSobe { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } } }
+/* Início: os números do dia */
+#ds-hoje { margin-bottom: 18px; }
+#ds-tarefas > div > .border-slate-200 { display: none !important; }   /* a lista antiga "Para tratar": passou para "Hoje" */
+#ds-hoje .cab { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+#ds-hoje .cab h2 { font: 800 22px/1.1 'Bricolage Grotesque', sans-serif; letter-spacing: -.02em; margin: 0; }
+#ds-hoje .cab span { font-size: 13px; color: #7A6A60; font-weight: 600; }
+#ds-hoje .grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1023px) { #ds-hoje .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#ds-hoje .k { text-align: left; background: #fff; border: 1px solid #E4DCCF; border-radius: 16px; padding: 12px 14px; min-height: 104px; display: flex; flex-direction: column; gap: 2px; }
+#ds-hoje .k:hover { border-color: #983808; }
+#ds-hoje .k small { font-size: 12.5px; font-weight: 700; color: #7A6A60; display: flex; align-items: center; gap: 6px; }
+#ds-hoje .k small i { color: #983808; }
+#ds-hoje .k b { font: 800 24px/1.15 'Schibsted Grotesk', sans-serif; color: #231F20; }
+#ds-hoje .k b.av { color: #B45309; } #ds-hoje .k b.er { color: #B91C1C; } #ds-hoje .k b.ok { color: #15803D; }
+#ds-hoje .k em { font-style: normal; font-size: 12.5px; color: #5B4A40; line-height: 1.3; }
+#ds-hoje .k .ir { margin-top: auto; padding-top: 6px; font-size: 12.5px; font-weight: 800; color: #983808; }
+html.dark #ds-hoje .k { background: #2A1B14; border-color: #44332A; } html.dark #ds-hoje .k b { color: #F2ECE4; } html.dark #ds-hoje .k em { color: #C9BBAF; }
+/* Para tratar e Site */
+.ds-pag h2 { font: 800 26px/1.1 'Bricolage Grotesque', sans-serif; letter-spacing: -.02em; margin: 0 0 4px; }
+.ds-pag > p { color: #5B4A40; font-size: 14px; margin: 0 0 14px; }
+.ds-tr { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #fff; border: 1px solid #E4DCCF; border-radius: 16px; margin-bottom: 8px; }
+.ds-tr i.ic { width: 36px; height: 36px; border-radius: 12px; background: #FBEDE6; color: #983808; display: flex; align-items: center; justify-content: center; flex: none; }
+.ds-tr .tx { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: #231F20; }
+.ds-tr .tx small { display: block; color: #7A6A60; font-weight: 500; font-size: 12.5px; }
+.ds-tr button { flex: none; padding: 9px 14px; border-radius: 12px; background: #983808; color: #fff; font-weight: 800; font-size: 13.5px; }
+.ds-tr button:hover { background: #87300F; }
+@media (max-width: 600px) { .ds-tr { flex-wrap: wrap; } .ds-tr button { width: 100%; } }
+.ds-vazio2 { padding: 28px 16px; text-align: center; background: #fff; border: 1px dashed #E4DCCF; border-radius: 16px; color: #5B4A40; }
+html.dark .ds-tr, html.dark .ds-vazio2 { background: #2A1B14; border-color: #44332A; } html.dark .ds-tr .tx { color: #F2ECE4; }
+</style>
+<script>
+// ======================================================= ETAPA 2 (27/12/2026): NAVEGAÇÃO + INÍCIO ÚTIL
+// Computador: menu lateral fixo. Telemóvel/tablet: barra curta (Início, Fichas, Ingredientes, Vendas, Menu) e o menu completo.
+// Cada entrada chama o mesmo que o botão antigo (planos, bloqueios e Balcão continuam iguais). Início com os números de ontem e de hoje.
+(function () {
+    const $ = id => document.getElementById(id);
+    const esc = s => escapeHtml(String(s ?? ''));
+    const N = v => Number(v) || 0;
+    const visivel = id => { const b = $(id); return !!b && !b.classList.contains('hidden') && b.style.display !== 'none' && !b.classList.contains('dh-bal-off'); };
+    const bloqueado = t => typeof TAB_PLAN !== 'undefined' && TAB_PLAN[t] && typeof hasPlan === 'function' && !hasPlan(TAB_PLAN[t]);
+    const ITENS = [
+        { k: 'home', t: 'Início', ic: 'fa-house', ir: () => switchTab('home'), abas: ['home'] },
+        { k: 'fichas', t: 'Fichas', ic: 'fa-book-open', ir: () => fichasAbrir(), abas: ['bar', 'kitchen', 'mep', 'producoes'] },
+        { k: 'ingredientes', t: 'Ingredientes', ic: 'fa-boxes-stacked', ir: () => estoqueAbrir(), abas: ['inventory', 'production', 'suppliers'], plano: 'inventory' },
+        { k: 'vendas', t: 'Vendas', ic: 'fa-receipt', ir: () => switchTab('sales'), abas: ['sales'], plano: 'sales' },
+        { k: 'faturas', t: 'Faturas', ic: 'fa-file-invoice', ir: () => faturasIr(), abas: [] },
+        { k: 'balcao', t: 'Balcão', ic: 'fa-cash-register', ir: () => switchTab('balcao'), abas: ['balcao'], ver: () => visivel('nav-balcao') },
+        { k: 'equipa', t: 'Equipa', ic: 'fa-people-group', ir: () => switchTab('equipa'), abas: ['equipa'], ver: () => !!$('nav-equipa') },
+        { k: 'site', t: 'Site', ic: 'fa-globe', ir: () => switchTab('site'), abas: ['site'] },
+        { k: 'tratar', t: 'Para tratar', ic: 'fa-list-check', ir: () => switchTab('tratar'), abas: ['tratar'], conta: true }
+    ];
+    try { Object.assign(DS_ONDE, { tratar: 'Para tratar', site: 'Site', inventory: 'Ingredientes', sales: 'Vendas', equipa: 'Equipa', fidelidade: 'Fidelidade' }); } catch (_) {}
+    const MAIS = [
+        { k: 'fidelidade', t: 'Fidelidade', ic: 'fa-stamp', ir: () => switchTab('fidelidade'), abas: ['fidelidade'], ver: () => visivel('nav-fidelidade') },
+        { k: 'fornecedores', t: 'Fornecedores', ic: 'fa-truck', ir: () => switchTab('suppliers'), abas: [], plano: 'suppliers' },
+        { k: 'gestor', t: 'Gestor', ic: 'fa-user-shield', ir: () => switchTab('admin'), abas: ['admin'], ver: () => visivel('nav-admin') }
+    ];
+    function faturasIr() {
+        if (typeof isPro === 'function' && !isPro()) { if (typeof openUpgrade === 'function') return openUpgrade('pro'); }
+        if (typeof openAllInvoices === 'function') openAllInvoices('todas'); else if (typeof openPurchase === 'function') openPurchase();
+    }
+    window.dsFaturasIr = faturasIr;
+    const abaAtual = () => { const v = [...document.querySelectorAll('.tab-content')].find(el => !el.classList.contains('hidden')); return v ? v.id.replace(/^tab-/, '') : 'home'; };
+    const ativo = it => it.abas.includes(abaAtual());
+    const disp = it => !it.ver || it.ver();
+
+    // ---------------------------------------------------------------- o que está por tratar (tarefas da app + o dia)
+    const hojeK = () => isoD(new Date()), ontemK = () => isoD(new Date(Date.now() - 864e5));
+    function porTratar() {
+        const L = [];
+        try { (window.dsTarefas ? window.dsTarefas().t : []).forEach(x => L.push({ txt: x.txt, btn: x.btn, go: x.go, ic: /fatura/i.test(x.txt) ? 'fa-file-invoice' : /ficha/i.test(x.txt) ? 'fa-book-open' : /venda/i.test(x.txt) ? 'fa-receipt' : 'fa-circle-exclamation' })); } catch (_) {}
+        const I = appState.inventory || [];
+        const baixo = I.filter(i => N(i.minStock) > 0 && N(i.stock) <= N(i.minStock));
+        if (baixo.length && !bloqueado('inventory')) L.push({ txt: `${baixo.length} ${baixo.length === 1 ? 'ingrediente abaixo' : 'ingredientes abaixo'} do mínimo`, sub: baixo.slice(0, 4).map(i => i.name).join(', ') + (baixo.length > 4 ? '…' : ''), btn: 'Ver e encomendar', go: 'dsIrStockBaixo()', ic: 'fa-boxes-stacked' });
+        const R = (appState.reservas || []).filter(r => r.estado === 'pendente' && r.data >= hojeK());
+        if (R.length && visivel('nav-balcao')) L.push({ txt: `${R.length} ${R.length === 1 ? 'reserva por confirmar' : 'reservas por confirmar'}`, sub: R.slice(0, 3).map(r => `${r.nome} ${r.data.slice(8)}/${r.data.slice(5, 7)} ${r.hora}`).join(' · '), btn: 'Confirmar', go: 'dsIrReservas()', ic: 'fa-calendar-check' });
+        const o = ontemK(), vp = appState.vendasPeriodo && appState.vendasPeriodo.dias && appState.vendasPeriodo.dias[o];
+        const sh = (appState.salesHistory || []).some(h => saleDay(h) === o);
+        if (!vp && !sh && (appState.recipes || []).length && !bloqueado('sales') && !L.some(x => /vendas/i.test(x.txt))) L.push({ txt: 'As vendas de ontem ainda não entraram', btn: 'Carregar vendas', go: "dsTarefaIr('vendas')", ic: 'fa-receipt' });
+        return L;
+    }
+    window.dsPorTratar = porTratar;
+    window.dsIrStockBaixo = () => { estoqueAbrir(); setTimeout(() => { const b = document.querySelector('#stk-dash [data-f="baixo"]'); if (b && !b.classList.contains('on')) b.click(); }, 120); };
+    window.dsIrReservas = () => { switchTab('balcao'); setTimeout(() => { try { balView('reservas'); } catch (_) {} }, 80); };
+
+    // ---------------------------------------------------------------- menu lateral, barra de baixo e menu completo
+    function itemHtml(it, cls) {
+        const lock = it.plano && bloqueado(it.plano), n = it.conta ? porTratar().length : 0;
+        return `<button type="button" class="it ${ativo(it) ? 'on' : ''}" data-k="${it.k}" ${ativo(it) ? 'aria-current="page"' : ''}><i class="fas ${it.ic} ic"></i><span>${esc(it.t)}</span>${lock ? '<i class="fas fa-lock ds-cad" aria-label="Noutro plano"></i>' : n ? `<span class="ds-n" aria-label="${n} por tratar">${n}</span>` : ''}</button>`;
+    }
+    function pintarNav() {
+        if (!document.body) return;
+        let lado = $('ds-lado'), bar = $('ds-nav2'), menu = $('ds-menu2');
+        if (!lado) { document.body.insertAdjacentHTML('beforeend', '<nav id="ds-lado" aria-label="Menu principal"></nav><nav id="ds-nav2" aria-label="Navegação"></nav><div id="ds-menu2" role="dialog" aria-modal="true" aria-label="Menu"></div>'); lado = $('ds-lado'); bar = $('ds-nav2'); menu = $('ds-menu2'); ligar(); }
+        const it = ITENS.filter(disp), mais = MAIS.filter(disp);
+        lado.innerHTML = it.map(x => itemHtml(x)).join('') + (mais.length ? `<div class="mais">${mais.map(x => itemHtml(x)).join('')}</div>` : '');
+        const curto = ['home', 'fichas', 'ingredientes', 'vendas'].map(k => ITENS.find(x => x.k === k));
+        const nT = porTratar().length, noMenu = !curto.some(ativo);
+        bar.innerHTML = curto.map(x => `<button type="button" data-k="${x.k}" class="${ativo(x) ? 'on' : ''}" ${ativo(x) ? 'aria-current="page"' : ''}><i class="fas ${x.ic}"></i><span>${esc(x.t)}</span></button>`).join('')
+            + `<button type="button" data-k="__menu" class="${noMenu ? 'on' : ''}" aria-haspopup="dialog"><i class="fas fa-bars"></i><span>Menu</span>${nT ? `<span class="ds-n" aria-label="${nT} por tratar">${nT}</span>` : ''}</button>`;
+        if (menu.classList.contains('on')) pintarMenu();
+        medirTopo();
+    }
+    function pintarMenu() {
+        const menu = $('ds-menu2'), it = ITENS.filter(disp), mais = MAIS.filter(disp);
+        menu.innerHTML = `<div class="fx"><div class="pega"></div><h3>Menu</h3><div class="grade">${it.map(x => itemHtml(x)).join('')}</div>${mais.length ? `<p class="sep">Mais</p><div class="grade">${mais.map(x => itemHtml(x)).join('')}</div>` : ''}</div>`;
+    }
+    function abrirMenu() { const m = $('ds-menu2'); pintarMenu(); m.classList.add('on'); setTimeout(() => { const b = m.querySelector('.it.on') || m.querySelector('.it'); if (b) b.focus(); }, 30); }
+    function fecharMenu() { const m = $('ds-menu2'); if (m) m.classList.remove('on'); }
+    window.dsMenuAbrir = abrirMenu; window.dsMenuFechar = fecharMenu;
+    function ir(k) {
+        if (k === '__menu') { const m = $('ds-menu2'); return m.classList.contains('on') ? fecharMenu() : abrirMenu(); }
+        const it = ITENS.concat(MAIS).find(x => x.k === k); if (!it) return;
+        fecharMenu();
+        try { it.ir(); } catch (e) { console.warn(e); }
+        pintarNav();
+    }
+    window.dsIr = ir;
+    function ligar() {
+        ['ds-lado', 'ds-nav2', 'ds-menu2'].forEach(id => $(id).addEventListener('click', ev => {
+            const b = ev.target.closest('[data-k]'); if (b) return ir(b.dataset.k);
+            if (id === 'ds-menu2' && ev.target.id === 'ds-menu2') fecharMenu();
+        }));
+        document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && $('ds-menu2') && $('ds-menu2').classList.contains('on')) fecharMenu(); });
+        addEventListener('resize', medirTopo);
+    }
+    function medirTopo() { const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--ds-hdr', Math.round(h.getBoundingClientRect().height) + 'px'); }
+
+    // ---------------------------------------------------------------- páginas novas: Para tratar e Site
+    function paginas() {
+        const main = document.querySelector('main'); if (!main) return;
+        if (!$('tab-tratar')) main.insertAdjacentHTML('beforeend', '<div id="tab-tratar" class="tab-content hidden"><div class="ds-pag"><h2>Para tratar</h2><p>O que precisa de si agora. Cada linha tem o botão para resolver.</p><div id="ds-tr-lista"></div></div></div>');
+        if (!$('tab-site')) main.insertAdjacentHTML('beforeend', `<div id="tab-site" class="tab-content hidden"><div class="ds-pag"><h2>Site</h2><p>O que os clientes veem do seu restaurante fora da app.</p>
+            <div class="ds-tr"><i class="fas fa-calendar-check ic"></i><div class="tx">Página de reservas<small>Os clientes reservam no Google, Instagram ou WhatsApp e a reserva entra no Balcão.</small></div><button type="button" onclick="rvLink()">Ver o link</button></div>
+            <div class="ds-tr"><i class="fas fa-clock ic"></i><div class="tx">Horário do site<small>Dias, turnos e dias especiais (Natal, passagem de ano).</small></div><button type="button" onclick="rvHorario()">Mudar horário</button></div>
+            <div class="ds-tr" id="ds-site-fid"><i class="fas fa-stamp ic"></i><div class="tx">Cartão de fidelidade<small>O link e o QR para os clientes guardarem o cartão.</small></div><button type="button" onclick="switchTab('fidelidade')">Abrir</button></div>
+        </div></div>`);
+    }
+    function pintarTratar() {
+        const el = $('ds-tr-lista'); if (!el) return;
+        const L = porTratar();
+        el.innerHTML = L.length ? L.map(x => `<div class="ds-tr"><i class="fas ${x.ic || 'fa-circle-exclamation'} ic"></i><div class="tx">${esc(x.txt)}${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</div><button type="button" onclick="${esc(x.go)}">${esc(x.btn)}</button></div>`).join('')
+            : '<div class="ds-vazio2"><i class="fas fa-check" style="color:#15803D;font-size:22px"></i><p style="margin:8px 0 0;font-weight:700">Nada por tratar.</p><p style="margin:2px 0 0;font-size:13px">Quando faltar um preço, uma fatura ou uma reserva por confirmar, aparece aqui.</p></div>';
+    }
+
+    // ---------------------------------------------------------------- Início: os números do dia
+    function numeros() {
+        const o = ontemK(), h = hojeK();
+        const vp = appState.vendasPeriodo && appState.vendasPeriodo.dias && appState.vendasPeriodo.dias[o];
+        const sh = (appState.salesHistory || []).filter(x => saleDay(x) === o);
+        let vOntem = 0, uOntem = 0, lucro = 0, liq = 0;
+        sh.forEach(x => { const s = saleValue(x); vOntem += s.v; uOntem += s.units;
+            (x.items || []).forEach(i => { const r = String(i.target || '').startsWith('rec:') ? appState.recipes.find(y => 'rec:' + y.id === String(i.target).split('@')[0]) : null; const m = r && recipeMargin(r); if (m) { const q = N(i.qty), iv = r.ivaVenda ?? ivaVenda(); lucro += m.lucro * q; liq += r.pvp / (1 + iv / 100) * q; } }); });
+        if (vp && N(vp.bruto) > vOntem) vOntem = N(vp.bruto);
+        if (vp && !uOntem) uOntem = Object.values(vp.itens || {}).reduce((a, x) => a + N(x[0]), 0);
+        const ms = (appState.recipes || []).map(r => recipeMargin(r)).filter(Boolean);
+        const mMedia = ms.length ? ms.reduce((a, m) => a + m.pct, 0) / ms.length : null;
+        const P = appState.purchases || [], abertas = P.filter(p => !p.paid), atraso = abertas.filter(p => p.due && p.due < h);
+        const R = (appState.reservas || []).filter(r => r.data === h && r.estado !== 'cancelada' && r.estado !== 'falta');
+        const I = appState.inventory || [], baixo = I.filter(i => N(i.minStock) > 0 && N(i.stock) <= N(i.minStock));
+        return { o, vOntem, uOntem, mOntem: liq > 0 ? lucro / liq * 100 : null, lucro, mMedia, nFichasM: ms.length,
+            porPagar: abertas.reduce((a, p) => a + N(p.total), 0), nAbertas: abertas.length, nAtraso: atraso.length, vAtraso: atraso.reduce((a, p) => a + N(p.total), 0),
+            nRes: R.length, pessoas: R.reduce((a, r) => a + N(r.pessoas), 0), resPend: R.filter(r => r.estado === 'pendente').length, baixo, tratar: porTratar() };
+    }
+    window.dsNumerosInicio = numeros;
+    function pintarHoje() {
+        const tab = $('tab-home'); if (!tab || !appState) return;
+        let box = $('ds-hoje');
+        if (!box) { box = document.createElement('section'); box.id = 'ds-hoje'; box.setAttribute('aria-label', 'Os números do dia'); const alvo = tab.querySelector('#dash') || tab.firstElementChild; if (alvo) alvo.before(box); else tab.prepend(box); }
+        const x = numeros(), dO = new Date(x.o + 'T12:00:00');
+        const diaO = dO.toLocaleDateString('pt-PT', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
+        const k = (id, ic, tit, val, cls, sub, ir, go) => `<button type="button" class="k" data-k="${id}" onclick="${go}"><small><i class="fas ${ic}"></i>${tit}</small><b class="${cls || ''}">${val}</b><em>${sub}</em><span class="ir">${ir}</span></button>`;
+        const pctTxt = v => Math.round(v) + '%';
+        const cards = [
+            !bloqueado('sales') ? k('ontem', 'fa-receipt', `Ontem · ${esc(diaO)}`, x.vOntem ? eur2(x.vOntem) : x.uOntem ? fmtQ(x.uOntem) + ' vendidos' : 'Sem vendas', x.vOntem || x.uOntem ? '' : 'av', x.vOntem || x.uOntem ? `${fmtQ(x.uOntem)} ${x.uOntem === 1 ? 'produto vendido' : 'produtos vendidos'}` : 'As vendas de ontem ainda não entraram.', x.vOntem || x.uOntem ? 'Ver vendas' : 'Carregar vendas', "switchTab('sales')") : '',
+            x.mOntem != null ? k('margem', 'fa-percent', 'Margem de ontem', pctTxt(x.mOntem), x.mOntem < 60 ? 'av' : 'ok', `${eur2(x.lucro)} de lucro nas fichas vendidas, sem IVA.`, 'Ver fichas', 'fichasAbrir()')
+                : k('margem', 'fa-percent', 'Margem média', x.mMedia != null ? pctTxt(x.mMedia) : '—', x.mMedia == null ? '' : x.mMedia < 60 ? 'av' : 'ok', x.mMedia != null ? `Nas ${x.nFichasM} ${x.nFichasM === 1 ? 'ficha' : 'fichas'} com custo e preço de venda.` : 'Ponha preço de venda nas fichas com custo fechado.', 'Ver fichas', 'fichasAbrir()'),
+            k('pagar', 'fa-file-invoice', 'Por pagar', eur2(x.porPagar), x.nAtraso ? 'er' : '', x.nAbertas ? `${x.nAbertas} ${x.nAbertas === 1 ? 'fatura' : 'faturas'}${x.nAtraso ? ` · ${x.nAtraso} em atraso (${eur2(x.vAtraso)})` : ''}` : 'Tudo pago.', 'Ver faturas', 'dsFaturasIr()'),
+            visivel('nav-balcao') ? k('reservas', 'fa-calendar-check', 'Reservas hoje', String(x.nRes), '', x.nRes ? `${x.pessoas} ${x.pessoas === 1 ? 'pessoa' : 'pessoas'}${x.resPend ? ` · ${x.resPend} por confirmar` : ''}` : 'Sem reservas para hoje.', 'Ver reservas', 'dsIrReservas()') : '',
+            !bloqueado('inventory') ? k('stock', 'fa-boxes-stacked', 'Stock baixo', String(x.baixo.length), x.baixo.length ? 'er' : 'ok', x.baixo.length ? esc(x.baixo.slice(0, 3).map(i => i.name).join(', ')) + (x.baixo.length > 3 ? '…' : '') : 'Tudo acima do mínimo.', x.baixo.length ? 'Ver e encomendar' : 'Ver stock', 'dsIrStockBaixo()') : '',
+        ].filter(Boolean);
+        const T = x.tratar, lista = T.length ? `<div class="cab" style="margin-top:16px"><h2 style="font-size:18px">Para tratar <span class="ds-n" style="vertical-align:3px;margin-left:4px">${T.length}</span></h2>${T.length > 4 ? `<button type="button" onclick="switchTab('tratar')" style="font-size:13px;font-weight:800;color:#983808">Ver tudo</button>` : ''}</div>`
+            + T.slice(0, 4).map(t => `<div class="ds-tr"><i class="fas ${t.ic || 'fa-circle-exclamation'} ic"></i><div class="tx">${esc(t.txt)}${t.sub ? `<small>${esc(t.sub)}</small>` : ''}</div><button type="button" onclick="${esc(t.go)}">${esc(t.btn)}</button></div>`).join('')
+            : `<div class="ds-tr" style="margin-top:12px"><i class="fas fa-check ic" style="background:#DCFCE7;color:#15803D"></i><div class="tx">Nada por tratar.<small>Quando faltar um preço, uma fatura ou uma reserva por confirmar, aparece aqui.</small></div></div>`;
+        box.innerHTML = `<div class="cab"><h2>Hoje</h2><span>${esc(new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' }))}</span></div><div class="grade">${cards.join('')}</div>${lista}`;
+    }
+    window.dsPintarHoje = pintarHoje;
+
+    // ---------------------------------------------------------------- ligar ao resto da app
+    const oT = switchTab;
+    switchTab = function (t) {
+        fecharMenu();
+        if (t === 'tratar' || t === 'site') {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const el = $('tab-' + t); if (el) el.classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('is-active'));
+            window.scrollTo({ top: 0 });
+            if (t === 'tratar') pintarTratar();
+            const fid = $('ds-site-fid'); if (fid) fid.style.display = visivel('nav-fidelidade') ? '' : 'none';
+            try { dsOndePintar(t); } catch (_) {}
+            pintarNav(); return;
+        }
+        const r = oT.apply(this, arguments);
+        try { if (t === 'home') pintarHoje(); } catch (e) { console.warn(e); }
+        try { pintarNav(); } catch (e) { console.warn(e); }
+        return r;
+    };
+    if (typeof renderDashboard === 'function') { const o = renderDashboard; renderDashboard = function () { const x = o.apply(this, arguments); try { pintarHoje(); } catch (e) { console.warn(e); } return x; }; }
+    const oS = typeof saveStorage === 'function' ? saveStorage : null;
+    if (oS) { let tm = null; saveStorage = function () { const x = oS.apply(this, arguments); clearTimeout(tm); tm = setTimeout(() => { try { pintarNav(); if (!$('tab-home').classList.contains('hidden')) pintarHoje(); if (!$('tab-tratar').classList.contains('hidden')) pintarTratar(); } catch (_) {} }, 250); return x; }; }
+    // o que mostra/esconde Balcão, Equipa, Fidelidade e planos continua no menu antigo: o novo acompanha-o
+    function vigiar() {
+        const nav = $('main-nav'); if (!nav) return;
+        let tm = null; new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(() => { try { pintarNav(); } catch (_) {} }, 60); }).observe(nav, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style'] });
+    }
+    function arrancar() { paginas(); pintarNav(); vigiar(); try { if (!$('tab-home').classList.contains('hidden')) pintarHoje(); } catch (_) {} }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
+    setTimeout(() => { try { pintarNav(); medirTopo(); } catch (_) {} }, 1500);
 })();
 </script>
 

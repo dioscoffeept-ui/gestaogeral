@@ -63,8 +63,10 @@ for (const [w, h, nome] of [[390, 844, 'telemóvel'], [1366, 900, 'computador']]
     await page.evaluate(() => switchTab('home')); await page.evaluate(() => switchTab('fidelidade')); await page.waitForTimeout(300);
     const nao = await page.evaluate(() => ({ some: !document.querySelector('#tab-fidelidade .dsg'), guardado: Object.values(appState.uiGuias || {}).some(v => v.fidelidade) }));
     testar(`${nome}: "Não mostrar outra vez" esconde o guia e fica guardado na conta, por utilizador`, nao.some && nao.guardado, nao);
-    await page.click('#ds-ajuda'); await page.waitForTimeout(200);
-    testar(`${nome}: o botão "?" no topo volta a mostrar o guia da página`, await page.evaluate(() => document.querySelectorAll('#tab-fidelidade .dsg-p button').length === 3));
+    // 27/12/2026 (etapa 2): o "?" do topo saiu; o guia ainda se pode rever por dsGuia() até à etapa 3
+    testar(`${nome}: já não há o botão "?" no topo`, await page.evaluate(() => !document.getElementById('ds-ajuda')));
+    await page.evaluate(() => dsGuia()); await page.waitForTimeout(200);
+    testar(`${nome}: o guia da página ainda se pode rever (dsGuia)`, await page.evaluate(() => document.querySelectorAll('#tab-fidelidade .dsg-p button').length === 3));
     // ecrãs vazios ensinam a ação
     await page.evaluate(() => switchTab('bar')); await page.waitForTimeout(300);
     const vz = await page.evaluate(() => { const v = document.querySelector('#bar-recipes-grouped .us-vazio'); return v && { txt: v.innerText, b: [...v.querySelectorAll('button')].map(b => b.innerText.trim()) }; });
