@@ -1360,7 +1360,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 27/12/2026 22:39</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 27/12/2026 22:50</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -21322,7 +21322,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798411480';
+        const DS_BUILD = '1798411820';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -31138,12 +31138,13 @@ async function dsTrPreparar() {
                 tirarSeta(); if (!el || !el.isConnected) return;
                 const s = document.createElement('div'); s.className = 'dsg-seta'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = `<span>${esc(txt)}</span><i class="fas fa-arrow-down"></i>`;
                 document.body.appendChild(s); setaEl = el;
-                const por = () => { if (!s.isConnected) return; if (!el.isConnected || !el.offsetParent) return tirarSeta(); const r = el.getBoundingClientRect(); s.style.left = Math.max(8, Math.min(innerWidth - s.offsetWidth - 8, r.left + r.width / 2 - s.offsetWidth / 2)) + 'px'; s.style.top = Math.max(4, r.top - s.offsetHeight - 6) + 'px'; s._raf = requestAnimationFrame(por); };
+                const por = () => { if (!s.isConnected) return; if (!el.isConnected || !el.offsetParent) return tirarSeta(); const r = el.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + Math.min(r.height / 2, 12), em = document.elementFromPoint(cx, cy); s.style.visibility = em && (el.contains(em) || em.contains(el)) ? '' : 'hidden'; s.style.left = Math.max(8, Math.min(innerWidth - s.offsetWidth - 8, r.left + r.width / 2 - s.offsetWidth / 2)) + 'px'; s.style.top = Math.max(4, r.top - s.offsetHeight - 6) + 'px'; s._raf = requestAnimationFrame(por); };
                 por(); el.classList.add('dsg-alvo');
                 setaT = setTimeout(tirarSeta, 6000);
             }
             function tirarSeta() { clearTimeout(setaT); document.querySelectorAll('.dsg-seta').forEach(x => { cancelAnimationFrame(x._raf); x.remove(); }); if (setaEl) setaEl.classList.remove('dsg-alvo'); setaEl = null; }
             document.addEventListener('pointerdown', ev => { if (setaEl && !ev.target.closest('.dsg')) tirarSeta(); }, true);
+            document.addEventListener('keydown', () => { if (setaEl) tirarSeta(); }, true);
             function apontar(el, txt) {
                 if (!el) return;
                 el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
