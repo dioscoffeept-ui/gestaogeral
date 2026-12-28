@@ -20,6 +20,6 @@
   if (!slug) { semSite(); return; }
   fetch(URL_SB + '/rest/v1/rpc/site_modelo_publico', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: slug }) })
     .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-    .then(function (r) { if (r && r.ok && r.site) mostrar(r); else if (!window.DS_SITE_JSON) semSite(); })
+    .then(function (r) { if (r && r.ok && r.site) mostrar(r); else semSite(); })   // o servidor manda: site escondido ou despublicado deixa de aparecer, mesmo numa página antiga
     .catch(function () { if (!window.DS_SITE_JSON) semSite(); });
 })();

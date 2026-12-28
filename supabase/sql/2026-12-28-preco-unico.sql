@@ -8,3 +8,6 @@
 --   planos antigos só para contas com preco_legado igual. admin_pag_confirmar confere o valor e marca o arranque.
 -- admin_precos() e admin_preco_definir(conta, legado|null): gestor vê e decide quem paga o quê.
 -- Teste no servidor (transação desfeita): 1.º pedido 12000 (arranque 10000), com arranque pago 2000, plano antigo sem preço antigo → recusado.
+-- Fecho (28/12/2026): stripe-planos substituída por uma versão que só responde 410 (sem preços); falta apagá-la no painel.
+-- site_modelos.oculto (migração site_modelos_oculto; cópia em backup_20261228b_site_modelos): o site de teste dio-stock
+--   (conta Dio'Stock) ficou escondido; rascunho, publicado e histórico mantêm-se.

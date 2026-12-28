@@ -15,10 +15,11 @@ jobs:
   paginas:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
-          node-version: '20'
+          node-version: '24'
+          package-manager-cache: false
       - run: npm i --no-save --no-package-lock @resvg/resvg-js@2.6.2 sharp@0.33.5
       - run: node scripts/cartoes.mjs
       - run: node scripts/dominios.mjs

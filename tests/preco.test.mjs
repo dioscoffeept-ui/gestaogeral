@@ -31,6 +31,9 @@ testar('sitemap: só páginas que abrem (sem a raiz que reencaminha) e com /conh
 testar('/conhecer/ indexável', /<meta name="robots" content="index, follow/.test(con) && /<link rel="canonical" href="https:\/\/diostock\.pt\/conhecer\/">/.test(con));
 testar('gestor: "Quem paga o quê" com preço de cada conta e decisão explícita', /Quem paga o quê/.test(gest) && /admin_precos/.test(gest) && /admin_preco_definir/.test(gest) && /Parceira\/interna · não paga/.test(gest));
 
+testar('função antiga stripe-planos (5/15/32) fora do repositório', !fs.existsSync(path.join(raiz, 'supabase/functions/stripe-planos')) && !/5\/50 €|32\/320 €/.test(ler('supabase/functions/LEIA-ME.md')));
+const wf = fs.readdirSync(path.join(raiz, '.github/workflows')).map(f => ler('.github/workflows/' + f)).join('\n');
+testar('ações do GitHub atualizadas (checkout/setup-node v6, Node 24)', !/checkout@v4|setup-node@v4|node-version: '20'/.test(wf) && /checkout@v6/.test(wf) && /node-version: '24'/.test(wf));
 // ---------------------------------------------------------------- app
 const browser = await chromium.launch();
 for (const [w, h] of [[1280, 860], [390, 844]]) {
@@ -64,6 +67,10 @@ for (const [w, h] of [[1280, 860], [390, 844]]) {
     testar(`${tam}: pagamento sem IVA a acrescentar e ativo só depois de confirmado`, /sem IVA a acrescentar/.test(t) && /depois de confirmarmos o pagamento/.test(t));
     if (w > 500) await page.screenshot({ path: '/tmp/e6-app-pagamento-computador.png' }); else await page.screenshot({ path: '/tmp/e6-app-pagamento-telemovel.png' });
     await page.evaluate(() => dsModalFechar('pag-modal'));
+    // configurações e Início: o nome do plano é o do plano único (sem "PRO")
+    await page.evaluate(() => { currentPlan = 'pro'; dsPreco.legado = null; dsAcesso.teste = false; applyPlan(); renderHome(); });
+    t = await page.evaluate(() => document.getElementById('set-plano-box').innerText + ' | ' + document.getElementById('home-plan-badge').innerText);
+    testar(`${tam}: configurações e Início dizem "Dio’Stock · tudo incluído" e 20 € por mês (sem "PRO")`, /Dio’Stock · tudo incluído[\s\S]*20 € por mês/.test(t) && !/PRO|Expresso|Café/.test(t), t);
     // fim do teste: diz o preço
     await page.evaluate(() => { dsAcesso.expirado = true; dsAcesso.teste = true; dsAcesso.bloqueado = false; dsAcesso.dono = true; planoEstado(); }); await page.waitForTimeout(200);
     t = await page.evaluate(() => document.getElementById('acesso-bloqueado').innerText);

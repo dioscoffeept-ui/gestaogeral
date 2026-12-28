@@ -318,12 +318,17 @@ const MOCK = "// Supabase simulado no navegador (só leitura dos dados copiados;
     await page.goto(BASE + 's/?n=casa-publica'); await page.waitForTimeout(800);
     testar('página pública mostra o site publicado', await page.evaluate(() => document.body.innerText.includes('Bem-vindo') && document.title.startsWith('Casa Pública')));
     testar('página pública: Livro de Reclamações e privacidade', await page.evaluate(() => !!document.querySelector('a[href="https://www.livroreclamacoes.pt/Inicio/"]') && !!document.getElementById('privacidade')));
+    // página gerada com o site dentro, mas o servidor diz que foi escondido: deixa de aparecer
+    await page.route(/\/s\/escondido\/$/, r => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: '<!doctype html><html><head><meta charset="utf-8"></head><body><script>window.DS_SLUG="escondido";window.DS_SITE_JSON=' + JSON.stringify({ ok: true, site: S.novo('cafe', 'Site Escondido'), nome: 'Site Escondido' }) + ';</script><script src="/s/site.js"></script><script src="/s/pagina.js"></script></body></html>' }));
+    await page.goto(BASE + 's/escondido/'); await page.waitForTimeout(900);
+    testar('site escondido (ex.: conta de teste) deixa de aparecer mesmo numa página já gerada', await page.evaluate(() => /não está publicado/.test(document.body.innerText) && !/Site Escondido/.test(document.body.innerText)));
     await page.goto(BASE + 's/?n=nao-existe'); await page.waitForTimeout(800);
     testar('endereço sem site publicado: diz que não está publicado', await page.evaluate(() => /não está publicado/.test(document.body.innerText)));
     const r404 = fs.readFileSync(path.join(raiz, '404.html'), 'utf8');
     testar('diostock.pt/s/<endereço>/ abre o site mesmo antes da página própria existir', /\\\/s\\\/\(\[a-z0-9-\]\{3,40\}\)/.test(r404) && r404.includes("'/s/?n='"));
     testar('sites feitos à medida não mudam (Beach Pizza e DF continuam a redirecionar)', fs.readFileSync(path.join(raiz, 'beachpizza/index.html'), 'utf8').includes('beachpizzacascais.pt') && fs.readFileSync(path.join(raiz, 'df/index.html'), 'utf8').includes('dfremodelacoes.pt'));
     testar('a página de reservas não mudou de endereço', fs.existsSync(path.join(raiz, 'reservar/index.html')));
+    testar('a página gerada do site de teste dio-stock saiu', !fs.existsSync(path.join(raiz, 's/dio-stock')));
     await ctx.close();
 }
 await browser.close(); srv.close();

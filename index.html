@@ -1360,7 +1360,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 28/12/2026 11:44</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 28/12/2026 13:31</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -1990,7 +1990,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                                 <p class="text-xs text-slate-500" id="set-plano-desc"></p>
                                 <p class="text-[11px] mt-2 flex flex-wrap gap-x-3 gap-y-1"><button type="button" id="set-portal-btn" onclick="openPortal()" class="hidden font-bold underline" style="color:var(--brand)"><i class="fas fa-file-invoice mr-1"></i>Pagamentos, faturas ou deixar de usar</button><a href="termos.html#cancelamento" target="_blank" class="font-semibold text-slate-500 underline">Regras de pagamento e cancelamento</a></p>
                             </div>
-                            <button type="button" id="set-plano-btn" onclick="openUpgrade()" class="px-4 py-2 text-xs font-bold text-white rounded-xl self-start" style="background:var(--brand)"><i class="fas fa-crown mr-1"></i> Ver plano PRO</button>
+                            <button type="button" id="set-plano-btn" onclick="openUpgrade()" class="px-4 py-2 text-xs font-bold text-white rounded-xl self-start" style="background:var(--brand)"><i class="fas fa-crown mr-1"></i> Ver preço</button>
                         </div>
                         <div>
                             <p class="text-xs font-bold text-slate-600 uppercase mb-2">Logótipo / foto de perfil</p>
@@ -7021,7 +7021,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             document.getElementById('home-greeting').textContent = saud + (currentEmpresa ? ', ' + currentEmpresa : '');
             const plan = PLANS[currentPlan] || PLANS.gratis;
             document.getElementById('home-plan-badge').innerHTML = currentPlan === 'pro'
-                ? '<span class="px-3 py-1.5 rounded-full text-xs font-black" style="background:var(--brand-soft);color:var(--brand)"><i class="fas fa-crown mr-1"></i>Plano PRO</span>'
+                ? '<span class="px-3 py-1.5 rounded-full text-xs font-black" style="background:var(--brand-soft);color:var(--brand)"><i class="fas fa-crown mr-1"></i>Dio’Stock · tudo incluído</span>'
                 : `<button type="button" onclick="openUpgrade('${currentPlan === 'cafe' ? 'pro' : 'cafe'}')" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 text-slate-600 hover:bg-slate-50">Plano ${plan.nome} · <span style="color:var(--brand)">ver planos</span></button>`;
             const sc = (tab, icon, color, title, sub) => {
                 const need = TAB_PLAN[tab]; const lock = need && !hasPlan(need);
@@ -7063,10 +7063,12 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             // configurações
             const p = PLANS[currentPlan] || PLANS.gratis;
             const until = currentPlanUntil ? ' · válido até ' + String(currentPlanUntil).split('-').reverse().join('/') : '';
-            const nm = document.getElementById('set-plano-nome'); if (nm) nm.innerHTML = (currentPlan === 'pro' ? '<i class="fas fa-crown mr-1" style="color:var(--brand)"></i>' : '') + 'Plano ' + p.nome;
-            const ds = document.getElementById('set-plano-desc'); if (ds) ds.textContent = p.desc + until;
+            // 28/12/2026: plano único. "pro" é o plano de quem paga 20 €/mês (ou está a experimentar); Expresso/Café só para contas antigas
+            const unico = currentPlan === 'pro' && !(window.dsPreco && dsPreco.legado);
+            const nm = document.getElementById('set-plano-nome'); if (nm) nm.innerHTML = unico ? '<i class="fas fa-crown mr-1" style="color:var(--brand)"></i>Dio’Stock · tudo incluído' : (currentPlan === 'pro' ? '<i class="fas fa-crown mr-1" style="color:var(--brand)"></i>' : '') + 'Plano ' + p.nome;
+            const ds = document.getElementById('set-plano-desc'); if (ds) ds.textContent = (unico ? '20 € por mês, sem renovação automática' + (typeof dsAcesso !== 'undefined' && dsAcesso.teste ? ' · a experimentar 14 dias' : '') : p.desc) + until;
             const bt = document.getElementById('set-plano-btn');
-            if (bt) { bt.classList.toggle('hidden', currentPlan === 'pro'); bt.innerHTML = '<i class="fas fa-crown mr-1"></i> ' + (currentPlan === 'cafe' ? 'Mudar para PRO' : 'Ver planos'); bt.onclick = () => openUpgrade(currentPlan === 'cafe' ? 'pro' : 'cafe'); }
+            if (bt) { bt.classList.remove('hidden'); bt.innerHTML = '<i class="fas fa-crown mr-1"></i> ' + (unico ? 'Ver preço e pagar' : 'Ver preço'); bt.onclick = () => openUpgrade(); }
             const colabTab = document.querySelector('.settings-tab[data-tab=equipa]');
             if (colabTab) colabTab.innerHTML = '<i class="fas fa-users w-5"></i> Colaboradores ' + (hasPlan('pro') ? '' : LOCK_BADGE('pro'));
             updateBarLimitNote();
@@ -15263,7 +15265,7 @@ var qrcode = function() {
                         <span><span class="n">${escapeHtml(m.nome)}</span>${m.desc ? `<span class="d">${escapeHtml(m.desc)}</span>` : ''}</span><span class="s">${oc ? eur2(t) + ' · ' + desde(m.desde || new Date().toISOString()) : msEditar ? 'tocar para editar' : 'livre'}</span>
                         ${msEditar ? `<span class="ed"><i class="fas fa-trash" onclick="event.stopPropagation();msApagar('${m.id}')" title="Apagar"></i></span>` : ''}</button>`; }).join('')}
                     ${z.length >= lim ? `<button type="button" class="ms-t novo" onclick="openUpgrade('pro', 'No plano Café: até 5 mesas na sala. Esplanada e eventos são do PRO')"><i class="fas fa-crown text-lg mb-1"></i>Mais mesas com o PRO</button>` : ''}</div>`}
-                <p class="text-[11px] text-slate-400">${pro ? 'Plano PRO: mesas e eventos sem limite.' : 'Plano Café: até 5 mesas na sala.'} ${(document.body.classList.contains('ds-pos-off') ? 'O mapa real da sua sala: as reservas ficam na mesa certa e a equipa sabe onde atender.' : 'Toque numa mesa para abrir a conta; vá juntando pedidos e cobre no fim.')}</p>
+                <p class="text-[11px] text-slate-400">${pro ? 'Mesas e eventos sem limite.' : 'Plano Café: até 5 mesas na sala.'} ${(document.body.classList.contains('ds-pos-off') ? 'O mapa real da sua sala: as reservas ficam na mesa certa e a equipa sabe onde atender.' : 'Toque numa mesa para abrir a conta; vá juntando pedidos e cobre no fim.')}</p>
             </div>`;
         }
         function msEditor(id) {
@@ -16147,7 +16149,7 @@ var qrcode = function() {
                             : `<span class="st"><span><span class="dot"></span>Livre</span>${m.pessoas ? pp(m) : ''}</span>`}
                     </button>`; }).join('')}
                     ${z.length >= lim && !msEditar ? `<button type="button" class="ms-t novo" onclick="openUpgrade('pro', 'No plano Café: até 5 mesas na sala. Esplanada e eventos são do PRO')"><i class="fas fa-crown text-lg mb-1"></i>Mais mesas com o PRO</button>` : ''}</div>`}
-                <p class="text-[11px] text-slate-400">${pro ? 'Plano PRO: mesas e eventos sem limite.' : 'Plano Café: até 5 mesas na sala.'} ${(document.body.classList.contains('ds-pos-off') ? 'O mapa real da sua sala: as reservas ficam na mesa certa e a equipa sabe onde atender.' : 'Toque numa mesa para abrir a conta. Toque nas pessoas para mudar o número.')}</p>
+                <p class="text-[11px] text-slate-400">${pro ? 'Mesas e eventos sem limite.' : 'Plano Café: até 5 mesas na sala.'} ${(document.body.classList.contains('ds-pos-off') ? 'O mapa real da sua sala: as reservas ficam na mesa certa e a equipa sabe onde atender.' : 'Toque numa mesa para abrir a conta. Toque nas pessoas para mudar o número.')}</p>
             </div>`;
         };
         // atualiza os minutos das mesas abertas
@@ -21332,7 +21334,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798458246';
+        const DS_BUILD = '1798464689';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -33587,8 +33589,8 @@ html.dark .site-blk { background: #2A1B14; border-color: #44332A; } html.dark .s
      3 modelos (café/bar, restaurante, brunch/loja), prévia telemóvel/computador ao lado, secções ligar/desligar e ordenar,
      rascunho e publicação com confirmação. Dados em site_modelos (rascunho/publicado). Os sites feitos à medida (site_sites)
      e os links de reservas/cartão não mudam. O desenho do site é o mesmo da página pública: s/site.js. -->
-<script src="s/dominio.js?v=1798458246"></script>
-<script src="s/site.js?v=1798458246"></script>
+<script src="s/dominio.js?v=1798464689"></script>
+<script src="s/site.js?v=1798464689"></script>
 <style>
 #site-meu{background:#fff;border:1px solid var(--ds-linha,#E4DCCF);border-radius:16px;padding:20px;margin:0 0 16px}
 #site-meu h3{font:800 20px/1.15 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 4px}

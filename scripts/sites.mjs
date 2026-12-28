@@ -1,7 +1,7 @@
 // Cria uma página por site publicado com os modelos do Dio'Stock (s/<endereço>/), com a pré-visualização própria
 // (banner 1200×630 a partir da foto de capa) e o conteúdo publicado já dentro (aparece logo e o Google lê).
-// Corre no GitHub Actions; só lê dados públicos (os mesmos que a página mostra). Nunca apaga páginas de sites
-// que deixaram de estar publicados: passam a mostrar "não publicado" sozinhas, porque a página pergunta sempre ao servidor.
+// Corre no GitHub Actions; só lê dados públicos (os mesmos que a página mostra). Páginas de sites que deixaram de estar
+// publicados ou foram escondidos são retiradas (só os ficheiros gerados; os dados ficam no servidor).
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -96,5 +96,14 @@ for (const s of lista) {
 `;
   const f = path.join(dir, 'index.html');
   if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== html) { fs.writeFileSync(f, html); console.log('site', s.slug); }
+}
+// páginas de sites que deixaram de estar publicados (ou foram escondidos): o ficheiro gerado sai; os dados ficam no servidor
+if (!process.env.SITES_JSON || process.env.SITES_LIMPAR) {
+  const vivos = new Set(lista.map(s => s.slug));
+  for (const d of fs.readdirSync(path.resolve('s'), { withFileTypes: true })) {
+    if (!d.isDirectory() || d.name === 'fontes' || vivos.has(d.name) || !/^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/.test(d.name)) continue;
+    if (!fs.existsSync(path.resolve('s', d.name, 'index.html')) || !/window\.DS_SLUG=/.test(fs.readFileSync(path.resolve('s', d.name, 'index.html'), 'utf8'))) continue;   // só páginas geradas por este script
+    fs.rmSync(path.resolve('s', d.name), { recursive: true }); console.log('site retirado', d.name);
+  }
 }
 console.log(lista.length + ' sites');
