@@ -1360,7 +1360,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 28/12/2026 16:18</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 28/12/2026 21:55</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -21334,7 +21334,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798474709';
+        const DS_BUILD = '1798494909';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -33589,8 +33589,8 @@ html.dark .site-blk { background: #2A1B14; border-color: #44332A; } html.dark .s
      3 modelos (café/bar, restaurante, brunch/loja), prévia telemóvel/computador ao lado, secções ligar/desligar e ordenar,
      rascunho e publicação com confirmação. Dados em site_modelos (rascunho/publicado). Os sites feitos à medida (site_sites)
      e os links de reservas/cartão não mudam. O desenho do site é o mesmo da página pública: s/site.js. -->
-<script src="s/dominio.js?v=1798474709"></script>
-<script src="s/site.js?v=1798474709"></script>
+<script src="s/dominio.js?v=1798494909"></script>
+<script src="s/site.js?v=1798494909"></script>
 <style>
 #site-meu{background:#fff;border:1px solid var(--ds-linha,#E4DCCF);border-radius:16px;padding:20px;margin:0 0 16px}
 #site-meu h3{font:800 20px/1.15 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
@@ -33696,6 +33696,9 @@ textarea.se-i{min-height:84px;resize:vertical}
  .se-verprev{display:inline-flex;align-items:center}
  .se-bar .est{font-size:11.5px;line-height:1.25}
 }
+.sm-lre{margin:8px 0 0;font-size:13px;color:#92400E;background:#FEF3C7;border-radius:10px;padding:8px 10px;line-height:1.5}.sm-lre i{margin-right:4px}.sm-lre .se-mini{margin-left:6px;vertical-align:middle}.sm-lre .se-mini{min-height:32px}
+.se-lre .se-item{border:1.5px solid #E4DCCF;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center}.se-lre .se-item .tx{flex:1}.se-lre .se-item small{display:block;color:#7A6A60;font-size:12.5px}
+.se-guia{margin-top:10px;background:#F6F3F0;border-radius:12px;padding:10px 12px;font-size:13.5px}.se-guia summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;align-items:center}.se-guia ol{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}.se-guia a{color:#983808;font-weight:700}
 .se-th{display:inline-block;overflow:hidden;border-radius:10px;background:#F6F3F0;flex:none;vertical-align:middle;box-shadow:0 0 0 1px #E4DCCF}.se-th img{width:100%;height:100%;object-fit:cover;display:block}
 .se-gal2{display:grid;gap:8px}.se-gal2 .gi{display:flex;gap:10px;align-items:center;border:1.5px solid #E4DCCF;border-radius:12px;padding:8px;background:#fff;touch-action:none}
 .se-gal2 .gi.arr{opacity:.5}.se-gal2 .gi.alvo{border-color:#983808}.se-gal2 .pega{cursor:grab;color:#7A6A60;padding:6px 2px;font-size:14px}
@@ -33815,6 +33818,7 @@ textarea.se-i{min-height:84px;resize:vertical}
             const url = ED.dominio && ED.dominio.estado === 'ligado' ? ED.dominio.dominio + '/' : 'diostock.pt/s/' + L.slug + '/';
             modelo = `<div class="sm-lista"><div class="sm-linha"><div class="sm-tx"><b>${E(L.rascunho.nome || empresaNome() || 'Site')} · site novo por modelo</b>${pub ? `<a class="url" href="https://${E(url)}" target="_blank" rel="noopener">${E(url)}</a>` : `<span class="url" style="color:#7A6A60">${E(url)}</span>`}
                 <div class="sm-est">${pub && ED.estadoServ && ED.estadoServ.motivo === 'escondido' ? '<span class="sm-tag ras">Publicado, mas escondido do público</span><button type="button" class="se-mini" onclick="dsSiteMostrar()">Mostrar ao público</button>' : pub && ED.estadoServ && ED.estadoServ.no_ar ? '<span class="sm-tag pub">Publicado e no ar</span>' : pub ? '<span class="sm-tag pub">Publicado</span>' : '<span class="sm-tag ras">Ainda não publicado</span>'}${pendente ? '<span class="sm-tag ras">Rascunho por publicar</span>' : ''}${tagDominio()}<small>Modelo ${E(S.MODELOS[L.rascunho.modelo] ? S.MODELOS[L.rascunho.modelo].nome : '')}${pub ? ' · publicado ' + E(hora(L.publicado_em)) : L.atualizado_em ? ' · rascunho ' + E(hora(L.atualizado_em)) : ''}</small></div></div>
+                ${L.rascunho && !(L.rascunho.legal && L.rascunho.legal.lre_ok) ? `<p class="sm-lre"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Livro de Reclamações: falta confirmar que a empresa está registada. <button type="button" class="se-mini" onclick="dsSiteAbrirLre()">Resolver</button></p>` : ''}
                 <div class="sm-acoes">${podeEditar() || alheio() ? '<button type="button" class="sm-b p" id="sm-editar" onclick="dsSiteAbrir()">Editar</button><button type="button" class="sm-b" id="sm-dominio" onclick="dsSiteDominio()">' + (ED.dominio ? 'Domínio' : 'Usar o meu domínio') + '</button>' : ''}${pub ? `<button type="button" class="sm-b" onclick="window.open('https://${E(url)}','_blank','noopener')">Ver site</button>` : ''}</div></div></div>`;
         }
         box.innerHTML = `<h3>${med.length || (L && L.rascunho) ? (med.length + (L && L.rascunho ? 1 : 0) > 1 ? 'Os seus sites' : 'O seu site') : 'O seu site'}</h3><p>${med.length || (L && L.rascunho) ? 'Edite textos, fotos e contactos aqui. Nada muda no site real até carregar em Publicar.' : 'Escolha um modelo. Depois muda as cores, as letras, o logótipo, os textos e as fotos, e vê logo como fica no telemóvel e no computador. O menu, o horário, as reservas e o cartão vêm do Balcão.'}</p>${gestor}${lista}${modelo}`;
@@ -33932,7 +33936,7 @@ textarea.se-i{min-height:84px;resize:vertical}
             grupo('textos', 3, 'Textos e fotos', `${campo('nome', 'Nome no site', { ph: empresaNome(), max: 60, h: 'Vazio usa o nome da conta.' })}${campo('textos.titulo', 'Frase grande da capa', { max: 80 })}${campo('textos.subtitulo', 'Frase pequena da capa', { max: 160 })}${fotoBox('fotos.capa', 'Foto de capa', c.modelo === 'restaurante' ? 'Fica a toda a largura, com o texto por cima. Fotos na horizontal ficam melhor.' : 'Fotos na vertical ou quadradas ficam melhor.')}${ED.medida.length ? `<button type="button" class="se-mini" style="margin-top:12px" onclick="dsSiteAproveitar()">Aproveitar os textos do site atual</button>` : ''}`),
             grupo('seccoes', 4, 'Secções', `<p class="se-h" style="margin:0 0 10px">Ligue, desligue e mude a ordem (setas ou arrastar). O lápis abre o que cada secção mostra.</p><div id="se-secs">${secs}</div>`),
             grupo('contactos', 5, 'Contactos e dados legais', `${campo('contactos.morada', 'Morada', { area: 1, max: 200, ph: 'Rua, número, código postal, localidade' })}${campo('contactos.tel', 'Telefone', { tipo: 'tel', max: 20 })}${campo('contactos.whatsapp', 'WhatsApp', { tipo: 'tel', max: 20 })}${campo('contactos.email', 'E-mail', { tipo: 'email', max: 120 })}${campo('contactos.instagram', 'Instagram', { ph: '@onomedacasa', max: 80 })}
-                <p class="se-l" style="margin-top:18px">Dados legais (rodapé)</p><p class="se-h" style="margin:0">Como na fatura. Nada é preenchido por nós: só aparece o que escrever.</p>${campo('legal.nome', 'Nome legal da empresa', { max: 120 })}${campo('legal.nif', 'NIF', { max: 12, tipo: 'text' })}${campo('legal.morada', 'Sede (se for diferente)', { max: 200 })}<p class="se-h">O Livro de Reclamações eletrónico e a página de privacidade entram sempre no rodapé.</p>`),
+                <p class="se-l" style="margin-top:18px">Dados legais (rodapé)</p><p class="se-h" style="margin:0">Como na fatura. Nada é preenchido por nós: só aparece o que escrever.</p>${campo('legal.nome', 'Nome legal da empresa', { max: 120 })}${campo('legal.nif', 'NIF', { max: 12, tipo: 'text' })}${campo('legal.morada', 'Sede (se for diferente)', { max: 200 })}${blocoLRE()}<p class="se-h">A página de privacidade também entra sempre no rodapé.</p>`),
             grupo('endereco', 6, 'Endereço do site', `<label class="se-l" for="se-slug">diostock.pt/s/</label><input class="se-i" id="se-slug" value="${E(ED.slug)}" ${pub ? 'readonly aria-readonly="true"' : ''} maxlength="40" autocapitalize="off" spellcheck="false"><p class="se-h" id="se-slug-h">${pub ? 'Já publicado: o endereço fica fixo para não partir links.' : 'Só letras, números e hífen. Depois de publicar não muda.'}</p>`),
             grupo('versoes', 7, 'Versões e quem editou', blocoVersoes())
         ].join('') + `<div class="se-fim"><button type="button" class="sm-b" id="se-guardar" onclick="dsSiteGuardar()">Guardar rascunho</button><button type="button" class="sm-b p" id="se-publicar" onclick="dsSitePublicar()">Publicar</button></div>`;
@@ -33945,6 +33949,7 @@ textarea.se-i{min-height:84px;resize:vertical}
         document.querySelectorAll('#se-lado [data-ev]').forEach(i => i.oninput = () => { ED.cfg.eventos[+i.dataset.ev][i.dataset.k] = i.value; mudou(true); });
         document.querySelectorAll('#se-lado [data-leg]').forEach(i => i.oninput = () => { const u = ED.cfg.fotos.galeria[+i.dataset.leg]; ED.cfg.fotos.legendas = ED.cfg.fotos.legendas || {}; if (i.value.trim()) ED.cfg.fotos.legendas[u] = i.value; else delete ED.cfg.fotos.legendas[u]; mudou(true); });
         ligarArrastarGal();
+        { const i = $('se-f-legal-lre'), h = $('se-lre-h'); if (i && h) i.addEventListener('input', () => { const v = i.value.trim(), ok = !v || S.lreUrl(v) !== S.LRE || v === S.LRE; h.style.cssText = ok ? '' : 'color:#B91C1C;font-weight:700'; h.textContent = ok ? (v ? 'Link aceite: o rodapé abre a página da sua empresa no Livro de Reclamações.' : 'Sem link, o rodapé usa a página inicial oficial.') : 'Este link não é do livroreclamacoes.pt, por isso não é usado: o rodapé fica com a página oficial.'; }); }
         const sl = $('se-slug'); if (sl && !sl.readOnly) { sl.oninput = () => { const v = slugDe(sl.value); if (v !== sl.value) sl.value = v; ED.slug = v; mudou(true); }; sl.onblur = verSlug; }
     }
     async function verSlug() {
@@ -34162,6 +34167,27 @@ textarea.se-i{min-height:84px;resize:vertical}
         } catch (_) { dsToast('Não conseguimos ler o site atual.', true); }
     };
 
+    // ------------------------------------------------------------------ Livro de Reclamações (obrigatório): guia curto + link opcional
+    // O link oficial sai sempre no rodapé e não há forma de o tirar; aqui só se confirma o registo e, se houver, o link da página da empresa.
+    function blocoLRE() {
+        const L = ED.cfg.legal || {}, v = String(L.lre || '').trim(), valido = !v || S.lreUrl(v) !== S.LRE || v === S.LRE;
+        return `<div class="se-lre" id="se-lre"><p class="se-l" style="margin-top:16px">Livro de Reclamações eletrónico <span class="sm-tag ${L.lre_ok ? 'pub' : 'ras'}">${L.lre_ok ? 'Registado' : 'Falta confirmar'}</span></p>
+            <p class="se-h" style="margin:0 0 8px">É obrigatório por lei. O botão "Livro de Reclamações" fica sempre no rodapé do site, com o link oficial, e não pode ser tirado.</p>
+            <label class="se-item" style="cursor:pointer"><div class="tx"><b>A empresa já está registada em livroreclamacoes.pt</b><small>${L.lre_ok ? 'Confirmado por si.' : 'O registo é feito por si, com o NIF da empresa. Não registamos em seu nome.'}</small></div><span class="se-sw"><input type="checkbox" id="se-lre-ok" aria-label="Empresa registada no Livro de Reclamações" ${L.lre_ok ? 'checked' : ''} onchange="dsSiteLreOk(this.checked)"><span></span></span></label>
+            ${L.lre_ok ? '' : '<p class="se-av" style="margin-top:8px">Ainda não confirmou o registo. O link oficial já está no rodapé, mas a empresa tem de estar registada para receber as reclamações. Não inventamos números.</p>'}
+            ${campo('legal.lre', 'Link da página da sua empresa no Livro de Reclamações (opcional)', { max: 300, tipo: 'url', ph: 'https://www.livroreclamacoes.pt/…' })}
+            <p class="se-h" id="se-lre-h" style="${valido ? '' : 'color:#B91C1C;font-weight:700'}">${valido ? 'Só se a plataforma lhe der um link ou código QR da sua empresa. Sem link, o rodapé usa a página inicial oficial. Um número de registo sozinho não é preciso.' : 'Este link não é do livroreclamacoes.pt, por isso não é usado: o rodapé fica com a página oficial.'}</p>
+            <details class="se-guia"><summary>Como registar a empresa (uns 5 minutos)</summary><ol>
+              <li>Abra <a href="https://www.livroreclamacoes.pt/entrar" target="_blank" rel="noopener">livroreclamacoes.pt/entrar</a> e escolha registar-se como operador económico (empresa).</li>
+              <li>Escolha a entidade que fiscaliza a sua atividade (cafés e restaurantes: ASAE) e a atividade.</li>
+              <li>Preencha com o <b>NIF da empresa</b> e o e-mail onde quer receber as reclamações.</li>
+              <li>As credenciais chegam a esse e-mail. Se a plataforma lhe der o link ou o QR da página da empresa, cole o link aqui.</li>
+              <li>Volte aqui e ligue "A empresa já está registada".</li></ol>
+              <p class="se-h" style="margin:6px 0 0">O livro em papel continua obrigatório no estabelecimento.</p></details></div>`;
+    }
+    window.dsSiteAbrirLre = async () => { await dsSiteAbrir(); setTimeout(() => { try { dsSiteGrupo('contactos', 1); const b = $('se-lre'); if (b) { b.scrollIntoView({ block: 'center' }); const d = b.querySelector('details'); if (d) d.open = true; } } catch (_) {} }, 250); };
+    window.dsSiteLreOk = on => { ED.cfg.legal = ED.cfg.legal || {}; ED.cfg.legal.lre_ok = !!on; mudou(); };
+
     // motivo legível de um erro do servidor
     const motivoErro = e => { const m = (e && e.message) || ''; return /permiss/i.test(m) ? 'esta conta não tem permissão para mexer neste site.' : /ocupado/i.test(m) ? 'esse endereço já está ocupado. Escolha outro.' : /demasiado/i.test(m) ? 'o site tem demasiado texto. Encurte as descrições.' : /guarde o rascunho/i.test(m) ? 'guarde o rascunho primeiro.' : !m || /fetch|network|Failed|ligação|timeout/i.test(m) ? 'sem ligação ao servidor. Verifique a internet e tente de novo.' : m + '.'; };
     const MOTIVO_NO_AR = { escondido: 'o site está escondido do público (por exemplo, um site de teste).', nao_publicado: 'o servidor ainda não tem esta publicação.', conta_bloqueada: 'a conta está bloqueada.', conta_arquivada: 'a conta está arquivada.', servidor: 'o servidor ainda devolve a versão anterior.', rede: 'sem ligação ao servidor.' };
@@ -34238,6 +34264,7 @@ textarea.se-i{min-height:84px;resize:vertical}
         if (on('fidelidade') && !v.fidelidade) f.push('cartão de fidelidade ligado (a secção fica escondida)');
         if (on('contactos') && !c.contactos.morada && !c.contactos.tel && !c.contactos.email) f.push('morada ou contacto');
         if (!c.legal.nome || !c.legal.nif) f.push('nome legal e NIF no rodapé');
+        if (!c.legal.lre_ok) f.push('confirmar o registo no Livro de Reclamações');
         return f;
     }
     window.dsSitePublicar = async () => {

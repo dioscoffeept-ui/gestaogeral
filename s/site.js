@@ -57,7 +57,7 @@
       textos: Object.assign({}, m.textos),
       fotos: { capa: '', galeria: [] },
       contactos: { tel: '', email: '', morada: '', instagram: '', whatsapp: '' },
-      legal: { nome: '', nif: '', morada: '' },
+      legal: { nome: '', nif: '', morada: '', lre: '', lre_ok: false },
       seccoes: m.seccoes.map(k => ({ k, on: m.ligadas.includes(k) })),
       menu: { titulo: m.menu, nota: 'Preços com IVA incluído.', itens: [] },
       eventos: [], encomendas: { modo: 'telefone', texto: 'Escolha, encomende e levante à hora que combinar.' },
@@ -75,6 +75,9 @@
     return c;
   }
   // estilo de uma foto enquadrada: ponto focal + zoom (o corte é feito pelo quadro de cada sítio: capa, galeria, cartão)
+  // Livro de Reclamações eletrónico: obrigatório. O link sai sempre no rodapé; só aceita uma página do próprio livroreclamacoes.pt
+  const LRE = 'https://www.livroreclamacoes.pt/Inicio/';
+  function lreUrl(v) { v = String(v || '').trim(); return /^https:\/\/(www\.)?livroreclamacoes\.pt\/[^\s"'<>]*$/i.test(v) ? v : LRE; }
   function ajuste(a) {
     a = a || {}; const n = (v, d, lo, hi) => { v = Number(v); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
     return { x: n(a.x, 50, 0, 100), y: n(a.y, 50, 0, 100), z: n(a.z, 1, 1, 3) };
@@ -181,7 +184,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:baseline}
 footer b{color:var(--tx)}footer a{color:var(--tx)}
 footer details{flex-basis:100%;margin-top:6px}footer summary{cursor:pointer;color:var(--tx);font-weight:700}
 footer details p{max-width:70ch}
-.lr{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#16110E!important;border-radius:10px;padding:8px 12px;font-weight:700;text-decoration:none}
+.lr{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#16110E!important;border:2px solid #16110E;border-radius:10px;padding:8px 14px;font-weight:800;text-decoration:none;min-height:44px}.lr svg{width:20px;height:20px;flex:none}
 .feito{margin-left:auto;opacity:.75}
 @media (max-width:760px){body{font-size:16px}section{padding:54px 0}.top nav{display:none}.duas{grid-template-columns:1fr;gap:30px}.gal{grid-template-columns:repeat(2,1fr)}.feito{margin-left:0}}
 ${MODELO_CSS[c.modelo] || ''}`;
@@ -332,7 +335,7 @@ ${MODELO_CSS[c.modelo] || ''}`;
     const legal = [lg.nome ? `<b>${esc(lg.nome)}</b>` : `<b>${esc(nome)}</b>`, lg.nif ? 'NIF ' + esc(lg.nif) : '', lg.morada ? esc(lg.morada) : ''].filter(Boolean).join(' · ');
     const contactoPriv = ct.email ? `pelo e-mail <a href="mailto:${esc(ct.email)}">${esc(ct.email)}</a>` : ct.tel ? `pelo telefone ${esc(ct.tel)}` : 'pelos contactos desta página';
     const rodape = `<footer><div class="w"><span>${legal}</span>${prev && !(lg.nome && lg.nif) ? '<span class="falta" style="padding:6px 10px">Nome legal e NIF: escreva-os no editor (não são inventados).</span>' : ''}
-<a class="lr" href="https://www.livroreclamacoes.pt/Inicio/" target="_blank" rel="noopener">Livro de Reclamações</a>
+<a class="lr" id="livro-reclamacoes" href="${esc(lreUrl(lg.lre))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="2"/></svg>Livro de Reclamações</a>${prev && !lg.lre_ok ? '<span class="falta" style="padding:6px 10px">Livro de Reclamações: o link oficial fica sempre aqui. Falta confirmar no editor que a empresa está registada em livroreclamacoes.pt.</span>' : ''}
 <span class="feito">Site feito com <a href="${BASE}" target="_blank" rel="noopener">Dio'Stock</a></span>
 <details id="privacidade"><summary>Privacidade</summary><p>Responsável pelos dados: ${esc(resp)}${lg.nif ? ', NIF ' + esc(lg.nif) : ''}. Este site não usa cookies de publicidade nem de estatística. Quando faz uma reserva, uma encomenda ou pede o cartão de fidelidade, os dados que escreve (nome, telemóvel, e-mail) servem só para tratar esse pedido. São guardados na plataforma Dio'Stock, que os trata por nossa conta (<a href="${BASE}termos.html" target="_blank" rel="noopener">termos e privacidade da plataforma</a>). Pode pedir para ver, corrigir ou apagar os seus dados ${contactoPriv}. Pode também apresentar queixa à CNPD.</p></details></div></footer>`;
     return { css: css(c), html: topo + '<main>' + corpo + '</main>' + rodape, titulo: nome + (T.titulo && T.titulo !== nome ? ' · ' + T.titulo : ''), descricao: T.subtitulo || '' };
@@ -341,7 +344,7 @@ ${MODELO_CSS[c.modelo] || ''}`;
     const r = render(cfg, vivo, op);
     return `<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(r.titulo)}</title><style>${r.css}</style></head><body>${r.html}${op && op.previa ? '<script>document.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;const h=a.getAttribute("href")||"";if(h.startsWith("#")){e.preventDefault();const t=document.querySelector(h==="#"?"body":h);t&&t.scrollIntoView({behavior:"smooth"});return;}e.preventDefault();parent.postMessage({dsSiteLink:h},"*");});</script>' : ''}</body></html>`;
   }
-  const api = { MODELOS, SECCOES, FONTES, FUNDOS, CORES, novo, completar, trocarModelo, render, doc, horarioLinhas, esc, url, corTexto, contraste, ajuste, estiloAj };
+  const api = { MODELOS, SECCOES, FONTES, FUNDOS, CORES, novo, completar, trocarModelo, render, doc, horarioLinhas, esc, url, corTexto, contraste, ajuste, estiloAj, lreUrl, LRE };
   root.DSSite = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
