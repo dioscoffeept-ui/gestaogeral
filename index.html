@@ -1360,7 +1360,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 28/12/2026 01:08</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 28/12/2026 11:44</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -2107,13 +2107,13 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                     <button type="button" onclick="closeUpgrade()" class="w-8 h-8 rounded-lg hover:bg-white/10" style="color:#fff" aria-label="Fechar"><i class="fas fa-times"></i></button>
                 </div>
-                <h3 id="upgrade-title" class="text-2xl font-black mt-3"><i class="fas fa-lock mr-1" style="color:#fcd34d"></i> Disponível no plano Café</h3>
-                <p id="upgrade-sub" class="text-sm mt-1" style="opacity:.85">Escolha o plano e desbloqueie já esta parte do Dio’Stock.</p>
+                <h3 id="upgrade-title" class="text-2xl font-black mt-3">Um plano só, tudo incluído</h3>
+                <p id="upgrade-sub" class="text-sm mt-1" style="opacity:.85">20 € por mês. Paga por MB WAY ou transferência.</p>
             </div>
             <div class="p-5 sm:p-6 space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="upgrade-cards"></div>
+                <div class="grid grid-cols-1 gap-3" id="upgrade-cards"></div>
                 <p class="text-[11px] text-slate-500 text-center leading-relaxed">Preços finais, sem IVA a acrescentar. Paga por MB WAY ou transferência e o plano fica ativo na sua conta e em todos os colaboradores depois de confirmarmos o pagamento.</p>
-                <p class="text-[11px] text-slate-500 text-center leading-relaxed"><b>Sem renovação automática:</b> o plano termina na data de fim se não o renovar, e a app avisa uns dias antes. <b>Anual:</b> paga uma vez por ano, com 2 meses grátis. Ao escolher o plano aceita os <a href="termos.html" target="_blank" class="font-bold underline" style="color:var(--brand)">Termos e Condições</a>, a <a href="termos.html#pagamento" target="_blank" class="font-bold underline" style="color:var(--brand)">Política de Pagamento e Cancelamento</a> e a <a href="termos.html#privacidade" target="_blank" class="font-bold underline" style="color:var(--brand)">Política de Privacidade</a>.</p>
+                <p class="text-[11px] text-slate-500 text-center leading-relaxed"><b>Sem renovação automática:</b> o plano termina na data de fim se não pagar o mês seguinte, e a app avisa uns dias antes. Ao pagar aceita os <a href="termos.html#planos" target="_blank" rel="noopener" class="underline font-semibold">Termos</a> (incluindo o reembolso do arranque).</p>
                 <p class="text-xs text-center"><button type="button" onclick="closeUpgrade()" class="font-bold text-slate-500 hover:text-slate-900">Agora não</button></p>
             </div>
         </div>
@@ -18258,10 +18258,10 @@ var qrcode = function() {
             if (dsAcesso.expirado && !dsAcesso.bloqueado && b) {
                 const teste = !!dsAcesso.teste, dono = dsAcesso.dono !== false;
                 b.querySelector('h3').textContent = teste ? 'O seu teste de 14 dias terminou' : 'O seu plano terminou';
-                document.getElementById('acesso-bloqueado-msg').innerHTML = (teste ? 'Esperamos que tenha gostado do Dio’Stock. ' : '') + 'As suas fichas, o stock e as vendas estão guardados. ' + (dono ? 'Escolha um plano para continuar — a partir de 5 € por mês.' : 'Peça ao responsável da conta para escolher um plano.');
+                document.getElementById('acesso-bloqueado-msg').innerHTML = (teste ? 'Esperamos que tenha gostado do Dio’Stock. ' : '') + 'As suas fichas, o stock e as vendas estão guardados. ' + (dono ? 'Para continuar: 20 € por mês, tudo incluído. No primeiro pagamento soma-se o arranque de 100 € (120 € nesse mês).' : 'Peça ao responsável da conta para pagar o plano.');
                 if (dono && !document.getElementById('plano-escolher')) {
                     const sair = b.querySelector('button[onclick="logout()"]');
-                    sair.insertAdjacentHTML('beforebegin', '<button type="button" id="plano-escolher" onclick="planoEscolher()" class="mt-5 w-full py-3 rounded-xl font-black text-white" style="background:var(--brand)">Escolher um plano</button>');
+                    sair.insertAdjacentHTML('beforebegin', '<button type="button" id="plano-escolher" onclick="planoEscolher()" class="mt-5 w-full py-3 rounded-xl font-black text-white" style="background:var(--brand)">Continuar com o Dio’Stock</button>');
                     sair.className = 'mt-2 w-full py-3 rounded-xl font-black'; sair.style.cssText = 'background:#F3EFE8;color:#3A2A22';
                 }
                 b.classList.remove('hidden'); b.classList.add('flex');
@@ -18272,16 +18272,16 @@ var qrcode = function() {
             if (!(dsAcesso.teste && !dsAcesso.expirado && dsAcesso.valido_ate)) { if (el) el.remove(); return; }
             const n = Math.max(0, diasAteData(dsAcesso.valido_ate));
             if (!el) { el = document.createElement('div'); el.id = 'home-teste'; tab.prepend(el); }
-            el.innerHTML = `<i class="fas fa-crown"></i><span>Está a experimentar o PRO: ${n === 0 ? 'último dia' : 'faltam ' + n + ' dia' + (n === 1 ? '' : 's')}. Os dados ficam guardados quando escolher um plano.</span>${dsAcesso.dono !== false ? '<button type="button" onclick="planoEscolher()">Escolher plano</button>' : ''}`;
+            el.innerHTML = `<i class="fas fa-crown"></i><span>Está a experimentar o Dio’Stock com tudo incluído: ${n === 0 ? 'último dia' : 'faltam ' + n + ' dia' + (n === 1 ? '' : 's')}. Depois são 20 € por mês (+ 100 € de arranque no primeiro pagamento).</span>${dsAcesso.dono !== false ? '<button type="button" onclick="planoEscolher()">Ver preço</button>' : ''}`;
         }
         function planoEscolher() {
-            openUpgrade('gratis', dsAcesso.expirado ? 'Escolha um plano para continuar' : 'Escolha o seu plano');
+            openUpgrade('gratis', dsAcesso.expirado ? 'Continue com o Dio’Stock' : 'Um plano só, tudo incluído');
             const m = document.getElementById('upgrade-modal'); if (m) m.classList.add('acima');
-            const sub = document.getElementById('upgrade-sub'); if (sub) sub.textContent = dsAcesso.expirado ? 'Os seus dados estão guardados. Escolha o plano e continue de onde parou.' : (dsAcesso.teste ? 'Está a experimentar o PRO. Escolha o plano que quer manter.' : sub.textContent);
+            const sub = document.getElementById('upgrade-sub'); if (sub) sub.textContent = dsAcesso.expirado ? 'Os seus dados estão guardados. Escolha o plano e continue de onde parou.' : (dsAcesso.teste ? 'Está a experimentar tudo. Quando quiser, pague para continuar.' : sub.textContent);
         }
         (function () {
             const w = document.getElementById('first-empresa-wrap');
-            if (w && !document.getElementById('first-teste')) w.insertAdjacentHTML('beforeend', '<span id="first-teste" class="block mt-2 text-[12px] font-bold" style="color:var(--brand)"><i class="fas fa-crown mr-1"></i>14 dias com o plano PRO completo, para experimentar. Sem cartão.</span>');
+            if (w && !document.getElementById('first-teste')) w.insertAdjacentHTML('beforeend', '<span id="first-teste" class="block mt-2 text-[12px] font-bold" style="color:var(--brand)"><i class="fas fa-crown mr-1"></i>14 dias com tudo incluído, para experimentar. Sem cartão.</span>');
         })();
         (function () {
             const oC = closeUpgrade;
@@ -21332,7 +21332,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798420103';
+        const DS_BUILD = '1798458246';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -25525,7 +25525,7 @@ async function dsTrPreparar() {
     </style>
     <script>
         // ======================================================= LEGAL: termos aceites, privacidade, apagar a conta, ajuda
-        const DS_TERMOS_V = '2026-12-18';
+        const DS_TERMOS_V = '2026-12-28';
         (function () {
             // 1) criar conta: aceitar os termos (registo da versão e da data)
             const w = document.getElementById('first-empresa-wrap');
@@ -29062,6 +29062,10 @@ async function dsTrPreparar() {
   #pag-modal .ref b { font-size: 22px; letter-spacing: .08em; color: var(--brand); }
   #pag-modal .cp { flex-shrink: 0; padding: 6px 10px; border-radius: 10px; background: #fff; border: 1px solid #E4DCCF; font-size: 12px; font-weight: 800; color: #24150E; }
   #pag-modal .nota { font-size: 12.5px; color: #5B4A40; line-height: 1.45; margin-top: 12px; }
+  #pag-modal .pag-conta { margin-top: 10px; border: 1px solid #E4DCCF; border-radius: 12px; padding: 8px 12px; font-size: 14px; }
+  #pag-modal .pag-conta div { display: flex; justify-content: space-between; padding: 4px 0; }
+  #pag-modal .pag-conta .t { border-top: 1px solid #E4DCCF; margin-top: 4px; padding-top: 8px; font-weight: 800; }
+  #pag-modal .pag-conta p { margin: 6px 0 0; font-size: 13px; color: #5B4A40; }
   #pag-modal .ok { background: #ECFDF3; color: #166534; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 700; margin-top: 12px; }
 </style>
 <script>
@@ -29098,8 +29102,9 @@ async function dsTrPreparar() {
     else if (r.titular) linhas.push(`<div class="pc"><p>Titular</p><div><b>${esc(r.titular)}</b></div></div>`);
     const pago = r.estado === 'cliente_pagou';
     dsModal('pag-modal', `
-      <div class="flex items-start justify-between gap-3"><div><h3>Plano ${esc(PNOME[r.plano] || r.plano)} · ${r.periodo === 'ano' ? 'anual' : 'mensal'}</h3><p class="text-sm text-slate-500">Pague por MB WAY ou transferência.</p></div><button type="button" class="x" onclick="dsModalFechar('pag-modal')" aria-label="Fechar">✕</button></div>
-      <p class="pv" style="margin-top:10px">${eurC(r.valor_cent)}<span class="text-sm font-semibold text-slate-500"> /${per}</span></p>
+      <div class="flex items-start justify-between gap-3"><div><h3>${r.tabela === 'unico' ? 'Dio’Stock · tudo incluído' : 'Plano ' + esc(PNOME[r.plano] || r.plano) + ' · ' + (r.periodo === 'ano' ? 'anual' : 'mensal')}</h3><p class="text-sm text-slate-500">Pague por MB WAY ou transferência.</p></div><button type="button" class="x" onclick="dsModalFechar('pag-modal')" aria-label="Fechar">✕</button></div>
+      <p class="pv" style="margin-top:10px">${eurC(r.valor_cent)}<span class="text-sm font-semibold text-slate-500"> ${r.arranque_cent > 0 ? 'neste pagamento' : '/' + per}</span></p>
+      ${r.arranque_cent > 0 ? `<div class="pag-conta"><div><span>Arranque (só desta vez)</span><b>${eurC(r.arranque_cent)}</b></div><div><span>1.º mês</span><b>${eurC(r.valor_cent - r.arranque_cent)}</b></div><div class="t"><span>Total agora</span><b>${eurC(r.valor_cent)}</b></div><p>Depois: <b>${eurC(r.valor_cent - r.arranque_cent)} por mês</b>, quando renovar.</p></div>` : ''}
       <p class="text-xs text-slate-500">Preço final, sem IVA a acrescentar.</p>
       <div class="pc ref"><p>Referência · escreva-a na descrição</p><div><b>${esc(r.referencia)}</b><button type="button" class="cp" onclick="pagCopiar('${esc(r.referencia)}',this)">Copiar</button></div></div>
       ${linhas.join('')}
@@ -29120,7 +29125,7 @@ async function dsTrPreparar() {
     const pl = (typeof dsAcesso !== 'undefined' && dsAcesso.plano) || (typeof currentPlan !== 'undefined' ? currentPlan : 'cafe');
     window.__pagRenovar = true;
     try { openUpgrade(['gratis', 'cafe', 'pro'].includes(pl) ? pl : 'cafe', 'Renovar o plano'); } catch (_) { planoEscolher(); }
-    const sub = document.getElementById('upgrade-sub'); if (sub) sub.textContent = 'Escolha o período e pague por MB WAY ou transferência. O anual dá menos trabalho: paga uma vez por ano.';
+    const sub = document.getElementById('upgrade-sub'); if (sub) sub.textContent = 'Pague o mês seguinte por MB WAY ou transferência. Sem renovação automática.';
   };
 })();
 </script>
@@ -30296,15 +30301,15 @@ async function dsTrPreparar() {
         // Do site: #comprar=<plano>-<mes|ano>. O plano escolhido fica guardado neste aparelho até ao pagamento:
         // cria a conta (ou entra) e cai logo na janela de pagamento manual (MB WAY / transferência), sem voltar a perguntar.
         (function () {
-            const PL = { gratis: { nome: 'Expresso', mes: 5, ano: 50 }, cafe: { nome: 'Café', mes: 15, ano: 149 }, pro: { nome: 'PRO', mes: 32, ano: 320 } };
+            const PL = { unico: { nome: 'Dio’Stock, tudo incluído', mes: 20 } };   // um plano só (28/12/2026); links antigos do site também caem aqui
             const CHAVE = 'ds_comprar';
             const ler = () => { try { const x = JSON.parse(localStorage.getItem(CHAVE) || 'null'); if (x && PL[x.p] && /^(mes|ano)$/.test(x.per) && Date.now() - x.em < 7 * 864e5) return x; } catch (_) {} return null; };
             const limpar = () => { try { localStorage.removeItem(CHAVE); } catch (_) {} };
             window.dsComprarIntencao = ler;
             // 1) chegada do site
-            const m = location.hash.match(/^#comprar=(gratis|cafe|pro)-(mes|ano)$/);
+            const m = location.hash.match(/^#comprar=(unico|(?:gratis|cafe|pro)-(?:mes|ano))$/);
             if (m) {
-                try { localStorage.setItem(CHAVE, JSON.stringify({ p: m[1], per: m[2], em: Date.now() })); } catch (_) {}
+                try { localStorage.setItem(CHAVE, JSON.stringify({ p: 'unico', per: 'mes', em: Date.now() })); } catch (_) {}
                 history.replaceState(null, '', location.pathname + location.search);
             }
             // 2) no ecrã de entrada: diz o que vai comprar e deixa trocar por experimentar
@@ -30314,7 +30319,7 @@ async function dsTrPreparar() {
                 if (!x) { if (b) b.remove(); return; }
                 const p = PL[x.p], v = p[x.per];
                 const html = `<div id="ds-comprar-aviso" class="rounded-xl border px-3 py-2 mb-3 text-sm" style="border-color:var(--brand-line);background:var(--brand-soft)">
-                    <b>Vai comprar: plano ${p.nome} · ${x.per === 'ano' ? 'anual' : 'mensal'} · ${v} €</b><br>
+                    <b>Vai comprar: ${p.nome} · 1.º pagamento 120 € (100 € de arranque + 20 € do mês), depois ${v} € por mês</b><br>
                     <span class="text-xs text-slate-600">Crie a conta (ou entre, se já tem) e a seguir aparece o pagamento por MB WAY ou transferência, com o valor e a referência. O plano fica ativo quando confirmarmos o pagamento; sem renovação automática.</span><br>
                     <button type="button" onclick="dsComprarCancelar()" class="text-xs underline font-semibold mt-1">Prefiro experimentar 14 dias grátis</button></div>`;
                 const alvo = document.getElementById('auth-first-intro');
@@ -33582,8 +33587,8 @@ html.dark .site-blk { background: #2A1B14; border-color: #44332A; } html.dark .s
      3 modelos (café/bar, restaurante, brunch/loja), prévia telemóvel/computador ao lado, secções ligar/desligar e ordenar,
      rascunho e publicação com confirmação. Dados em site_modelos (rascunho/publicado). Os sites feitos à medida (site_sites)
      e os links de reservas/cartão não mudam. O desenho do site é o mesmo da página pública: s/site.js. -->
-<script src="s/dominio.js?v=1798420103"></script>
-<script src="s/site.js?v=1798420103"></script>
+<script src="s/dominio.js?v=1798458246"></script>
+<script src="s/site.js?v=1798458246"></script>
 <style>
 #site-meu{background:#fff;border:1px solid var(--ds-linha,#E4DCCF);border-radius:16px;padding:20px;margin:0 0 16px}
 #site-meu h3{font:800 20px/1.15 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
@@ -34394,6 +34399,67 @@ img,video{max-width:100%;max-height:260px;border-radius:10px;display:block;objec
 
     const oT = switchTab;
     switchTab = function (t) { const r = oT.apply(this, arguments); if (t === 'site') try { painel(); } catch (e) { console.warn(e); } return r; };
+})();
+</script>
+
+<!-- ===================================================================== ETAPA 6: PREÇO ÚNICO (28/12/2026)
+     Um plano só: 20 € por mês, tudo incluído, + 100 € de arranque no primeiro pagamento (120 €). MB WAY/transferência,
+     sem renovação automática. O servidor (pag_pedido_criar) é quem decide o valor; aqui só se mostra. Contas com
+     planos antigos (empresas.preco_legado) veem também o plano e o preço que tinham. -->
+<script>
+(() => {
+    const PRECO = { mes: 20, arranque: 100 };
+    window.DS_PRECO = PRECO;
+    const INCLUI = ['Fichas técnicas do bar e da cozinha sem limite, com foto, custo e margem', 'Ingredientes e custos atualizados pelas faturas (foto, PDF ou QR)', 'Vendas do dia a descontar o stock', 'Fornecedores e encomendas por WhatsApp', 'Balcão: reservas, mesas, esplanada e eventos', 'Cartões de fidelidade sem limite', 'Site por modelo, com o menu e as reservas', 'Equipa: acessos próprios, escala, tips e formação'];
+    const ARRANQUE = ['Fichas técnicas dos produtos principais', 'Ingredientes base, com custos', 'Site a partir de um modelo, com o seu menu', 'Reservas, cartão de fidelidade e escala configurados', 'Formação curta para si e para a equipa'];
+    PLANS.unico = { nome: 'Dio’Stock, tudo incluído (20 € por mês + 100 € de arranque no 1.º pagamento)', mes: PRECO.mes, feats: INCLUI };
+    window.dsPreco = { legado: null, arranquePago: false, lido: false };
+    async function lerPreco() {
+        if (typeof sb === 'undefined' || !sb || typeof dataOwnerId === 'undefined' || !dataOwnerId) return;
+        try { const { data } = await sb.from('empresas').select('preco_legado,arranque_pago_em').eq('user_id', dataOwnerId).maybeSingle(); if (data) { dsPreco.legado = data.preco_legado || null; dsPreco.arranquePago = !!data.arranque_pago_em; } dsPreco.lido = true; } catch (_) {}
+    }
+    window.dsPrecoLer = lerPreco;
+    const li = t => `<li class="flex gap-2"><i class="fas fa-check mt-0.5 text-emerald-600"></i><span>${t}</span></li>`;
+    function cartaoUnico() {
+        const a = window.dsPreco || {}, ativo = typeof dsAcesso !== 'undefined' && !dsAcesso.teste && !dsAcesso.expirado && currentPlan === 'pro' && !a.legado;
+        const total = a.arranquePago ? PRECO.mes : PRECO.mes + PRECO.arranque;
+        return `<div class="rounded-2xl border-2 p-4 sm:p-5" style="border-color:var(--brand)" id="up-unico">
+            <div class="flex items-center justify-between gap-2 flex-wrap"><p class="text-lg font-black text-slate-900">Dio’Stock · tudo incluído</p>${ativo ? '<span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">O seu plano</span>' : ''}</div>
+            <p class="mt-2"><span class="text-4xl font-black text-slate-900">${PRECO.mes} €</span><span class="text-sm text-slate-500 font-semibold"> por mês</span></p>
+            <p class="text-xs text-slate-500">Preço final, sem IVA a acrescentar. Sem módulos nem limites.</p>
+            <div class="grid sm:grid-cols-2 gap-4 mt-4">
+              <ul class="space-y-1.5 text-xs text-slate-700">${INCLUI.map(li).join('')}</ul>
+              <div class="rounded-xl p-3" style="background:var(--brand-soft,#FBEDE6)">
+                <p class="text-sm font-black text-slate-900">Arranque · ${PRECO.arranque} € uma vez${a.arranquePago ? ' <span class="text-emerald-700 text-xs">(já pago)</span>' : ''}</p>
+                <p class="text-xs text-slate-600 mb-2">${a.arranquePago ? 'Já está feito: não volta a ser cobrado.' : 'Só no primeiro pagamento. Deixamos a sua casa a funcionar consigo:'}</p>
+                ${a.arranquePago ? '' : `<ul class="space-y-1 text-xs text-slate-700">${ARRANQUE.map(li).join('')}</ul>`}
+              </div>
+            </div>
+            <div class="mt-4 rounded-xl border border-slate-200 p-3 text-sm" id="up-conta">
+              ${a.arranquePago ? `<div class="flex justify-between"><span>Cada mês</span><b>${PRECO.mes} €</b></div>` : `<div class="flex justify-between"><span>1.º pagamento</span><b>${PRECO.mes + PRECO.arranque} €</b></div><p class="text-xs text-slate-500">${PRECO.arranque} € de arranque + ${PRECO.mes} € do primeiro mês</p><div class="flex justify-between mt-1"><span>Depois</span><b>${PRECO.mes} € por mês</b></div>`}
+            </div>
+            <button type="button" id="up-pagar" onclick="pagEscolher('unico', 'mes')" class="mt-4 w-full py-3 rounded-xl font-black text-white" style="background:var(--brand)">${ativo ? 'Pagar o próximo mês: ' + PRECO.mes + ' €' : 'Pagar ' + total + ' € por MB WAY ou transferência'}</button>
+        </div>`;
+    }
+    function cartaoLegado(k) {
+        const p = PLANS[k]; if (!p) return '';
+        return `<div class="rounded-2xl border border-slate-200 p-4" id="up-legado">
+            <p class="text-sm font-black text-slate-900">O seu plano anterior: ${p.nome}</p>
+            <p class="text-xs text-slate-500">Pode manter o preço que tinha: <b class="text-slate-800">${p.mes} € por mês</b>${p.ano ? ' ou <b class="text-slate-800">' + p.ano + ' € por ano</b>' : ''}, com o que esse plano incluía.</p>
+            <div class="mt-3 grid ${p.ano ? 'grid-cols-2' : 'grid-cols-1'} gap-2"><button type="button" onclick="pagEscolher('${k}', 'mes')" class="px-3 py-2.5 text-xs font-bold rounded-xl border border-slate-200 text-slate-700">Pagar ${p.mes} € (1 mês)</button>${p.ano ? `<button type="button" onclick="pagEscolher('${k}', 'ano')" class="px-3 py-2.5 text-xs font-bold rounded-xl border border-slate-200 text-slate-700">Pagar ${p.ano} € (1 ano)</button>` : ''}</div>
+        </div>`;
+    }
+    openUpgrade = async function (need, reason) {
+        if (typeof closeAccountMenu === 'function') closeAccountMenu();
+        const t = document.getElementById('upgrade-title'), sub = document.getElementById('upgrade-sub');
+        t.textContent = reason && !/plano (Café|PRO|Expresso)/i.test(reason) ? reason : 'Um plano só, tudo incluído';
+        sub.textContent = reason && /plano (Café|PRO|Expresso)/i.test(reason) ? reason.replace(/plano (Café|PRO|Expresso)/gi, 'Dio’Stock completo') + '.' : PRECO.mes + ' € por mês. Paga por MB WAY ou transferência, sem renovação automática.';
+        const pint = () => { document.getElementById('upgrade-cards').innerHTML = cartaoUnico() + (dsPreco.legado ? cartaoLegado(dsPreco.legado) : ''); };
+        pint();
+        const m = document.getElementById('upgrade-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+        if (!dsPreco.lido) { await lerPreco(); pint(); }
+    };
+    if (typeof enterApp === 'function') { const o = enterApp; enterApp = async function () { const r = await o.apply(this, arguments); lerPreco(); return r; }; }
 })();
 </script>
 

@@ -143,7 +143,8 @@ body{overflow-x:hidden}
 <script src="../s/dominio.js"></script>
 <script>
 const sb = supabase.createClient('https://brisrzuvvxkkzhmhsgro.supabase.co', 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs', { auth: { persistSession: true, storageKey: 'ds-gestor-auth' } });
-const PRECO = { gratis: 5, cafe: 15, pro: 32 }, PNOME = { free: 'Expresso', gratis: 'Expresso', cafe: 'Café', pro: 'PRO' };
+// 28/12/2026: preço único 20 €/mês (+ 100 € de arranque no 1.º pagamento). Os preços antigos (5/15/32) só valem para contas com preco_legado.
+const PRECO = { gratis: 5, cafe: 15, pro: 32 }, PRECO_UNICO = 20, ARRANQUE = 100, PNOME = { free: 'Expresso', gratis: 'Expresso', cafe: 'Café', pro: 'PRO' };
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const eur = v => (Number(v) || 0).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' });
@@ -217,12 +218,14 @@ async function arrancar() {
 }
 async function carregar() {
   $('#mn').innerHTML = '<p class="vazio">A carregar…</p>';
-  const [{ data, error }, cf, fm, pp] = await Promise.all([sb.rpc('admin_painel'), sb.rpc('admin_config_ler'), sb.rpc('admin_fid_mensagens', { p_limite: 500 }), sb.rpc('admin_pag_pedidos', { p_dias: 120 })]);
+  const [{ data, error }, cf, fm, pp, pr] = await Promise.all([sb.rpc('admin_painel'), sb.rpc('admin_config_ler'), sb.rpc('admin_fid_mensagens', { p_limite: 500 }), sb.rpc('admin_pag_pedidos', { p_dias: 120 }), sb.rpc('admin_precos')]);
   FM = (fm && fm.data) || [];
   CFG = {}; ((cf && cf.data) || []).forEach(r => CFG[r.chave] = r.valor);
   if (error) { $('#mn').innerHTML = '<p class="vazio">Não foi possível carregar: ' + esc(error.message) + '</p>'; return; }
   D = data; D.empresas.forEach(classificar);
   D.pedidos = (pp && pp.data) || [];
+  D.precos = (pr && pr.data) || [];
+  const PM = {}; D.precos.forEach(x => PM[x.user_id] = x); D.empresas.forEach(e => e.preco = PM[e.user_id] || null);
   // 15/12: contas arquivadas saem das listas, contagens e avisos de clientes ativos (reversível; não mexe em login, plano nem dados)
   D.todas = D.empresas; D.arquivadas = D.todas.filter(e => e.arquivada_em); D.empresas = D.todas.filter(e => !e.arquivada_em);
   pintar();
@@ -344,7 +347,7 @@ async function abrirFicha(id) {
 }
 // ---------- visão geral
 function vGeral() {
-  const E = D.empresas, pag = E.filter(e => e.pagante), mrr = pag.reduce((a, e) => a + (PRECO[e.pl] || 0), 0);
+  const E = D.empresas, pag = E.filter(e => e.pagante), mrr = pag.reduce((a, e) => a + (e.preco ? (e.preco.mes_cent || 0) / 100 : (PRECO[e.pl] || 0)), 0);
   const ativos = E.filter(e => e.ult_ativ && Date.now() - new Date(e.ult_ativ) < 7 * 864e5).length;
   const novos = E.filter(e => Date.now() - new Date(e.criado_em) < 30 * 864e5).length;
   const risco = E.filter(e => e.risco);
@@ -517,7 +520,7 @@ function pagPedidosHtml() {
     const acoes = (p.estado === 'pendente' || p.estado === 'cliente_pagou')
       ? (p.protegida ? '<span class="sub">Conta parceira/interna: não se ativa por aqui.</span> ' : `<button class="btn p" data-ok="${p.id}">Confirmar pagamento e ativar</button> `) + `<button class="btn" data-no="${p.id}">Rejeitar</button>`
       : `<span class="sub">${p.decidido_em ? dia(p.decidido_em) : ''}${p.decidido_por ? ' · ' + esc(p.decidido_por) : ''}${p.valido_ate ? ' · até ' + dia(p.valido_ate) : ''}${p.motivo ? ' · ' + esc(p.motivo) : ''}</span>`;
-    return `<tr><td data-l="Empresa"><b>${esc(p.empresa || '')}</b><span class="sub">${esc(p.email_conta || '')}</span></td><td data-l="Plano">${esc(PNOME[p.plano] || p.plano)} · ${p.periodo === 'ano' ? 'anual' : 'mensal'}</td><td data-l="Valor" class="num">${eurC(p.valor_cent)}</td><td data-l="Referência"><b>${esc(p.referencia)}</b></td><td data-l="Pedido">${dia(p.criado_em)}${p.cliente_pagou_em ? '<span class="sub">avisou a ' + dia(p.cliente_pagou_em) + '</span>' : ''}</td><td data-l="Estado"><span class="pl ${est[1]}">${est[0]}</span></td><td data-l="">${acoes}</td></tr>`;
+    return `<tr><td data-l="Empresa"><b>${esc(p.empresa || '')}</b><span class="sub">${esc(p.email_conta || '')}</span></td><td data-l="Plano">${p.tabela === 'unico' ? 'Tudo incluído · mensal' + (p.arranque_cent > 0 ? '<span class="sub">inclui arranque ' + eurC(p.arranque_cent) + ' + 1.º mês ' + eurC(p.valor_cent - p.arranque_cent) + '</span>' : '') : esc(PNOME[p.plano] || p.plano) + ' · ' + (p.periodo === 'ano' ? 'anual' : 'mensal') + '<span class="sub">preço antigo</span>'}</td><td data-l="Valor" class="num">${eurC(p.valor_cent)}</td><td data-l="Referência"><b>${esc(p.referencia)}</b></td><td data-l="Pedido">${dia(p.criado_em)}${p.cliente_pagou_em ? '<span class="sub">avisou a ' + dia(p.cliente_pagou_em) + '</span>' : ''}</td><td data-l="Estado"><span class="pl ${est[1]}">${est[0]}</span></td><td data-l="">${acoes}</td></tr>`;
   };
   return `<div class="grid k4" style="margin-bottom:14px">${kpi('Por confirmar', abertos.length, abertos.filter(p => p.estado === 'cliente_pagou').length + ' dizem que já pagaram')}${kpi('Planos a acabar', aAcabar.length, 'nos próximos 7 dias')}</div>
     <div class="card"><h2>Pedidos de pagamento (MB WAY e transferência)</h2><p style="margin:0 0 10px;color:var(--ink3);font-size:13.5px">Confira no banco ou no MB WAY o valor e a referência antes de confirmar. “Já paguei” do cliente não ativa nada.</p>
@@ -529,7 +532,7 @@ function pagPedidosLigar() {
     const p = (D.pedidos || []).find(x => x.id === b.dataset.ok); if (!p) return;
     const hoje = new Date().toISOString().slice(0, 10);
     const renova = p.valido_atual && p.valido_atual >= hoje && p.plano_atual;
-    if (!confirm(`Confirmar o pagamento de ${eurC(p.valor_cent)} de ${p.empresa}?\n\nReferência: ${p.referencia}\nPlano: ${PNOME[p.plano] || p.plano} ${p.periodo === 'ano' ? 'anual' : 'mensal'}\n${renova ? 'Soma 1 ' + (p.periodo === 'ano' ? 'ano' : 'mês') + ' ao período que acaba a ' + dia(p.valido_atual) + ' (se não for teste).' : 'Fica ativo 1 ' + (p.periodo === 'ano' ? 'ano' : 'mês') + ' a contar de hoje.'}\n\nSó confirme se já viu o dinheiro no banco ou no MB WAY.`)) return;
+    if (!confirm(`Confirmar o pagamento de ${eurC(p.valor_cent)} de ${p.empresa}?\n\nReferência: ${p.referencia}\nPlano: ${p.tabela === 'unico' ? 'tudo incluído, mensal' + (p.arranque_cent > 0 ? ' (inclui arranque ' + eurC(p.arranque_cent) + ')' : '') : (PNOME[p.plano] || p.plano) + ' ' + (p.periodo === 'ano' ? 'anual' : 'mensal') + ' (preço antigo)'}\n${renova ? 'Soma 1 ' + (p.periodo === 'ano' ? 'ano' : 'mês') + ' ao período que acaba a ' + dia(p.valido_atual) + ' (se não for teste).' : 'Fica ativo 1 ' + (p.periodo === 'ano' ? 'ano' : 'mês') + ' a contar de hoje.'}\n\nSó confirme se já viu o dinheiro no banco ou no MB WAY.`)) return;
     b.disabled = true;
     const { data: r, error } = await sb.rpc('admin_pag_confirmar', { p_id: p.id, p_valor_cent: p.valor_cent });
     if (error) { b.disabled = false; return toast('Não ativou: ' + error.message); }
@@ -544,11 +547,30 @@ function pagPedidosLigar() {
     toast('Pedido rejeitado. Fica no histórico.'); carregar().then(() => { tab = 'pag'; pintar(); });
   });
 }
+function precoTxt(x) {
+  if (x.protegida) return { t: 'Parceira/interna · não paga', s: 'Não muda sem decisão sua.' };
+  if (x.preco_legado) return { t: 'Preço antigo: ' + PNOME[x.preco_legado] + ' ' + PRECO[x.preco_legado] + ' €/mês', s: 'Mantém até decidir. Pode passar para 20 € tudo incluído.' };
+  return { t: PRECO_UNICO + ' €/mês, tudo incluído', s: x.arranque_pago_em ? 'Arranque pago a ' + dia(x.arranque_pago_em) : 'Arranque por pagar: 1.º pagamento ' + (PRECO_UNICO + ARRANQUE) + ' €' };
+}
+function precosHtml() {
+  const L = D.precos || [];
+  return `<div class="card" style="margin-top:14px" id="precos"><h2>Quem paga o quê</h2><p style="margin:0 0 10px;color:var(--ink3);font-size:13.5px">Preço novo: ${PRECO_UNICO} €/mês tudo incluído, + ${ARRANQUE} € de arranque no 1.º pagamento (${PRECO_UNICO + ARRANQUE} €). Contas antigas e parceiras só mudam se escolher aqui e carregar em Guardar.</p>
+    ${L.length ? `<div class="tw"><table class="resp"><thead><tr><th>Empresa</th><th>Preço</th><th>Plano agora</th><th>Decisão</th></tr></thead><tbody>${L.map(x => { const p = precoTxt(x); return `<tr><td data-l="Empresa"><b>${esc(x.nome)}</b><span class="sub">${esc(x.relacao || 'cliente')}${x.arquivada ? ' · arquivada' : ''}</span></td><td data-l="Preço">${esc(p.t)}<span class="sub">${esc(p.s)}</span></td><td data-l="Plano agora">${esc(PNOME[x.plano] || x.plano)}${x.teste ? ' (teste)' : ''}<span class="sub">${x.plano_valido_ate ? 'até ' + dia(x.plano_valido_ate) : 'sem data'} · ${x.pagamentos} pagamento${x.pagamentos == 1 ? '' : 's'}</span></td><td data-l="Decisão">${x.protegida ? '<span class="sub">Não muda</span>' : `<select data-preco="${x.user_id}" aria-label="Preço de ${esc(x.nome)}"><option value="">${PRECO_UNICO} € tudo incluído</option>${['gratis', 'cafe', 'pro'].map(k => `<option value="${k}" ${x.preco_legado === k ? 'selected' : ''}>Manter ${PNOME[k]} ${PRECO[k]} €</option>`).join('')}</select> <button class="btn" data-preco-ok="${x.user_id}">Guardar</button>`}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="vazio">Sem contas.</p>'}</div>`;
+}
+function precosLigar() {
+  $('#mn').querySelectorAll('[data-preco-ok]').forEach(b => b.onclick = async () => {
+    const u = b.dataset.precoOk, v = $('#mn').querySelector(`select[data-preco="${u}"]`).value || null;
+    b.disabled = true;
+    const { error } = await sb.rpc('admin_preco_definir', { p_user: u, p_legado: v });
+    toast(error ? 'Não guardou: ' + error.message : (v ? 'Mantém o preço antigo (' + PNOME[v] + ').' : 'Passa para ' + PRECO_UNICO + ' €/mês tudo incluído no próximo pagamento.'));
+    carregar().then(() => { tab = 'pag'; pintar(); });
+  });
+}
 function vPag() {
   const P = D.pagamentos, tot = P.reduce((a, p) => a + (p.valor_cent || 0), 0) / 100;
-  $('#mn').innerHTML = pagPedidosHtml() + `<h2 style="margin:22px 0 10px;font-size:16px">Pagamentos registados</h2>` + `<div class="grid k4" style="margin-bottom:14px">${kpi('Recebido (registado)', eur(tot), P.length + ' pagamentos')}</div>` + (P.length ? `<div class="tw"><table class="resp"><thead><tr><th>Empresa</th><th>Plano</th><th>Período</th><th class="num">Valor</th><th>Data</th><th>Válido até</th></tr></thead><tbody>${P.map(p => `<tr data-u="${p.dono_id}"><td><b>${esc(p.empresa || '')}</b><span class="sub">${esc(p.email || '')}</span></td><td data-l="Plano">${PNOME[p.plano] || esc(p.plano || '')}</td><td data-l="Período">${esc(p.periodo || '')}</td><td data-l="Valor" class="num">${eur(p.valor_cent / 100)}</td><td data-l="Data">${dia(p.criado_em)}</td><td data-l="Válido até">${dia(p.valido_ate)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="vazio">Ainda não há pagamentos registados.</p>');
+  $('#mn').innerHTML = pagPedidosHtml() + precosHtml() + `<h2 style="margin:22px 0 10px;font-size:16px">Pagamentos registados</h2>` + `<div class="grid k4" style="margin-bottom:14px">${kpi('Recebido (registado)', eur(tot), P.length + ' pagamentos')}</div>` + (P.length ? `<div class="tw"><table class="resp"><thead><tr><th>Empresa</th><th>Plano</th><th>Período</th><th class="num">Valor</th><th>Data</th><th>Válido até</th></tr></thead><tbody>${P.map(p => `<tr data-u="${p.dono_id}"><td><b>${esc(p.empresa || '')}</b><span class="sub">${esc(p.email || '')}</span></td><td data-l="Plano">${PNOME[p.plano] || esc(p.plano || '')}</td><td data-l="Período">${esc(p.periodo || '')}</td><td data-l="Valor" class="num">${eur(p.valor_cent / 100)}</td><td data-l="Data">${dia(p.criado_em)}</td><td data-l="Válido até">${dia(p.valido_ate)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="vazio">Ainda não há pagamentos registados.</p>');
   $('#mn').querySelectorAll('tr[data-u]').forEach(r => r.onclick = () => abrir(r.dataset.u));
-  pagPedidosLigar();
+  pagPedidosLigar(); precosLigar();
 }
 sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') setTimeout(pedirSenha, 50); });
 arrancar();

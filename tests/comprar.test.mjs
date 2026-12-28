@@ -1,4 +1,4 @@
-// "Comprar já" (18/12/2026): do site à janela de pagamento, sem passar pelo teste grátis e sem voltar a perguntar o plano.
+// "Comprar já" (18/12/2026; plano único 28/12/2026): do site à janela de pagamento, sem passar pelo teste grátis e sem voltar a perguntar o plano.
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -11,28 +11,27 @@ const page = await ctx.newPage();
 page.on('pageerror', e => { if (/Failed to fetch/.test(e.message)) return; falhas++; console.log('✗ erro na página:', e.message); });
 await page.route(/supabase\.co|googleapis|jsdelivr|unpkg|cdnjs|gstatic|googletagmanager/, r => r.abort());
 
-// 1. página comercial: duas escolhas em cada plano; o anual muda o link
+// 1. página comercial: um plano só, com "Comprar já" e "Experimentar"
 await page.goto('file://' + path.join(raiz, 'conhecer/index.html')); await page.waitForTimeout(500);
 const site = await page.evaluate(() => {
     const planos = [...document.querySelectorAll('.planos .pl')].map(pl => ({ n: pl.querySelector('h3').textContent, comprar: (pl.querySelector('a[data-comprar]') || {}).getAttribute?.('href'), trial: !!pl.querySelector('a[href="../#criar-conta"]') }));
-    document.querySelector('.toggle button[data-p="ano"]').click();
-    const anual = [...document.querySelectorAll('a[data-comprar]')].map(a => a.getAttribute('href'));
     const hero = [...document.querySelectorAll('.hero .ctas a')].map(a => a.textContent.trim());
-    return { planos, anual, hero };
+    return { planos, hero, toggle: !!document.querySelector('.toggle button[data-p="ano"]') };
 });
-testar('cada plano tem "Comprar já" e "Experimentar 14 dias grátis"', site.planos.length === 3 && site.planos.every(p => p.comprar && p.trial), site.planos);
-testar('mensal por defeito: Expresso, Café e PRO', JSON.stringify(site.planos.map(p => p.comprar)) === JSON.stringify(['../#comprar=gratis-mes', '../#comprar=cafe-mes', '../#comprar=pro-mes']), site.planos);
-testar('ao escolher "Anual" o Comprar já leva o anual', JSON.stringify(site.anual) === JSON.stringify(['../#comprar=gratis-ano', '../#comprar=cafe-ano', '../#comprar=pro-ano']), site.anual);
+testar('um plano só com "Comprar já" e "Experimentar 14 dias grátis" (o outro cartão é o arranque)', site.planos.length === 2 && site.planos[0].comprar === '../#comprar=unico' && site.planos[0].trial && /Arranque/.test(site.planos[1].n), site.planos);
+testar('sem escolha mensal/anual', !site.toggle);
 testar('topo da página: Experimentar e Comprar já', site.hero.includes('Experimentar 14 dias grátis') && site.hero.includes('Comprar já'), site.hero);
 
-// 2. app: o plano fica guardado e o registo diz o que vai comprar
-await page.goto('file://' + path.join(raiz, 'index.html') + '#comprar=cafe-ano'); await page.waitForTimeout(1500);
+// 2. app: a compra fica guardada e o registo diz o que vai pagar
+await page.goto('file://' + path.join(raiz, 'index.html') + '#comprar=unico'); await page.waitForTimeout(1500);
 const app = await page.evaluate(() => ({ hash: location.hash, guardado: dsComprarIntencao(), aviso: (document.getElementById('ds-comprar-aviso') || {}).textContent || '', registo: !document.getElementById('auth-form-first').classList.contains('hidden') }));
-testar('o plano escolhido fica guardado (Café anual)', app.guardado && app.guardado.p === 'cafe' && app.guardado.per === 'ano' && app.hash === '', app);
-testar('abre logo o criar conta e mostra "Vai comprar: plano Café · anual · 149 €"', app.registo && /Café · anual · 149 €/.test(app.aviso), app);
-// recarregar (ex.: voltou do e-mail do código) não perde a escolha
+testar('a compra fica guardada (plano único, mensal)', app.guardado && app.guardado.p === 'unico' && app.guardado.per === 'mes' && app.hash === '', app);
+testar('abre logo o criar conta e mostra 120 € no 1.º pagamento e 20 € depois', app.registo && /120 € \(100 € de arranque \+ 20 € do mês\), depois 20 € por mês/.test(app.aviso), app);
 await page.reload(); await page.waitForTimeout(1200);
-testar('depois de recarregar a escolha continua', await page.evaluate(() => { const x = dsComprarIntencao(); return !!x && x.p === 'cafe' && /149 €/.test((document.getElementById('ds-comprar-aviso') || {}).textContent || ''); }));
+testar('depois de recarregar a escolha continua', await page.evaluate(() => { const x = dsComprarIntencao(); return !!x && x.p === 'unico' && /120 €/.test((document.getElementById('ds-comprar-aviso') || {}).textContent || ''); }));
+// links antigos do site (#comprar=cafe-ano) também levam ao plano único
+await page.goto('file://' + path.join(raiz, 'index.html') + '#comprar=cafe-ano'); await page.waitForTimeout(1200);
+testar('link antigo (#comprar=cafe-ano) leva ao plano único, sem preço antigo', await page.evaluate(() => { const x = dsComprarIntencao(); const t = (document.getElementById('ds-comprar-aviso') || {}).textContent || ''; return !!x && x.p === 'unico' && !/149|Café/.test(t); }));
 
 // 3. depois de entrar: cai na janela de pagamento do plano escolhido, sem perguntar outra vez
 const pag = await page.evaluate(async () => {
@@ -42,11 +41,11 @@ const pag = await page.evaluate(async () => {
     await dsComprarAbrir();
     return { pedidos: __pedidos, depois: dsComprarIntencao() };
 });
-testar('após entrar abre o pagamento do Café anual (1 vez)', JSON.stringify(pag.pedidos) === JSON.stringify(['cafe-ano']), pag);
+testar('após entrar abre o pagamento do plano único (1 vez)', JSON.stringify(pag.pedidos) === JSON.stringify(['unico-mes']), pag);
 testar('a escolha é apagada depois de a janela de pagamento abrir', pag.depois === null, pag);
 
-// 4. "Prefiro experimentar" limpa a compra e fica o registo normal (14 dias PRO)
-await page.goto('file://' + path.join(raiz, 'index.html') + '#comprar=pro-mes'); await page.waitForTimeout(1200);
+// 4. "Prefiro experimentar" limpa a compra e fica o registo normal (14 dias com tudo)
+await page.goto('file://' + path.join(raiz, 'index.html') + '#comprar=unico'); await page.waitForTimeout(1200);
 const tr = await page.evaluate(() => { dsComprarCancelar(); return { x: dsComprarIntencao(), aviso: !!document.getElementById('ds-comprar-aviso') }; });
 testar('"Prefiro experimentar 14 dias grátis" volta ao registo normal', tr.x === null && !tr.aviso, tr);
 await browser.close();

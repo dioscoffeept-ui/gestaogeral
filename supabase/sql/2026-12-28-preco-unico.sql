@@ -1,0 +1,10 @@
+-- Etapa 6 (28/12/2026): preço único. Aplicado no projeto brisrzuvvxkkzhmhsgro (migração preco_unico_etapa6).
+-- Antes: backup_20261228_empresas_planos, backup_20261228_pedidos_plano, backup_20261228_pagamento_config (RLS, sem acesso público).
+-- empresas.preco_legado (gratis|cafe|pro): contas que já existiam e não são parceiras/internas mantêm o preço antigo
+--   (marcadas: Brunch → pro, VĀC → gratis, ambas arquivadas e sem pagamentos). Parceiras/internas não mudam.
+-- empresas.arranque_pago_em: o arranque (100 €) cobra-se uma vez.
+-- pedidos_plano.tabela ('antiga' | 'unico') e arranque_cent.
+-- pag_unico() = {mes_cent 2000, arranque_cent 10000}. pag_pedido_criar('unico','mes') → 12000 no 1.º pagamento, depois 2000;
+--   planos antigos só para contas com preco_legado igual. admin_pag_confirmar confere o valor e marca o arranque.
+-- admin_precos() e admin_preco_definir(conta, legado|null): gestor vê e decide quem paga o quê.
+-- Teste no servidor (transação desfeita): 1.º pedido 12000 (arranque 10000), com arranque pago 2000, plano antigo sem preço antigo → recusado.
