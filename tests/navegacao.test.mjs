@@ -80,7 +80,7 @@ const aba = page => page.evaluate(() => { const v = [...document.querySelectorAl
     testar('trocar de página não muda os dados', await page.evaluate(() => appState.inventory.length === 2 && appState.recipes.length === 1 && appState.purchases.length === 3 && appState.reservas.length === 2));
     // Site
     await page.click('#ds-lado [data-k="site"]'); await page.waitForTimeout(250);
-    testar('Site: reservas e horário ligados ao Balcão, com botão, abaixo de "O seu site"', await page.evaluate(() => { const t = document.getElementById('tab-site').innerText; return /Horário e reservas \(vêm do Balcão\)/.test(t) && /O seu site/.test(t) && /Reservas/.test(t) && /Horário/.test(t) && document.querySelectorAll('#site-editor .site-sec button').length >= 2; }));
+    testar('Site: reservas e horário ligados ao Balcão, com botões, abaixo de "O seu site"', await page.evaluate(() => { const t = document.getElementById('tab-site').innerText, meu = document.getElementById('site-meu'), rv = document.getElementById('site-rv'); return /O seu site/.test(t) && /Reservas pelo site/.test(t) && /Horário das reservas/.test(t) && !!(meu && rv && meu.compareDocumentPosition(rv) & 4) && rv.querySelectorAll('button').length >= 2; }));
     testar('o título do topo acompanha a página (Site)', await page.evaluate(() => document.getElementById('ds-onde').textContent === 'Site'));
     await page.click('#ds-lado [data-k="home"]'); await page.waitForTimeout(300);
     await page.screenshot({ path: '/tmp/work/e2-computador.png' });

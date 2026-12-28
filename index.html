@@ -34799,6 +34799,7 @@ img,video{max-width:100%;max-height:260px;border-radius:10px;display:block;objec
               <div class="rv-c" id="rv-horario"><h4><i class="fas fa-clock"></i>Horário das reservas</h4>
                 <ul>${hor.map(l => `<li><span>${E(l.dias)}</span><b>${E(l.t)}</b></li>`).join('')}</ul>
                 <p class="sm">Horas = abre até à última reserva (30 min antes de a cozinha fechar). ${ex ? ex + (ex === 1 ? ' dia especial marcado.' : ' dias especiais marcados.') : 'Sem dias especiais.'}</p>
+                <p class="sm">O horário muda-se num sítio só e aparece logo no site e na página de reservas, sem publicar o site de novo.</p>
                 ${ed ? '<div class="acoes"><button type="button" class="sm-b p" onclick="dsRvHorario()">Editar horário</button></div>' : ''}</div>
               <div class="rv-c" id="rv-lotacao"><h4><i class="fas fa-chair"></i>Mesas e lotação</h4>
                 <div class="rv-stat"><span><b>${M.n}</b>${M.n === 1 ? 'mesa' : 'mesas'} no Balcão</span><span><b>${M.lugares}</b>lugares</span></div>

@@ -253,7 +253,7 @@ const MOCK = "// Supabase simulado no navegador (só leitura dos dados copiados;
         dataOwnerId = 'dono-1'; currentUser = { id: 'dono-1', email: 'dono@teste.pt' }; dsSiteEditor.reset(); switchTab('site');
     });
     await page.waitForTimeout(800);
-    const hor = await page.evaluate(() => document.getElementById('site-editor').innerText);
+    const hor = await page.evaluate(() => document.getElementById('site-rv').innerText);
     testar('aba Site explica em linguagem simples o horário e as reservas do Balcão', /muda-se num sítio só/.test(hor) && /sem publicar o site de novo/.test(hor) && /entra em Balcão → Reservas/.test(hor), hor.slice(0, 200));
     await page.click('.sm-linha[data-site="teste"] .sm-b.p'); await page.waitForTimeout(2500);
     const fr = () => page.frame({ url: /site-teste\.pt\/\?ds_previa=1/ });
@@ -328,7 +328,8 @@ const MOCK = "// Supabase simulado no navegador (só leitura dos dados copiados;
     testar('diostock.pt/s/<endereço>/ abre o site mesmo antes da página própria existir', /\\\/s\\\/\(\[a-z0-9-\]\{3,40\}\)/.test(r404) && r404.includes("'/s/?n='"));
     testar('sites feitos à medida não mudam (Beach Pizza e DF continuam a redirecionar)', fs.readFileSync(path.join(raiz, 'beachpizza/index.html'), 'utf8').includes('beachpizzacascais.pt') && fs.readFileSync(path.join(raiz, 'df/index.html'), 'utf8').includes('dfremodelacoes.pt'));
     testar('a página de reservas não mudou de endereço', fs.existsSync(path.join(raiz, 'reservar/index.html')));
-    testar('a página gerada do site de teste dio-stock saiu', !fs.existsSync(path.join(raiz, 's/dio-stock')));
+    // o dono voltou a mostrar o site de teste (28/12 15:19, botão "Mostrar ao público"): a página existe só se for a gerada pelo servidor
+    testar('s/dio-stock só existe como página gerada (o servidor decide se aparece)', !fs.existsSync(path.join(raiz, 's/dio-stock')) || /window\.DS_SLUG=/.test(fs.readFileSync(path.join(raiz, 's/dio-stock/index.html'), 'utf8')));
     await ctx.close();
 }
 await browser.close(); srv.close();

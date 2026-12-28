@@ -77,8 +77,8 @@ for (const [w, h, nome] of [[1280, 860, 'computador'], [390, 844, 'telemóvel']]
     await page.evaluate(() => { const m = document.getElementById('recipe-modal'); m.classList.add('hidden'); });
     // site
     await page.evaluate(() => switchTab('site')); await page.waitForTimeout(300);
-    const st = await page.evaluate(() => ({ t: document.getElementById('tab-site').innerText, soltos: document.querySelectorAll('#tab-site > .ds-pag > .ds-tr').length, sec: [...document.querySelectorAll('#site-editor .site-sec')].map(s => s.id) }));
-    testar(`${nome}: Site: reservas e horário são secções do site, ligadas ao Balcão, sem cartões soltos`, st.soltos === 0 && st.sec.includes('site-sec-reservas') && st.sec.includes('site-sec-horario') && /ligada ao Balcão/.test(st.t) && /monta-se e edita-se aqui/.test(st.t), st);
+    const st = await page.evaluate(() => ({ t: document.getElementById('tab-site').innerText, soltos: document.querySelectorAll('#tab-site > .ds-pag > .ds-tr').length, sec: [...document.querySelectorAll('#site-rv .rv-c')].map(s => s.id) }));
+    testar(`${nome}: Site: reservas e horário num sítio só ("Reservas pelo site", ligado ao Balcão), sem cartões soltos`, st.soltos === 0 && st.sec.includes('rv-horario') && st.sec.includes('rv-lotacao') && /Reservas pelo site/.test(st.t) && /Balcão → Reservas/.test(st.t) && /monta-se e edita-se aqui/.test(st.t), st);
     if (w > 500) await page.screenshot({ path: '/tmp/work/e4-site-computador.png' }); else await page.screenshot({ path: '/tmp/work/e4-site-telemovel.png' });
     // títulos das janelas: fundo cheio, o texto passa por baixo limpo
     await page.evaluate(() => { const m = document.getElementById('lig-modal'); m.classList.remove('hidden'); m.classList.add('flex'); document.getElementById('lig-body').innerHTML = Array.from({ length: 40 }, (_, i) => '<p class="text-sm">Linha de texto ' + i + ' para ler com calma.</p>').join(''); m.scrollTop = 600; });
