@@ -447,7 +447,7 @@ html.anim .capa h1,html.anim .capa p,html.anim .capa .acoes,html.anim .capa .fot
       if (ins) l.push(`<p>Instagram: <a href="${esc(ins)}" target="_blank" rel="noopener">@${esc(String(ct.instagram).replace(/^@/, '').replace(/^https:\/\/(www\.)?instagram\.com\//, '').replace(/\/$/, ''))}</a></p>`);
       if (!l.length) return prev ? `<section id="contactos"><div class="w"><h2>Onde estamos</h2>${falta('Escreva a morada, o telefone ou o e-mail. Nada é inventado: só aparece o que escrever.')}</div></section>` : '';
       const hl = ligada('horario') ? [] : horarioLinhas(vivo.horario);
-      return `<section id="contactos"><div class="w"><div class="duas"><div><h2>Onde estamos</h2><div class="cont">${l.join('')}</div></div>${hl.length ? `<div><h2>Horário</h2><ul class="hor">${hl.map(x => `<li><span>${esc(x.dias)}</span><span>${esc(x.t)}</span></li>`).join('')}</ul></div>` : ''}</div></div></section>`;
+      return `<section id="contactos"><div class="w"><div class="duas"><div><h2>${ct.morada ? 'Onde estamos' : 'Contactos'}</h2><div class="cont">${l.join('')}</div></div>${hl.length ? `<div><h2>Horário</h2><ul class="hor">${hl.map(x => `<li><span>${esc(x.dias)}</span><span>${esc(x.t)}</span></li>`).join('')}</ul></div>` : ''}</div></div></section>`;
     };
     const anim = c.tema.anim === 'suave' && (!prev || !!op.anim);
     const comRv = h => anim ? h.replace(/<section id="/g, '<section class="rv" id="') : h;
@@ -471,7 +471,7 @@ html.anim .capa h1,html.anim .capa p,html.anim .capa .acoes,html.anim .capa .fot
       corpo = S.capa() + (cartoes ? `<section id="explorar"><div class="w"><h2 style="font-size:clamp(26px,3.4vw,36px)">Descubra a casa</h2><div class="ex-g">${cartoes}</div></div></section>` : '') + naInicio.map(s => S[s.k]()).join('');
     } else {
       const P = PAGINAS[pag], atual = visiveis.find(p => p.k === pag);
-      const secs = c.seccoes.filter(s => s.on && S[s.k] && P.s.includes(s.k)).map(s => S[s.k]()).join('');
+      const secs = P.s.filter(k => ligada(k) && S[k]).map(k => S[k]()).join('');   // na ordem da página (Contactos: morada antes do horário)
       const outras = visiveis.filter(p => p.k !== pag);
       corpo = `<div class="w"><nav class="migalhas" aria-label="Está em"><a href="${esc(link('inicio'))}" data-pag="inicio">Início</a> / <span aria-current="page">${esc(atual.t)}</span></nav></div>` + (secs || (prev ? `<section><div class="w"><h2>${esc(atual.t)}</h2>${falta('Esta página ainda não tem conteúdo.')}</div></section>` : ''))
         + (outras.length ? `<section id="mais"><div class="w"><h2 style="font-size:clamp(22px,2.6vw,28px)">Continue a ver</h2><div class="mais">${outras.map(p => `<a href="${esc(link(p.k))}" data-pag="${p.k}">${esc(p.t)}</a>`).join('')}</div></div></section>` : '');
