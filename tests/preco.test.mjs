@@ -29,6 +29,7 @@ testar('termos: sem anual como oferta atual nem "a partir de 5 €"', !/plano an
 const sm = ler('sitemap.xml');
 testar('sitemap: só páginas que abrem (sem a raiz que reencaminha) e com /conhecer/', /<loc>https:\/\/diostock\.pt\/conhecer\/<\/loc>/.test(sm) && !/<loc>https:\/\/diostock\.pt\/<\/loc>/.test(sm) && (sm.match(/<loc>/g) || []).length === 3);
 testar('/conhecer/ indexável', /<meta name="robots" content="index, follow/.test(con) && /<link rel="canonical" href="https:\/\/diostock\.pt\/conhecer\/">/.test(con));
+testar('site por modelo incluído no arranque; nada diz que é serviço à parte; à medida com orçamento', /Site por modelo <small>incluído no arranque<\/small>/.test(con) && ![con, aju, ter].some(t => /servi[çc]o à parte/i.test(t)) && /à medida, fazemos orçamento/.test(con));
 testar('gestor: "Quem paga o quê" com preço de cada conta e decisão explícita', /Quem paga o quê/.test(gest) && /admin_precos/.test(gest) && /admin_preco_definir/.test(gest) && /Parceira\/interna · não paga/.test(gest));
 
 testar('função antiga stripe-planos (5/15/32) fora do repositório', !fs.existsSync(path.join(raiz, 'supabase/functions/stripe-planos')) && !/5\/50 €|32\/320 €/.test(ler('supabase/functions/LEIA-ME.md')));
