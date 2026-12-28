@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<script>
+/* Dio'Stock · prévia do rascunho. Só funciona dentro do editor da app Dio'Stock (diostock.pt), com ?ds_previa=1:
+   o editor envia o rascunho por mensagem e a página mostra-o com o desenho real. Nada é guardado no site nem enviado
+   (reservas, encomendas, contas e contagens ficam desligadas), e quem abre o site normal nunca vê o rascunho. */
+(function () {
+  var q = new URLSearchParams(location.search);
+  if (q.get('ds_previa') !== '1' || window.parent === window) return;
+  var OK = /^https:\/\/diostock\.pt$/, SEC = {"topo":"#topo","menu":"#menu"}, MODO = 'scroll';
+  var P = window.DS_PREVIA = { dados: null, chave: '', y: 0 };
+  try { var s = sessionStorage.getItem('ds_previa'); if (s) { var o = JSON.parse(s); P.dados = o.dados; P.chave = o.chave || ''; P.y = o.y || 0; } } catch (e) {}
+  var alvo = P.chave && (SEC[P.chave] || SEC[String(P.chave).replace(/_.*$/, '')]) || '';
+  if (MODO === 'hash' && alvo) try { history.replaceState(null, '', location.pathname + location.search + alvo); } catch (e) {}
+  var f0 = window.fetch;
+  window.fetch = function (u, o) {
+    var m = String((o && o.method) || 'GET').toUpperCase();
+    if (m !== 'GET' && !/rpc\/reserva_site_info/.test(String(u && u.url || u))) return Promise.reject(new Error('Na prévia nada é enviado.'));
+    return f0.apply(this, arguments);
+  };
+  addEventListener('message', function (e) {
+    if (!OK.test(e.origin) || !e.data || !e.data.dsRascunho) return;
+    try { sessionStorage.setItem('ds_previa', JSON.stringify({ dados: e.data.dsRascunho, chave: e.data.chave || '', y: e.data.chave ? 0 : scrollY })); } catch (x) {}
+    location.reload();
+  });
+  document.addEventListener('DOMContentLoaded', function () {
+    var b = document.createElement('div'); b.id = 'ds-previa-selo'; b.textContent = 'Prévia do rascunho · ainda não publicado';
+    b.style.cssText = 'position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:2147483647;background:#983808;color:#fff;font:700 13px/1.2 system-ui,sans-serif;padding:8px 14px;border-radius:999px;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)';
+    document.body.appendChild(b);
+    var st = document.createElement('style'); st.textContent = '#ck-cookies{display:none!important}'; document.head.appendChild(st);   /* sem aviso de cookies nem estatísticas na prévia */
+    document.addEventListener('submit', function (ev) { ev.preventDefault(); ev.stopPropagation(); }, true);
+  });
+  addEventListener('load', function () {
+    setTimeout(function () {
+      if (MODO !== 'hash' && alvo) { var t = document.querySelector(alvo); if (t) { t.scrollIntoView({ block: 'start' }); return; } }
+      if (P.y) scrollTo(0, P.y);
+    }, 200);
+    parent.postMessage({ dsPreviaPronta: location.hostname, temDados: !!P.dados }, '*');
+  });
+})();
+</script>
+<title>Site de teste</title></head>
+<body>
+<header id="topo"><h1 id="t">Título publicado</h1></header>
+<section id="menu" style="margin:1500px 0 2500px"><h2>Menu</h2><form id="f"><button>Reservar</button></form></section>
+<script>
+// site de teste com o mesmo modo rascunho dos sites reais (Dio's Coffee, Beach Pizza): lê o publicado ou o rascunho da prévia
+const C = (window.DS_PREVIA && window.DS_PREVIA.dados) || { topo: { titulo: 'Título publicado' } };
+document.getElementById('t').textContent = (C.topo && C.topo.titulo) || '';
+fetch('https://brisrzuvvxkkzhmhsgro.supabase.co/rest/v1/rpc/registar_evento', { method: 'POST', body: '{}' }).then(() => { window.__enviou = true; }, () => { window.__bloqueado = true; });
+</script>
+</body></html>

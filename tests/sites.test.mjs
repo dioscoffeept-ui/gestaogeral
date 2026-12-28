@@ -50,12 +50,12 @@ const porta = srv.address().port, BASE = `http://127.0.0.1:${porta}/`;
 const browser = await chromium.launch();
 async function abrir(w, h) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 500, isMobile: w < 500 });
-    await ctx.route(/exemplo\.pt|diostock\.pt|googleapis/, r => r.abort());
+    await ctx.route(/exemplo\.pt|diostock\.pt|googleapis|loja-antiga\.pt|cliente\.pt/, r => r.abort());
     const page = await ctx.newPage();
     page.on('pageerror', e => { if (/Failed to fetch/.test(e.message)) return; falhas++; console.log('✗ erro na página:', e.message); });
     page.on('dialog', d => { falhas++; console.log('✗ janela nativa:', d.message()); d.dismiss(); });
     await page.addInitScript(() => { try { localStorage.setItem('ds_lang', 'pt'); localStorage.setItem('ds_guias_local_local', '{"home":1,"bar":1,"kitchen":1,"inventory":1,"sales":1,"balcao":1,"equipa":1,"fidelidade":1,"site":1}'); } catch (_) {} });
-    await page.route(/supabase\.co|googleapis|jsdelivr|unpkg|cdnjs|gstatic|diostock\.pt|sw\.js/, r => r.abort());
+    await page.route(/supabase\.co|googleapis|jsdelivr|unpkg|cdnjs|gstatic|diostock\.pt|sw\.js|loja-antiga\.pt|cliente\.pt|exemplo\.pt/, r => r.abort());
     await page.goto(BASE + 'index.html?t=1'); await page.waitForTimeout(1500);
     await page.evaluate(() => {
         document.getElementById('auth-screen').style.display = 'none'; document.body.classList.add('ds-entrou');
@@ -194,7 +194,9 @@ const MOCK = "// Supabase simulado no navegador (só leitura dos dados copiados;
     testar('os 3 modelos continuam disponíveis para um site novo', await page.evaluate(() => document.querySelectorAll('#site-meu .sm-card').length) === 3);
     await page.click('.sm-linha[data-site="loja"] .sm-b.p'); await page.waitForTimeout(600);
     testar('Editar abre o mesmo editor, dentro da app', await page.evaluate(() => document.getElementById('se-ov').classList.contains('on') && dsSiteEditor.ED.tipo === 'medida'));
-    testar('diz claramente o que não dá para fazer aqui e tem botão para a edição atual', await page.evaluate(() => /não se ligam, desligam nem reordenam aqui/.test(document.getElementById('se-lado').innerText) && [...document.querySelectorAll('#se-lado button')].some(b => /Abrir a edição atual/.test(b.textContent))));
+    await page.waitForTimeout(5000);
+    testar('site antigo sem modo rascunho: diz que ainda não tem prévia ao vivo e porquê', await page.evaluate(() => dsSiteEditor.ED.semVivo === true && /ainda não mostra a prévia ao vivo/.test(document.getElementById('se-lado').innerText)));
+    testar('diz claramente o que não dá para fazer aqui e tem botão para a edição atual', await page.evaluate(() => /não se mudam aqui/.test(document.getElementById('se-lado').innerText) && [...document.querySelectorAll('#se-lado button')].some(b => /Abrir a edição atual/.test(b.textContent))));
     testar('prévia mostra o conteúdo do rascunho', /Texto antigo/.test(await prev(page)));
     await page.fill('#se-m-topo-titulo', 'Olá de novo'); await page.waitForTimeout(400);
     testar('mudar um texto muda a prévia', /Olá de novo/.test(await prev(page)));
@@ -225,11 +227,71 @@ const MOCK = "// Supabase simulado no navegador (só leitura dos dados copiados;
     testar('copiar uma versão antiga só muda o rascunho', /Versão de dezembro/.test(await prev(page)) && await page.evaluate(() => dsSiteEditor.ED.sujo));
     await page.context().close();
 }
+
+// ------------------------------------------------------------------ 2c. prévia ao vivo do site real + reservas que entram no Balcão
+{
+    // a app corre em https://diostock.pt e o site do cliente em https://site-teste.pt (servidos a partir do repositório)
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+    const tipo = f => tipos[path.extname(f)] || 'application/octet-stream';
+    await ctx.route('**/*', r => {
+        const u = r.request().url(); let m;
+        if ((m = u.match(/^https:\/\/diostock\.pt\/([^?#]*)/))) { let f = path.join(raiz, decodeURIComponent(m[1]) || 'index.html'); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: '' }); return r.fulfill({ status: 200, contentType: tipo(f), body: fs.readFileSync(f) }); }
+        if (/^https:\/\/site-teste\.pt\//.test(u)) return r.fulfill({ status: 200, contentType: 'text/html', body: fs.readFileSync(path.join(raiz, 'tests/fixtures/site-previa.html')) });
+        if (/^(data|blob|about):/.test(u)) return r.continue();
+        return r.abort();
+    });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => { if (/Failed to fetch|getSession|auth/.test(e.message)) return; falhas++; console.log('✗ erro na página:', e.message); });
+    page.on('dialog', d => { falhas++; d.dismiss(); });
+    await page.addInitScript(() => { try { localStorage.setItem('ds_lang', 'pt'); localStorage.setItem('ds_guias_local_local', '{"home":1,"site":1,"balcao":1}'); } catch (_) {} });
+    await page.goto('https://diostock.pt/index.html?t=1'); await page.waitForTimeout(1500);
+    await page.addScriptTag({ content: MOCK });
+    await page.evaluate(() => {
+        document.getElementById('auth-screen').style.display = 'none'; document.body.classList.add('ds-entrou'); currentPlan = 'pro'; try { dsAcesso.balcao = true; balcaoAplicar(); } catch (_) {}
+        sb = window.__sbMock({ site_sites: [{ slug: 'teste', nome: 'Site Teste', url: 'https://site-teste.pt/', esquema: [{ k: 'topo', titulo: 'Topo', campos: [{ k: 'titulo', t: 'text', label: 'Título' }] }, { k: 'menu', titulo: 'Menu', campos: [{ k: 'titulo', t: 'text' }] }], dono_id: 'dono-1' }],
+            site_conteudo: [{ site_slug: 'teste', dados: { topo: { titulo: 'Título publicado' } }, atualizado_em: '2026-12-20T18:00:00Z' }], site_conteudo_rascunho: [], site_historico: [], site_modelos: [], empresas: [], fidelidade_programas: [] });
+        dataOwnerId = 'dono-1'; currentUser = { id: 'dono-1', email: 'dono@teste.pt' }; dsSiteEditor.reset(); switchTab('site');
+    });
+    await page.waitForTimeout(800);
+    const hor = await page.evaluate(() => document.getElementById('site-editor').innerText);
+    testar('aba Site explica em linguagem simples o horário e as reservas do Balcão', /muda-se num sítio só/.test(hor) && /sem publicar o site de novo/.test(hor) && /entra em Balcão → Reservas/.test(hor), hor.slice(0, 200));
+    await page.click('.sm-linha[data-site="teste"] .sm-b.p'); await page.waitForTimeout(2500);
+    const fr = () => page.frame({ url: /site-teste\.pt\/\?ds_previa=1/ });
+    testar('a prévia é o site real (no endereço do site) dentro do editor', !!fr() && await page.evaluate(() => dsSiteEditor.ED.vivoVisto === true));
+    testar('a prévia mostra que é rascunho, não publicado', await fr().evaluate(() => !!document.getElementById('ds-previa-selo')));
+    await page.evaluate(() => dsSiteGrupo('m-topo', 1)); await page.waitForTimeout(200);
+    await page.fill('#se-m-topo-titulo', 'Título do rascunho'); await page.waitForTimeout(2500);
+    testar('mudar um texto aparece logo no site real da prévia', await fr().evaluate(() => document.getElementById('t').textContent) === 'Título do rascunho');
+    await page.evaluate(() => dsSiteGrupo('m-menu', 1)); await page.fill('#se-m-menu-titulo', 'Carta nova'); await page.waitForTimeout(2500);
+    testar('a prévia vai ao sítio certo (secção mexida)', await fr().evaluate(() => { const r = document.getElementById('menu').getBoundingClientRect(); return r.top < 200 && r.bottom > 0; }));
+    testar('na prévia nada é enviado (reservas, encomendas, contagens)', await fr().evaluate(() => window.__bloqueado === true && !window.__enviou));
+    testar('o rascunho não foi gravado no site real', await page.evaluate(() => !window.__log.some(x => x[0] === 'site_medida_publicar')));
+    testar('botão "Ver online" abre o endereço publicado (sem prévia)', await page.evaluate(() => [...document.querySelectorAll('#se-lado button')].some(b => b.textContent === 'Ver online' && /window\.open\('https:\/\/site-teste\.pt\/'/.test(b.getAttribute('onclick')))));
+    // o site sem editor: quem o abre normalmente nunca vê o rascunho
+    const p2 = await ctx.newPage(); await p2.goto('https://site-teste.pt/?ds_previa=1'); await p2.waitForTimeout(600);
+    testar('aberto fora do editor (mesmo com ?ds_previa=1) mostra o publicado', await p2.evaluate(() => document.getElementById('t').textContent === 'Título publicado' && !document.getElementById('ds-previa-selo')));
+    await p2.close();
+    // mensagem de outro site não muda a prévia
+    const antes = await fr().evaluate(() => document.getElementById('t').textContent);
+    await fr().evaluate(() => window.postMessage({ dsRascunho: { topo: { titulo: 'INTRUSO' } } }, '*')); await page.waitForTimeout(1200);
+    testar('só o editor do Dio\'Stock pode mandar rascunhos para a prévia', await fr().evaluate(() => document.getElementById('t').textContent) === antes);
+    await page.evaluate(() => dsSiteFechar()); await page.waitForTimeout(400);
+    // reservas feitas pelo link entram no Balcão
+    await page.evaluate(() => {
+        const hoje = new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10);
+        cloudOK = true; lastCloudStamp = Date.now();
+        sb = window.__sbMock({ reservas_site: [{ id: 'abc-1', dono_id: 'dono-1', nome: 'Reserva pelo link', tel: '912345678', pessoas: 2, data: hoje, hora: '13:00', estado: 'confirmada', origem: 'link', criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString() }] });
+        const f = sb.from; sb.from = t => { const b = f(t); b.gte = () => b; b.in = () => b; return b; };
+    });
+    await page.evaluate(() => rvSitePoll()); await page.waitForTimeout(800);
+    testar('reserva feita pelo link de reservas entra no Balcão → Reservas', await page.evaluate(() => (appState.reservas || []).some(r => r.id === 'rv_site_abc-1' && r.nome === 'Reserva pelo link')));
+    await ctx.close();
+}
 {   // gestor: ?site=<slug> abre o editor do site de um cliente
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } }); const page = await ctx.newPage();
     page.on('pageerror', e => { if (/Failed to fetch|getSession|auth/.test(e.message)) return; falhas++; console.log('✗ erro na página:', e.message); });
     page.on('dialog', d => { falhas++; d.dismiss(); });
-    await ctx.route(/supabase\.co|googleapis|jsdelivr|unpkg|cdnjs|gstatic|diostock\.pt|sw\.js|exemplo\.pt/, r => r.abort());
+    await ctx.route(/supabase\.co|googleapis|jsdelivr|unpkg|cdnjs|gstatic|diostock\.pt|sw\.js|exemplo\.pt|cliente\.pt|loja-antiga\.pt/, r => r.abort());
     await page.addInitScript(() => { try { localStorage.setItem('ds_lang', 'pt'); } catch (_) {} });
     await page.goto(BASE + 'index.html?t=1&site=cliente'); await page.waitForTimeout(1200);
     await page.addScriptTag({ content: MOCK });

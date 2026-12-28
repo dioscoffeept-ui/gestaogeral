@@ -1360,7 +1360,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 28/12/2026 00:27</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 28/12/2026 00:50</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -21332,7 +21332,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798417651';
+        const DS_BUILD = '1798419035';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -33582,7 +33582,7 @@ html.dark .site-blk { background: #2A1B14; border-color: #44332A; } html.dark .s
      3 modelos (café/bar, restaurante, brunch/loja), prévia telemóvel/computador ao lado, secções ligar/desligar e ordenar,
      rascunho e publicação com confirmação. Dados em site_modelos (rascunho/publicado). Os sites feitos à medida (site_sites)
      e os links de reservas/cartão não mudam. O desenho do site é o mesmo da página pública: s/site.js. -->
-<script src="s/site.js?v=1798417651"></script>
+<script src="s/site.js?v=1798419035"></script>
 <style>
 #site-meu{background:#fff;border:1px solid var(--ds-linha,#E4DCCF);border-radius:16px;padding:20px;margin:0 0 16px}
 #site-meu h3{font:800 20px/1.15 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
@@ -33757,7 +33757,7 @@ textarea.se-i{min-height:84px;resize:vertical}
         const pag = document.querySelector('#tab-site .ds-pag'); if (!pag) return;
         let box = $('site-meu');
         if (!box) { box = document.createElement('div'); box.id = 'site-meu'; const ed = $('site-editor'); pag.insertBefore(box, ed || null); }
-        const ed = $('site-editor'); if (ed && !ed.dataset.e5) { ed.dataset.e5 = 1; const h = ed.querySelector('h3'), p = ed.querySelector('p'); if (h) h.textContent = 'Ligado ao Balcão'; if (p) p.textContent = 'O site usa estes dados reais. Mude-os aqui ou no Balcão e o site atualiza sozinho, sem publicar de novo.'; }
+        const ed = $('site-editor'); if (ed && !ed.dataset.e5) { ed.dataset.e5 = 1; const h = ed.querySelector('h3'), p = ed.querySelector('p'); if (h) h.textContent = 'Horário e reservas (vêm do Balcão)'; if (p) p.innerHTML = '<b>Horário:</b> muda-se num sítio só (Editar horário). O que guardar aparece logo no site e nas reservas do Balcão, sem publicar o site de novo.<br><b>Reservas:</b> o link abre a página onde o cliente escolhe dia, hora e pessoas. Cada reserva entra em Balcão → Reservas, onde se confirma e se dá a mesa.'; }
         if (!ED.lido) { box.innerHTML = '<h3>O seu site</h3><p>A carregar…</p>'; await carregar(); carregarVivo().then(pintarPainelSite); }
         pintarPainelSite();
     }
@@ -33822,10 +33822,10 @@ textarea.se-i{min-height:84px;resize:vertical}
     let tPrev = 0;
     function previa(ja) {
         clearTimeout(tPrev);
-        const f = () => { const fr = $('se-if'); if (!fr) return; if (ED.tipo === 'medida') { fr.srcdoc = docMedida(); return; } const y = (() => { try { return fr.contentWindow.scrollY; } catch (_) { return 0; } })(); fr.onload = () => { try { if (y) fr.contentWindow.scrollTo(0, y); } catch (_) {} }; fr.srcdoc = S.doc(ED.cfg, ED.vivo, { previa: true }); };
+        const f = () => { const fr = $('se-if'); if (!fr) return; if (ED.tipo === 'medida') return previaViva(fr); if (fr.dataset.vivo) { fr.dataset.vivo = ''; fr.setAttribute('sandbox', 'allow-scripts'); fr.removeAttribute('src'); } const y = (() => { try { return fr.contentWindow.scrollY; } catch (_) { return 0; } })(); fr.onload = () => { try { if (y) fr.contentWindow.scrollTo(0, y); } catch (_) {} }; fr.srcdoc = S.doc(ED.cfg, ED.vivo, { previa: true }); };
         if (ja) f(); else tPrev = setTimeout(f, 180);
     }
-    function mudou(semPainel) { ED.sujo = true; estado(); previa(); if (ED.tipo === 'modelo') guardarLocal(); else guardarLocalMedida(); if (!semPainel) pintarLado(); }
+    function mudou(semPainel) { ED.versao = (ED.versao || 0) + 1; ED.sujo = true; estado(); previa(); if (ED.tipo === 'modelo') guardarLocal(); else guardarLocalMedida(); if (!semPainel) pintarLado(); }
     const obter = p => p.split('.').reduce((o, k) => (o == null ? o : o[k]), ED.cfg);
     function definir(p, v) { const ks = p.split('.'); let o = ED.cfg; for (const k of ks.slice(0, -1)) o = o[k] = o[k] || {}; o[ks[ks.length - 1]] = v; }
 
@@ -34119,21 +34119,50 @@ textarea.se-i{min-height:84px;resize:vertical}
         }
         return (s.campos || []).map(f => campoM(f, k + '.' + f.k)).join('');
     }
+    // prévia ao vivo: o site real (?ds_previa=1) dentro do editor recebe o rascunho por mensagem e mostra-o com o desenho final.
+    // O rascunho nunca sai daqui: o site não o guarda nem o mostra a quem o abre normalmente.
+    const urlPrevia = x => { try { const u = new URL(x.url); if (!/^https:$/.test(u.protocol)) return ''; u.searchParams.set('ds_previa', '1'); return u.href; } catch (_) { return ''; } };
+    ED.versao = 0; ED.versaoEnviada = -1;
+    function enviarRascunho() {
+        const fr = $('se-if'); if (!fr || !fr.dataset.vivo || !fr.contentWindow) return;
+        try { fr.contentWindow.postMessage({ dsRascunho: JSON.parse(JSON.stringify(ED.dados)), chave: ED.ultimaChave || '' }, new URL(fr.dataset.vivo).origin); ED.versaoEnviada = ED.versao; ED.vivoPronto = false; ED.ultimaChave = ''; } catch (e) { console.warn(e); }
+    }
+    function previaViva(fr) {
+        const u = ED.semVivo ? '' : urlPrevia(ED.site);
+        if (!u) { fr.onload = null; if (fr.dataset.vivo) { fr.dataset.vivo = ''; fr.removeAttribute('src'); } fr.setAttribute('sandbox', 'allow-scripts'); fr.srcdoc = docMedida(); return; }
+        if (fr.dataset.vivo !== u) {
+            fr.removeAttribute('srcdoc'); fr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups'); fr.dataset.vivo = u; ED.vivoPronto = false; ED.versaoEnviada = -1; fr.src = u;
+            // site sem modo rascunho (ou que não abre): 4 s depois de carregar sem dizer "pronto", mostra o conteúdo do rascunho
+            fr.onload = () => { if (fr.dataset.vivo !== u) return; setTimeout(() => { if (fr.dataset.vivo === u && !ED.vivoVisto && !ED.semVivo && ED.tipo === 'medida') { ED.semVivo = true; previa(true); pintarLadoMedida(); } }, 4000); };
+            clearTimeout(ED.tVivo); ED.tVivo = setTimeout(() => { if (ED.vivoPronto || ED.vivoVisto) return; ED.semVivo = true; previa(true); pintarLadoMedida(); }, 12000);
+            return;
+        }
+        if (ED.vivoPronto && ED.versaoEnviada !== ED.versao) enviarRascunho();
+    }
+    addEventListener('message', e => {
+        const fr = $('se-if'); if (!fr || !e.data || !e.data.dsPreviaPronta || e.source !== fr.contentWindow || ED.tipo !== 'medida') return;
+        try { if (new URL(fr.dataset.vivo).origin !== e.origin) return; } catch (_) { return; }
+        const novo = !ED.vivoVisto; ED.vivoPronto = true; ED.vivoVisto = true; clearTimeout(ED.tVivo);
+        if (!e.data.temDados || ED.versaoEnviada !== ED.versao) enviarRascunho();
+        if (novo) pintarLadoMedida();
+    });
     function pintarLadoMedida() {
         const L = $('se-lado'); if (!L) return;
         const x = ED.site, y = L.scrollTop, esq = x.esquema || [], meu = x.dono_id && x.dono_id === meuDono();
-        const balcao = `<div class="se-sub" style="margin-top:10px">${meu ? `<p class="se-ok" style="margin-top:10px">O horário e o link de reservas vêm do Balcão e valem para o site sem publicar de novo.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="se-mini p" onclick="rvHorario()">Editar horário</button><button type="button" class="se-mini p" onclick="rvLink()">Link de reservas</button></div>` : '<p class="se-h" style="margin-top:10px">O horário e as reservas mudam-se no Balcão da conta do cliente.</p>'}</div>`;
-        L.innerHTML = `<div style="padding:14px 18px 4px"><div class="se-aviso"><b>${E(x.nome)}</b> · ${E(domin(x.url))}<br>Site feito à medida: aqui mudam os textos, as fotos, os vídeos, as listas e os contactos. O desenho e a ordem das secções estão no código do site, por isso não se ligam, desligam nem reordenam aqui, e a prévia mostra o conteúdo, não o desenho final.<br><button type="button" class="se-mini" onclick="window.open('gestao/?site=${encodeURIComponent(x.slug)}','_blank','noopener')">Abrir a edição atual</button> <button type="button" class="se-mini" onclick="window.open('${E(x.url || '#')}','_blank','noopener')">Ver o site publicado</button></div></div>` +
+        const balcao = `<div class="se-sub" style="margin-top:10px">${meu ? `<p class="se-h" style="margin-top:10px"><b>Horário:</b> muda-se num sítio só e aparece logo no site e nas reservas, sem publicar de novo.<br><b>Reservas:</b> o link abre a página de reservas; cada reserva entra em Balcão → Reservas.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="se-mini p" onclick="rvHorario()">Editar horário</button><button type="button" class="se-mini p" onclick="rvLink()">Link de reservas</button></div>` : '<p class="se-h" style="margin-top:10px">O horário e as reservas mudam-se no Balcão da conta do cliente.</p>'}</div>`;
+        const vivo = !ED.semVivo && !!urlPrevia(x);
+        L.innerHTML = `<div style="padding:14px 18px 4px"><div class="se-aviso"><b>${E(x.nome)}</b> · ${E(domin(x.url))}<br>${vivo ? (ED.vivoVisto ? 'A prévia ao lado é o site real com o seu rascunho aplicado. Só aparece aqui no editor: quem abre o site continua a ver a versão publicada até carregar em Publicar.' : 'A abrir o site real para a prévia…') : 'Este site ainda não mostra a prévia ao vivo (o código do site ainda não tem o modo rascunho). Ao lado vê o conteúdo do rascunho; o desenho final aparece depois de publicar.'}<br>Neste site feito à medida, a ordem das secções e o ligar/desligar estão no código do site, por isso não se mudam aqui. Para isso, use a edição atual.<br><button type="button" class="se-mini" onclick="window.open('gestao/?site=${encodeURIComponent(x.slug)}','_blank','noopener')">Abrir a edição atual</button> <button type="button" class="se-mini" onclick="window.open('${E(x.url || '#')}','_blank','noopener')">Ver online</button></div></div>` +
             esq.map((s, n) => grupo('m-' + s.k, n + 1, E(s.titulo), `${s.ajuda ? `<p class="se-h" style="margin:0 0 6px">${E(s.ajuda)}</p>` : ''}${seccaoM(s)}`)).join('') +
             grupo('m-balcao', esq.length + 1, 'Horário e reservas (Balcão)', balcao) +
             grupo('versoes', esq.length + 2, 'Versões e quem editou', blocoVersoes()) +
             `<div class="se-fim"><button type="button" class="sm-b" id="se-guardar" onclick="dsSiteGuardar()">Guardar rascunho</button><button type="button" class="sm-b p" id="se-publicar" onclick="dsSitePublicar()">Publicar</button></div>`;
         L.scrollTop = y;
-        L.querySelectorAll('[data-m]').forEach(i => { const ev = i.tagName === 'SELECT' || i.type === 'date' ? 'onchange' : 'oninput'; i[ev] = () => { setM(i.dataset.m, i.value); mudou(true); }; });
+        L.querySelectorAll('[data-m]').forEach(i => { const ev = i.tagName === 'SELECT' || i.type === 'date' ? 'onchange' : 'oninput'; i[ev] = () => { setM(i.dataset.m, i.value); ED.ultimaChave = i.dataset.m.split('.')[0]; mudou(true); }; });
         L.querySelectorAll('[data-tag]').forEach(i => i.onkeydown = e => { if ((e.key === 'Enter' || e.key === ',') && i.value.trim()) { e.preventDefault(); const a = getM(i.dataset.tag) || []; a.push(i.value.trim()); setM(i.dataset.tag, a); mudou(); setTimeout(() => { const n = document.querySelector(`#se-lado [data-tag="${i.dataset.tag}"]`); if (n) n.focus(); }, 0); } });
     }
-    window.dsSiteTag = (k, i) => { const a = getM(k) || []; a.splice(i, 1); mudou(); };
+    window.dsSiteTag = (k, i) => { const a = getM(k) || []; a.splice(i, 1); ED.ultimaChave = k; mudou(); };
     window.dsSiteItemM = (k, i, a) => {
+        if (a !== 'ab') ED.ultimaChave = k;
         const s = (ED.site.esquema || []).find(x => x.k === k); let arr = getM(k); if (!Array.isArray(arr)) { arr = []; setM(k, arr); }
         if (a === 'ab') { abertoItem = abertoItem === k + '.' + i ? '' : k + '.' + i; return pintarLadoMedida(); }
         if (a === 'add') { const n = {}; (s.campos || []).forEach(f => n[f.k] = ehMedia(f) ? { src: '', poster: '' } : f.t === 'select' ? (f.opcoes[0] || [''])[0] : ''); arr.push(n); abertoItem = k + '.' + (arr.length - 1); return mudou(); }
@@ -34160,7 +34189,7 @@ textarea.se-i{min-height:84px;resize:vertical}
                     if (t === 'video') { const pst = await capaVideo(f); r = { src: await up(base + '.' + ((f.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '')), f, f.type || 'video/mp4'), poster: pst ? await up(base + '-capa.jpg', pst, 'image/jpeg') : '' }; }
                     else { const d = await reduzir(f, 2000, false); r = { src: await up(base + '.jpg', dataUrlToBlob(d), 'image/jpeg'), poster: '' }; }
                 }
-                const ant = getM(p) || {}; setM(p, Object.assign({}, ant, r)); mudou(); dsToast((t === 'video' ? 'Vídeo' : 'Foto') + ' no rascunho. Publique para aparecer no site.');
+                const ant = getM(p) || {}; setM(p, Object.assign({}, ant, r)); ED.ultimaChave = p.split('.')[0]; mudou(); dsToast((t === 'video' ? 'Vídeo' : 'Foto') + ' no rascunho. Publique para aparecer no site.');
             } catch (e) { console.warn(e); dsToast('Não foi possível enviar: ' + ((e && e.message) || 'erro') + '. Tente de novo.', true); }
         };
         i.click();
@@ -34196,7 +34225,8 @@ img,video{max-width:100%;max-height:260px;border-radius:10px;display:block;objec
         const base = x.rasc && (!x.pub || String(x.rasc.atualizado_em) >= String(x.pub.atualizado_em)) ? x.rasc : (x.pub || x.rasc || {});
         let dados = JSON.parse(JSON.stringify(base.dados || {}));
         try { const l = JSON.parse(localStorage.getItem('ds_site_med_' + slug) || 'null'); if (l && l.dados && (!x.rasc || l.em > x.rasc.atualizado_em) && (!x.pub || l.em > x.pub.atualizado_em) && JSON.stringify(l.dados) !== JSON.stringify(dados)) { dados = l.dados; ED.sujo = true; } else ED.sujo = false; } catch (_) { ED.sujo = false; }
-        ED.tipo = 'medida'; ED.site = x; ED.dados = dados; ED.guardadoEm = null; ED.versoes = undefined; abertoItem = '';
+        ED.tipo = 'medida'; ED.semVivo = false; ED.vivoVisto = false; ED.vivoPronto = false; ED.versao = 0; ED.versaoEnviada = -1; ED.ultimaChave = ''; const fr0 = $('se-if'); if (fr0) { fr0.dataset.vivo = ''; }
+        ED.site = x; ED.dados = dados; ED.guardadoEm = null; ED.versoes = undefined; abertoItem = '';
         ED.aberto = 'm-' + (((x.esquema || [])[0]) || {}).k;
         const o = ov(); try { ED.dev = localStorage.getItem('ds_site_dev') || (innerWidth < 900 ? 'tel' : 'pc'); } catch (_) {}
         o.classList.add('on'); o.classList.remove('vp'); document.body.style.overflow = 'hidden';

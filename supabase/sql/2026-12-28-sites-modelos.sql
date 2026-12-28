@@ -18,3 +18,8 @@
 -- site_conteudo_rascunho (site_slug, dados, atualizado_em, atualizado_por): rascunho; o site real não muda.
 -- site_medida_guardar(slug, dados) e site_medida_publicar(slug): publicar copia o rascunho para site_conteudo;
 --   o gatilho site_conteudo_hist guarda a versão anterior em site_historico com quem a tinha publicado.
+-- 28/12/2026 (migração beachpizza_endereco_real): site_sites.url do Beach Pizza passa a https://beachpizzacascais.pt/
+--   (diostock.pt/beachpizza/ continua a reencaminhar). Os sites Dio's Coffee e Beach Pizza ganharam o modo prévia
+--   (?ds_previa=1 só dentro do editor da app): recebem o rascunho por mensagem de https://diostock.pt e nada enviam.
+-- Teste da reserva pelo link: reserva_site() com o token do Beach Pizza dentro de uma transação desfeita no fim
+--   (linha criada em reservas_site com o dono certo e estado confirmada; depois 0 linhas ficaram guardadas).
