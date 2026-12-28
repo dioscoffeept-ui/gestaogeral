@@ -21,7 +21,7 @@ const servirFotos = async ctx => {
 // ------------------------------------------------------------------ 1. o desenho (s/site.js): enquadramento e legendas no site público
 const S = createRequire(import.meta.url)(path.join(raiz, 's/site.js'));
 {
-    const c = S.novo('cafe', 'Casa'); c.fotos.capa = 'https://exemplo.pt/capa.jpg'; c.fotos.galeria = ['https://exemplo.pt/a.jpg', 'https://exemplo.pt/b.jpg'];
+    const c = S.novo('cafe', 'Casa'); c.paginas.modo = 'uma'; c.tema.anim = 'nenhuma'; c.fotos.capa = 'https://exemplo.pt/capa.jpg'; c.fotos.galeria = ['https://exemplo.pt/a.jpg', 'https://exemplo.pt/b.jpg'];
     c.fotos.aj = { 'https://exemplo.pt/capa.jpg': { x: 20, y: 30, z: 1.6 } }; c.fotos.legendas = { 'https://exemplo.pt/a.jpg': 'Pastel de nata <b>quente</b>' };
     const h = S.doc(c, {}, {});
     testar('site: a capa usa o ponto focal e o zoom guardados', h.includes('object-position:20% 30%;transform:scale(1.6);transform-origin:20% 30%'));

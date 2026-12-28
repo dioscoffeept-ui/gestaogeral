@@ -99,7 +99,7 @@ for (const [w, h] of [[1280, 860], [390, 844]]) {
   const g = fs.readFileSync(path.join(raiz, 'gestor/index.html'), 'utf8');
   testar('painel do gestor: lista os domínios com estado e botão Verificar', /Domínios dos clientes/.test(g) && /data-dom=/.test(g) && /site_dominio_verificado/.test(g) && /\.\.\/s\/dominio\.js/.test(g));
   const s = fs.readFileSync(path.join(raiz, 'scripts/sites.mjs'), 'utf8'), dm = fs.readFileSync(path.join(raiz, 'scripts/dominios.mjs'), 'utf8');
-  testar('o endereço Dio\'Stock só leva para o domínio depois de o domínio responder com HTTPS', /ds-dominio\.txt/.test(s) && /location\.replace\('https:\/\/\$\{ligado\[s\.slug\]\}/.test(s));
+  testar('o endereço Dio\'Stock só leva para o domínio depois de o domínio responder com HTTPS', /ds-dominio\.txt/.test(s) && /const .*dom = ligado\[s\.slug\] \? 'https:\/\/' \+ ligado\[s\.slug\] \+ '\/' \+ sub/.test(s) && /location\.replace\('\$\{dom\}'/.test(s));
   testar('o Dio\'Stock nunca mexe no DNS do cliente e só avança quando o próprio cliente aponta o domínio', !/dns\.google\/resolve[^\n]*method: *'(POST|PUT)'/.test(dm) && /DNS ainda não aponta para o site/.test(dm));
 }
 await browser.close(); srv.close();
