@@ -362,6 +362,13 @@ body{background:#F6F3F0}
 #funcionalidades .func,.esc-sec .func{background:#fff;border:1px solid var(--line);border-radius:32px;padding:44px!important;margin-bottom:26px;box-shadow:0 1px 0 rgba(36,21,14,.04)}
 @media (max-width:860px){#funcionalidades .func,.esc-sec .func{padding:22px!important;border-radius:24px}}
 .func .ecra{position:relative;overflow:hidden;isolation:isolate}
+.site-l{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.site-l li{position:relative;padding-left:24px;font-size:15px}
+.site-l li::before{content:"";position:absolute;left:2px;top:7px;width:11px;height:6px;border-left:2.5px solid var(--green);border-bottom:2.5px solid var(--green);transform:rotate(-45deg)}
+#site .ecra{flex-direction:column;padding-top:64px}
+#site .ui-t small{margin-left:6px}
+.site-tel{margin:0}.site-tel img{height:auto;width:100%;max-width:270px;border-radius:28px;border:8px solid var(--ink);box-shadow:0 24px 40px -18px rgba(36,21,14,.45);background:#fff;display:block;margin:0 auto;transform:rotate(-2deg)}
+.site-tel figcaption{font-size:13px;font-weight:700;color:var(--ink-2);text-align:center;margin-top:14px}
 .func .ecra::before{content:"";position:absolute;z-index:-1;width:46%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.35);right:-12%;top:-16%}
 .func .ecra::after{content:"";position:absolute;z-index:-1;width:24%;aspect-ratio:1;border-radius:18px;background:rgba(255,255,255,.25);left:-6%;bottom:-6%;transform:rotate(12deg)}
 #funcionalidades .func:nth-of-type(4n+1) .ecra{background:#F6E2D6}
@@ -1018,18 +1025,24 @@ body{background:#F6F3F0}
     <div class="func">
       <div class="txt">
         <h3>Site para o seu restaurante</h3>
-        <p>O site da sua casa a partir de um modelo, com a carta, as fotos e as reservas ligadas ao Dio’Stock. Está incluído: no arranque deixamo-lo pronto consigo. Se quiser um site desenhado à medida, fazemos orçamento.</p>
-        <a class="btn btn-line" href="#planos" style="margin-top:18px">Ver o que inclui o arranque</a>
+        <p>O site da sua casa a partir de um modelo, com páginas próprias e tudo ligado ao Dio’Stock: a carta e os preços vêm das fichas, as reservas entram no Balcão e o cartão de fidelidade fica no telemóvel do cliente. Está incluído: no arranque deixamo-lo pronto consigo. Se quiser um site desenhado à medida, fazemos orçamento.</p>
+        <ul class="site-l">
+          <li>Início, Menu, Galeria, Sobre, Reservas e Contactos, cada uma com o seu endereço</li>
+          <li>Fotos com enquadramento para telemóvel e computador</li>
+          <li>Reservas ligadas à sua sala, com horário e lotação</li>
+          <li>Cores, letras, botões e animações à sua escolha</li>
+          <li>Dados legais e Livro de Reclamações sempre no rodapé</li>
+          <li>O seu domínio .pt, se quiser</li>
+        </ul>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px">
+          <a class="btn btn-main" href="https://diostock.pt/s/dio-stock/" target="_blank" rel="noopener">Ver um site de exemplo</a>
+          <a class="btn btn-line" href="#planos">Ver o que inclui o arranque</a>
+        </div>
         <span class="plano" style="display:block">Site por modelo incluído · à medida com orçamento</span>
       </div>
       <div class="ecra">
-        <div class="ui">
-          <div class="ui-t">Site por modelo <small>incluído no arranque</small></div>
-          <div class="linha"><b>Carta e fotos</b><span class="num">✓</span></div>
-          <div class="linha"><b>Reservas ligadas à sua sala</b><span class="num">✓</span></div>
-          <div class="linha"><b>Dados legais e Livro de Reclamações</b><span class="num">✓</span></div>
-          <div class="linha"><b>Edita os textos e as fotos quando quiser</b><span class="num">✓</span></div>
-        </div>
+        <div class="ui-t" style="position:absolute;left:24px;top:20px;font-weight:800">Site por modelo <small>incluído no arranque</small></div>
+        <figure class="site-tel"><img src="img/site-exemplo.webp" width="390" height="686" alt="Site de exemplo feito no Dio’Stock, aberto no telemóvel: capa com a foto da casa, botão Reservar e menu" loading="lazy" decoding="async"><figcaption>O site de exemplo, no telemóvel</figcaption></figure>
       </div>
     </div>
   </div>
@@ -1044,7 +1057,7 @@ body{background:#F6F3F0}
       <details><summary>Posso pôr a minha equipa a usar?</summary><p>Sim, está incluído. Cada colaborador entra com o seu acesso e vê só o que precisa, por exemplo o stock sem os custos.</p></details>
       <details><summary>O Dio’Stock emite faturas?</summary><p>Não. As faturas continuam no seu POS ou programa de faturação certificado. O Dio’Stock lê as vendas de lá (SumUp, SAF-T ou foto do relatório) para descontar o stock e mostrar a margem.</p></details>
       <details><summary>Serve para uma banca em feiras?</summary><p>Serve. Foi feito numa. No fim do dia importa as vendas da SumUp e conta à mão o que vendeu em dinheiro.</p></details>
-      <details><summary>Fazem o site do meu restaurante?</summary><p>Sim. O site por modelo, com a carta, as fotos e as reservas ligadas ao Dio’Stock, está incluído e fica pronto no arranque. Para um site desenhado à medida, fazemos orçamento: <a href="mailto:geral@diostock.pt">geral@diostock.pt</a>.</p></details>
+      <details><summary>Fazem o site do meu restaurante?</summary><p>Sim. O site por modelo, com páginas próprias (Início, Menu, Galeria, Reservas, Contactos), a carta, as fotos e as reservas ligadas ao Dio’Stock, está incluído e fica pronto no arranque. Veja o <a href="https://diostock.pt/s/dio-stock/" target="_blank" rel="noopener">site de exemplo</a>. Para um site desenhado à medida, fazemos orçamento: <a href="mailto:geral@diostock.pt">geral@diostock.pt</a>.</p></details>
       <details><summary>Como pago e como cancelo?</summary><p>Paga por MB WAY ou transferência: ao escolher o plano na app, aparecem o valor e uma referência para pôr na descrição. O plano fica ativo depois de confirmarmos o pagamento. Não há renovação automática nem fidelização: se não renovar, o plano termina na data de fim e os dados ficam guardados.</p></details>
     </div>
   </div>
