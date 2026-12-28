@@ -11,3 +11,10 @@
 --   site_modelo_publico(slug)              anónimo: só o publicado + horário, token de reservas, menu online e cartão ativos
 --   site_modelo_paginas()                  anónimo: lista para scripts/sites.mjs (sem contas de teste, bloqueadas ou arquivadas)
 -- O texto completo das funções está na migração aplicada (supabase_migrations.schema_migrations, nome site_modelos_etapa5).
+
+-- Correção (28/12/2026, migração sites_medida_no_editor). Antes: backup_20261228_site_sites, _site_conteudo, _site_historico, _site_modelos.
+-- site_sites.dono_id (conta dona): dios → Dio's Coffee, beachpizza → Beach Pizza Cascais, bbrunch → BBrunch; df e diostock sem conta (só gestor).
+-- pode_editar_site(slug) passa a aceitar também quem pode editar a conta dona (pode_editar).
+-- site_conteudo_rascunho (site_slug, dados, atualizado_em, atualizado_por): rascunho; o site real não muda.
+-- site_medida_guardar(slug, dados) e site_medida_publicar(slug): publicar copia o rascunho para site_conteudo;
+--   o gatilho site_conteudo_hist guarda a versão anterior em site_historico com quem a tinha publicado.

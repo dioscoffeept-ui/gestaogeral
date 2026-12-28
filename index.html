@@ -1360,7 +1360,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 28/12/2026 00:05</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 28/12/2026 00:27</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -21332,7 +21332,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798416310';
+        const DS_BUILD = '1798417651';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -33582,7 +33582,7 @@ html.dark .site-blk { background: #2A1B14; border-color: #44332A; } html.dark .s
      3 modelos (café/bar, restaurante, brunch/loja), prévia telemóvel/computador ao lado, secções ligar/desligar e ordenar,
      rascunho e publicação com confirmação. Dados em site_modelos (rascunho/publicado). Os sites feitos à medida (site_sites)
      e os links de reservas/cartão não mudam. O desenho do site é o mesmo da página pública: s/site.js. -->
-<script src="s/site.js?v=1798416310"></script>
+<script src="s/site.js?v=1798417651"></script>
 <style>
 #site-meu{background:#fff;border:1px solid var(--ds-linha,#E4DCCF);border-radius:16px;padding:20px;margin:0 0 16px}
 #site-meu h3{font:800 20px/1.15 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
@@ -33659,6 +33659,18 @@ textarea.se-i{min-height:84px;resize:vertical}
 .se-item .tx{flex:1;min-width:0}.se-item .tx b{display:block;font-size:14px}.se-item .tx small{color:#7A6A60;font-size:12.5px}
 .se-item input{width:100%;box-sizing:border-box;border:1px solid #E4DCCF;border-radius:8px;padding:6px 8px;font-size:14px;margin-top:4px}
 .se-ok{color:#15803D;font-weight:700;font-size:12.5px}.se-av{color:#B45309;font-weight:700;font-size:12.5px}
+.sm-lista{display:grid;gap:10px;margin:0 0 14px}
+.sm-linha{display:flex;flex-wrap:wrap;gap:12px;align-items:center;border:1.5px solid #E4DCCF;border-radius:14px;padding:14px 16px}
+.sm-tx{flex:1;min-width:220px;display:grid;gap:4px}.sm-tx b{font-size:16px}.sm-tx small{font-size:12.5px;color:#7A6A60}
+.sm-acoes{display:flex;gap:8px;flex-wrap:wrap}
+.sm-h4{font:800 16px/1.2 'Bricolage Grotesque',system-ui,sans-serif;margin:18px 0 4px}.sm-p{margin:0 0 12px;color:#5B4A40;font-size:13.5px}
+.se-aviso{background:#FBEDE6;color:#5B2A10;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.45}
+.se-aviso .se-mini{margin-top:8px}
+.se-it{border:1.5px solid #E4DCCF;border-radius:12px;padding:8px 12px 12px;margin:0 0 8px;background:#fff}
+.se-it .ih{display:flex;align-items:center;gap:6px;min-height:40px}.se-it .ih b{flex:1;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.se-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.se-tags span{background:#F6F3F0;border-radius:999px;padding:6px 6px 6px 12px;font-size:14px;display:inline-flex;align-items:center;gap:4px}
+.se-tags span button{border:0;background:#E4DCCF;border-radius:50%;width:26px;height:26px;cursor:pointer}
+.se-ver{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #EFE8E0;font-size:13.5px}.se-ver span{flex:1}
 .se-fim{position:sticky;bottom:0;background:#fff;border-top:1px solid #E4DCCF;padding:12px 18px;display:flex;gap:8px;z-index:2;margin-top:10px}
 .se-fim button{flex:1}
 .se-verprev{display:none;align-items:center}
@@ -33681,20 +33693,23 @@ textarea.se-i{min-height:84px;resize:vertical}
     const E = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
     const S = window.DSSite;
     if (!S) return;
-    const online = () => typeof sb !== 'undefined' && sb && typeof dataOwnerId !== 'undefined' && dataOwnerId;
+    const meuDono = () => (typeof dataOwnerId !== 'undefined' && dataOwnerId) || null;
+    const donoAlvo = () => ED.dono || meuDono();
+    const alheio = () => !!(ED.dono && ED.dono !== meuDono());
+    const online = () => typeof sb !== 'undefined' && sb && !!donoAlvo();
     const podeEditar = () => typeof dsPerm === 'undefined' || dsPerm === 'dono' || dsPerm === 'tudo' || dsPerm === 'editar';
-    const chaveLocal = () => 'ds_site_rasc_' + ((typeof dataOwnerId !== 'undefined' && dataOwnerId) || 'local');
+    const chaveLocal = () => 'ds_site_rasc_' + (donoAlvo() || 'local');
     const empresaNome = () => (typeof currentEmpresa !== 'undefined' && currentEmpresa) || '';
     const slugDe = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' e ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
     const hora = t => { if (!t) return ''; const d = new Date(t); return d.toLocaleDateString('pt-PT', { day: 'numeric', month: 'numeric' }) + ' às ' + d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }); };
     const HOR_PADRAO = { dias: { 0: { aberto: true, abre: '12:00', fecha: '23:00' }, 1: { aberto: false }, 2: { aberto: false }, 3: { aberto: true, abre: '12:00', fecha: '23:00' }, 4: { aberto: true, abre: '12:00', fecha: '23:00' }, 5: { aberto: true, abre: '12:00', fecha: '23:00' }, 6: { aberto: true, abre: '12:00', fecha: '23:00' } } };
 
     // ------------------------------------------------------------------ estado
-    const ED = { linha: null, cfg: null, slug: '', sujo: false, guardadoEm: null, dev: 'pc', aberto: 'modelo', vivo: { horario: HOR_PADRAO }, medida: [], lido: false };
+    const ED = { tipo: 'modelo', dono: null, linha: null, cfg: null, slug: '', sujo: false, guardadoEm: null, dev: 'pc', aberto: 'modelo', vivo: { horario: HOR_PADRAO }, medida: [], lido: false };
     async function carregar() {
         ED.linha = null;
         if (online()) {
-            try { const { data } = await sb.from('site_modelos').select('slug,rascunho,publicado,publicado_em,atualizado_em').eq('dono_id', dataOwnerId).maybeSingle(); ED.linha = data || null; } catch (e) { console.warn(e); }
+            try { const { data } = await sb.from('site_modelos').select('slug,rascunho,publicado,publicado_em,atualizado_em').eq('dono_id', donoAlvo()).maybeSingle(); ED.linha = data || null; } catch (e) { console.warn(e); }
         }
         if (!ED.linha) { try { const l = JSON.parse(localStorage.getItem(chaveLocal()) || 'null'); if (l && l.rascunho) ED.linha = Object.assign({ local: true }, l); } catch (_) {} }
         ED.lido = true; return ED.linha;
@@ -33702,21 +33717,16 @@ textarea.se-i{min-height:84px;resize:vertical}
     async function carregarVivo() {
         const v = { nome: empresaNome(), horario: HOR_PADRAO, reservas: null, pedir: null, fidelidade: null };
         if (online()) {
-            try { const { data } = await sb.rpc('site_horario_ler', { p_dono: dataOwnerId }); if (data && (data.dias || (data.horario && data.horario.dias))) v.horario = data.dias ? data : data.horario; } catch (_) {}
-            try { const { data } = await sb.from('empresas').select('nome,site_token,nfc_token').eq('user_id', dataOwnerId).maybeSingle(); if (data) { v.nome = data.nome || v.nome; v.reservas = data.site_token || null; v.pedir = data.nfc_token || null; } } catch (_) {}
+            try { const { data } = await sb.rpc('site_horario_ler', { p_dono: donoAlvo() }); if (data && (data.dias || (data.horario && data.horario.dias))) v.horario = data.dias ? data : data.horario; } catch (_) {}
+            try { const { data } = await sb.from('empresas').select('nome,site_token,nfc_token').eq('user_id', donoAlvo()).maybeSingle(); if (data) { v.nome = data.nome || v.nome; v.reservas = data.site_token || null; v.pedir = data.nfc_token || null; } } catch (_) {}
             try {
                 const lig = typeof fidCfg !== 'undefined' && fidCfg ? !!fidCfg.ligado : true;
-                const { data } = await sb.from('fidelidade_programas').select('curto,ativo').eq('dono_id', dataOwnerId).eq('ativo', true).order('ordem').limit(1);
+                const { data } = await sb.from('fidelidade_programas').select('curto,ativo').eq('dono_id', donoAlvo()).eq('ativo', true).order('ordem').limit(1);
                 if (lig && data && data[0] && data[0].curto) v.fidelidade = data[0].curto;
-            } catch (_) {}
-            try {
-                const { data: ss } = await sb.from('site_sites').select('slug,nome,url');
-                const meus = []; for (const s of ss || []) { const { data: ok } = await sb.rpc('pode_editar_site', { p_slug: s.slug }); if (ok) meus.push(s); }
-                const adm = await sb.rpc('is_admin').then(r => !!r.data, () => false);
-                ED.medida = adm ? [] : meus;   // o gestor vê todos: não mostra a lista inteira na conta do cliente
             } catch (_) {}
         }
         ED.vivo = Object.assign(ED.vivo || {}, v, window.__dsSiteVivo || {});
+        await carregarMedida();
         return ED.vivo;
     }
     function guardarLocal() { try { localStorage.setItem(chaveLocal(), JSON.stringify({ slug: ED.slug, rascunho: ED.cfg, atualizado_em: new Date().toISOString(), publicado: ED.linha && ED.linha.publicado || null, publicado_em: ED.linha && ED.linha.publicado_em || null })); } catch (_) {} }
@@ -33724,6 +33734,7 @@ textarea.se-i{min-height:84px;resize:vertical}
     // os itens do menu vêm das fichas: nome, preço (PVP com IVA), foto e categoria atualizam sozinhos
     const fichas = () => (appState.recipes || []).filter(r => r && r.name && !r.isMep && r.type !== 'MEP');
     function sincronizarMenu(cfg) {
+        if (alheio()) return cfg;   // gestor a editar a conta de um cliente: as fichas não são as dele
         const rs = fichas();
         for (const i of (cfg.menu && cfg.menu.itens) || []) {
             const r = i.id && rs.find(x => String(x.id) === String(i.id)); if (!r) continue;
@@ -33750,20 +33761,31 @@ textarea.se-i{min-height:84px;resize:vertical}
         if (!ED.lido) { box.innerHTML = '<h3>O seu site</h3><p>A carregar…</p>'; await carregar(); carregarVivo().then(pintarPainelSite); }
         pintarPainelSite();
     }
+    const quando = (t, por) => t ? hora(t) + (por ? ' por ' + por : '') : '';
+    function linhaMedida(x) {
+        const dom = domin(x.url), dif = x.rasc && (!x.pub || JSON.stringify(x.rasc.dados) !== JSON.stringify(x.pub.dados));
+        const tag = x.noAr === false ? '<span class="sm-tag ras">Página ainda não está no ar</span>' : x.pub ? '<span class="sm-tag pub">Publicado</span>' : '<span class="sm-tag ras">Ainda não publicado</span>';
+        const ult = x.pub ? 'Publicado ' + quando(x.pub.atualizado_em, x.pub.atualizado_por) : '';
+        return `<div class="sm-linha" data-site="${E(x.slug)}"><div class="sm-tx"><b>${E(x.nome)}</b><a class="url" href="${E(x.url || '#')}" target="_blank" rel="noopener">${E(dom || 'sem endereço')}</a>
+            <div class="sm-est">${tag}${dif ? '<span class="sm-tag ras">Rascunho por publicar</span>' : ''}<small>${E(ult)}</small></div></div>
+            <div class="sm-acoes">${podeEditar() || alheio() ? `<button type="button" class="sm-b p" onclick="dsSiteMedida('${E(x.slug)}')">Editar</button>` : ''}${x.url ? `<button type="button" class="sm-b" onclick="window.open('${E(x.url)}','_blank','noopener')">Ver site</button>` : ''}</div></div>`;
+    }
     function pintarPainelSite() {
         const box = $('site-meu'); if (!box) return;
         const L = ED.linha, url = L && L.slug ? 'diostock.pt/s/' + L.slug + '/' : '';
-        const outros = (ED.medida || []).length ? `<div class="sm-outros"><b>Sites feitos à medida:</b> ${ED.medida.map(s => `${E(s.nome)} (<a href="${E(s.url)}" target="_blank" rel="noopener" style="color:var(--brand)">${E(String(s.url).replace(/^https:\/\//, '').replace(/\/$/, ''))}</a>)`).join(', ')}. Continuam iguais, no mesmo endereço. Os textos editam-se em <a href="gestao/" target="_blank" rel="noopener" style="color:var(--brand);font-weight:700">Editar site à medida</a>.</div>` : '';
+        const gestor = alheio() ? `<div class="se-aviso" style="margin-bottom:12px"><b>Modo gestor:</b> está a ver os sites de outra conta${ED.donoNome ? ' (' + E(ED.donoNome) + ')' : ''}. O que guardar fica registado com o seu e-mail. <button type="button" class="se-mini" onclick="dsSiteMinhaConta()">Voltar à minha conta</button></div>` : '';
+        const med = (ED.medida || []);
+        const lista = med.length ? `<div class="sm-lista">${med.map(linhaMedida).join('')}</div>` : '';
+        let modelo = '';
         if (!L || !L.rascunho) {
-            box.innerHTML = `<h3>O seu site</h3><p>Escolha um modelo. Depois muda as cores, as letras, o logótipo, os textos e as fotos, e vê logo como fica no telemóvel e no computador. O menu, o horário, as reservas e o cartão vêm do Balcão.</p>
-                ${podeEditar() ? cartoesModelo('', 'dsSiteNovo') : '<p class="se-av">Só quem pode editar a conta monta o site.</p>'}${outros}`;
-            return;
+            modelo = podeEditar() || alheio() ? `${med.length ? '<h4 class="sm-h4">Novo site a partir de um modelo</h4><p class="sm-p">Para uma segunda casa ou para substituir um site antigo. Os sites acima não mudam.</p>' : ''}${cartoesModelo('', 'dsSiteNovo')}` : '<p class="se-av">Só quem pode editar a conta monta o site.</p>';
+        } else {
+            const pub = !!L.publicado, pendente = pub && JSON.stringify(L.rascunho) !== JSON.stringify(L.publicado);
+            modelo = `<div class="sm-lista"><div class="sm-linha"><div class="sm-tx"><b>${E(L.rascunho.nome || empresaNome() || 'Site')} · site novo por modelo</b>${pub ? `<a class="url" href="https://${E(url)}" target="_blank" rel="noopener">${E(url)}</a>` : `<span class="url" style="color:#7A6A60">${E(url)}</span>`}
+                <div class="sm-est">${pub ? '<span class="sm-tag pub">Publicado</span>' : '<span class="sm-tag ras">Ainda não publicado</span>'}${pendente ? '<span class="sm-tag ras">Rascunho por publicar</span>' : ''}<small>Modelo ${E(S.MODELOS[L.rascunho.modelo] ? S.MODELOS[L.rascunho.modelo].nome : '')}${pub ? ' · publicado ' + E(hora(L.publicado_em)) : L.atualizado_em ? ' · rascunho ' + E(hora(L.atualizado_em)) : ''}</small></div></div>
+                <div class="sm-acoes">${podeEditar() || alheio() ? '<button type="button" class="sm-b p" id="sm-editar" onclick="dsSiteAbrir()">Editar</button>' : ''}${pub ? `<button type="button" class="sm-b" onclick="window.open('https://${E(url)}','_blank','noopener')">Ver site</button>` : ''}</div></div></div>`;
         }
-        const pub = !!L.publicado, pendente = pub && JSON.stringify(L.rascunho) !== JSON.stringify(L.publicado);
-        box.innerHTML = `<h3>O seu site</h3><p>Modelo ${E(S.MODELOS[(L.rascunho || {}).modelo] ? S.MODELOS[L.rascunho.modelo].nome : '')}. O menu, o horário, as reservas e o cartão atualizam-se sozinhos a partir do Balcão.</p>
-            <div class="sm-est">${pub ? `<span class="sm-tag pub">Publicado</span><a class="url" href="https://${E(url)}" target="_blank" rel="noopener">${E(url)}</a><span style="font-size:13px;color:#7A6A60">em ${E(hora(L.publicado_em))}</span>` : '<span class="sm-tag ras">Ainda não publicado</span><span style="font-size:13px;color:#7A6A60">Rascunho guardado' + (L.atualizado_em ? ' ' + E(hora(L.atualizado_em)) : '') + '</span>'}
-            ${pendente ? '<span class="sm-tag ras">Há alterações por publicar</span>' : ''}</div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">${podeEditar() ? '<button type="button" class="sm-b p" id="sm-editar" onclick="dsSiteAbrir()">Editar o site</button>' : ''}${pub ? `<button type="button" class="sm-b" onclick="window.open('https://${E(url)}','_blank','noopener')">Ver o site</button>` : ''}</div>${outros}`;
+        box.innerHTML = `<h3>${med.length || (L && L.rascunho) ? (med.length + (L && L.rascunho ? 1 : 0) > 1 ? 'Os seus sites' : 'O seu site') : 'O seu site'}</h3><p>${med.length || (L && L.rascunho) ? 'Edite textos, fotos e contactos aqui. Nada muda no site real até carregar em Publicar.' : 'Escolha um modelo. Depois muda as cores, as letras, o logótipo, os textos e as fotos, e vê logo como fica no telemóvel e no computador. O menu, o horário, as reservas e o cartão vêm do Balcão.'}</p>${gestor}${lista}${modelo}`;
     }
 
     // ------------------------------------------------------------------ editor
@@ -33784,6 +33806,7 @@ textarea.se-i{min-height:84px;resize:vertical}
     }
     function estado() {
         const el = $('se-est'); if (!el) return;
+        if (ED.tipo === 'medida') { const x = ED.site || {}; el.textContent = (ED.sujo ? 'Alterações por guardar' : ED.guardadoEm ? 'Rascunho guardado ' + hora(ED.guardadoEm) : x.pub ? 'Publicado ' + quando(x.pub.atualizado_em, x.pub.atualizado_por) : 'Rascunho') + ' · ' + (x.nome || ''); return; }
         const L = ED.linha || {};
         el.textContent = ED.sujo ? 'Alterações por guardar' : ED.guardadoEm ? 'Rascunho guardado ' + hora(ED.guardadoEm) : L.publicado_em ? 'Publicado ' + hora(L.publicado_em) : 'Rascunho';
     }
@@ -33799,10 +33822,10 @@ textarea.se-i{min-height:84px;resize:vertical}
     let tPrev = 0;
     function previa(ja) {
         clearTimeout(tPrev);
-        const f = () => { const fr = $('se-if'); if (!fr) return; const y = (() => { try { return fr.contentWindow.scrollY; } catch (_) { return 0; } })(); fr.onload = () => { try { if (y) fr.contentWindow.scrollTo(0, y); } catch (_) {} }; fr.srcdoc = S.doc(ED.cfg, ED.vivo, { previa: true }); };
+        const f = () => { const fr = $('se-if'); if (!fr) return; if (ED.tipo === 'medida') { fr.srcdoc = docMedida(); return; } const y = (() => { try { return fr.contentWindow.scrollY; } catch (_) { return 0; } })(); fr.onload = () => { try { if (y) fr.contentWindow.scrollTo(0, y); } catch (_) {} }; fr.srcdoc = S.doc(ED.cfg, ED.vivo, { previa: true }); };
         if (ja) f(); else tPrev = setTimeout(f, 180);
     }
-    function mudou(semPainel) { ED.sujo = true; estado(); previa(); guardarLocal(); if (!semPainel) pintarLado(); }
+    function mudou(semPainel) { ED.sujo = true; estado(); previa(); if (ED.tipo === 'modelo') guardarLocal(); else guardarLocalMedida(); if (!semPainel) pintarLado(); }
     const obter = p => p.split('.').reduce((o, k) => (o == null ? o : o[k]), ED.cfg);
     function definir(p, v) { const ks = p.split('.'); let o = ED.cfg; for (const k of ks.slice(0, -1)) o = o[k] = o[k] || {}; o[ks[ks.length - 1]] = v; }
 
@@ -33844,6 +33867,7 @@ textarea.se-i{min-height:84px;resize:vertical}
     }
     let abertaSec = '';
     function pintarLado() {
+        if (ED.tipo === 'medida') return pintarLadoMedida();
         const L = $('se-lado'); if (!L) return;
         const c = ED.cfg, y = L.scrollTop, pub = !!(ED.linha && ED.linha.publicado);
         const secs = c.seccoes.map((s, n) => {
@@ -33864,7 +33888,8 @@ textarea.se-i{min-height:84px;resize:vertical}
             grupo('seccoes', 4, 'Secções', `<p class="se-h" style="margin:0 0 10px">Ligue, desligue e mude a ordem (setas ou arrastar). O lápis abre o que cada secção mostra.</p><div id="se-secs">${secs}</div>`),
             grupo('contactos', 5, 'Contactos e dados legais', `${campo('contactos.morada', 'Morada', { area: 1, max: 200, ph: 'Rua, número, código postal, localidade' })}${campo('contactos.tel', 'Telefone', { tipo: 'tel', max: 20 })}${campo('contactos.whatsapp', 'WhatsApp', { tipo: 'tel', max: 20 })}${campo('contactos.email', 'E-mail', { tipo: 'email', max: 120 })}${campo('contactos.instagram', 'Instagram', { ph: '@onomedacasa', max: 80 })}
                 <p class="se-l" style="margin-top:18px">Dados legais (rodapé)</p><p class="se-h" style="margin:0">Como na fatura. Nada é preenchido por nós: só aparece o que escrever.</p>${campo('legal.nome', 'Nome legal da empresa', { max: 120 })}${campo('legal.nif', 'NIF', { max: 12, tipo: 'text' })}${campo('legal.morada', 'Sede (se for diferente)', { max: 200 })}<p class="se-h">O Livro de Reclamações eletrónico e a página de privacidade entram sempre no rodapé.</p>`),
-            grupo('endereco', 6, 'Endereço do site', `<label class="se-l" for="se-slug">diostock.pt/s/</label><input class="se-i" id="se-slug" value="${E(ED.slug)}" ${pub ? 'readonly aria-readonly="true"' : ''} maxlength="40" autocapitalize="off" spellcheck="false"><p class="se-h" id="se-slug-h">${pub ? 'Já publicado: o endereço fica fixo para não partir links.' : 'Só letras, números e hífen. Depois de publicar não muda.'}</p>`)
+            grupo('endereco', 6, 'Endereço do site', `<label class="se-l" for="se-slug">diostock.pt/s/</label><input class="se-i" id="se-slug" value="${E(ED.slug)}" ${pub ? 'readonly aria-readonly="true"' : ''} maxlength="40" autocapitalize="off" spellcheck="false"><p class="se-h" id="se-slug-h">${pub ? 'Já publicado: o endereço fica fixo para não partir links.' : 'Só letras, números e hífen. Depois de publicar não muda.'}</p>`),
+            grupo('versoes', 7, 'Versões e quem editou', blocoVersoes())
         ].join('') + `<div class="se-fim"><button type="button" class="sm-b" id="se-guardar" onclick="dsSiteGuardar()">Guardar rascunho</button><button type="button" class="sm-b p" id="se-publicar" onclick="dsSitePublicar()">Publicar</button></div>`;
         L.scrollTop = y;
         ligarCampos(); ligarArrastar();
@@ -33879,7 +33904,7 @@ textarea.se-i{min-height:84px;resize:vertical}
         const h = $('se-slug-h'); if (!h) return true;
         if (!/^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/.test(ED.slug)) { h.innerHTML = '<span class="se-av">Use 3 a 40 letras, números ou hífen.</span>'; return false; }
         if (!online()) return true;
-        try { const { data } = await sb.rpc('site_slug_livre', { p_slug: ED.slug, p_dono: dataOwnerId }); h.innerHTML = data ? '<span class="se-ok">Endereço livre.</span>' : '<span class="se-av">Esse endereço já está ocupado. Experimente outro.</span>'; return !!data; } catch (_) { return true; }
+        try { const { data } = await sb.rpc('site_slug_livre', { p_slug: ED.slug, p_dono: donoAlvo() }); h.innerHTML = data ? '<span class="se-ok">Endereço livre.</span>' : '<span class="se-av">Esse endereço já está ocupado. Experimente outro.</span>'; return !!data; } catch (_) { return true; }
     }
     // arrastar secções (rato e dedo); as setas fazem o mesmo para quem não arrasta
     function ligarArrastar() {
@@ -33937,6 +33962,7 @@ textarea.se-i{min-height:84px;resize:vertical}
     window.dsSiteDev = d => { ED.dev = d; try { localStorage.setItem('ds_site_dev', d); } catch (_) {} medir(); };
     window.dsSiteVerPrevia = () => { const o = $('se-ov'); o.classList.toggle('vp'); $('se-verprev').textContent = o.classList.contains('vp') ? 'Voltar a editar' : 'Ver prévia'; previa(true); };
     window.dsSiteEscolherFichas = () => {
+        if (alheio()) return dsToast('As fichas são da conta do cliente: o menu escolhe-se quando ele abrir o editor.', true);
         const rs = fichas(), sel = new Set((ED.cfg.menu.itens || []).map(i => String(i.id)));
         if (!rs.length) return dsToast('Ainda sem fichas. Crie as fichas primeiro: o menu do site vem delas.', true);
         const grupos = {}; for (const r of rs) (grupos[r.category || (r.type === 'KITCHEN' ? 'Cozinha' : 'Bar')] = grupos[r.category || (r.type === 'KITCHEN' ? 'Cozinha' : 'Bar')] || []).push(r);
@@ -33953,7 +33979,7 @@ textarea.se-i{min-height:84px;resize:vertical}
     };
     window.dsSiteAtivarReservas = async () => {
         if (!online()) return dsToast('Precisa de estar ligado à internet.', true);
-        const { data, error } = await sb.rpc('reserva_link_ativar', { p_dono: dataOwnerId });
+        const { data, error } = await sb.rpc('reserva_link_ativar', { p_dono: donoAlvo() });
         if (error || !data || !data.token) return dsToast('Não foi possível ativar as reservas.', true);
         ED.vivo.reservas = data.token; pintarLado(); previa(true); dsToast('Reservas ativas. Entram em Balcão → Reservas.');
     };
@@ -33972,13 +33998,13 @@ textarea.se-i{min-height:84px;resize:vertical}
         if (!(await verSlug())) { ED.aberto = 'endereco'; pintarLado(); dsToast('Escolha um endereço válido para o site.', true); return false; }
         guardarLocal();
         if (!online()) { ED.sujo = false; ED.guardadoEm = new Date().toISOString(); estado(); if (!silencioso) dsToast('Rascunho guardado neste aparelho.'); ED.linha = Object.assign(ED.linha || {}, { slug: ED.slug, rascunho: JSON.parse(JSON.stringify(ED.cfg)), atualizado_em: ED.guardadoEm }); return true; }
-        const { data, error } = await sb.rpc('site_modelo_guardar', { p_dono: dataOwnerId, p_slug: ED.slug, p_rascunho: ED.cfg });
+        const { data, error } = await sb.rpc('site_modelo_guardar', { p_dono: donoAlvo(), p_slug: ED.slug, p_rascunho: ED.cfg });
         if (error) { dsToast(/ocupado/.test(error.message) ? 'Esse endereço já está ocupado. Escolha outro.' : /permiss/.test(error.message) ? 'Só quem pode editar a conta guarda o site.' : /demasiado/.test(error.message) ? 'O site tem demasiado texto. Encurte as descrições.' : 'Não conseguimos guardar. Verifique a ligação e tente de novo.', true); return false; }
         ED.sujo = false; ED.guardadoEm = (data && data.atualizado_em) || new Date().toISOString();
         ED.linha = Object.assign(ED.linha || {}, { slug: ED.slug, rascunho: JSON.parse(JSON.stringify(ED.cfg)), atualizado_em: ED.guardadoEm }); delete ED.linha.local;
         estado(); if (!silencioso) dsToast('Rascunho guardado. O site publicado não mudou.'); return true;
     }
-    window.dsSiteGuardar = () => guardar(false);
+    window.dsSiteGuardar = () => ED.tipo === 'medida' ? guardarMedida(false) : guardar(false);
     function faltas() {
         const c = ED.cfg, v = ED.vivo, on = k => (c.seccoes.find(s => s.k === k) || {}).on, f = [];
         if (!c.fotos.capa) f.push('foto de capa');
@@ -33990,6 +34016,7 @@ textarea.se-i{min-height:84px;resize:vertical}
         return f;
     }
     window.dsSitePublicar = async () => {
+        if (ED.tipo === 'medida') return publicarMedida();
         if (!online()) return dsToast('Para publicar precisa de estar ligado à internet.', true);
         sincronizarMenu(ED.cfg);
         const f = faltas(), url = 'diostock.pt/s/' + ED.slug + '/';
@@ -33997,7 +34024,7 @@ textarea.se-i{min-height:84px;resize:vertical}
         const ok = await dsConfirm(jaPub ? 'Publicar as alterações?' : 'Publicar o site?', (jaPub ? 'O site em ' + url + ' passa a mostrar esta versão.' : 'O site fica visível para todos em ' + url + '. O endereço não muda depois.') + (f.length ? ' Ainda falta: ' + f.join(', ') + '.' : ''), { ok: 'Publicar', icon: 'fa-globe' });
         if (!ok) return;
         if (!(await guardar(true))) return;
-        const { data, error } = await sb.rpc('site_modelo_publicar', { p_dono: dataOwnerId });
+        const { data, error } = await sb.rpc('site_modelo_publicar', { p_dono: donoAlvo() });
         if (error || !data || !data.ok) return dsToast('Não conseguimos publicar. Verifique a ligação e tente de novo.', true);
         ED.linha.publicado = JSON.parse(JSON.stringify(ED.cfg)); ED.linha.publicado_em = data.publicado_em; ED.guardadoEm = null; estado();
         try { if (typeof dsAudit === 'function') dsAudit('Site publicado em ' + url); } catch (_) {}
@@ -34005,6 +34032,8 @@ textarea.se-i{min-height:84px;resize:vertical}
         pintarPainelSite();
     };
     window.dsSiteNovo = async modelo => {
+        ED.tipo = 'modelo';
+        ED.versoes = undefined;
         if (!podeEditar()) return dsToast('Só quem pode editar a conta monta o site.', true);
         const cfg = S.novo(modelo, '');
         ED.slug = slugDe(empresaNome()) || 'o-meu-site'; if (ED.slug.length < 3) ED.slug += '-site';
@@ -34023,6 +34052,8 @@ textarea.se-i{min-height:84px;resize:vertical}
         setTimeout(() => { const b = o.querySelector('.se-x'); if (b) b.focus(); }, 50);
     }
     window.dsSiteAbrir = async () => {
+        ED.tipo = 'modelo';
+        ED.versoes = undefined;
         if (!ED.lido) await carregar();
         if (!ED.linha) return dsToast('Escolha primeiro um modelo.', true);
         ED.cfg = S.completar(ED.linha.rascunho); ED.slug = ED.linha.slug; ED.sujo = false; ED.guardadoEm = null;
@@ -34030,11 +34061,227 @@ textarea.se-i{min-height:84px;resize:vertical}
     };
     window.dsSiteFechar = async () => {
         const o = $('se-ov'); if (!o) return;
-        if (ED.sujo) await guardar(true).then(ok => ok && dsToast('Rascunho guardado. Publique quando estiver pronto.'));
+        if (ED.sujo) await (ED.tipo === 'medida' ? guardarMedida(true) : guardar(true)).then(ok => ok && dsToast('Rascunho guardado. O site real só muda quando publicar.'));
         o.classList.remove('on', 'vp'); document.body.style.overflow = '';
+        if (ED.tipo === 'medida') { ED.tipo = 'modelo'; ED.cfg = null; carregarMedida().then(pintarPainelSite); }
         pintarPainelSite();
     };
-    window.dsSiteEditor = { ED, carregar, carregarVivo, faltas, sincronizarMenu, slugDe, previa: () => previa(true), html: () => S.doc(ED.cfg, ED.vivo, { previa: true }), reset: () => { ED.linha = null; ED.cfg = null; ED.lido = false; ED.slug = ''; } };
+    // ================================================================== SITES FEITOS À MEDIDA (site_sites) NO MESMO EDITOR
+    // O desenho destes sites está no código de cada site; aqui editam-se os conteúdos (textos, fotos, vídeos, listas, contactos).
+    // Rascunho em site_conteudo_rascunho; o site real só muda ao publicar (site_conteudo; a versão anterior vai para o histórico).
+    const domin = u => { try { const x = new URL(u); return (x.hostname + x.pathname).replace(/^www\./, '').replace(/\/$/, ''); } catch (_) { return ''; } };
+    async function noArUrl(u) { try { const x = new URL(u); if (x.origin !== location.origin) return null; const r = await fetch(x.href, { method: 'HEAD', cache: 'no-store' }); return r.ok; } catch (_) { return null; } }
+    async function lerMedida(s) {
+        const [c, r] = await Promise.all([
+            sb.from('site_conteudo').select('dados,atualizado_em,atualizado_por').eq('site_slug', s.slug).maybeSingle().then(x => x.data, () => null),
+            sb.from('site_conteudo_rascunho').select('dados,atualizado_em,atualizado_por').eq('site_slug', s.slug).maybeSingle().then(x => x.data, () => null)]);
+        s.pub = c || null; s.rasc = r || null; s.noAr = await noArUrl(s.url || '');
+        return s;
+    }
+    async function carregarMedida() {
+        if (!online()) { ED.medida = []; return ED.medida; }
+        try {
+            const { data } = await sb.from('site_sites').select('slug,nome,url,esquema,dono_id').eq('dono_id', donoAlvo()).order('nome');
+            ED.medida = await Promise.all((data || []).map(lerMedida));
+        } catch (e) { console.warn(e); ED.medida = []; }
+        return ED.medida;
+    }
+    const chaveMedida = () => 'ds_site_med_' + (ED.site ? ED.site.slug : '');
+    function guardarLocalMedida() { try { localStorage.setItem(chaveMedida(), JSON.stringify({ dados: ED.dados, em: new Date().toISOString() })); } catch (_) {} }
+    const getM = p => p.split('.').reduce((o, k) => (o == null ? undefined : o[/^\d+$/.test(k) ? +k : k]), ED.dados);
+    function setM(p, v) { const ks = p.split('.').map(k => /^\d+$/.test(k) ? +k : k); let o = ED.dados; for (let i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null) o[ks[i]] = typeof ks[i + 1] === 'number' ? [] : {}; o = o[ks[i]]; } o[ks[ks.length - 1]] = v; }
+    const absM = u => !u ? '' : /^(https?:|data:|blob:)/.test(u) ? u : (() => { try { return new URL(u, (ED.site.url || location.href).replace(/\/?$/, '/')).href; } catch (_) { return u; } })();
+    const ehMedia = f => f.t === 'image' || f.t === 'video';
+    const fData = v => /^\d{4}-\d{2}-\d{2}/.test(String(v || '')) ? String(v).slice(8, 10).replace(/^0/, '') + '/' + String(v).slice(5, 7).replace(/^0/, '') + '/' + String(v).slice(0, 4) : v;
+    const nifOk = n => { const s = String(n || '').replace(/\D/g, ''); if (!/^\d{9}$/.test(s)) return false; let t = 0; for (let i = 0; i < 8; i++) t += +s[i] * (9 - i); const c = 11 - (t % 11); return (c >= 10 ? 0 : c) === +s[8]; };
+
+    function campoM(f, p) {
+        const id = 'se-m-' + p.replace(/\./g, '-'), v = getM(p), lab = E(f.label || f.k);
+        if (ehMedia(f)) {
+            const m = v || {}, src = absM(m.src), vid = f.t === 'video';
+            const prev = !src ? '' : vid ? (m.poster ? `background-image:url('${E(absM(m.poster))}');border-style:solid` : 'border-style:solid') : `background-image:url('${E(src)}');border-style:solid`;
+            return `<label class="se-l">${lab}</label><div class="se-foto"><div class="im" style="${prev}">${vid && src ? '<i class="fas fa-play" style="display:grid;place-items:center;height:100%;color:#fff;text-shadow:0 1px 3px #000"></i>' : ''}</div><div style="display:grid;gap:6px"><small style="color:#7A6A60;font-size:12px;word-break:break-all">${src ? E(String(m.src).split('/').pop().slice(0, 40)) : vid ? 'Sem vídeo (MP4 do telemóvel, até 50 MB)' : 'Sem foto'}</small><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="se-mini p" onclick="dsSiteMedia('${E(p)}','${f.t}')">${src ? 'Trocar' : vid ? 'Escolher vídeo' : 'Escolher foto'}</button>${src && vid ? `<button type="button" class="se-mini" onclick="window.open('${E(src)}','_blank','noopener')">Ver</button>` : ''}</div></div></div>`;
+        }
+        if (f.t === 'textarea') return `<label class="se-l" for="${id}">${lab}</label><textarea class="se-i" id="${id}" data-m="${E(p)}" maxlength="4000">${E(v == null ? '' : v)}</textarea>`;
+        if (f.t === 'select') return `<label class="se-l" for="${id}">${lab}</label><select class="se-i" id="${id}" data-m="${E(p)}">${(f.opcoes || []).map(([k, n]) => `<option value="${E(k)}" ${String(v) === String(k) ? 'selected' : ''}>${E(n)}</option>`).join('')}</select>`;
+        if (f.t === 'date') return `<label class="se-l" for="${id}">${lab}</label><input class="se-i" type="date" id="${id}" data-m="${E(p)}" value="${E(v == null ? '' : String(v).slice(0, 10))}">`;
+        return `<label class="se-l" for="${id}">${lab}</label><input class="se-i" id="${id}" data-m="${E(p)}" value="${E(v == null ? '' : v)}" maxlength="600"${/telefone|whatsapp/.test(f.k) ? ' inputmode="tel"' : /email/.test(f.k) ? ' inputmode="email"' : ''}>${f.k === 'nif' && v && !nifOk(v) ? '<p class="se-h"><span class="se-av">Este NIF não parece válido. Confirme com a empresa.</span></p>' : ''}`;
+    }
+    let abertoItem = '';
+    function seccaoM(s) {
+        const k = s.k;
+        if (s.t === 'tags') { const arr = getM(k) || []; return `<div class="se-tags">${arr.map((t, i) => `<span>${E(t)}<button type="button" aria-label="Tirar ${E(t)}" onclick="dsSiteTag('${E(k)}',${i})">×</button></span>`).join('')}</div><input class="se-i" style="margin-top:8px" placeholder="Escreva e carregue Enter" aria-label="Acrescentar a ${E(s.titulo)}" data-tag="${E(k)}">`; }
+        if (s.t === 'list') {
+            const arr = getM(k) || [], c0 = (s.campos || []).find(f => !ehMedia(f)) || {};
+            return arr.map((it, i) => { const ab = abertoItem === k + '.' + i, nome = (it && it[c0.k] && (c0.t === 'date' ? fData(it[c0.k]) : it[c0.k])) || (s.item ? s.item + ' ' + (i + 1) : 'Item ' + (i + 1));
+                return `<div class="se-it"><div class="ih"><b>${E(nome)}</b><button type="button" class="se-mini" aria-expanded="${ab}" aria-label="Editar ${E(nome)}" onclick="dsSiteItemM('${E(k)}',${i},'ab')"><i class="fas fa-pen"></i></button><button type="button" class="se-mini" aria-label="Subir ${E(nome)}" ${i ? '' : 'disabled'} onclick="dsSiteItemM('${E(k)}',${i},'up')">↑</button><button type="button" class="se-mini" aria-label="Descer ${E(nome)}" ${i < arr.length - 1 ? '' : 'disabled'} onclick="dsSiteItemM('${E(k)}',${i},'down')">↓</button><button type="button" class="se-mini" aria-label="Apagar ${E(nome)}" onclick="dsSiteItemM('${E(k)}',${i},'del')">✕</button></div>${ab ? (s.campos || []).map(f => campoM(f, k + '.' + i + '.' + f.k)).join('') : ''}</div>`; }).join('') +
+                `<button type="button" class="se-mini p" style="margin-top:4px" onclick="dsSiteItemM('${E(k)}',-1,'add')">+ Adicionar ${E(s.item || 'item')}</button>`;
+        }
+        return (s.campos || []).map(f => campoM(f, k + '.' + f.k)).join('');
+    }
+    function pintarLadoMedida() {
+        const L = $('se-lado'); if (!L) return;
+        const x = ED.site, y = L.scrollTop, esq = x.esquema || [], meu = x.dono_id && x.dono_id === meuDono();
+        const balcao = `<div class="se-sub" style="margin-top:10px">${meu ? `<p class="se-ok" style="margin-top:10px">O horário e o link de reservas vêm do Balcão e valem para o site sem publicar de novo.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="se-mini p" onclick="rvHorario()">Editar horário</button><button type="button" class="se-mini p" onclick="rvLink()">Link de reservas</button></div>` : '<p class="se-h" style="margin-top:10px">O horário e as reservas mudam-se no Balcão da conta do cliente.</p>'}</div>`;
+        L.innerHTML = `<div style="padding:14px 18px 4px"><div class="se-aviso"><b>${E(x.nome)}</b> · ${E(domin(x.url))}<br>Site feito à medida: aqui mudam os textos, as fotos, os vídeos, as listas e os contactos. O desenho e a ordem das secções estão no código do site, por isso não se ligam, desligam nem reordenam aqui, e a prévia mostra o conteúdo, não o desenho final.<br><button type="button" class="se-mini" onclick="window.open('gestao/?site=${encodeURIComponent(x.slug)}','_blank','noopener')">Abrir a edição atual</button> <button type="button" class="se-mini" onclick="window.open('${E(x.url || '#')}','_blank','noopener')">Ver o site publicado</button></div></div>` +
+            esq.map((s, n) => grupo('m-' + s.k, n + 1, E(s.titulo), `${s.ajuda ? `<p class="se-h" style="margin:0 0 6px">${E(s.ajuda)}</p>` : ''}${seccaoM(s)}`)).join('') +
+            grupo('m-balcao', esq.length + 1, 'Horário e reservas (Balcão)', balcao) +
+            grupo('versoes', esq.length + 2, 'Versões e quem editou', blocoVersoes()) +
+            `<div class="se-fim"><button type="button" class="sm-b" id="se-guardar" onclick="dsSiteGuardar()">Guardar rascunho</button><button type="button" class="sm-b p" id="se-publicar" onclick="dsSitePublicar()">Publicar</button></div>`;
+        L.scrollTop = y;
+        L.querySelectorAll('[data-m]').forEach(i => { const ev = i.tagName === 'SELECT' || i.type === 'date' ? 'onchange' : 'oninput'; i[ev] = () => { setM(i.dataset.m, i.value); mudou(true); }; });
+        L.querySelectorAll('[data-tag]').forEach(i => i.onkeydown = e => { if ((e.key === 'Enter' || e.key === ',') && i.value.trim()) { e.preventDefault(); const a = getM(i.dataset.tag) || []; a.push(i.value.trim()); setM(i.dataset.tag, a); mudou(); setTimeout(() => { const n = document.querySelector(`#se-lado [data-tag="${i.dataset.tag}"]`); if (n) n.focus(); }, 0); } });
+    }
+    window.dsSiteTag = (k, i) => { const a = getM(k) || []; a.splice(i, 1); mudou(); };
+    window.dsSiteItemM = (k, i, a) => {
+        const s = (ED.site.esquema || []).find(x => x.k === k); let arr = getM(k); if (!Array.isArray(arr)) { arr = []; setM(k, arr); }
+        if (a === 'ab') { abertoItem = abertoItem === k + '.' + i ? '' : k + '.' + i; return pintarLadoMedida(); }
+        if (a === 'add') { const n = {}; (s.campos || []).forEach(f => n[f.k] = ehMedia(f) ? { src: '', poster: '' } : f.t === 'select' ? (f.opcoes[0] || [''])[0] : ''); arr.push(n); abertoItem = k + '.' + (arr.length - 1); return mudou(); }
+        if (a === 'del') { const c0 = (s.campos || []).find(f => !ehMedia(f)) || {}; dsConfirm('Apagar este item?', `"${(arr[i] && arr[i][c0.k]) || 'Item ' + (i + 1)}" sai do site só quando publicar. Pode recuperar em Versões.`, { ok: 'Apagar', danger: true }).then(ok => { if (ok) { arr.splice(i, 1); abertoItem = ''; mudou(); } }); return; }
+        const j = a === 'up' ? i - 1 : i + 1; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; if (abertoItem === k + '.' + i) abertoItem = k + '.' + j; mudou();
+    };
+    function capaVideo(f) {
+        return new Promise(res => { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(f);
+            const fim = () => { try { const k = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight)); const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); c.toBlob(b => res(b), 'image/jpeg', .82); } catch (_) { res(null); } };
+            v.addEventListener('loadeddata', () => { v.currentTime = Math.min(1, (v.duration || 2) / 3); }, { once: true }); v.addEventListener('seeked', fim, { once: true }); v.addEventListener('error', () => res(null), { once: true }); setTimeout(() => res(null), 10000); });
+    }
+    window.dsSiteMedia = (p, t) => {
+        const i = document.createElement('input'); i.type = 'file'; i.accept = t === 'video' ? 'video/mp4,video/quicktime,video/*' : 'image/*';
+        i.onchange = async () => {
+            const f = i.files && i.files[0]; if (!f) return;
+            if (t === 'video' && f.size > 50 * 1048576) return dsToast('Este vídeo tem mais de 50 MB. Corte-o ou grave em 1080p.', true);
+            dsToast(t === 'video' ? 'A enviar o vídeo…' : 'A preparar a foto…');
+            try {
+                const slug = ED.site.slug, nome = f.name.toLowerCase().replace(/\.[^.]+$/, '').normalize('NFD').replace(/[^a-z0-9]+/g, '-').slice(0, 40) || 'ficheiro', base = `${slug}/${Date.now()}-${nome}`;
+                let r;
+                if (!online()) { r = { src: t === 'video' ? URL.createObjectURL(f) : await reduzir(f, 2000, false), poster: '' }; }
+                else {
+                    const up = async (path, body, type) => { const { error } = await sb.storage.from('sites').upload(path, body, { contentType: type, upsert: false, cacheControl: '31536000' }); if (error) throw error; return sb.storage.from('sites').getPublicUrl(path).data.publicUrl; };
+                    if (t === 'video') { const pst = await capaVideo(f); r = { src: await up(base + '.' + ((f.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '')), f, f.type || 'video/mp4'), poster: pst ? await up(base + '-capa.jpg', pst, 'image/jpeg') : '' }; }
+                    else { const d = await reduzir(f, 2000, false); r = { src: await up(base + '.jpg', dataUrlToBlob(d), 'image/jpeg'), poster: '' }; }
+                }
+                const ant = getM(p) || {}; setM(p, Object.assign({}, ant, r)); mudou(); dsToast((t === 'video' ? 'Vídeo' : 'Foto') + ' no rascunho. Publique para aparecer no site.');
+            } catch (e) { console.warn(e); dsToast('Não foi possível enviar: ' + ((e && e.message) || 'erro') + '. Tente de novo.', true); }
+        };
+        i.click();
+    };
+    function docMedida() {
+        const x = ED.site, d = ED.dados || {};
+        const bloco = (f, v) => { if (ehMedia(f)) { const u = absM(v && v.src); return u ? (f.t === 'video' ? `<div class="f"><b>${E(f.label || f.k)}</b><video src="${E(u)}" ${v.poster ? `poster="${E(absM(v.poster))}"` : ''} muted playsinline controls preload="none"></video></div>` : `<div class="f"><b>${E(f.label || f.k)}</b><img src="${E(u)}" alt=""></div>`) : `<div class="f vz"><b>${E(f.label || f.k)}</b>sem ${f.t === 'video' ? 'vídeo' : 'foto'}</div>`; }
+            return v == null || v === '' ? '' : `<div class="f"><b>${E(f.label || f.k)}</b><span style="white-space:pre-line">${E(f.t === 'date' ? fData(v) : v)}</span></div>`; };
+        const secs = (x.esquema || []).map(s => {
+            const v = d[s.k];
+            let h = '';
+            if (s.t === 'tags') h = Array.isArray(v) && v.length ? `<div class="tags">${v.map(t => `<span>${E(t)}</span>`).join('')}</div>` : '';
+            else if (s.t === 'list') h = Array.isArray(v) && v.length ? v.map(it => `<div class="it">${(s.campos || []).map(f => bloco(f, it && it[f.k])).join('')}</div>`).join('') : '';
+            else h = (s.campos || []).map(f => bloco(f, (v || {})[f.k])).join('');
+            return `<section><h2>${E(s.titulo)}</h2>${h || '<p class="vz">Vazio</p>'}</section>`;
+        }).join('');
+        return `<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+@font-face{font-family:'Bricolage Grotesque';font-weight:200 800;src:url(https://diostock.pt/fontes/bricolage-grotesque-latin-opsz-normal.woff2) format('woff2-variations')}
+@font-face{font-family:'Schibsted Grotesk';font-weight:400;src:url(https://diostock.pt/fontes/schibsted-grotesk-latin-400-normal.woff2) format('woff2')}
+body{margin:0;font:16px/1.55 'Schibsted Grotesk',system-ui,sans-serif;color:#231F20;background:#F6F3F0}.w{max-width:860px;margin:0 auto;padding:22px 18px 60px}
+.av{background:#FBEDE6;color:#5B2A10;border-radius:12px;padding:12px 14px;font-size:14px;margin:0 0 16px}h1{font:800 28px/1.1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+.dom{color:#983808;font-weight:700;margin:0 0 14px}section{background:#fff;border:1px solid #E4DCCF;border-radius:16px;padding:16px 18px;margin:0 0 12px}
+h2{font:800 18px/1.2 'Bricolage Grotesque',system-ui,sans-serif;margin:0 0 10px}.f{margin:0 0 10px}.f b{display:block;font-size:12px;color:#7A6A60;font-weight:700}
+img,video{max-width:100%;max-height:260px;border-radius:10px;display:block;object-fit:cover}.it{border-top:1px solid #EFE8E0;padding:10px 0 0;margin-top:6px}
+.tags span{display:inline-block;background:#F6F3F0;border-radius:99px;padding:3px 10px;margin:2px;font-size:14px}.vz{color:#B45309;font-size:14px}
+</style></head><body><div class="w"><h1>${E(x.nome)}</h1><p class="dom">${E(domin(x.url))}</p><p class="av">Prévia do conteúdo do rascunho. O desenho final é o do site, que muda depois de publicar.</p>${secs}</div><script>document.addEventListener("click",e=>{const a=e.target.closest("a");if(a){e.preventDefault();parent.postMessage({dsSiteLink:a.href},"*");}});<\/script></body></html>`;
+    }
+    window.dsSiteMedida = async slug => {
+        let x = (ED.medida || []).find(s => s.slug === slug);
+        if (!x && online()) { try { const { data } = await sb.from('site_sites').select('slug,nome,url,esquema,dono_id').eq('slug', slug).maybeSingle(); if (data) x = await lerMedida(data); } catch (_) {} }
+        if (!x) return dsToast('Não encontrámos esse site ou não tem acesso para o editar.', true);
+        // se alguém publicou depois do rascunho (ex.: pela edição atual), abre o que está no ar: é o mais recente
+        const base = x.rasc && (!x.pub || String(x.rasc.atualizado_em) >= String(x.pub.atualizado_em)) ? x.rasc : (x.pub || x.rasc || {});
+        let dados = JSON.parse(JSON.stringify(base.dados || {}));
+        try { const l = JSON.parse(localStorage.getItem('ds_site_med_' + slug) || 'null'); if (l && l.dados && (!x.rasc || l.em > x.rasc.atualizado_em) && (!x.pub || l.em > x.pub.atualizado_em) && JSON.stringify(l.dados) !== JSON.stringify(dados)) { dados = l.dados; ED.sujo = true; } else ED.sujo = false; } catch (_) { ED.sujo = false; }
+        ED.tipo = 'medida'; ED.site = x; ED.dados = dados; ED.guardadoEm = null; ED.versoes = undefined; abertoItem = '';
+        ED.aberto = 'm-' + (((x.esquema || [])[0]) || {}).k;
+        const o = ov(); try { ED.dev = localStorage.getItem('ds_site_dev') || (innerWidth < 900 ? 'tel' : 'pc'); } catch (_) {}
+        o.classList.add('on'); o.classList.remove('vp'); document.body.style.overflow = 'hidden';
+        pintarLadoMedida(); estado(); medir(); previa(true);
+        setTimeout(() => { const b = o.querySelector('.se-x'); if (b) b.focus(); }, 50);
+    };
+    async function guardarMedida(silencioso) {
+        guardarLocalMedida();
+        if (!online()) { ED.sujo = false; ED.guardadoEm = new Date().toISOString(); estado(); if (!silencioso) dsToast('Rascunho guardado neste aparelho.'); return true; }
+        const { data, error } = await sb.rpc('site_medida_guardar', { p_slug: ED.site.slug, p_dados: ED.dados });
+        if (error) { dsToast(/permiss/.test(error.message) ? 'Esta conta não pode editar este site.' : /demasiado/.test(error.message) ? 'O site tem demasiado texto.' : 'Não conseguimos guardar. Verifique a ligação e tente de novo.', true); return false; }
+        ED.sujo = false; ED.guardadoEm = (data && data.atualizado_em) || new Date().toISOString();
+        ED.site.rasc = { dados: JSON.parse(JSON.stringify(ED.dados)), atualizado_em: ED.guardadoEm, atualizado_por: (typeof currentUser !== 'undefined' && currentUser && currentUser.email) || '' };
+        try { localStorage.removeItem(chaveMedida()); } catch (_) {}
+        estado(); if (!silencioso) dsToast('Rascunho guardado. O site real não mudou.'); return true;
+    }
+    function faltasMedida() {
+        const out = [], pub = (ED.site.pub && ED.site.pub.dados) || {};
+        for (const s of ED.site.esquema || []) {
+            const v = ED.dados[s.k];
+            if (s.t === 'list') {
+                const mp = (s.campos || []).find(f => f.t === 'video') || ((s.campos || []).filter(f => !ehMedia(f) && f.k !== 'alt').length ? null : (s.campos || []).find(ehMedia));
+                if (mp) (v || []).forEach((it, i) => { if (!(it && it[mp.k] && it[mp.k].src) && !(pub[s.k] || []).some(o => JSON.stringify(o) === JSON.stringify(it))) out.push(`${s.titulo}: item ${i + 1} sem ${mp.t === 'video' ? 'vídeo' : 'foto'}`); });
+            } else for (const f of s.campos || []) if (f.k === 'nif' && v && v[f.k] && !nifOk(v[f.k])) out.push(`${s.titulo}: NIF ${v[f.k]} inválido`);
+        }
+        return out;
+    }
+    async function publicarMedida() {
+        if (!online()) return dsToast('Para publicar precisa de estar ligado à internet.', true);
+        const x = ED.site, dom = domin(x.url) || x.nome, f = faltasMedida();
+        const ok = await dsConfirm('Publicar em ' + dom + '?', 'O site real passa a mostrar este rascunho' + (x.noAr === false ? ' (a página ainda não está no ar: fica pronto para quando estiver)' : '') + '. A versão atual fica guardada em Versões e pode ser reposta.' + (f.length ? ' Atenção: ' + f.join('; ') + '.' : ''), { ok: 'Publicar', icon: 'fa-globe' });
+        if (!ok) return;
+        if (!(await guardarMedida(true))) return;
+        const { data, error } = await sb.rpc('site_medida_publicar', { p_slug: x.slug });
+        if (error || !data || !data.ok) return dsToast('Não conseguimos publicar. Verifique a ligação e tente de novo.', true);
+        x.pub = { dados: JSON.parse(JSON.stringify(ED.dados)), atualizado_em: data.publicado_em, atualizado_por: (typeof currentUser !== 'undefined' && currentUser && currentUser.email) || '' };
+        ED.guardadoEm = null; ED.versoes = undefined; estado(); pintarLadoMedida();
+        try { if (typeof dsAudit === 'function') dsAudit('Site publicado: ' + dom); } catch (_) {}
+        dsToast('Publicado em ' + dom + '.');
+    }
+    // ------------------------------------------------------------------ versões (os dois tipos de site)
+    async function carregarVersoes() {
+        ED.versoes = [];
+        if (!online()) return;
+        try {
+            if (ED.tipo === 'medida') { const { data } = await sb.from('site_historico').select('id,guardado_em,por').eq('site_slug', ED.site.slug).order('guardado_em', { ascending: false }).limit(20); ED.versoes = (data || []).map(v => ({ id: v.id, em: v.guardado_em, por: v.por })); }
+            else { const { data } = await sb.from('site_modelos_hist').select('id,publicado_em,por').eq('dono_id', donoAlvo()).order('publicado_em', { ascending: false }).limit(20); ED.versoes = (data || []).map(v => ({ id: v.id, em: v.publicado_em, por: v.por })); }
+        } catch (e) { console.warn(e); }
+    }
+    function blocoVersoes() {
+        if (ED.versoes === undefined) { carregarVersoes().then(() => { if (ED.aberto === 'versoes') pintarLado(); }); return '<p class="se-h">A carregar…</p>'; }
+        const x = ED.tipo === 'medida' ? ED.site : null, L = ED.linha || {};
+        const agora = x ? (x.pub ? `<div class="se-ver"><span><b>No ar agora</b><br>${E(quando(x.pub.atualizado_em, x.pub.atualizado_por))}</span></div>` : '') : (L.publicado_em ? `<div class="se-ver"><span><b>No ar agora</b><br>${E(hora(L.publicado_em))}</span></div>` : '');
+        const rasc = x ? (x.rasc ? `<div class="se-ver"><span><b>Rascunho</b><br>${E(quando(x.rasc.atualizado_em, x.rasc.atualizado_por))}</span></div>` : '') : (L.atualizado_em ? `<div class="se-ver"><span><b>Rascunho</b><br>${E(hora(L.atualizado_em))}${L.atualizado_por ? ' por ' + E(L.atualizado_por) : ''}</span></div>` : '');
+        const lst = ED.versoes.map(v => `<div class="se-ver"><span>${x ? 'Versão anterior' : 'Publicada'}<br><small style="color:#7A6A60">${E(quando(v.em, v.por))}</small></span><button type="button" class="se-mini" onclick="dsSiteVersao(${+v.id})">Copiar para o rascunho</button></div>`).join('');
+        return `${agora}${rasc}${lst || '<p class="se-h">Ainda sem versões anteriores.</p>'}<p class="se-h">Copiar uma versão só muda o rascunho. O site real muda quando publicar.</p>`;
+    }
+    window.dsSiteVersao = async id => {
+        if (!online()) return;
+        const ok = await dsConfirm('Copiar esta versão para o rascunho?', 'O rascunho atual é substituído. O site real não muda até publicar.', { ok: 'Copiar', icon: 'fa-clock-rotate-left' }); if (!ok) return;
+        try {
+            if (ED.tipo === 'medida') { const { data } = await sb.from('site_historico').select('dados').eq('id', id).single(); ED.dados = data.dados; }
+            else { const { data } = await sb.from('site_modelos_hist').select('dados').eq('id', id).single(); ED.cfg = S.completar(data.dados); }
+            mudou(); dsToast('Versão copiada para o rascunho.');
+        } catch (_) { dsToast('Não conseguimos ler essa versão.', true); }
+    };
+    // ------------------------------------------------------------------ gestor: abrir o site de um cliente (?site=<slug> ou ?siteConta=<conta>)
+    window.dsSiteMinhaConta = () => { ED.dono = null; ED.donoNome = ''; ED.linha = null; ED.cfg = null; ED.lido = false; ED.medida = []; painel(); };
+    (function pedidoGestor() {
+        const q = new URLSearchParams(location.search), pSite = (q.get('site') || '').replace(/[^a-z0-9-]/gi, ''), pConta = (q.get('siteConta') || '').replace(/[^0-9a-f-]/gi, '');
+        if (!pSite && !pConta) return;
+        let n = 0; const t = setInterval(async () => {
+            if (++n > 300) return clearInterval(t);
+            if (!document.body.classList.contains('ds-entrou') || typeof sb === 'undefined' || !sb || !meuDono()) return;
+            clearInterval(t);
+            try {
+                if (pConta && pConta !== meuDono()) { ED.dono = pConta; ED.lido = false; ED.linha = null; ED.cfg = null; try { const { data } = await sb.from('empresas').select('nome').eq('user_id', pConta).maybeSingle(); ED.donoNome = data && data.nome || ''; } catch (_) {} }
+                switchTab('site'); await new Promise(r => setTimeout(r, 400));
+                if (pSite) await dsSiteMedida(pSite);
+                else { await carregar(); if (ED.linha && ED.linha.rascunho) dsSiteAbrir(); }
+            } catch (e) { console.warn(e); }
+        }, 500);
+    })();
+
+    window.dsSiteEditor = { ED, carregarMedida, docMedida, carregar, carregarVivo, faltas, sincronizarMenu, slugDe, previa: () => previa(true), html: () => S.doc(ED.cfg, ED.vivo, { previa: true }), reset: () => { ED.linha = null; ED.cfg = null; ED.lido = false; ED.slug = ''; } };
 
     const oT = switchTab;
     switchTab = function (t) { const r = oT.apply(this, arguments); if (t === 'site') try { painel(); } catch (e) { console.warn(e); } return r; };

@@ -175,6 +175,77 @@ const temSec = (h, id) => h.includes(`id="${id}"`);
     await page.context().close();
 }
 
+// ------------------------------------------------------------------ 2b. sites feitos à medida na aba Site (correção 28/12/2026)
+const MOCK = "// Supabase simulado no navegador (só leitura dos dados copiados; nada vai para o servidor)\nwindow.__sbMock = function (T, opt) {\n  opt = opt || {}; const log = window.__log = [];\n  const q = (tab) => { const f = []; let one = false; const b = {\n      select() { return b; }, eq(k, v) { f.push([k, v]); return b; }, order() { return b; }, limit() { return b; },\n      maybeSingle() { one = true; return b; }, single() { one = true; return b; },\n      then(res, rej) { let rows = (T[tab] || []).filter(r => f.every(([k, v]) => String(r[k]) === String(v))); return Promise.resolve({ data: one ? (rows[0] || null) : rows, error: null }).then(res, rej); } }; return b; };\n  return { auth: { getSession: async () => ({ data: { session: null } }), getUser: async () => ({ data: { user: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) }, from: q, rpc: async (fn, a) => { log.push([fn, a]); if (fn === 'site_medida_guardar') return { data: { ok: true, atualizado_em: new Date().toISOString() } }; if (fn === 'site_medida_publicar') return { data: { ok: true, publicado_em: new Date().toISOString() } }; if (fn === 'site_slug_livre') return { data: true }; if (fn === 'site_modelo_guardar') return { data: { ok: true, atualizado_em: new Date().toISOString() } }; if (fn === 'is_admin') return { data: !!opt.admin }; return { data: null }; },\n    storage: { from: () => ({ upload: async () => ({ error: null }), getPublicUrl: p => ({ data: { publicUrl: 'https://exemplo.pt/' + p } }) }) } };\n};\n";
+{
+    const page = await abrir(1280, 860);
+    const esquema = [{ k: 'topo', titulo: 'Topo', campos: [{ k: 'titulo', t: 'text', label: 'Título' }, { k: 'texto', t: 'textarea', label: 'Texto' }, { k: 'video', t: 'video', label: 'Vídeo' }] },
+        { k: 'sabados', t: 'list', titulo: 'Sábados', item: 'sábado', campos: [{ k: 'data', t: 'date', label: 'Data' }, { k: 'horario', t: 'text', label: 'Horário' }] },
+        { k: 'faixa', t: 'tags', titulo: 'Faixa' }, { k: 'legal', titulo: 'Legal', campos: [{ k: 'empresa', t: 'text' }, { k: 'nif', t: 'text', label: 'NIF' }] }];
+    const T = { site_sites: [{ slug: 'loja', nome: 'Loja Antiga', url: 'https://loja-antiga.pt/', esquema, dono_id: 'dono-1' }, { slug: 'outra', nome: 'De outra conta', url: 'https://x.pt/', esquema, dono_id: 'dono-2' }],
+        site_conteudo: [{ site_slug: 'loja', dados: { topo: { titulo: 'Olá', texto: 'Texto antigo', video: { src: 'video/a.mp4', poster: '' } }, sabados: [{ data: '2027-01-09', horario: '9h–14h' }], faixa: ['café'], legal: { empresa: 'Loja Lda', nif: '' } }, atualizado_em: '2026-12-20T18:00:00Z', atualizado_por: 'dono@loja.pt' }],
+        site_conteudo_rascunho: [], site_historico: [{ id: 7, site_slug: 'loja', guardado_em: '2026-12-10T10:00:00Z', por: 'gestor@diostock.pt', dados: { topo: { titulo: 'Versão de dezembro' } } }], site_modelos: [], site_modelos_hist: [], empresas: [{ user_id: 'dono-1', nome: 'Loja', site_token: null }], fidelidade_programas: [] };
+    await page.addScriptTag({ content: MOCK });
+    await page.evaluate(T => { sb = window.__sbMock(T); dataOwnerId = 'dono-1'; currentUser = { id: 'dono-1', email: 'dono@loja.pt' }; dsSiteEditor.reset(); switchTab('home'); switchTab('site'); }, T);
+    await page.waitForTimeout(800);
+    const txt = await page.evaluate(() => document.getElementById('site-meu').innerText);
+    testar('aba Site mostra o site já existente da conta, com endereço e estado', /Loja Antiga/.test(txt) && /loja-antiga\.pt/.test(txt) && /Publicado/.test(txt) && /dono@loja\.pt/.test(txt), txt);
+    testar('sites de outras contas não aparecem', !/De outra conta/.test(txt));
+    testar('os 3 modelos continuam disponíveis para um site novo', await page.evaluate(() => document.querySelectorAll('#site-meu .sm-card').length) === 3);
+    await page.click('.sm-linha[data-site="loja"] .sm-b.p'); await page.waitForTimeout(600);
+    testar('Editar abre o mesmo editor, dentro da app', await page.evaluate(() => document.getElementById('se-ov').classList.contains('on') && dsSiteEditor.ED.tipo === 'medida'));
+    testar('diz claramente o que não dá para fazer aqui e tem botão para a edição atual', await page.evaluate(() => /não se ligam, desligam nem reordenam aqui/.test(document.getElementById('se-lado').innerText) && [...document.querySelectorAll('#se-lado button')].some(b => /Abrir a edição atual/.test(b.textContent))));
+    testar('prévia mostra o conteúdo do rascunho', /Texto antigo/.test(await prev(page)));
+    await page.fill('#se-m-topo-titulo', 'Olá de novo'); await page.waitForTimeout(400);
+    testar('mudar um texto muda a prévia', /Olá de novo/.test(await prev(page)));
+    await page.evaluate(() => dsSiteGrupo('m-sabados', 1)); await page.waitForTimeout(200);
+    testar('listas: datas em dd/mm/aaaa', await page.evaluate(() => /9\/1\/2027/.test(document.getElementById('se-lado').innerText)));
+    await page.click('button:has-text("+ Adicionar sábado")'); await page.waitForTimeout(200);
+    testar('listas: acrescentar um item', await page.evaluate(() => dsSiteEditor.ED.dados.sabados.length === 2));
+    await page.evaluate(() => dsSiteGrupo('m-faixa', 1)); await page.waitForTimeout(200);
+    await page.fill('[data-tag="faixa"]', 'brunch'); await page.press('[data-tag="faixa"]', 'Enter'); await page.waitForTimeout(200);
+    testar('palavras (etiquetas): acrescentar', await page.evaluate(() => dsSiteEditor.ED.dados.faixa.join(',') === 'café,brunch'));
+    testar('horário e reservas do Balcão no mesmo editor', await page.evaluate(() => { dsSiteGrupo('m-balcao', 1); return /Editar horário/.test(document.getElementById('se-lado').innerText) && /Link de reservas/.test(document.getElementById('se-lado').innerText); }));
+    await page.click('#se-guardar'); await page.waitForTimeout(300);
+    let log = await page.evaluate(() => window.__log.map(x => x[0]));
+    testar('guardar rascunho não publica', log.includes('site_medida_guardar') && !log.includes('site_medida_publicar'), log);
+    await page.click('#se-publicar'); await page.waitForTimeout(300);
+    const msg = await page.evaluate(() => document.querySelector('#ds-dlg.on') ? document.querySelector('#ds-dlg .box').innerText : '');
+    testar('publicar pede confirmação com o endereço real', /Publicar em loja-antiga\.pt\?/.test(msg), msg);
+    await page.click('#ds-dlg .b2'); await page.waitForTimeout(200);
+    log = await page.evaluate(() => window.__log.map(x => x[0]));
+    testar('cancelar não publica', !log.includes('site_medida_publicar'));
+    await page.click('#se-publicar'); await page.waitForTimeout(300); await page.click('#ds-dlg .b1'); await page.waitForTimeout(500);
+    log = await page.evaluate(() => window.__log.map(x => x[0] + ':' + (x[1] && (x[1].p_slug || ''))));
+    testar('confirmar publica só este site', log.includes('site_medida_publicar:loja'), log);
+    await page.evaluate(() => dsSiteGrupo('versoes', 1)); await page.waitForTimeout(400);
+    const ver = await page.evaluate(() => document.getElementById('se-lado').innerText);
+    testar('versões mostram quando e quem editou', /No ar agora/.test(ver) && /gestor@diostock\.pt/.test(ver) && /Copiar para o rascunho/.test(ver), ver.slice(0, 300));
+    await page.click('button:has-text("Copiar para o rascunho")'); await page.waitForTimeout(200); await page.click('#ds-dlg .b1'); await page.waitForTimeout(400);
+    testar('copiar uma versão antiga só muda o rascunho', /Versão de dezembro/.test(await prev(page)) && await page.evaluate(() => dsSiteEditor.ED.sujo));
+    await page.context().close();
+}
+{   // gestor: ?site=<slug> abre o editor do site de um cliente
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } }); const page = await ctx.newPage();
+    page.on('pageerror', e => { if (/Failed to fetch|getSession|auth/.test(e.message)) return; falhas++; console.log('✗ erro na página:', e.message); });
+    page.on('dialog', d => { falhas++; d.dismiss(); });
+    await ctx.route(/supabase\.co|googleapis|jsdelivr|unpkg|cdnjs|gstatic|diostock\.pt|sw\.js|exemplo\.pt/, r => r.abort());
+    await page.addInitScript(() => { try { localStorage.setItem('ds_lang', 'pt'); } catch (_) {} });
+    await page.goto(BASE + 'index.html?t=1&site=cliente'); await page.waitForTimeout(1200);
+    await page.addScriptTag({ content: MOCK });
+    await page.evaluate(() => {
+        sb = window.__sbMock({ site_sites: [{ slug: 'cliente', nome: 'Cliente', url: 'https://cliente.pt/', esquema: [{ k: 'topo', titulo: 'Topo', campos: [{ k: 'titulo', t: 'text' }] }], dono_id: 'dono-cliente' }], site_conteudo: [{ site_slug: 'cliente', dados: { topo: { titulo: 'Do cliente' } } }], site_conteudo_rascunho: [] }, { admin: true });
+        dataOwnerId = 'conta-gestor'; currentUser = { id: 'conta-gestor', email: 'gestor@diostock.pt' };
+        document.getElementById('auth-screen').style.display = 'none'; document.body.classList.add('ds-entrou');
+    });
+    await page.waitForTimeout(2000);
+    testar('gestor: o link ?site= abre o editor do site do cliente', await page.evaluate(() => document.getElementById('se-ov') && document.getElementById('se-ov').classList.contains('on') && dsSiteEditor.ED.site && dsSiteEditor.ED.site.slug === 'cliente'));
+    testar('gestor: horário e reservas só se mudam na conta do cliente', await page.evaluate(() => { dsSiteGrupo('m-balcao', 1); return /conta do cliente/.test(document.getElementById('se-lado').innerText); }));
+    await ctx.close();
+    const g = fs.readFileSync(path.join(raiz, 'gestor/index.html'), 'utf8');
+    testar('painel do gestor: botão Editar abre o site na app (e a edição antiga continua lá)', g.includes('../?site=${encodeURIComponent(x.slug)}') && g.includes('../gestao/?site=') && g.includes('../?siteConta='));
+}
+
 // ------------------------------------------------------------------ 3. página pública e endereços
 {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const page = await ctx.newPage();
