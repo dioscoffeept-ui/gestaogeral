@@ -11,7 +11,7 @@ const H = { dias: { 0: { aberto: true, abre: '09:00', fecha: '19:00' }, 1: { abe
 testar('há 3 modelos: café/bar, restaurante, brunch/loja', JSON.stringify(Object.keys(S.MODELOS)) === '["cafe","restaurante","brunch"]');
 const htmls = {};
 for (const k of Object.keys(S.MODELOS)) {
-    const c = S.novo(k, 'Casa Teste'); c.menu.itens = [{ n: 'Expresso', p: 1.2, c: 'Cafés' }, { n: 'Sem preço', p: null, c: 'Cafés' }];
+    const c = S.novo(k, 'Casa Teste'); c.paginas.modo = 'uma'; c.menu.itens = [{ n: 'Expresso', p: 1.2, c: 'Cafés' }, { n: 'Sem preço', p: null, c: 'Cafés' }];
     htmls[k] = S.doc(c, { horario: H, reservas: 'tok1', fidelidade: 'AbC123' }, {});
     const h = htmls[k];
     testar(`${k}: Livro de Reclamações eletrónico no rodapé`, h.includes('href="https://www.livroreclamacoes.pt/Inicio/"'));
@@ -23,7 +23,7 @@ testar('os 3 modelos são desenhos diferentes (não só cores)', htmls.cafe.incl
 testar('restaurante: botão de reservas usa o link real de reservas (sem mudar o endereço)', htmls.restaurante.includes('https://diostock.pt/reservar/?r=tok1&amp;o=site'));
 testar('café: cartão de fidelidade aponta para a página aprovada n/<código>/', htmls.cafe.includes('https://diostock.pt/n/AbC123/'));
 {
-    const c = S.novo('restaurante', ''); c.seccoes.find(s => s.k === 'reservas').on = true;
+    const c = S.novo('restaurante', ''); c.paginas.modo = 'uma'; c.seccoes.find(s => s.k === 'reservas').on = true;
     const pub = S.doc(c, { horario: H }, {}), prev = S.doc(c, { horario: H }, { previa: true });
     testar('sem link de reservas ativo, a página pública esconde a secção; a prévia avisa', !pub.includes('id="reservas"') && /reservas online estão desligadas/.test(prev));
     testar('dados legais em falta: a prévia avisa, a página pública não mostra aviso', /Nome legal e NIF/.test(prev) && !/Nome legal e NIF/.test(pub));
@@ -35,13 +35,13 @@ testar('café: cartão de fidelidade aponta para a página aprovada n/<código>/
     testar('texto do cliente não vira código (XSS)', !/<script>alert|<img src=x|" onerror|<b>x<\/b>/.test(h) && !/javascript:/.test(h), h.match(/<script>alert|<img src=x|" onerror|javascript:/));
 }
 {
-    const c = S.novo('cafe', 'Casa'); c.textos.sobre = 'Desde 1990.'; c.fotos.galeria = ['https://a.pt/1.jpg']; c.menu.itens = [{ n: 'A', p: 3 }];
+    const c = S.novo('cafe', 'Casa'); c.paginas.modo = 'uma'; c.textos.sobre = 'Desde 1990.'; c.fotos.galeria = ['https://a.pt/1.jpg']; c.menu.itens = [{ n: 'A', p: 3 }];
     const t = S.trocarModelo(c, 'brunch');
     testar('trocar de modelo mantém textos, fotos e menu', t.textos.sobre === 'Desde 1990.' && t.fotos.galeria.length === 1 && t.menu.itens.length === 1 && t.modelo === 'brunch' && t.menu.titulo === 'Produtos');
 }
 testar('horário agrupa dias iguais (Ter–Qui) e mostra Fechado', JSON.stringify(S.horarioLinhas(H)) === JSON.stringify([{ dias: 'Segunda', t: 'Fechado' }, { dias: 'Ter–Qui', t: '08:00–19:00' }, { dias: 'Sexta', t: '08:00–22:00' }, { dias: 'Sábado', t: '09:00–22:00' }, { dias: 'Domingo', t: '09:00–19:00' }]));
 testar('cor de texto lê bem em qualquer fundo (contraste AA)', ['#B08A2E', '#C4552F', '#231F20'].every(c => ['#FFFFFF', '#16110E', '#F7F1E8'].every(bg => S.contraste(S.corTexto(c, bg), bg) >= 4.5)));
-testar('eventos passados saem da página pública', (() => { const c = S.novo('brunch', 'B'); c.eventos = [{ data: '2020-01-01', titulo: 'Antigo' }, { data: '2099-01-01', titulo: 'Futuro' }]; const h = S.doc(c, {}, {}); return !h.includes('Antigo') && h.includes('Futuro'); })());
+testar('eventos passados saem da página pública', (() => { const c = S.novo('brunch', 'B'); c.paginas.modo = 'uma'; c.eventos = [{ data: '2020-01-01', titulo: 'Antigo' }, { data: '2099-01-01', titulo: 'Futuro' }]; const h = S.doc(c, {}, {}); return !h.includes('Antigo') && h.includes('Futuro'); })());
 
 // ------------------------------------------------------------------ 2. a app: aba Site + editor
 const tipos = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json' };
@@ -113,14 +113,15 @@ const temSec = (h, id) => h.includes(`id="${id}"`);
     testar('a seta muda a ordem das secções', await ordem() !== o1 && (await ordem()).startsWith('capa,galeria'), [o1, await ordem()]);
     testar('a capa fica sempre no topo (sem setas nem interruptor)', await page.evaluate(() => !document.querySelector('.se-sec[data-sec="capa"] input, .se-sec[data-sec="capa"] .bt')));
     // arrastar
-    await page.evaluate(() => dsSiteSec('menu')); await page.waitForTimeout(200); await page.locator('.se-sec[data-sec="contactos"]').scrollIntoViewIfNeeded();
+    await page.evaluate(() => dsSiteSec('menu')); await page.waitForTimeout(200); await page.evaluate(() => document.querySelector('.se-sec[data-sec="menu"]').scrollIntoView({ block: 'center' })); await page.waitForTimeout(150);
     const a = await page.locator('.se-sec[data-sec="contactos"] .pega').boundingBox(), b = await page.locator('.se-sec[data-sec="menu"]').boundingBox();
     await page.mouse.move(a.x + 5, a.y + 5); await page.mouse.down(); await page.mouse.move(b.x + 60, b.y + 10, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(300);
     testar('arrastar uma secção também a muda de lugar', await page.evaluate(() => { const k = dsSiteEditor.ED.cfg.seccoes.map(s => s.k); return k.indexOf('contactos') < k.indexOf('menu'); }));
     // trocar de modelo mantém conteúdo
     await page.evaluate(() => { dsSiteGrupo('modelo', 1); }); await page.click('#se-lado [data-modelo="restaurante"]'); await page.waitForTimeout(400);
     h = await prev(page);
-    testar('trocar para restaurante mantém o título e o menu', h.includes('O melhor pastel da rua') && h.includes('Cappuccino') && h.includes('class="carta"'));
+    const hMenu = await page.evaluate(() => DSSite.doc(dsSiteEditor.ED.cfg, dsSiteEditor.ED.vivo, { previa: true, pagina: 'menu' }));
+    testar('trocar para restaurante mantém o título (Início) e o menu (página Carta)', h.includes('O melhor pastel da rua') && hMenu.includes('Cappuccino') && hMenu.includes('class="carta"'));
     testar('restaurante: botão Reservar mesa com o link do Balcão', h.includes('reservar/?r=tokR'));
     // dados legais: só o que se escreve
     await page.evaluate(() => dsSiteGrupo('contactos', 1)); await page.fill('#se-f-legal-nif', '123456789'); await page.waitForTimeout(400);

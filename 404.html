@@ -33,8 +33,9 @@
     if (n) { location.replace(base + 'cartao.html?n=' + n[1]); return; }
     if (c) { location.replace(base + 'cartao.html?k=' + c[1]); return; }
     // sites feitos por modelo (s/<endereço>/): a página própria é gerada a cada 5 minutos; até lá abre a página geral
-    var sm = p.match(/^\/s\/([a-z0-9-]{3,40})\/?$/i);
+    var sm = p.match(/^\/s\/([a-z0-9-]{3,40})\/?$/i), sp = p.match(/^\/s\/([a-z0-9-]{3,40})\/([a-z]{3,12})\/?$/i);
     if (sm) { location.replace('/s/?n=' + sm[1].toLowerCase() + (location.hash || '')); return; }
+    if (sp) { location.replace('/s/?n=' + sp[1].toLowerCase() + '&p=' + sp[2].toLowerCase() + (location.hash || '')); return; }
         window.__nada = true;
   })();
 </script>

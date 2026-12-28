@@ -1360,7 +1360,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 28/12/2026 21:55</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 28/12/2026 22:47</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -21334,7 +21334,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798494909';
+        const DS_BUILD = '1798498043';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -33589,8 +33589,8 @@ html.dark .site-blk { background: #2A1B14; border-color: #44332A; } html.dark .s
      3 modelos (café/bar, restaurante, brunch/loja), prévia telemóvel/computador ao lado, secções ligar/desligar e ordenar,
      rascunho e publicação com confirmação. Dados em site_modelos (rascunho/publicado). Os sites feitos à medida (site_sites)
      e os links de reservas/cartão não mudam. O desenho do site é o mesmo da página pública: s/site.js. -->
-<script src="s/dominio.js?v=1798494909"></script>
-<script src="s/site.js?v=1798494909"></script>
+<script src="s/dominio.js?v=1798498043"></script>
+<script src="s/site.js?v=1798498043"></script>
 <style>
 #site-meu{background:#fff;border:1px solid var(--ds-linha,#E4DCCF);border-radius:16px;padding:20px;margin:0 0 16px}
 #site-meu h3{font:800 20px/1.15 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
@@ -33691,12 +33691,22 @@ textarea.se-i{min-height:84px;resize:vertical}
 .se-esc .pp{margin-left:auto;font-weight:700;font-size:13px}
 @media (max-width:900px){
  .se-lado{width:100%;border-right:0}.se-prev{display:none}.se-dev{display:none}
- #se-ov.vp .se-lado{display:none}#se-ov.vp .se-prev{display:flex;padding:0}
+ #se-ov.vp .se-lado{display:none}#se-ov.vp .se-prev{display:flex;flex-direction:column;padding:0}#se-ov.vp .se-pbar{position:static;padding:8px 12px;background:#fff;border-bottom:1px solid #E4DCCF;flex:none}#se-ov.vp .se-prev .moldura{flex:1;min-height:0}
  #se-ov.vp .se-prev .moldura{position:static;transform:none!important;width:100%!important;height:100%!important;border-radius:0;box-shadow:none}
  .se-verprev{display:inline-flex;align-items:center}
  .se-bar .est{font-size:11.5px;line-height:1.25}
 }
 .sm-lre{margin:8px 0 0;font-size:13px;color:#92400E;background:#FEF3C7;border-radius:10px;padding:8px 10px;line-height:1.5}.sm-lre i{margin-right:4px}.sm-lre .se-mini{margin-left:6px;vertical-align:middle}.sm-lre .se-mini{min-height:32px}
+.se-pbar{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 16px 0;font-size:13px;color:#5B4A40;font-weight:700}
+.se-pbar button{border:1.5px solid #E4DCCF;background:#fff;border-radius:999px;min-height:34px;padding:0 12px;font-weight:700;font-size:13px;cursor:pointer;color:#5B4A40}.se-pbar button.on{background:#983808;border-color:#983808;color:#fff}
+.se-modo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.se-modo button{text-align:left;border:1.5px solid #E4DCCF;background:#fff;border-radius:14px;padding:12px;cursor:pointer;display:grid;gap:4px;color:#231F20}
+.se-modo button b{font-size:15px}.se-modo button small{color:#7A6A60;font-size:12.5px;line-height:1.35}.se-modo button.on{border-color:#983808;box-shadow:0 0 0 3px #FBEDE6}
+.se-pgs{display:grid;gap:8px}.se-pg{display:flex;align-items:center;gap:8px;border:1.5px solid #E4DCCF;border-radius:12px;padding:8px 10px;background:#fff}.se-pg.off{background:#F6F3F0}.se-pg.off .se-i{color:#7A6A60}
+.se-pg .ord{display:flex;flex-direction:column;gap:2px;width:34px;flex:none}.se-pg .ord .se-mini{min-height:30px;width:34px;padding:0;border-color:transparent}.se-pg .ord .se-mini:disabled{opacity:.25}
+.se-pg .tx{flex:1;min-width:0}.se-pg .tx .se-i{min-height:40px;padding:6px 10px;font-weight:700}.se-pg small{display:block;color:#7A6A60;font-size:12px;margin-top:3px;line-height:1.35}.se-pg .url{color:#983808;word-break:break-all}
+.se-op2 button{display:inline-flex;align-items:center;gap:8px}.ic-esp{display:inline-flex;flex-direction:column}.ic-esp i{display:block;width:16px;height:3px;border-radius:2px;background:currentColor;opacity:.7}
+.ic-frm{display:inline-block;width:22px;height:14px;background:currentColor;opacity:.75}.ic-bt{display:inline-block;width:22px;height:12px;border-radius:6px;background:#983808}.ic-bt.c{background:transparent;box-shadow:inset 0 0 0 2px #983808}
+@media (max-width:420px){.se-modo{grid-template-columns:1fr}}
 .se-lre .se-item{border:1.5px solid #E4DCCF;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center}.se-lre .se-item .tx{flex:1}.se-lre .se-item small{display:block;color:#7A6A60;font-size:12.5px}
 .se-guia{margin-top:10px;background:#F6F3F0;border-radius:12px;padding:10px 12px;font-size:13.5px}.se-guia summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;align-items:center}.se-guia ol{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}.se-guia a{color:#983808;font-weight:700}
 .se-th{display:inline-block;overflow:hidden;border-radius:10px;background:#F6F3F0;flex:none;vertical-align:middle;box-shadow:0 0 0 1px #E4DCCF}.se-th img{width:100%;height:100%;object-fit:cover;display:block}
@@ -33833,7 +33843,7 @@ textarea.se-i{min-height:84px;resize:vertical}
               <div class="se-dev" role="group" aria-label="Prévia"><button type="button" data-dev="tel" onclick="dsSiteDev('tel')"><i class="fas fa-mobile-screen"></i> Telemóvel</button><button type="button" data-dev="pc" onclick="dsSiteDev('pc')"><i class="fas fa-desktop"></i> Computador</button></div>
               <button type="button" class="sm-b se-verprev" id="se-verprev" onclick="dsSiteVerPrevia()">Ver prévia</button>
             </div>
-            <div class="se-corpo"><div class="se-lado" id="se-lado"></div><div class="se-prev" id="se-prev"><div class="moldura" id="se-mold"><iframe id="se-if" title="Prévia do site" sandbox="allow-scripts"></iframe></div></div></div></div>`);
+            <div class="se-corpo"><div class="se-lado" id="se-lado"></div><div class="se-prev" id="se-prev"><div class="se-pbar" id="se-pbar" role="group" aria-label="Página na prévia"></div><div class="moldura" id="se-mold"><iframe id="se-if" title="Prévia do site" sandbox="allow-scripts"></iframe></div></div></div></div>`);
         o = $('se-ov');
         addEventListener('resize', () => { if (o.classList.contains('on')) medir(); });
         addEventListener('message', e => { if (e.data && e.data.dsSiteLink && o.classList.contains('on')) dsToast('Na prévia os links não abrem. Depois de publicar, abrem normalmente.'); });
@@ -33851,17 +33861,18 @@ textarea.se-i{min-height:84px;resize:vertical}
     }
     function medir() {
         const p = $('se-prev'), m = $('se-mold'); if (!p || !m || getComputedStyle(p).display === 'none') return;
-        const W = p.clientWidth - 36, H = p.clientHeight - 36;
+        const pb = $('se-pbar'), bh = pb && pb.style.display !== 'none' && pb.innerHTML ? pb.offsetHeight : 0;
+        const W = p.clientWidth - 36, H = p.clientHeight - 36 - bh;
         const [w, h] = ED.dev === 'tel' ? [390, 844] : [1280, Math.max(720, Math.round(H * 1280 / Math.max(W, 1)))];
         const k = Math.min(W / w, H / h, 1);
-        Object.assign(m.style, { width: w + 'px', height: h + 'px', transform: `scale(${k})`, left: Math.round((p.clientWidth - w * k) / 2) + 'px', top: Math.round((p.clientHeight - h * k) / 2) + 'px' });
+        Object.assign(m.style, { width: w + 'px', height: h + 'px', transform: `scale(${k})`, left: Math.round((p.clientWidth - w * k) / 2) + 'px', top: Math.round(bh + (p.clientHeight - bh - h * k) / 2) + 'px' });
         p.classList.toggle('tel', ED.dev === 'tel');
         document.querySelectorAll('#se-ov .se-dev button').forEach(b => b.classList.toggle('on', b.dataset.dev === ED.dev));
     }
     let tPrev = 0;
     function previa(ja) {
         clearTimeout(tPrev);
-        const f = () => { const fr = $('se-if'); if (!fr) return; if (ED.tipo === 'medida') return previaViva(fr); if (fr.dataset.vivo) { fr.dataset.vivo = ''; fr.setAttribute('sandbox', 'allow-scripts'); fr.removeAttribute('src'); } const y = (() => { try { return fr.contentWindow.scrollY; } catch (_) { return 0; } })(); fr.onload = () => { try { if (y) fr.contentWindow.scrollTo(0, y); } catch (_) {} }; fr.srcdoc = S.doc(ED.cfg, ED.vivo, { previa: true }); };
+        const f = () => { const fr = $('se-if'); if (!fr) return; if (ED.tipo === 'medida') return previaViva(fr); if (fr.dataset.vivo) { fr.dataset.vivo = ''; fr.setAttribute('sandbox', 'allow-scripts'); fr.removeAttribute('src'); } const y = (() => { try { return fr.contentWindow.scrollY; } catch (_) { return 0; } })(); fr.onload = () => { try { if (y) fr.contentWindow.scrollTo(0, y); } catch (_) {} }; pintarBarraPag(); fr.srcdoc = S.doc(ED.cfg, ED.vivo, { previa: true, pagina: ED.pag || 'inicio', link: k => '#p-' + k, anim: ED.animDemo }); ED.animDemo = false; };
         if (ja) f(); else tPrev = setTimeout(f, 180);
     }
     function mudou(semPainel) { ED.versao = (ED.versao || 0) + 1; ED.sujo = true; ED.fase = null; estado(); previa(); if (ED.tipo === 'modelo') guardarLocal(); else guardarLocalMedida(); if (!semPainel) pintarLado(); }
@@ -33932,13 +33943,15 @@ textarea.se-i{min-height:84px;resize:vertical}
             grupo('aspeto', 2, 'Cores, letras e logótipo', `<p class="se-l">Cor principal</p><div class="se-cores">${S.CORES.map(x => `<button type="button" class="se-cor${t.cor.toLowerCase() === x.toLowerCase() ? ' on' : ''}" style="background:${x}" aria-label="Cor ${x}" aria-pressed="${t.cor.toLowerCase() === x.toLowerCase()}" onclick="dsSiteSet('tema.cor','${x}')"></button>`).join('')}<label class="se-mini" style="display:inline-flex;align-items:center;gap:6px">Outra <input type="color" value="${E(t.cor)}" aria-label="Escolher outra cor" oninput="dsSiteSet('tema.cor',this.value,1)" style="width:28px;height:24px;border:0;padding:0;background:none"></label></div>
                 <p class="se-l">Letras</p><div class="se-op">${Object.entries(S.FONTES).map(([k, f]) => `<button type="button" class="${t.fonte === k ? 'on' : ''}" aria-pressed="${t.fonte === k}" style="font-family:${f.t},serif" onclick="dsSiteSet('tema.fonte','${k}')">${E(f.nome)}</button>`).join('')}</div>
                 <p class="se-l">Fundo</p><div class="se-op">${Object.entries(S.FUNDOS).map(([k, f]) => `<button type="button" class="${t.fundo === k ? 'on' : ''}" aria-pressed="${t.fundo === k}" onclick="dsSiteSet('tema.fundo','${k}')"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${f.bg};box-shadow:0 0 0 1px #ccc;vertical-align:-2px;margin-right:6px"></span>${E(f.nome)}</button>`).join('')}</div>
+                ${blocoOpcoes(t)}
                 ${fotoBox('logo', 'Logótipo', 'PNG com fundo transparente fica melhor.')}`),
             grupo('textos', 3, 'Textos e fotos', `${campo('nome', 'Nome no site', { ph: empresaNome(), max: 60, h: 'Vazio usa o nome da conta.' })}${campo('textos.titulo', 'Frase grande da capa', { max: 80 })}${campo('textos.subtitulo', 'Frase pequena da capa', { max: 160 })}${fotoBox('fotos.capa', 'Foto de capa', c.modelo === 'restaurante' ? 'Fica a toda a largura, com o texto por cima. Fotos na horizontal ficam melhor.' : 'Fotos na vertical ou quadradas ficam melhor.')}${ED.medida.length ? `<button type="button" class="se-mini" style="margin-top:12px" onclick="dsSiteAproveitar()">Aproveitar os textos do site atual</button>` : ''}`),
             grupo('seccoes', 4, 'Secções', `<p class="se-h" style="margin:0 0 10px">Ligue, desligue e mude a ordem (setas ou arrastar). O lápis abre o que cada secção mostra.</p><div id="se-secs">${secs}</div>`),
-            grupo('contactos', 5, 'Contactos e dados legais', `${campo('contactos.morada', 'Morada', { area: 1, max: 200, ph: 'Rua, número, código postal, localidade' })}${campo('contactos.tel', 'Telefone', { tipo: 'tel', max: 20 })}${campo('contactos.whatsapp', 'WhatsApp', { tipo: 'tel', max: 20 })}${campo('contactos.email', 'E-mail', { tipo: 'email', max: 120 })}${campo('contactos.instagram', 'Instagram', { ph: '@onomedacasa', max: 80 })}
+            grupo('paginas', 5, 'Páginas e menu', blocoPaginas()),
+            grupo('contactos', 6, 'Contactos e dados legais', `${campo('contactos.morada', 'Morada', { area: 1, max: 200, ph: 'Rua, número, código postal, localidade' })}${campo('contactos.tel', 'Telefone', { tipo: 'tel', max: 20 })}${campo('contactos.whatsapp', 'WhatsApp', { tipo: 'tel', max: 20 })}${campo('contactos.email', 'E-mail', { tipo: 'email', max: 120 })}${campo('contactos.instagram', 'Instagram', { ph: '@onomedacasa', max: 80 })}
                 <p class="se-l" style="margin-top:18px">Dados legais (rodapé)</p><p class="se-h" style="margin:0">Como na fatura. Nada é preenchido por nós: só aparece o que escrever.</p>${campo('legal.nome', 'Nome legal da empresa', { max: 120 })}${campo('legal.nif', 'NIF', { max: 12, tipo: 'text' })}${campo('legal.morada', 'Sede (se for diferente)', { max: 200 })}${blocoLRE()}<p class="se-h">A página de privacidade também entra sempre no rodapé.</p>`),
-            grupo('endereco', 6, 'Endereço do site', `<label class="se-l" for="se-slug">diostock.pt/s/</label><input class="se-i" id="se-slug" value="${E(ED.slug)}" ${pub ? 'readonly aria-readonly="true"' : ''} maxlength="40" autocapitalize="off" spellcheck="false"><p class="se-h" id="se-slug-h">${pub ? 'Já publicado: o endereço fica fixo para não partir links.' : 'Só letras, números e hífen. Depois de publicar não muda.'}</p>`),
-            grupo('versoes', 7, 'Versões e quem editou', blocoVersoes())
+            grupo('endereco', 7, 'Endereço do site', `<label class="se-l" for="se-slug">diostock.pt/s/</label><input class="se-i" id="se-slug" value="${E(ED.slug)}" ${pub ? 'readonly aria-readonly="true"' : ''} maxlength="40" autocapitalize="off" spellcheck="false"><p class="se-h" id="se-slug-h">${pub ? 'Já publicado: o endereço fica fixo para não partir links.' : 'Só letras, números e hífen. Depois de publicar não muda.'}</p>`),
+            grupo('versoes', 8, 'Versões e quem editou', blocoVersoes())
         ].join('') + `<div class="se-fim"><button type="button" class="sm-b" id="se-guardar" onclick="dsSiteGuardar()">Guardar rascunho</button><button type="button" class="sm-b p" id="se-publicar" onclick="dsSitePublicar()">Publicar</button></div>`;
         L.scrollTop = y;
         ligarCampos(); ligarArrastar();
@@ -33947,6 +33960,7 @@ textarea.se-i{min-height:84px;resize:vertical}
         document.querySelectorAll('#se-lado [data-f]').forEach(i => i.oninput = () => { definir(i.dataset.f, i.value); mudou(true); });
         document.querySelectorAll('#se-lado [data-item]').forEach(i => i.oninput = () => { ED.cfg.menu.itens[+i.dataset.item].d = i.value; mudou(true); });
         document.querySelectorAll('#se-lado [data-ev]').forEach(i => i.oninput = () => { ED.cfg.eventos[+i.dataset.ev][i.dataset.k] = i.value; mudou(true); });
+        document.querySelectorAll('#se-lado [data-pgnome]').forEach(i => i.oninput = () => { const p = ED.cfg.paginas.lista.find(x => x.k === i.dataset.pgnome); if (p) { p.t = i.value.slice(0, 24); delete ED.cfg.paginas.legado; mudou(true); } });
         document.querySelectorAll('#se-lado [data-leg]').forEach(i => i.oninput = () => { const u = ED.cfg.fotos.galeria[+i.dataset.leg]; ED.cfg.fotos.legendas = ED.cfg.fotos.legendas || {}; if (i.value.trim()) ED.cfg.fotos.legendas[u] = i.value; else delete ED.cfg.fotos.legendas[u]; mudou(true); });
         ligarArrastarGal();
         { const i = $('se-f-legal-lre'), h = $('se-lre-h'); if (i && h) i.addEventListener('input', () => { const v = i.value.trim(), ok = !v || S.lreUrl(v) !== S.LRE || v === S.LRE; h.style.cssText = ok ? '' : 'color:#B91C1C;font-weight:700'; h.textContent = ok ? (v ? 'Link aceite: o rodapé abre a página da sua empresa no Livro de Reclamações.' : 'Sem link, o rodapé usa a página inicial oficial.') : 'Este link não é do livroreclamacoes.pt, por isso não é usado: o rodapé fica com a página oficial.'; }); }
@@ -34126,12 +34140,12 @@ textarea.se-i{min-height:84px;resize:vertical}
     window.dsFotoPartilhaTirar = () => { delete ED.cfg.fotos.partilha; delete ED.cfg.fotos.ajPartilha; mudou(); };
     window.dsSiteSet = (p, v, semPainel) => { definir(p, v); mudou(!!semPainel); };
     window.dsSiteGrupo = (k, abrir) => { ED.aberto = abrir ? k : ED.aberto === k ? '' : k; pintarLado(); const g = document.querySelector(`#se-lado [data-g="${k}"]`); if (g && ED.aberto) g.scrollIntoView({ block: 'nearest' }); };
-    window.dsSiteSec = k => { abertaSec = abertaSec === k ? '' : k; pintarLado(); };
+    window.dsSiteSec = k => { abertaSec = abertaSec === k ? '' : k; if (abertaSec) seguirPagina(abertaSec); pintarLado(); };
     window.dsSiteLigar = (k, on) => { const s = ED.cfg.seccoes.find(x => x.k === k); if (s) s.on = on; mudou(); };
     window.dsSiteMover = (k, d) => { const L = ED.cfg.seccoes, i = L.findIndex(s => s.k === k), j = i + d; if (i < 1 || j < 1 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; mudou(); setTimeout(() => { const b = document.querySelector(`#se-secs [data-sec="${k}"] .bt[aria-label^="${d < 0 ? 'Subir' : 'Descer'}"]`); if (b && !b.disabled) b.focus(); }, 0); };
     window.dsSiteItem = (n, d) => { const L = ED.cfg.menu.itens; if (d === 0) L.splice(n, 1); else if (n + d >= 0) [L[n], L[n + d]] = [L[n + d], L[n]]; mudou(); };
     window.dsSiteEvento = n => { if (n < 0) ED.cfg.eventos.push({ data: '', titulo: '', texto: '' }); else ED.cfg.eventos.splice(n, 1); mudou(); };
-    window.dsSiteModelo = k => { if (ED.cfg.modelo === k) return; ED.cfg = S.trocarModelo(ED.cfg, k); mudou(); dsToast('Modelo ' + S.MODELOS[k].nome + '. Textos, fotos e menu mantêm-se.'); };
+    window.dsSiteModelo = k => { if (ED.cfg.modelo === k) return; ED.cfg = S.trocarModelo(ED.cfg, k); ED.pag = 'inicio'; mudou(); dsToast('Modelo ' + S.MODELOS[k].nome + '. Textos, fotos e menu mantêm-se.'); };
     window.dsSiteDev = d => { ED.dev = d; try { localStorage.setItem('ds_site_dev', d); } catch (_) {} medir(); };
     window.dsSiteVerPrevia = () => { const o = $('se-ov'); o.classList.toggle('vp'); $('se-verprev').textContent = o.classList.contains('vp') ? 'Voltar a editar' : 'Ver prévia'; previa(true); };
     window.dsSiteEscolherFichas = () => {
@@ -34166,6 +34180,58 @@ textarea.se-i{min-height:84px;resize:vertical}
             mudou(); dsToast('Textos do site atual copiados. O site atual não muda.');
         } catch (_) { dsToast('Não conseguimos ler o site atual.', true); }
     };
+
+    // ------------------------------------------------------------------ Etapa 7E: páginas, menu e opções de desenho
+    const visPag = () => S.paginasVisiveis(ED.cfg);
+    // abrir uma secção no editor leva a prévia para a página onde ela aparece
+    function seguirPagina(sec) { if (ED.cfg.paginas.modo !== 'varias') return; const pk = S.PAG_DE[sec]; ED.pag = pk && visPag().some(p => p.k === pk) ? pk : 'inicio'; previa(true); }
+    function pintarBarraPag() {
+        const b = $('se-pbar'); if (!b) return; const antes = b.innerHTML; setTimeout(() => { if (b.innerHTML !== antes) medir(); }, 0);
+        if (ED.tipo !== 'modelo' || ED.cfg.paginas.modo !== 'varias') { b.innerHTML = ''; b.style.display = 'none'; return; }
+        const L = visPag(); if (!L.some(p => p.k === ED.pag)) ED.pag = 'inicio';
+        b.style.display = ''; b.innerHTML = '<span>Página:</span>' + L.map(p => `<button type="button" class="${p.k === ED.pag ? 'on' : ''}" aria-pressed="${p.k === ED.pag}" onclick="dsSiteVerPag('${p.k}')">${E(p.t)}</button>`).join('');
+    }
+    window.dsSiteVerPag = k => { ED.pag = k; previa(true); const o = $('se-ov'); if (innerWidth <= 900 && o && !o.classList.contains('vp')) dsSiteVerPrevia(); };
+    addEventListener('message', e => { if (e.data && e.data.dsPag && $('se-ov') && $('se-ov').classList.contains('on') && ED.tipo === 'modelo') { ED.pag = String(e.data.dsPag); previa(true); } });
+    const chips = (k, op, atual, desc) => `<div class="se-op se-op2" role="group">${Object.entries(op).map(([v, x]) => `<button type="button" class="${String(atual) === v ? 'on' : ''}" aria-pressed="${String(atual) === v}" onclick="dsSiteSet('tema.${k}', ${v === 'true' || v === 'false' ? v : `'${v}'`})">${desc ? desc(v, x) : E(typeof x === 'string' ? x : x.nome)}</button>`).join('')}</div>`;
+    function blocoOpcoes(t) {
+        const esp = (v, x) => `<span class="ic-esp" aria-hidden="true" style="gap:${v === 'compacto' ? 2 : v === 'normal' ? 4 : 7}px"><i></i><i></i><i></i></span>${E(x.nome)}`;
+        const frm = (v, x) => `<span class="ic-frm" aria-hidden="true" style="border-radius:${v === 'redonda' ? '999px' : v === 'suave' ? '6px' : '2px'}"></span>${E(x.nome)}`;
+        const bt = (v, x) => `<span class="ic-bt${v === 'contorno' ? ' c' : ''}" aria-hidden="true"></span>${E(x)}`;
+        return `<p class="se-l">Espaço entre as partes</p>${chips('espaco', S.ESPACOS, t.espaco || 'normal', esp)}
+            <p class="se-l">Formas dos botões e cartões</p>${chips('forma', S.FORMAS, t.forma || 'redonda', frm)}
+            <p class="se-l">Botões</p>${chips('botao', S.BOTOES, t.botao || 'cheio', bt)}
+            <p class="se-l">Animações</p>${chips('anim', S.ANIM, t.anim || 'nenhuma')}<p class="se-h">Leves: as partes aparecem ao deslizar. Quem pediu ao telemóvel para reduzir movimento vê tudo parado. Enquanto edita, a prévia fica parada para não piscar.${t.anim === 'suave' ? ' <button type="button" class="se-mini" onclick="dsSiteAnimDemo()">Ver a animação</button>' : ''}</p>`;
+    }
+    function blocoPaginas() {
+        const P = ED.cfg.paginas, varias = P.modo === 'varias', lig = k => (ED.cfg.seccoes.find(s => s.k === k) || {}).on, t = ED.cfg.tema;
+        const base = (ED.dominio && ED.dominio.estado === 'ligado' ? ED.dominio.dominio + '/' : 'diostock.pt/s/' + (ED.slug || 'endereco') + '/');
+        const linhas = P.lista.map((p, n) => {
+            const D = S.PAGINAS[p.k], tem = p.k === 'inicio' || D.s.some(lig), fixa = p.k === 'inicio', nome = S.nomePagina(ED.cfg, Object.assign({}, p, { t: '' }));
+            return `<div class="se-pg${p.on && tem ? '' : ' off'}" data-pg="${p.k}">
+                ${fixa ? '<span class="ord" aria-hidden="true"></span>' : `<span class="ord"><button type="button" class="se-mini" aria-label="Subir ${E(nome)}" ${n > 1 ? '' : 'disabled'} onclick="dsSitePagMover('${p.k}',-1)">↑</button><button type="button" class="se-mini" aria-label="Descer ${E(nome)}" ${n < P.lista.length - 1 ? '' : 'disabled'} onclick="dsSitePagMover('${p.k}',1)">↓</button></span>`}
+                <div class="tx"><input class="se-i" data-pgnome="${p.k}" maxlength="24" value="${E(p.t)}" placeholder="${E(nome)}" aria-label="Nome no menu: ${E(nome)}"><small>${E(D.d)}${varias ? ` · <span class="url">${E(base + (fixa ? '' : p.k + '/'))}</span>` : ''}${!tem && p.on ? ' · <b style="color:#92400E">secção desligada</b>' : ''}</small></div>
+                ${varias && p.on && tem ? `<button type="button" class="se-mini" onclick="dsSiteVerPag('${p.k}')" aria-label="Ver ${E(nome)} na prévia">Ver</button>` : ''}
+                ${fixa ? '<small style="color:#7A6A60;font-size:12px;white-space:nowrap">sempre</small>' : `<label class="se-sw"><input type="checkbox" aria-label="Mostrar ${E(nome)} no menu" ${p.on && tem ? 'checked' : ''} onchange="dsSitePag('${p.k}',this.checked)"><span></span></label>`}</div>`;
+        }).join('');
+        return `<div class="se-modo" role="radiogroup" aria-label="Como se organiza o site">
+              <button type="button" role="radio" aria-checked="${!varias}" class="${varias ? '' : 'on'}" onclick="dsSitePagModo('uma')"><b>Uma página</b><small>Tudo seguido. O menu salta para cada parte.</small></button>
+              <button type="button" role="radio" aria-checked="${varias}" class="${varias ? 'on' : ''}" onclick="dsSitePagModo('varias')"><b>Várias páginas</b><small>Início, ${E(S.nomePagina(ED.cfg, { k: 'menu', t: '' }))}, Sobre… cada uma com o seu endereço.</small></button></div>
+            <p class="se-l">${varias ? 'Páginas e ordem no menu' : 'O que aparece no menu'}</p><div class="se-pgs">${linhas}</div>
+            <p class="se-h">${varias ? 'Desligar uma página tira-a do menu; o conteúdo dela passa a aparecer na Início, se a secção estiver ligada.' : 'A ordem das partes na página muda-se em "Secções".'} Pode dar outro nome a cada página (por exemplo "A nossa carta").</p>
+            <p class="se-l">Menu do topo</p>
+            <label class="se-item" style="cursor:pointer"><div class="tx"><b>Menu sempre visível ao deslizar</b><small>Fica preso no topo do ecrã.</small></div><span class="se-sw"><input type="checkbox" aria-label="Menu sempre visível" ${t.menuFixo !== false ? 'checked' : ''} onchange="dsSiteSet('tema.menuFixo', this.checked)"><span></span></span></label>
+            <p class="se-l">Botão em destaque no menu</p>${chips('cta', S.CTAS, t.cta || 'auto')}<p class="se-h">Automático: "Reservar" no restaurante, "Encomendar" no brunch e na loja. Só aparece se estiver ligado no Balcão. No telemóvel o menu abre num botão "Menu".</p>`;
+    }
+    window.dsSiteAnimDemo = () => { ED.animDemo = true; previa(true); };
+    window.dsSitePagModo = m => { ED.cfg.paginas.modo = m === 'varias' ? 'varias' : 'uma'; delete ED.cfg.paginas.legado; ED.pag = 'inicio'; mudou(); dsToast(m === 'varias' ? 'Várias páginas: cada uma com o seu endereço. Veja-as por cima da prévia.' : 'Uma página só: tudo seguido.'); };
+    window.dsSitePag = (k, on) => {
+        const p = ED.cfg.paginas.lista.find(x => x.k === k); if (!p) return; p.on = !!on; delete ED.cfg.paginas.legado;
+        if (on) { const D = S.PAGINAS[k]; if (!D.s.some(x => (ED.cfg.seccoes.find(s => s.k === x) || {}).on)) { const sx = ED.cfg.seccoes.find(s => s.k === D.s[0]); if (sx) sx.on = true; } if (ED.cfg.paginas.modo === 'varias') ED.pag = k; }
+        else if (ED.pag === k) ED.pag = 'inicio';
+        mudou();
+    };
+    window.dsSitePagMover = (k, d) => { const L = ED.cfg.paginas.lista, i = L.findIndex(x => x.k === k), j = i + d; if (i < 1 || j < 1 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; delete ED.cfg.paginas.legado; mudou(); setTimeout(() => { const b = document.querySelector(`#se-lado [data-pg="${k}"] [aria-label^="${d < 0 ? 'Subir' : 'Descer'}"]`); if (b && !b.disabled) b.focus(); }, 30); };
 
     // ------------------------------------------------------------------ Livro de Reclamações (obrigatório): guia curto + link opcional
     // O link oficial sai sempre no rodapé e não há forma de o tirar; aqui só se confirma o registo e, se houver, o link da página da empresa.

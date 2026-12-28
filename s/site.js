@@ -38,8 +38,34 @@
     moderna: { nome: 'Moderna', t: "'Bricolage Grotesque'", b: "'Schibsted Grotesk'", tw: 800, ls: '-.02em' },
     classica: { nome: 'Clássica', t: "'Fraunces'", b: "'DM Sans'", tw: 700, ls: '-.015em' },
     elegante: { nome: 'Elegante', t: "'Cormorant Garamond'", b: "'Karla'", tw: 600, ls: '0' },
-    descontraida: { nome: 'Descontraída', t: "'Young Serif'", b: "'DM Sans'", tw: 400, ls: '-.01em' }
+    descontraida: { nome: 'Descontraída', t: "'Young Serif'", b: "'DM Sans'", tw: 400, ls: '-.01em' },
+    editorial: { nome: 'Editorial', t: "'Fraunces'", b: "'Karla'", tw: 700, ls: '-.02em' },
+    suave: { nome: 'Suave', t: "'Young Serif'", b: "'Karla'", tw: 400, ls: '0' }
   };
+  // opções de desenho (Etapa 7E). Os valores por omissão são o desenho de antes: sites já publicados não mudam.
+  const ESPACOS = { compacto: { nome: 'Compacto', sp: 48, spm: 38 }, normal: { nome: 'Normal', sp: 72, spm: 54 }, amplo: { nome: 'Amplo', sp: 108, spm: 72 } };
+  const FORMAS = { redonda: { nome: 'Redondas', r: 28, rb: 999 }, suave: { nome: 'Suaves', r: 16, rb: 12 }, reta: { nome: 'Retas', r: 4, rb: 4 } };
+  const BOTOES = { cheio: 'Cheios', contorno: 'Só contorno' };
+  const ANIM = { suave: 'Suaves', nenhuma: 'Sem animação' };
+  const CTAS = { auto: 'Automático', reservar: 'Reservar', encomendar: 'Encomendar', nenhum: 'Nenhum' };
+  // páginas: cada uma mostra uma ou mais secções. "inicio" é sempre a primeira.
+  const PAGINAS = {
+    inicio: { t: 'Início', s: ['capa'], d: 'A capa e um resumo de tudo.' },
+    menu: { t: 'Menu', s: ['menu'], d: 'Os pratos e os preços (vêm das fichas).' },
+    sobre: { t: 'Sobre', s: ['sobre'], d: 'A história da casa.' },
+    galeria: { t: 'Galeria', s: ['galeria'], d: 'As fotos.' },
+    reservas: { t: 'Reservas', s: ['reservas'], d: 'Reservar mesa (liga ao Balcão).' },
+    contactos: { t: 'Contactos', s: ['contactos', 'horario'], d: 'Morada, telefone, mapa e horário.' },
+    eventos: { t: 'Eventos', s: ['eventos'], d: 'Os próximos eventos.' },
+    loja: { t: 'Encomendar', s: ['encomendas'], d: 'Encomendas para levantar.' }
+  };
+  const ORDEM_PAG = {
+    cafe: { ordem: ['inicio', 'menu', 'galeria', 'sobre', 'contactos', 'reservas', 'eventos', 'loja'], on: ['inicio', 'menu', 'galeria', 'sobre', 'contactos'] },
+    restaurante: { ordem: ['inicio', 'menu', 'sobre', 'reservas', 'galeria', 'contactos', 'eventos', 'loja'], on: ['inicio', 'menu', 'sobre', 'reservas', 'galeria', 'contactos'] },
+    brunch: { ordem: ['inicio', 'menu', 'loja', 'eventos', 'galeria', 'sobre', 'contactos', 'reservas'], on: ['inicio', 'menu', 'loja', 'eventos', 'galeria', 'contactos'] }
+  };
+  const PAG_DE = {}; for (const [k, p] of Object.entries(PAGINAS)) if (k !== 'inicio') for (const x of p.s) PAG_DE[x] = k;   // secção → página
+  const listaPaginas = modelo => { const o = ORDEM_PAG[modelo] || ORDEM_PAG.cafe; return o.ordem.map(k => ({ k, on: o.on.includes(k), t: '' })); };
   const FUNDOS = {
     claro: { nome: 'Claro', bg: '#FFFFFF', bg2: '#F5F2EE', tx: '#1F1A17', t2: '#5E544D', linha: '#E7E0D8' },
     creme: { nome: 'Creme', bg: '#F7F1E8', bg2: '#EFE6D8', tx: '#22170F', t2: '#5F4D3E', linha: '#E2D5C2' },
@@ -53,7 +79,8 @@
     const m = MODELOS[modelo] || MODELOS.cafe;
     return {
       v: 1, modelo: MODELOS[modelo] ? modelo : 'cafe', nome: nome || '',
-      tema: Object.assign({}, m.tema), logo: '',
+      tema: Object.assign({}, m.tema, { espaco: 'normal', forma: 'redonda', botao: 'cheio', anim: 'suave', menuFixo: true, cta: 'auto' }), logo: '',
+      paginas: { modo: 'varias', lista: listaPaginas(MODELOS[modelo] ? modelo : 'cafe') },
       textos: Object.assign({}, m.textos),
       fotos: { capa: '', galeria: [] },
       contactos: { tel: '', email: '', morada: '', instagram: '', whatsapp: '' },
@@ -68,7 +95,11 @@
   // muda de modelo sem perder textos, fotos, contactos nem itens: só a ordem/ligação das secções e o desenho
   function trocarModelo(cfg, modelo) {
     const m = MODELOS[modelo]; if (!m) return cfg;
-    const c = JSON.parse(JSON.stringify(cfg)); c.modelo = modelo; c.tema = Object.assign({}, m.tema);
+    const c = JSON.parse(JSON.stringify(cfg)); c.modelo = modelo;
+    const op = {}; for (const k of ['espaco', 'forma', 'botao', 'anim', 'menuFixo', 'cta']) if (cfg.tema && cfg.tema[k] !== undefined) op[k] = cfg.tema[k];
+    c.tema = Object.assign({}, m.tema, op);
+    const nomes = {}; ((cfg.paginas && cfg.paginas.lista) || []).forEach(p => { if (p && p.t) nomes[p.k] = p.t; });
+    c.paginas = { modo: (cfg.paginas && cfg.paginas.modo) || 'varias', lista: listaPaginas(modelo).map(p => Object.assign(p, nomes[p.k] ? { t: nomes[p.k] } : {})) };
     c.seccoes = m.seccoes.map(k => ({ k, on: m.ligadas.includes(k) }));
     if (!c.menu) c.menu = { itens: [] };
     if (!c.menu.titulo || Object.values(MODELOS).some(x => x.menu === c.menu.titulo)) c.menu.titulo = m.menu;
@@ -99,9 +130,47 @@
     if (!FONTES[c.tema.fonte]) c.tema.fonte = base.tema.fonte;
     if (!FUNDOS[c.tema.fundo]) c.tema.fundo = base.tema.fundo;
     if (!/^#[0-9a-f]{6}$/i.test(c.tema.cor || '')) c.tema.cor = base.tema.cor;
+    const T0 = (cfg && cfg.tema) || {};   // ausente = desenho de antes (sites já publicados ficam iguais)
+    c.tema.espaco = ESPACOS[T0.espaco] ? T0.espaco : 'normal';
+    c.tema.forma = FORMAS[T0.forma] ? T0.forma : 'redonda';
+    c.tema.botao = BOTOES[T0.botao] ? T0.botao : 'cheio';
+    c.tema.anim = ANIM[T0.anim] ? T0.anim : 'nenhuma';
+    c.tema.menuFixo = T0.menuFixo !== false;
+    c.tema.cta = CTAS[T0.cta] ? T0.cta : 'auto';
+    const P0 = cfg && cfg.paginas && typeof cfg.paginas === 'object' ? cfg.paginas : null;
+    const lst = [], vistosP = new Set();
+    for (const p of (P0 && Array.isArray(P0.lista) ? P0.lista : [])) if (p && PAGINAS[p.k] && !vistosP.has(p.k)) { vistosP.add(p.k); lst.push({ k: p.k, on: p.k === 'inicio' ? true : !!p.on, t: String(p.t || '').trim().slice(0, 24) }); }
+    for (const p of listaPaginas(c.modelo)) if (!vistosP.has(p.k)) lst.push(P0 ? Object.assign(p, { on: false }) : p);
+    c.paginas = { modo: P0 && P0.modo === 'varias' ? 'varias' : 'uma', lista: [lst.find(p => p.k === 'inicio')].concat(lst.filter(p => p.k !== 'inicio')), legado: !P0 };
     return c;
   }
 
+  // páginas que existem mesmo: ligadas e com pelo menos uma secção ligada (a Início existe sempre)
+  function paginasVisiveis(cfg) {
+    const c = cfg && cfg.paginas && cfg.paginas.legado !== undefined && cfg.seccoes ? cfg : completar(cfg);
+    const lig = k => (c.seccoes.find(s => s.k === k) || {}).on;
+    return c.paginas.lista.filter(p => p.on && (p.k === 'inicio' || PAGINAS[p.k].s.some(lig))).map(p => ({ k: p.k, t: nomePagina(c, p) }));
+  }
+  // páginas com conteúdo para o público (uma página vazia não entra no menu nem ganha endereço)
+  function paginasComConteudo(cfg, vivo) {
+    const c = completar(cfg); vivo = vivo || {}; const ct = c.contactos, hoje = new Date().toISOString().slice(0, 10);
+    const tem = {
+      menu: (c.menu.itens || []).some(i => i && i.n), sobre: !!String(c.textos.sobre || '').trim(), galeria: (c.fotos.galeria || []).some(u => url(u)),
+      reservas: !!vivo.reservas, eventos: (c.eventos || []).some(e => e && e.titulo && (!e.data || e.data >= hoje)),
+      loja: c.encomendas.modo === 'online' ? !!vivo.pedir : c.encomendas.modo === 'whatsapp' ? !!linkWa(ct.whatsapp) : !!ct.tel,
+      contactos: !!(ct.morada || ct.tel || ct.email || ct.whatsapp || ct.instagram) || horarioLinhas(vivo.horario).length > 0
+    };
+    return paginasVisiveis(c).filter(p => p.k === 'inicio' || tem[p.k]);
+  }
+  function nomePagina(c, p) { if (p.t) return p.t; if (p.k === 'menu') return (c.menu && c.menu.titulo) || (MODELOS[c.modelo] || MODELOS.cafe).menu; return PAGINAS[p.k].t; }
+  // animações leves: só depois de o script correr (sem JS, ou com "reduzir movimento", tudo aparece logo)
+  function animar(d) {
+    d = d || document; const w = d.defaultView || (typeof window !== 'undefined' ? window : null);
+    if (!w || !('IntersectionObserver' in w) || (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    d.documentElement.classList.add('anim');
+    const io = new w.IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
+    d.querySelectorAll('.rv').forEach(el => io.observe(el));
+  }
   const lum = h => { const n = parseInt(h.slice(1), 16), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(n >> 16) + .7152 * f((n >> 8) & 255) + .0722 * f(n & 255); };
   const contraste = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
   const mistura = (h, alvo, p) => { const a = parseInt(h.slice(1), 16), b = parseInt(alvo.slice(1), 16); const m = s => Math.round(((a >> s) & 255) * (1 - p) + ((b >> s) & 255) * p); return '#' + ((1 << 24) + (m(16) << 16) + (m(8) << 8) + m(0)).toString(16).slice(1); };
@@ -187,7 +256,41 @@ footer details p{max-width:70ch}
 .lr{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#16110E!important;border:2px solid #16110E;border-radius:10px;padding:8px 14px;font-weight:800;text-decoration:none;min-height:44px}.lr svg{width:20px;height:20px;flex:none}
 .feito{margin-left:auto;opacity:.75}
 @media (max-width:760px){body{font-size:16px}section{padding:54px 0}.top nav{display:none}.duas{grid-template-columns:1fr;gap:30px}.gal{grid-template-columns:repeat(2,1fr)}.feito{margin-left:0}}
-${MODELO_CSS[c.modelo] || ''}`;
+${MODELO_CSS[c.modelo] || ''}
+${cssOpcoes(c)}`;
+  }
+  function cssOpcoes(c) {
+    const E = ESPACOS[c.tema.espaco], Fm = FORMAS[c.tema.forma], r2 = Math.round(Fm.r * .6), x = [];
+    x.push(`:root{--sp:${E.sp}px;--spm:${E.spm}px;--r:${Fm.r}px;--r2:${r2}px;--rb:${Fm.rb}px}
+section{padding-top:var(--sp);padding-bottom:var(--sp)}.ex-c{border-radius:var(--r)}
+@media (max-width:760px){section{padding-top:var(--spm);padding-bottom:var(--spm)}}`);
+    // formas: "redondas" é o desenho original de cada modelo; as outras mudam botões, cartões e fotos
+    if (c.tema.forma !== 'redonda') x.push(`.btn{border-radius:var(--rb)}.fid,.res,.ev,.prod,.passos li,.ex-c{border-radius:var(--r)!important}.gal figure,.it img{border-radius:var(--r2)}.capa .foto,.capa .foto .aj{border-radius:var(--r)!important}`);
+    if (c.tema.botao === 'contorno') x.push(`.btn:not(.sec){background:transparent;color:var(--ac);box-shadow:inset 0 0 0 2px var(--c)}
+.fid .btn:not(.sec){color:var(--on);box-shadow:inset 0 0 0 2px var(--on)}${c.modelo === 'restaurante' ? '.pg-inicio .capa .btn:not(.sec){color:#fff;box-shadow:inset 0 0 0 2px #fff}' : ''}`);
+    if (!c.tema.menuFixo) x.push(`.top{position:relative}${c.modelo === 'restaurante' ? '.pg-inicio .top{position:absolute}' : ''}`);
+    // menu no telemóvel: botão "Menu" que abre a lista das páginas
+    x.push(`.mnav{display:none;margin-left:auto;position:relative}
+.mnav summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:var(--rb);box-shadow:inset 0 0 0 1.5px var(--ln);font-weight:700;font-size:15px;color:var(--tx)}
+.mnav summary::-webkit-details-marker{display:none}.mnav summary i{display:inline-block;width:16px;height:2px;background:currentColor;box-shadow:0 -5px 0 currentColor,0 5px 0 currentColor}
+.mnav nav{position:absolute;right:0;top:calc(100% + 8px);min-width:220px;background:var(--bg);border:1px solid var(--ln);border-radius:var(--r2);box-shadow:0 18px 40px -18px rgba(0,0,0,.45);padding:8px;display:flex;flex-direction:column;gap:2px;margin:0;overflow:visible;z-index:9}
+.mnav nav a{padding:11px 14px;border-radius:10px;color:var(--tx)!important;opacity:1!important;text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center}.mnav nav a[aria-current=page]{background:var(--bg2);color:var(--ac)}
+.top nav a[aria-current=page]{color:var(--ac);font-weight:700}
+@media (max-width:760px){.mnav{display:block}.top .w{gap:10px}.top .btn{min-height:42px;padding:0 14px;font-size:14px}.marca span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:38vw}.top .btn+.mnav{margin-left:0}}`);
+    // páginas: migalhas, resumo da Início e "continue a explorar"
+    x.push(`.migalhas{font-size:14px;color:var(--t2);padding-top:22px}.migalhas a{color:var(--t2)}
+.ex-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.ex-c{display:flex;flex-direction:column;background:var(--bg2);overflow:hidden;text-decoration:none;color:var(--tx);min-height:150px;transition:transform .25s ease}
+.ex-c:hover{transform:translateY(-3px)}.ex-c .aj{height:150px;border-radius:0}.ex-c .tx{padding:18px 20px 20px;display:flex;flex-direction:column;gap:4px;flex:1}
+.ex-c b{font:var(--tw) 23px/1.1 var(--ft);letter-spacing:var(--ls)}.ex-c span{color:var(--t2);font-size:15px}.ex-c em{margin-top:auto;padding-top:8px;font-style:normal;font-weight:700;color:var(--ac);font-size:15px}
+.mais{display:flex;flex-wrap:wrap;gap:10px}.mais a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:var(--rb);box-shadow:inset 0 0 0 1.5px var(--ln);color:var(--tx);text-decoration:none;font-weight:600}
+.sub main>section:first-of-type{border-top:0}`);
+    if (c.modelo === 'restaurante') x.push(`.sub .top{position:${c.tema.menuFixo ? 'sticky' : 'relative'};background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}.sub .top .marca,.sub .top nav a{color:var(--tx)}.pg-inicio .mnav summary{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}`);
+    if (c.tema.anim === 'suave') x.push(`html.anim .rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}html.anim .rv.vis{opacity:1;transform:none}
+html.anim .capa h1,html.anim .capa p,html.anim .capa .acoes,html.anim .capa .foto{animation:dsEntra .8s cubic-bezier(.2,.7,.2,1) both}html.anim .capa p{animation-delay:.08s}html.anim .capa .acoes{animation-delay:.16s}html.anim .capa .foto{animation-delay:.1s}
+@keyframes dsEntra{from{opacity:0;transform:translateY(18px)}}
+@media (prefers-reduced-motion:reduce){html.anim .rv{opacity:1;transform:none;transition:none}html.anim .capa *{animation:none!important}}`);
+    return x.join('\n');
   }
   const MODELO_CSS = {
     cafe: `
@@ -257,20 +360,36 @@ ${MODELO_CSS[c.modelo] || ''}`;
     const imgAj = (u, alt, lazy) => `<span class="aj"><img src="${esc(u)}" alt="${esc(alt || '')}"${lazy ? ' loading="lazy"' : ''} style="${estiloAj(c.fotos.aj[u])}"></span>`;
     const capaFoto = url(c.fotos.capa);
     const ids = { sobre: 'sobre', menu: 'menu', reservas: 'reservas', galeria: 'fotos', eventos: 'eventos', encomendas: 'encomendar', fidelidade: 'cartao', horario: 'horario', contactos: 'contactos' };
-    const nav = c.seccoes.filter(s => s.on && s.k !== 'capa' && ['menu', 'reservas', 'eventos', 'encomendas', 'contactos', 'galeria'].includes(s.k))
-      .map(s => `<a href="#${ids[s.k]}">${esc(s.k === 'menu' ? c.menu.titulo || M.menu : s.k === 'contactos' ? 'Contactos' : s.k === 'encomendas' ? 'Encomendar' : SECCOES[s.k])}</a>`).join('');
-    const ctaTopo = c.modelo === 'restaurante' && ligada('reservas') && urlRes ? `<a class="btn" href="${esc(urlRes)}">Reservar</a>` :
-      c.modelo === 'brunch' && ligada('encomendas') && urlEnc ? `<a class="btn" href="${esc(urlEnc)}">Encomendar</a>` :
-      ligada('reservas') && urlRes ? `<a class="btn" href="${esc(urlRes)}">Reservar</a>` : '';
+    // páginas: "uma" = tudo seguido (o menu salta para cada parte); "varias" = cada página com o seu endereço
+    const varias = c.paginas.modo === 'varias';
+    const visiveis = prev ? paginasVisiveis(c) : paginasComConteudo(c, vivo), vis = k => visiveis.some(p => p.k === k);
+    const pag = varias && op.pagina && vis(op.pagina) ? op.pagina : 'inicio';
+    const link = typeof op.link === 'function' ? op.link : (k => '#p-' + k);
+    const ancora = k => { const p = PAGINAS[k]; const sec = p.s.find(x => ligada(x)) || p.s[0]; return '#' + ids[sec]; };
+    // onde leva um botão para a parte k: a página dela, se houver; senão a secção na mesma página
+    const irPara = sec => { const pk = PAG_DE[sec]; return varias && pk && vis(pk) ? link(pk) : '#' + ids[sec]; };
+    const dPag = sec => { const pk = PAG_DE[sec]; return varias && pk && vis(pk) ? ` data-pag="${pk}"` : ''; };
+    const navLinks = c.paginas.legado
+      ? c.seccoes.filter(s => s.on && s.k !== 'capa' && ['menu', 'reservas', 'eventos', 'encomendas', 'contactos', 'galeria'].includes(s.k))
+          .map(s => `<a href="#${ids[s.k]}">${esc(s.k === 'menu' ? c.menu.titulo || M.menu : s.k === 'contactos' ? 'Contactos' : s.k === 'encomendas' ? 'Encomendar' : SECCOES[s.k])}</a>`).join('')
+      : visiveis.filter(p => varias || p.k !== 'inicio').map(p => varias
+          ? `<a href="${esc(link(p.k))}" data-pag="${p.k}"${p.k === pag ? ' aria-current="page"' : ''}>${esc(p.t)}</a>`
+          : `<a href="${ancora(p.k)}">${esc(p.t)}</a>`).join('');
+    const nav = navLinks;
+    const btRes = ligada('reservas') && urlRes ? `<a class="btn" href="${esc(urlRes)}">Reservar</a>` : '', btEnc = ligada('encomendas') && urlEnc ? `<a class="btn" href="${esc(urlEnc)}">Encomendar</a>` : '';
+    const ctaTopo = c.tema.cta === 'nenhum' ? '' : c.tema.cta === 'reservar' ? btRes : c.tema.cta === 'encomendar' ? btEnc :
+      c.modelo === 'restaurante' && btRes ? btRes : c.modelo === 'brunch' && btEnc ? btEnc : btRes;
     const logo = url(c.logo);
-    const topo = `<header class="top"><div class="w"><a class="marca" href="#">${logo ? `<img src="${esc(logo)}" alt="">` : ''}<span>${esc(nome)}</span></a><nav aria-label="Secções">${nav}</nav>${ctaTopo}</div></header>`;
+    const marcaHref = varias ? link('inicio') : '#';
+    const mnav = nav ? `<details class="mnav"><summary aria-label="Abrir o menu"><i aria-hidden="true"></i>Menu</summary><nav aria-label="Páginas">${nav}</nav></details>` : '';
+    const topo = `<header class="top"><div class="w"><a class="marca" href="${esc(marcaHref)}"${varias ? ' data-pag="inicio"' : ''}>${logo ? `<img src="${esc(logo)}" alt="">` : ''}<span>${esc(nome)}</span></a><nav aria-label="${varias ? 'Páginas' : 'Secções'}">${nav}</nav>${ctaTopo}${mnav}</div></header>`;
 
     const acoesCapa = () => {
       const b = [];
       if (c.modelo === 'restaurante' && ligada('reservas') && urlRes) b.push(`<a class="btn" href="${esc(urlRes)}">Reservar mesa</a>`);
       if (c.modelo === 'brunch' && ligada('encomendas') && urlEnc) b.push(`<a class="btn" href="${esc(urlEnc)}">Encomendar para levantar</a>`);
-      if (ligada('menu') && itens.length) b.push(`<a class="btn${b.length ? ' sec' : ''}" href="#menu">Ver ${esc((c.menu.titulo || M.menu).toLowerCase())}</a>`);
-      if (ligada('contactos') && ct.morada) b.push(`<a class="btn sec" href="#contactos">Como chegar</a>`);
+      if (ligada('menu') && itens.length) b.push(`<a class="btn${b.length ? ' sec' : ''}" href="${esc(irPara('menu'))}"${dPag('menu')}>Ver ${esc((c.menu.titulo || M.menu).toLowerCase())}</a>`);
+      if (ligada('contactos') && ct.morada) b.push(`<a class="btn sec" href="${esc(irPara('contactos'))}"${dPag('contactos')}>Como chegar</a>`);
       return b.length ? `<div class="acoes">${b.join('')}</div>` : '';
     };
     const S = {};
@@ -293,7 +412,7 @@ ${MODELO_CSS[c.modelo] || ''}`;
     S.reservas = () => {
       if (!urlRes && !prev) return '';
       const hl = ligada('horario') ? [] : horarioLinhas(vivo.horario);
-      return `<section id="reservas"><div class="w"><div class="res" style="${c.modelo === 'restaurante' ? '' : 'background:var(--bg2);border-radius:28px;padding:40px'}"><div><h2>Reservar mesa</h2><p class="lead" style="margin-bottom:22px">${esc(c.reservas.texto)}</p>${urlRes ? `<a class="btn" href="${esc(urlRes)}">Escolher dia e hora</a>` : falta('As reservas online estão desligadas. Ligue-as aqui no editor (Secções → Reservas) ou em Balcão → Reservas para o botão Reservar aparecer.')}</div>${hl.length ? `<ul class="hor">${hl.map(l => `<li><span>${esc(l.dias)}</span><span>${esc(l.t)}</span></li>`).join('')}</ul>` : ''}</div></div></section>`;
+      return `<section id="reservas"><div class="w"><div class="res" style="${c.modelo === 'restaurante' ? '' : 'background:var(--bg2);border-radius:var(--r);padding:40px'}"><div><h2>Reservar mesa</h2><p class="lead" style="margin-bottom:22px">${esc(c.reservas.texto)}</p>${urlRes ? `<a class="btn" href="${esc(urlRes)}">Escolher dia e hora</a>` : falta('As reservas online estão desligadas. Ligue-as aqui no editor (Secções → Reservas) ou em Balcão → Reservas para o botão Reservar aparecer.')}</div>${hl.length ? `<ul class="hor">${hl.map(l => `<li><span>${esc(l.dias)}</span><span>${esc(l.t)}</span></li>`).join('')}</ul>` : ''}</div></div></section>`;
     };
     S.galeria = () => fotos.length ? `<section id="fotos"><div class="w"><h2>Fotos</h2><div class="gal">${fotos.map(f => { const l = String(c.fotos.legendas[f] || '').trim().slice(0, 120); return `<figure>${imgAj(f, l, 1)}${l ? `<figcaption>${esc(l)}</figcaption>` : ''}</figure>`; }).join('')}</div></div></section>` : (prev ? `<section id="fotos"><div class="w"><h2>Fotos</h2>${falta('Adicione até 12 fotos da casa e dos pratos.')}</div></section>` : '');
     S.eventos = () => {
@@ -311,7 +430,7 @@ ${MODELO_CSS[c.modelo] || ''}`;
     };
     S.fidelidade = () => {
       if (!urlFid && !prev) return '';
-      return `<section id="cartao"><div class="w"><div class="fid" style="${c.modelo === 'cafe' ? '' : 'background:var(--bg2);border-radius:28px;padding:40px;display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:space-between'}"><div><h2>Cartão de fidelidade</h2><p>${esc(c.fidelidade.texto)}</p></div>${urlFid ? `<a class="btn" href="${esc(urlFid)}">Pedir o meu cartão</a>` : falta('Ligue o cartão de fidelidade no Balcão para o botão aparecer.')}</div></div></section>`;
+      return `<section id="cartao"><div class="w"><div class="fid" style="${c.modelo === 'cafe' ? '' : 'background:var(--bg2);border-radius:var(--r);padding:40px;display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:space-between'}"><div><h2>Cartão de fidelidade</h2><p>${esc(c.fidelidade.texto)}</p></div>${urlFid ? `<a class="btn" href="${esc(urlFid)}">Pedir o meu cartão</a>` : falta('Ligue o cartão de fidelidade no Balcão para o botão aparecer.')}</div></div></section>`;
     };
     S.horario = () => {
       const hl = horarioLinhas(vivo.horario);
@@ -330,7 +449,34 @@ ${MODELO_CSS[c.modelo] || ''}`;
       const hl = ligada('horario') ? [] : horarioLinhas(vivo.horario);
       return `<section id="contactos"><div class="w"><div class="duas"><div><h2>Onde estamos</h2><div class="cont">${l.join('')}</div></div>${hl.length ? `<div><h2>Horário</h2><ul class="hor">${hl.map(x => `<li><span>${esc(x.dias)}</span><span>${esc(x.t)}</span></li>`).join('')}</ul></div>` : ''}</div></div></section>`;
     };
-    const corpo = c.seccoes.filter(s => s.on && S[s.k]).map(s => S[s.k]()).join('');
+    const anim = c.tema.anim === 'suave' && (!prev || !!op.anim);
+    const comRv = h => anim ? h.replace(/<section id="/g, '<section class="rv" id="') : h;
+    let corpo;
+    if (!varias) corpo = c.seccoes.filter(s => s.on && S[s.k]).map(s => S[s.k]()).join('');
+    else if (pag === 'inicio') {
+      // Início: capa + resumo das outras páginas + as secções que não têm página própria (cartão, horário…) ou cuja página está desligada
+      const naInicio = c.seccoes.filter(s => s.on && S[s.k] && s.k !== 'capa' && !(PAG_DE[s.k] && vis(PAG_DE[s.k])));
+      const fotoDe = k => k === 'menu' ? (itens.map(i => url(i.f)).find(Boolean) || fotos[0]) : k === 'galeria' ? fotos[0] : k === 'sobre' ? (fotos[1] || '') : k === 'eventos' ? '' : '';
+      const resumo = k => {
+        if (k === 'menu') return itens.length ? (itens.length === 1 ? '1 prato' : itens.length + (c.modelo === 'brunch' ? ' produtos' : ' pratos')) + ', com os preços.' : PAGINAS.menu.d;
+        if (k === 'sobre') return T.sobre ? String(T.sobre).replace(/\s+/g, ' ').slice(0, 90) + (String(T.sobre).length > 90 ? '…' : '') : 'A nossa história.';
+        if (k === 'galeria') return fotos.length ? fotos.length + (fotos.length === 1 ? ' foto' : ' fotos') + ' da casa.' : 'As nossas fotos.';
+        if (k === 'reservas') return 'Escolha o dia, a hora e quantas pessoas.';
+        if (k === 'contactos') return ct.morada ? String(ct.morada).split('\n')[0].slice(0, 70) : 'Morada, telefone e horário.';
+        if (k === 'eventos') { const e = (c.eventos || []).find(e => e && e.titulo); return e ? 'Próximo: ' + String(e.titulo).slice(0, 60) : 'Os próximos eventos.'; }
+        if (k === 'loja') return 'Encomende e levante ao balcão.';
+        return '';
+      };
+      const cartoes = visiveis.filter(p => p.k !== 'inicio').map(p => { const f = url(fotoDe(p.k)); return `<a class="ex-c" href="${esc(link(p.k))}" data-pag="${p.k}">${f ? imgAj(f, '', 1) : ''}<span class="tx"><b>${esc(p.t)}</b><span>${esc(resumo(p.k))}</span><em>Ver</em></span></a>`; }).join('');
+      corpo = S.capa() + (cartoes ? `<section id="explorar"><div class="w"><h2 style="font-size:clamp(26px,3.4vw,36px)">Descubra a casa</h2><div class="ex-g">${cartoes}</div></div></section>` : '') + naInicio.map(s => S[s.k]()).join('');
+    } else {
+      const P = PAGINAS[pag], atual = visiveis.find(p => p.k === pag);
+      const secs = c.seccoes.filter(s => s.on && S[s.k] && P.s.includes(s.k)).map(s => S[s.k]()).join('');
+      const outras = visiveis.filter(p => p.k !== pag);
+      corpo = `<div class="w"><nav class="migalhas" aria-label="Está em"><a href="${esc(link('inicio'))}" data-pag="inicio">Início</a> / <span aria-current="page">${esc(atual.t)}</span></nav></div>` + (secs || (prev ? `<section><div class="w"><h2>${esc(atual.t)}</h2>${falta('Esta página ainda não tem conteúdo.')}</div></section>` : ''))
+        + (outras.length ? `<section id="mais"><div class="w"><h2 style="font-size:clamp(22px,2.6vw,28px)">Continue a ver</h2><div class="mais">${outras.map(p => `<a href="${esc(link(p.k))}" data-pag="${p.k}">${esc(p.t)}</a>`).join('')}</div></div></section>` : '');
+    }
+    corpo = comRv(corpo);
     const lg = c.legal, resp = lg.nome || nome;
     const legal = [lg.nome ? `<b>${esc(lg.nome)}</b>` : `<b>${esc(nome)}</b>`, lg.nif ? 'NIF ' + esc(lg.nif) : '', lg.morada ? esc(lg.morada) : ''].filter(Boolean).join(' · ');
     const contactoPriv = ct.email ? `pelo e-mail <a href="mailto:${esc(ct.email)}">${esc(ct.email)}</a>` : ct.tel ? `pelo telefone ${esc(ct.tel)}` : 'pelos contactos desta página';
@@ -338,13 +484,14 @@ ${MODELO_CSS[c.modelo] || ''}`;
 <a class="lr" id="livro-reclamacoes" href="${esc(lreUrl(lg.lre))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="2"/></svg>Livro de Reclamações</a>${prev && !lg.lre_ok ? '<span class="falta" style="padding:6px 10px">Livro de Reclamações: o link oficial fica sempre aqui. Falta confirmar no editor que a empresa está registada em livroreclamacoes.pt.</span>' : ''}
 <span class="feito">Site feito com <a href="${BASE}" target="_blank" rel="noopener">Dio'Stock</a></span>
 <details id="privacidade"><summary>Privacidade</summary><p>Responsável pelos dados: ${esc(resp)}${lg.nif ? ', NIF ' + esc(lg.nif) : ''}. Este site não usa cookies de publicidade nem de estatística. Quando faz uma reserva, uma encomenda ou pede o cartão de fidelidade, os dados que escreve (nome, telemóvel, e-mail) servem só para tratar esse pedido. São guardados na plataforma Dio'Stock, que os trata por nossa conta (<a href="${BASE}termos.html" target="_blank" rel="noopener">termos e privacidade da plataforma</a>). Pode pedir para ver, corrigir ou apagar os seus dados ${contactoPriv}. Pode também apresentar queixa à CNPD.</p></details></div></footer>`;
-    return { css: css(c), html: topo + '<main>' + corpo + '</main>' + rodape, titulo: nome + (T.titulo && T.titulo !== nome ? ' · ' + T.titulo : ''), descricao: T.subtitulo || '' };
+    const tituloPag = pag !== 'inicio' ? (visiveis.find(p => p.k === pag) || {}).t + ' · ' + nome : nome + (T.titulo && T.titulo !== nome ? ' · ' + T.titulo : '');
+    return { css: css(c), html: `<div class="pg-${pag}${pag !== 'inicio' ? ' sub' : ''}">` + topo + '<main>' + corpo + '</main>' + rodape + '</div>', titulo: tituloPag, descricao: T.subtitulo || '', pagina: pag, anim };
   }
   function doc(cfg, vivo, op) {
     const r = render(cfg, vivo, op);
-    return `<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(r.titulo)}</title><style>${r.css}</style></head><body>${r.html}${op && op.previa ? '<script>document.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;const h=a.getAttribute("href")||"";if(h.startsWith("#")){e.preventDefault();const t=document.querySelector(h==="#"?"body":h);t&&t.scrollIntoView({behavior:"smooth"});return;}e.preventDefault();parent.postMessage({dsSiteLink:h},"*");});</script>' : ''}</body></html>`;
+    return `<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(r.titulo)}</title><style>${r.css}</style></head><body>${r.html}${op && op.previa ? '<script>document.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;const pg=a.dataset.pag;if(pg){e.preventDefault();parent.postMessage({dsPag:pg},"*");return;}const h=a.getAttribute("href")||"";if(h.startsWith("#")){e.preventDefault();const t=document.querySelector(h==="#"?"body":h);t&&t.scrollIntoView({behavior:"smooth"});return;}e.preventDefault();parent.postMessage({dsSiteLink:h},"*");});</script>' : ''}<script>document.addEventListener("click",e=>{const a=e.target.closest(".mnav a");if(a){const d=a.closest("details");if(d)d.open=false;}});</script>${r.anim ? '<script>(' + animar.toString() + ')(document);</script>' : ''}</body></html>`;
   }
-  const api = { MODELOS, SECCOES, FONTES, FUNDOS, CORES, novo, completar, trocarModelo, render, doc, horarioLinhas, esc, url, corTexto, contraste, ajuste, estiloAj, lreUrl, LRE };
+  const api = { MODELOS, SECCOES, FONTES, FUNDOS, CORES, ESPACOS, FORMAS, BOTOES, ANIM, CTAS, PAGINAS, PAG_DE, paginasVisiveis, paginasComConteudo, nomePagina, listaPaginas, animar, novo, completar, trocarModelo, render, doc, horarioLinhas, esc, url, corTexto, contraste, ajuste, estiloAj, lreUrl, LRE };
   root.DSSite = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

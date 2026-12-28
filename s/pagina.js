@@ -4,14 +4,26 @@
   var URL_SB = 'https://brisrzuvvxkkzhmhsgro.supabase.co', KEY = 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs';
   var q = new URLSearchParams(location.search);
   var slug = String(window.DS_SLUG || q.get('n') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
+  var caminho = location.pathname, emS = caminho.indexOf('/s/') === 0;
+  var mS = caminho.match(/^\/s\/[a-z0-9-]+\/([a-z]+)\/?$/i);
+  var pedida = String(window.DS_PAGINA || q.get('p') || (mS && mS[1]) || (!emS ? (caminho.split('/').filter(Boolean)[0] || '') : '') || 'inicio').toLowerCase();
+  if (!DSSite.PAGINAS[pedida]) pedida = 'inicio';
+  function link(k) {
+    var kk = k === 'inicio' ? '' : k + '/';
+    if (emS && window.DS_SLUG) return '/s/' + slug + '/' + kk;
+    if (emS) return '/s/?n=' + slug + (k === 'inicio' ? '' : '&p=' + k);
+    return '/' + kk;   // domínio próprio
+  }
   function mostrar(r) {
-    var o = DSSite.render(r.site, r, {});
+    var o = DSSite.render(r.site, r, { pagina: pedida, link: link });
     document.title = o.titulo;
     var st = document.getElementById('ds-site-css') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 'ds-site-css' }));
     st.textContent = o.css;
     document.body.innerHTML = o.html;
     document.documentElement.lang = 'pt-PT';
+    if (o.anim && DSSite.animar) DSSite.animar(document);
   }
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.mnav a'); if (a) { var d = a.closest('details'); if (d) d.open = false; } });
   function semSite() {
     document.title = "Site não encontrado · Dio'Stock";
     document.body.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;padding:24px;font:16px/1.5 system-ui,sans-serif;text-align:center;background:#F6F3F0;color:#231F20"><div><h1 style="font-size:26px;margin:0 0 8px">Este site não está publicado</h1><p style="color:#5B4A40;margin:0 0 20px">O endereço pode estar incompleto, ou o site ainda está a ser preparado.</p><a href="https://diostock.pt/" style="display:inline-block;background:#983808;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:12px">Ir para o Dio\'Stock</a></div></main>';

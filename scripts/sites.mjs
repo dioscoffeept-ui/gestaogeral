@@ -6,6 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import sharp from 'sharp';
+import { createRequire } from 'node:module';
+const DSSite = createRequire(import.meta.url)(path.resolve('s/site.js'));
 
 const URL_SB = 'https://brisrzuvvxkkzhmhsgro.supabase.co';
 const KEY = 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs';
@@ -66,17 +68,22 @@ for (const s of lista) {
   const desc = s.descricao || `${s.nome}: menu, horário e contactos.`;
   const pub = publicos[s.slug] && publicos[s.slug].ok ? publicos[s.slug] : null;
   const json = pub ? JSON.stringify(pub).replace(/</g, '\\u003c') : 'null';
+  // páginas do site (Início = s/<endereço>/; as outras em s/<endereço>/<página>/)
+  const paginas = [{ k: 'inicio', t: '' }].concat(pub && pub.site && pub.site.paginas && pub.site.paginas.modo === 'varias' ? DSSite.paginasComConteudo(pub.site, pub).filter(p => p.k !== 'inicio') : []);
+  for (const pg of paginas) {
+  const sub = pg.k === 'inicio' ? '' : pg.k + '/', uP = u + sub, dom = ligado[s.slug] ? 'https://' + ligado[s.slug] + '/' + sub : '';
+  const tituloP = pg.k === 'inicio' ? titulo : `${pg.t} · ${s.nome}`;
   const html = `<!doctype html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(titulo)}</title>
+<title>${esc(tituloP)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${ligado[s.slug] ? 'https://' + ligado[s.slug] + '/' : u}">${ligado[s.slug] ? `\n<meta http-equiv="refresh" content="0; url=https://${ligado[s.slug]}/">\n<script>location.replace('https://${ligado[s.slug]}/' + location.hash);</script>` : ''}
+<link rel="canonical" href="${dom || uP}">${dom ? `\n<meta http-equiv="refresh" content="0; url=${dom}">\n<script>location.replace('${dom}' + location.hash);</script>` : ''}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(s.nome)}">
 <meta property="og:locale" content="pt_PT">
-<meta property="og:title" content="${esc(titulo)}">
+<meta property="og:title" content="${esc(tituloP)}">
 <meta property="og:description" content="${esc(desc)}">
-<meta property="og:url" content="${u}">
+<meta property="og:url" content="${uP}">
 <meta property="og:image" content="${img}">
 <meta property="og:image:secure_url" content="${img}">
 <meta property="og:image:type" content="${img.includes('.png') ? 'image/png' : 'image/jpeg'}">
@@ -84,18 +91,27 @@ for (const s of lista) {
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${esc(s.nome)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${esc(titulo)}">
+<meta name="twitter:title" content="${esc(tituloP)}">
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${img}">
 <style>body{margin:0}</style>
 </head><body>
-<script>window.DS_SLUG=${JSON.stringify(s.slug)};window.DS_SITE_JSON=${json};</script>
+<script>window.DS_SLUG=${JSON.stringify(s.slug)};${pg.k === 'inicio' ? '' : `window.DS_PAGINA=${JSON.stringify(pg.k)};`}window.DS_SITE_JSON=${json};</script>
 <script src="/s/site.js"></script>
 <script src="/s/pagina.js"></script>
 </body></html>
 `;
-  const f = path.join(dir, 'index.html');
-  if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== html) { fs.writeFileSync(f, html); console.log('site', s.slug); }
+  const pdir = path.join(dir, sub); fs.mkdirSync(pdir, { recursive: true });
+  const f = path.join(pdir, 'index.html');
+  if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== html) { fs.writeFileSync(f, html); console.log('site', s.slug + (sub ? '/' + pg.k : '')); }
+  }
+  // páginas que deixaram de existir (desligadas, ou o site voltou a ser de uma página): sai o ficheiro gerado
+  const ks = new Set(paginas.map(p => p.k));
+  for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!d.isDirectory() || ks.has(d.name) || !DSSite.PAGINAS[d.name]) continue;
+    const fi = path.join(dir, d.name, 'index.html');
+    if (fs.existsSync(fi) && /window\.DS_PAGINA=/.test(fs.readFileSync(fi, 'utf8'))) { fs.rmSync(path.join(dir, d.name), { recursive: true }); console.log('página retirada', s.slug + '/' + d.name); }
+  }
 }
 // páginas de sites que deixaram de estar publicados (ou foram escondidos): o ficheiro gerado sai; os dados ficam no servidor
 if (!process.env.SITES_JSON || process.env.SITES_LIMPAR) {
