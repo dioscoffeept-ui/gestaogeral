@@ -14,3 +14,10 @@
 --   reserva_site_info: devolve também 'aspeto' (cor, letras, logótipo, capa com enquadramento, telefone, morada, site) do site
 --   publicado e não escondido, para a página de reservas ter o aspeto da casa. Sem site, a página fica com o aspeto Dio'Stock.
 --   Fotos: fotos.aj (ponto focal e zoom por foto) e fotos.legendas (por foto) ficam no rascunho/publicado; nada mudou na tabela.
+-- Etapa 7, parte C (migração etapa7c_reservas_regras_lotacao_simular; cópia antes: backup_20261228d_reservas):
+--   empresas.reservas_regras {lotacao (pessoas ao mesmo tempo, vazio = sem limite), duracao (min que uma mesa fica ocupada), confirmar_ate}.
+--   reserva_ocupadas conta reservas do site + as marcadas na app (diostock_dados.dados.reservas, sem as cópias rv_site_*).
+--   reserva_validar: uma validação só para reservar (reserva_site) e para testar (reserva_site_simular, que não guarda nada).
+--   reserva_site_cheias: horas cheias num dia para N pessoas. reserva_site devolve 'cheio' quando passa a lotação.
+-- Provas (transações desfeitas): simular 4→confirmada, 8→pendente; confirmar_ate 4 → 5 pessoas pendente; lotação 10 com uma reserva
+--   de 6 às 20:00 → 5 às 21:00 'cheio', 4 cabe, 21:30 fora da duração; reservas da app contam, canceladas e cópias do site não.

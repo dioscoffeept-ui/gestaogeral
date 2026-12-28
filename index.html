@@ -1360,7 +1360,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 28/12/2026 15:33</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 28/12/2026 16:18</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -17788,7 +17788,7 @@ var qrcode = function() {
             const g = base + '&o=google', l = base + '&o=link';
             const caixa = (t, u, id) => `<p class="sec" style="margin:14px 0 6px">${t}</p><div style="display:flex;gap:8px"><input id="${id}" readonly value="${u}" style="flex:1;min-width:0;border:1px solid #E4DCCF;border-radius:12px;padding:10px;font-size:13px"><button type="button" onclick="rvLinkCopiar('${id}')" class="px-4 rounded-xl text-sm font-black" style="background:#FBEDE6;color:var(--brand)">Copiar</button></div>`;
             dsModal('rvl-modal', `<div class="flex items-start justify-between gap-3"><h3>Link de reservas</h3><button type="button" class="x" onclick="dsModalFechar('rvl-modal')" aria-label="Fechar"><i class="fas fa-xmark"></i></button></div>
-                <p class="text-sm text-slate-600">Os clientes escolhem o dia, a hora e quantas pessoas. A reserva entra aqui, no separador Reservas. Até 6 pessoas fica confirmada; acima disso fica pendente para confirmar.</p>
+                <p class="text-sm text-slate-600">Os clientes escolhem o dia, a hora e quantas pessoas. A reserva entra aqui, no separador Reservas. Fica logo confirmada até ao número de pessoas definido em Site → Reservas pelo site (6, se não mudar); acima disso fica por confirmar.</p>
                 ${caixa('Para o botão "Reservar" do Google', g, 'rvl-g')}
                 ${caixa('Para Instagram, WhatsApp e site', l, 'rvl-l')}
                 <div style="background:#F6F3F0;border-radius:14px;padding:12px 14px;margin-top:16px;font-size:13.5px;line-height:1.5">
@@ -21334,7 +21334,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798472007';
+        const DS_BUILD = '1798474709';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -33589,8 +33589,8 @@ html.dark .site-blk { background: #2A1B14; border-color: #44332A; } html.dark .s
      3 modelos (café/bar, restaurante, brunch/loja), prévia telemóvel/computador ao lado, secções ligar/desligar e ordenar,
      rascunho e publicação com confirmação. Dados em site_modelos (rascunho/publicado). Os sites feitos à medida (site_sites)
      e os links de reservas/cartão não mudam. O desenho do site é o mesmo da página pública: s/site.js. -->
-<script src="s/dominio.js?v=1798472007"></script>
-<script src="s/site.js?v=1798472007"></script>
+<script src="s/dominio.js?v=1798474709"></script>
+<script src="s/site.js?v=1798474709"></script>
 <style>
 #site-meu{background:#fff;border:1px solid var(--ds-linha,#E4DCCF);border-radius:16px;padding:20px;margin:0 0 16px}
 #site-meu h3{font:800 20px/1.15 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
@@ -34718,6 +34718,144 @@ img,video{max-width:100%;max-height:260px;border-radius:10px;display:block;objec
         est = Object.assign(est || {}, { reservas_link: !!data.token, reservas_pausa: !on, reservas: on ? data.token : null });
         rvPintar(); dsToast(on ? 'Reservas online ligadas. O botão Reservar aparece no site.' : 'Reservas online em pausa.');
     };
+})();
+</script>
+
+<style>
+/* ===================================================================== ETAPA 7C: reservas dentro da aba Site */
+#site-rv{background:#fff;border:1px solid var(--ds-linha,#E4DCCF);border-radius:16px;padding:20px;margin:0 0 16px}
+#site-rv .rv-top{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+#site-rv h3{font:800 20px/1.15 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+#site-rv .rv-top p{margin:0;color:#5B4A40;font-size:14px;max-width:60ch}
+#site-rv .rv-sw{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px}
+.rv-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.rv-c{border:1.5px solid #E4DCCF;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.rv-c h4{font:800 16px/1.2 'Bricolage Grotesque',system-ui,sans-serif;margin:0;display:flex;align-items:center;gap:8px}
+.rv-c h4 i{color:#983808;font-size:14px}
+.rv-c .sm{font-size:13px;color:#7A6A60;margin:0;line-height:1.45}
+.rv-c ul{list-style:none;margin:0;padding:0;font-size:14px}.rv-c li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #F0E9E1}.rv-c li b{font-weight:700}
+.rv-c .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
+.rv-num{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.rv-num label{font-size:13.5px;font-weight:700}.rv-num small{display:block;font-weight:400;color:#7A6A60;font-size:12.5px}
+.rv-num input,.rv-num select{width:110px;min-height:44px;border:1.5px solid #E4DCCF;border-radius:12px;padding:8px 10px;font:16px 'Schibsted Grotesk',system-ui,sans-serif;text-align:center;background:#fff;color:#231F20}
+.rv-num input:focus,.rv-num select:focus{outline:none;border-color:#983808;box-shadow:0 0 0 3px #FBEDE6}
+.rv-stat{display:flex;gap:10px;flex-wrap:wrap}.rv-stat span{background:#F6F3F0;border-radius:12px;padding:8px 12px;font-size:13px;color:#5B4A40}.rv-stat b{display:block;font:800 20px/1.1 'Bricolage Grotesque',system-ui,sans-serif;color:#231F20}
+.rv-link{display:flex;gap:8px}.rv-link input{flex:1;min-width:0;min-height:44px;border:1.5px solid #E4DCCF;border-radius:12px;padding:8px 10px;font-size:13px;color:#5B4A40;background:#F6F3F0}
+.rv-prev{grid-column:1/-1}
+.rv-prev .moldura{margin-top:6px;background:#241A15;border-radius:18px;padding:14px;display:flex;justify-content:center;overflow:hidden;min-width:0}.rv-prev{min-width:0}
+.rv-prev iframe{border:0;background:#fff;border-radius:14px;display:block;transition:width .25s}
+.rv-prev .rv-dev{display:inline-flex;border:1.5px solid #E4DCCF;border-radius:12px;overflow:hidden;margin-left:auto}
+.rv-prev .rv-dev button{border:0;background:#fff;padding:0 12px;min-height:40px;font-weight:700;font-size:13px;cursor:pointer;color:#5B4A40}.rv-prev .rv-dev button.on{background:#FBEDE6;color:#983808}
+.rv-off{background:#F6F3F0;border-radius:12px;padding:12px 14px;font-size:14px;color:#5B4A40;margin-top:14px}
+@media (max-width:760px){.rv-grid{grid-template-columns:minmax(0,1fr)}#site-rv{padding:16px}.rv-prev .moldura{padding:8px}#site-rv .rv-sw{margin-left:0}.rv-prev .rv-dev{display:none}}
+[data-theme="dark"] #site-rv,[data-theme="escuro"] #site-rv{background:#2A1B14;border-color:#44332A}
+</style>
+<script>
+// Reservas pelo site, num sítio só: ligar/pausar, horário, mesas e lotação, link e botão, prévia da página de reserva com teste
+// (o teste pergunta ao servidor o que aconteceria e não guarda nada). As reservas continuam a entrar em Balcão → Reservas.
+(function () {
+    const $ = id => document.getElementById(id);
+    const E = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+    const dono = () => (typeof dataOwnerId !== 'undefined' && dataOwnerId) || null;
+    const online = () => typeof sb !== 'undefined' && sb && !!dono();
+    const podeEditar = () => typeof dsPerm === 'undefined' || dsPerm === 'dono' || dsPerm === 'tudo' || dsPerm === 'editar';
+    const RV = { est: null, lido: false, dev: 'tel' };
+    window.dsSiteRV = RV;
+    const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'], CURTO = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    async function ler() {
+        RV.lido = true;
+        if (online()) { try { const { data } = await sb.rpc('site_vivo', { p_dono: dono() }); RV.est = data || null; } catch (_) { RV.est = null; } }
+        if (window.__dsRvEst) RV.est = window.__dsRvEst;
+        pintar();
+    }
+    // horário em linhas curtas: dias seguidos iguais juntam-se ("Ter–Dom")
+    function linhasHorario(h) {
+        const d = (h && h.dias) || {}, ord = [1, 2, 3, 4, 5, 6, 0];
+        const txt = i => { const x = d[i]; if (!x || !x.aberto) return 'Fechado'; return x.abre + '–' + x.cozinha + (x.t2 ? ' · ' + x.t2.abre + '–' + x.t2.cozinha : ''); };
+        const out = []; for (const i of ord) { const t = txt(i), u = out[out.length - 1]; if (u && u.t === t) { u.ate = i; } else out.push({ de: i, ate: i, t }); }
+        return out.map(o => ({ dias: o.de === o.ate ? DIAS[o.de] : CURTO[o.de] + '–' + CURTO[o.ate], t: o.t }));
+    }
+    function mesas() {
+        const L = (typeof msLista === 'function' ? msLista() : (appState && appState.mesas) || []).filter(m => m && m.zona !== 'eventos');
+        const lug = m => typeof msLug === 'function' ? msLug(m) : (Number(m.lugares) || 2);
+        return { n: L.length, lugares: L.reduce((a, m) => a + lug(m), 0) };
+    }
+    const base = () => RV.est && RV.est.reservas_link && RV.est.reservas ? 'https://diostock.pt/reservar/?r=' + encodeURIComponent(RV.est.reservas) : '';
+    function pintar() {
+        const pag = document.querySelector('#tab-site .ds-pag'); if (!pag) return;
+        ['site-sec-reservas', 'site-sec-horario'].forEach(id => { const el = $(id); if (el) el.style.display = 'none'; });   // passam para aqui
+        let box = $('site-rv');
+        if (!box) { box = document.createElement('section'); box.id = 'site-rv'; box.setAttribute('aria-labelledby', 'site-rv-t'); pag.insertBefore(box, $('site-editor') || null); }
+        { const meu = $('site-meu'); if (meu && meu.nextElementSibling !== box) meu.after(box); }   // depois do cartão do site
+        { const ed = $('site-editor'); if (ed) { const vis = [...ed.querySelectorAll('.site-sec')].filter(x => x.style.display !== 'none'); ed.style.display = vis.length ? '' : 'none'; const h = ed.querySelector('h3'), pp = ed.querySelector('p'); if (vis.length) { if (h) h.textContent = 'Outras ligações ao site'; if (pp) pp.textContent = 'Também alimentadas pela app.'; } } }
+        if (!RV.lido) { box.innerHTML = '<h3 id="site-rv-t">Reservas pelo site</h3><p class="sm">A carregar…</p>'; ler(); return; }
+        const e = RV.est || {}, lig = !!(e.reservas_link && !e.reservas_pausa), pausa = !!e.reservas_pausa, g = e.reservas_regras || { duracao: 90, confirmar_ate: 6 };
+        const M = mesas(), url = base(), hor = linhasHorario(e.horario), ex = ((e.horario && e.horario.excecoes) || []).length, ed = podeEditar();
+        const tag = lig ? '<span class="sm-tag pub">Ligadas</span>' : pausa ? '<span class="sm-tag ras">Em pausa</span>' : '<span class="sm-tag ras">Desligadas</span>';
+        box.innerHTML = `<div class="rv-top"><div><h3 id="site-rv-t">Reservas pelo site ${tag}</h3><p>Os clientes reservam no site, no Google e no Instagram. Cada reserva entra em Balcão → Reservas, onde se atribui a mesa.</p></div>
+            ${ed ? `<label class="rv-sw"><span>${lig ? 'Ligadas' : 'Ligar'}</span><span class="se-sw"><input type="checkbox" id="rv-ligar" aria-label="Reservas online" ${lig ? 'checked' : ''} onchange="dsRvLigar(this.checked)"><span></span></span></label>` : ''}</div>
+            ${!online() && !window.__dsRvEst ? '<p class="rv-off">Sem ligação ao servidor: as reservas só se configuram com internet.</p>' : ''}
+            <div class="rv-grid">
+              <div class="rv-c" id="rv-horario"><h4><i class="fas fa-clock"></i>Horário das reservas</h4>
+                <ul>${hor.map(l => `<li><span>${E(l.dias)}</span><b>${E(l.t)}</b></li>`).join('')}</ul>
+                <p class="sm">Horas = abre até à última reserva (30 min antes de a cozinha fechar). ${ex ? ex + (ex === 1 ? ' dia especial marcado.' : ' dias especiais marcados.') : 'Sem dias especiais.'}</p>
+                ${ed ? '<div class="acoes"><button type="button" class="sm-b p" onclick="dsRvHorario()">Editar horário</button></div>' : ''}</div>
+              <div class="rv-c" id="rv-lotacao"><h4><i class="fas fa-chair"></i>Mesas e lotação</h4>
+                <div class="rv-stat"><span><b>${M.n}</b>${M.n === 1 ? 'mesa' : 'mesas'} no Balcão</span><span><b>${M.lugares}</b>lugares</span></div>
+                <div class="rv-num"><label for="rv-lot">Pessoas ao mesmo tempo<small>Vazio = sem limite. Conta as reservas do site e as marcadas na app.</small></label><input id="rv-lot" type="number" inputmode="numeric" min="1" max="2000" placeholder="sem limite" value="${g.lotacao || ''}" ${ed ? '' : 'disabled'}></div>
+                ${ed && M.lugares ? `<button type="button" class="se-mini" style="align-self:flex-start" onclick="document.getElementById('rv-lot').value=${M.lugares}">Usar os ${M.lugares} lugares das mesas</button>` : ''}
+                <div class="rv-num"><label for="rv-dur">Cada mesa fica ocupada<small>Para saber quem se cruza à mesma hora.</small></label><select id="rv-dur" ${ed ? '' : 'disabled'}>${[60, 75, 90, 105, 120, 150, 180].map(m => `<option value="${m}" ${+g.duracao === m ? 'selected' : ''}>${m < 120 ? m + ' min' : (m / 60).toString().replace('.', ',') + ' h'}</option>`).join('')}</select></div>
+                <div class="rv-num"><label for="rv-conf">Confirmar sozinho até<small>Mais pessoas ficam "Por confirmar" no Balcão.</small></label><input id="rv-conf" type="number" inputmode="numeric" min="1" max="30" value="${g.confirmar_ate || 6}" ${ed ? '' : 'disabled'}></div>
+                ${ed ? '<div class="acoes"><button type="button" class="sm-b p" onclick="dsRvRegras()">Guardar mesas e lotação</button></div>' : ''}</div>
+              <div class="rv-c" id="rv-link"><h4><i class="fas fa-link"></i>Link e botão</h4>
+                ${url ? `<p class="sm">Para o site, Instagram e WhatsApp:</p><div class="rv-link"><input readonly id="rv-l1" value="${E(url + '&o=link')}" aria-label="Link de reservas"><button type="button" class="se-mini" onclick="dsRvCopiar('rv-l1')">Copiar</button></div>
+                  <p class="sm">Para o botão "Reservar" do Google:</p><div class="rv-link"><input readonly id="rv-l2" value="${E(url + '&o=google')}" aria-label="Link para o Google"><button type="button" class="se-mini" onclick="dsRvCopiar('rv-l2')">Copiar</button></div>
+                  <p class="sm">Botão para pôr noutro site (código):</p><div class="rv-link"><input readonly id="rv-l3" value="${E(`<a href="${url}&o=site" style="display:inline-block;padding:14px 24px;border-radius:999px;background:#983808;color:#fff;font-weight:700;text-decoration:none">Reservar mesa</a>`)}" aria-label="Código do botão"><button type="button" class="se-mini" onclick="dsRvCopiar('rv-l3')">Copiar</button></div>
+                  <div class="acoes"><button type="button" class="sm-b" onclick="window.open('${E(url)}&o=link','_blank','noopener')">Abrir a página</button><button type="button" class="sm-b" onclick="dsRvBalcao()">Ver em Balcão → Reservas</button></div>`
+                : `<p class="sm">${pausa ? 'As reservas estão em pausa: o link existe, mas não aceita reservas.' : 'Ligue as reservas para criar o link.'}</p>`}
+                ${url && pausa ? '' : ''}</div>
+              <div class="rv-c" id="rv-sitebt"><h4><i class="fas fa-globe"></i>No site</h4>
+                <p class="sm">${lig ? 'O botão "Reservar" aparece no topo do site e na secção Reservas, quando a secção está ligada no editor.' : 'Enquanto as reservas estiverem desligadas, o site não mostra o botão "Reservar".'}</p>
+                <p class="sm">A página de reserva usa a cor, as letras, o logótipo e a foto de capa do site publicado.</p>
+                ${ed ? '<div class="acoes"><button type="button" class="sm-b" onclick="dsRvEditorSec()">Abrir a secção Reservas no editor</button></div>' : ''}</div>
+              <div class="rv-c rv-prev" id="rv-previa"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h4><i class="fas fa-eye"></i>Prévia e teste</h4>
+                ${url ? `<div class="rv-dev" role="group" aria-label="Prévia"><button type="button" class="${RV.dev === 'tel' ? 'on' : ''}" onclick="dsRvDev('tel')">Telemóvel</button><button type="button" class="${RV.dev === 'pc' ? 'on' : ''}" onclick="dsRvDev('pc')">Computador</button></div>` : ''}</div>
+                ${url ? `<p class="sm">É a página que os clientes veem. Experimente fazer uma reserva: o servidor responde como se fosse a sério (dia, hora, lotação), mas <b>nada fica guardado</b> e nada aparece no Balcão.</p>
+                  <div class="moldura"><iframe id="rv-if" title="Prévia da página de reservas" src="/reservar/?r=${encodeURIComponent(e.reservas)}&o=site&l=pt&previa=1" style="width:${RV.dev === 'pc' ? '100%' : '390px'};max-width:100%;height:${RV.dev === 'pc' ? 760 : 720}px"></iframe></div>`
+                : '<p class="sm">A prévia aparece quando as reservas estiverem ligadas.</p>'}</div>
+            </div>`;
+    }
+    window.dsRvPintar = () => { RV.lido = false; pintar(); };
+    window.dsRvDev = d => { RV.dev = d; const f = $('rv-if'); if (f) { f.style.width = d === 'pc' ? '100%' : '390px'; f.style.height = (d === 'pc' ? 760 : 720) + 'px'; } document.querySelectorAll('#rv-previa .rv-dev button').forEach(b => b.classList.toggle('on', (b.textContent === 'Computador') === (d === 'pc'))); };
+    window.dsRvCopiar = id => { const el = $(id); if (!el) return; const ok = () => dsToast('Copiado'); if (navigator.clipboard) navigator.clipboard.writeText(el.value).then(ok, () => { el.select(); document.execCommand('copy'); ok(); }); else { el.select(); document.execCommand('copy'); ok(); } };
+    window.dsRvLigar = async on => {
+        if (!online()) { dsToast('Precisa de estar ligado à internet.', true); return pintar(); }
+        if (!on && !(await dsConfirm('Pausar as reservas online?', 'O site deixa de mostrar o botão Reservar e o link do Google deixa de aceitar reservas. As reservas já feitas ficam.', { ok: 'Pausar', danger: true, icon: 'fa-pause' }))) return pintar();
+        const { data, error } = await sb.rpc('reserva_online_definir', { p_dono: dono(), p_ligado: !!on });
+        if (error || !data) { dsToast(/permiss/.test((error && error.message) || '') ? 'Só quem pode editar a conta muda as reservas online.' : 'Não conseguimos mudar as reservas. Tente de novo.', true); return pintar(); }
+        RV.est = Object.assign(RV.est || {}, { reservas_link: !!data.token, reservas_pausa: !on, reservas: on ? data.token : null });
+        pintar(); dsToast(on ? 'Reservas online ligadas.' : 'Reservas online em pausa.');
+    };
+    window.dsRvRegras = async () => {
+        const lotS = ($('rv-lot').value || '').trim(), lot = lotS ? Math.round(Number(lotS)) : null, dur = +$('rv-dur').value, conf = Math.round(Number($('rv-conf').value));
+        if (lotS && !(lot >= 1 && lot <= 2000)) return dsToast('A lotação tem de ser entre 1 e 2000 pessoas (ou vazio, sem limite).', true);
+        if (!(conf >= 1 && conf <= 30)) return dsToast('"Confirmar sozinho até" tem de ser entre 1 e 30 pessoas.', true);
+        const M = mesas();
+        if (lot && M.lugares && lot > M.lugares * 1.5 && !(await dsConfirm('Lotação maior do que as mesas?', `Pôs ${lot} pessoas, mas as mesas do Balcão têm ${M.lugares} lugares. Guardar na mesma?`, { ok: 'Guardar', icon: 'fa-chair' }))) return;
+        if (!online()) return dsToast('Precisa de estar ligado à internet.', true);
+        const { data, error } = await sb.rpc('reserva_regras_guardar', { p_dono: dono(), p_regras: { lotacao: lot, duracao: dur, confirmar_ate: conf } });
+        if (error || !data) return dsToast(/permiss/.test((error && error.message) || '') ? 'Só quem pode editar a conta muda as reservas.' : 'Não conseguimos guardar: ' + ((error && error.message) || 'sem ligação'), true);
+        RV.est = Object.assign(RV.est || {}, { reservas_regras: { lotacao: data.lotacao, duracao: data.duracao, confirmar_ate: data.confirmar_ate } });
+        pintar(); dsToast(lot ? `Guardado: até ${lot} pessoas ao mesmo tempo, confirma sozinho até ${conf}.` : `Guardado: sem limite de lotação, confirma sozinho até ${conf}.`);
+        const f = $('rv-if'); if (f) f.src = f.src;
+    };
+    window.dsRvHorario = async () => { if (typeof rvHorario === 'function') await rvHorario(); };
+    window.dsRvBalcao = () => { switchTab('balcao'); setTimeout(() => { try { balView('reservas'); } catch (_) {} }, 60); };
+    window.dsRvEditorSec = async () => { if (typeof dsSiteAbrir !== 'function') return; await dsSiteAbrir(); setTimeout(() => { try { dsSiteGrupo('seccoes', 1); if (!document.getElementById('se-rv-sw')) dsSiteSec('reservas'); } catch (_) {} }, 200); };
+    // depois de guardar o horário (janela do Balcão), o resumo e a prévia atualizam
+    if (typeof rvHorarioGuardar === 'function') { const o = rvHorarioGuardar; rvHorarioGuardar = async function () { const r = await o.apply(this, arguments); if ($('site-rv')) window.dsRvPintar(); return r; }; }
+    const oT = switchTab;
+    switchTab = function (t) { const r = oT.apply(this, arguments); if (t === 'site') setTimeout(() => { try { RV.lido = false; pintar(); } catch (e) { console.warn(e); } }, 0); return r; };
 })();
 </script>
 </body>

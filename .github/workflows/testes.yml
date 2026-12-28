@@ -39,5 +39,6 @@ jobs:
       - run: node tests/sites.test.mjs
       - run: node tests/site-estado.test.mjs
       - run: node tests/fotos-reservas.test.mjs
+      - run: node tests/reservas-site.test.mjs
       - run: node tests/dominio.test.mjs
       - run: node tests/preco.test.mjs

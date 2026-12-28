@@ -120,6 +120,9 @@
   .contacto { color: var(--suave); margin: 16px 0 0; font-size: 15px; }
   .contacto a { color: var(--c); font-weight: 700; }
   .rodape { text-align: center; color: rgba(255,255,255,.78); font-size: 12.5px; margin: 18px 0 0; }
+  .horas button.cheia { opacity: .45; cursor: not-allowed; text-decoration: line-through; line-height: 1.1; }
+  .horas button small { display: block; font-size: 11px; font-weight: 700; text-decoration: none; }
+  .previa { position: relative; z-index: 2; margin: 10px 0 0; background: #FEF3C7; color: #78350F; border-radius: 14px; padding: 10px 14px; font-size: 14px; font-weight: 700; text-align: center; }
   .hidden { display: none !important; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
@@ -130,6 +133,7 @@
 <main class="palco">
   <div class="barra"><div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="pt">PT</button> <button type="button" data-l="en">EN</button> <button type="button" data-l="es">ES</button></div></div>
 
+  <p class="previa hidden" id="previa" role="note"></p>
   <div class="ficha" id="ficha">
     <div class="logo" id="logo" aria-hidden="true"><span class="ini" id="ini">·</span><span class="ok-r">✓</span></div>
     <p class="casa" id="nome">…</p>
@@ -172,9 +176,9 @@
     <div id="feito" class="conf hidden" role="status">
       <h1 id="feito-t"></h1>
       <div class="det" id="det"></div>
-      <p class="g-tit" data-t="guardar">Guarde a sua reserva</p>
+      <p class="g-tit" id="g-tit-x" data-t="guardar">Guarde a sua reserva</p>
       <a class="g-btn wpp" id="g-wpp" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3c-.2.3-.9.9-.9 2.2s1 2.6 1.1 2.7c.1.2 1.9 2.9 4.6 4.1 1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3Z"/></svg><span data-t="wpp">Enviar para mim no WhatsApp</span></a>
-      <div class="g-linha">
+      <div class="g-linha" id="g-linha-x">
         <button class="g-btn" type="button" id="g-cal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-t="cal">Calendário</span></button>
         <a class="g-btn" id="g-mail"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>E-mail</a>
         <button class="g-btn" type="button" id="g-part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="part">Partilhar</span></button>
@@ -198,7 +202,7 @@
   const DIAS_MAX = 90;
 
   const T = {
-    pt: { sub: 'Reservar mesa', semSite: 'Este link de reservas não está ativo. Contacte o restaurante.', regra: 'Até 6 pessoas, a mesa fica logo confirmada. Grupos maiores são confirmados pela equipa.',
+    pt: { sub: 'Reservar mesa', semSite: 'Este link de reservas não está ativo. Contacte o restaurante.', regra: 'Até 6 pessoas, a mesa fica logo confirmada. Grupos maiores são confirmados pela equipa.', regraN: n => n === 1 ? 'Uma pessoa fica logo confirmada. Mais pessoas são confirmadas pela equipa.' : `Até ${n} pessoas, a mesa fica logo confirmada. Grupos maiores são confirmados pela equipa.`, grupoN: n => `Para mais de ${n} pessoas, o restaurante confirma a reserva por telefone ou e-mail.`, cheia: 'cheio', previa: 'Pré-visualização: experimente à vontade. O servidor verifica o dia, a hora e a lotação, mas nada fica guardado.', testeOk: 'Teste: a reserva ficaria confirmada', testeP: 'Teste: a reserva ficaria por confirmar', testeNada: 'Nada foi guardado. Os clientes veem esta página no link de reservas.',
       ate: h => `Reservas até às ${h}.`, quantas: 'Quantas pessoas?', dia: 'Dia', hora: 'Hora', almoco: 'Almoço', jantar: 'Jantar', escolhaDia: 'Escolha um dia', fechado: 'fechado',
       semHoras: 'Já não há horas livres neste dia. Escolha outro dia.', grupo: 'Para mais de 6 pessoas, o restaurante confirma a reserva por telefone ou e-mail.',
       lNome: 'Nome', lTel: 'Telemóvel', lEmail: 'E-mail', lNota: 'Pedidos especiais', opc: '(opcional)', pNota: 'Aniversário, cadeira de bebé, alergias…',
@@ -210,8 +214,8 @@
       msg: (casa, res, n) => `Reserva em ${casa}: ${res}. Em nome de ${n}.`, mesAnt: 'Mês anterior', mesSeg: 'Mês seguinte', menos: 'Menos uma pessoa', mais: 'Mais uma pessoa',
       e: { escolha: 'Escolha o dia e a hora.', nome: 'Escreva o seu nome.', tel: 'Verifique o número de telemóvel.', email: 'Verifique o e-mail.', pessoas: 'Número de pessoas entre 1 e 30.',
         data: 'Escolha um dia dentro dos próximos 4 meses.', hora: 'Essa hora já passou. Escolha outra.', fechado: 'O restaurante está fechado nesse dia.', horario: 'Essa hora está fora do horário de reservas.',
-        limite: 'Foram feitas muitas reservas seguidas. Tente de novo dentro de alguns minutos.', pausa: 'As reservas online estão fechadas de momento. Contacte o restaurante.', site: 'Este link de reservas não está ativo.', rede: 'Não conseguimos enviar a reserva. Verifique a ligação e tente de novo.' } },
-    en: { sub: 'Book a table', semSite: 'This booking link is not active. Please contact the restaurant.', regra: 'Up to 6 guests, your table is confirmed straight away. Larger groups are confirmed by the team.',
+        limite: 'Foram feitas muitas reservas seguidas. Tente de novo dentro de alguns minutos.', pausa: 'As reservas online estão fechadas de momento. Contacte o restaurante.', cheio: 'Essa hora já está cheia. Escolha outra hora ou menos pessoas.', site: 'Este link de reservas não está ativo.', rede: 'Não conseguimos enviar a reserva. Verifique a ligação e tente de novo.' } },
+    en: { sub: 'Book a table', semSite: 'This booking link is not active. Please contact the restaurant.', regra: 'Up to 6 guests, your table is confirmed straight away. Larger groups are confirmed by the team.', regraN: n => n === 1 ? 'One guest is confirmed straight away. More guests are confirmed by the team.' : `Up to ${n} guests, your table is confirmed straight away. Larger groups are confirmed by the team.`, grupoN: n => `For more than ${n} guests, the restaurant confirms by phone or e-mail.`, cheia: 'full', previa: 'Preview: try it freely. The server checks the day, time and capacity, but nothing is saved.', testeOk: 'Test: this booking would be confirmed', testeP: 'Test: this booking would wait for confirmation', testeNada: 'Nothing was saved.',
       ate: h => `Bookings until ${h}.`, quantas: 'How many guests?', dia: 'Day', hora: 'Time', almoco: 'Lunch', jantar: 'Dinner', escolhaDia: 'Pick a day', fechado: 'closed',
       semHoras: 'No times left on this day. Please pick another day.', grupo: 'For more than 6 guests, the restaurant confirms by phone or e-mail.',
       lNome: 'Name', lTel: 'Mobile', lEmail: 'E-mail', lNota: 'Special requests', opc: '(optional)', pNota: 'Birthday, high chair, allergies…',
@@ -223,8 +227,8 @@
       msg: (casa, res, n) => `Booking at ${casa}: ${res}. Under ${n}.`, mesAnt: 'Previous month', mesSeg: 'Next month', menos: 'One guest fewer', mais: 'One more guest',
       e: { escolha: 'Pick a day and time.', nome: 'Please enter your name.', tel: 'Please check your mobile number.', email: 'Please check your e-mail.', pessoas: 'Guests between 1 and 30.',
         data: 'Pick a day within the next 4 months.', hora: 'That time has passed. Pick another.', fechado: 'The restaurant is closed that day.', horario: 'That time is outside booking hours.',
-        limite: 'Too many bookings in a row. Please try again in a few minutes.', pausa: 'Online booking is closed right now. Please contact the restaurant.', site: 'This booking link is not active.', rede: "We couldn't send your booking. Check your connection and try again." } },
-    es: { sub: 'Reservar mesa', semSite: 'Este enlace de reservas no está activo. Contacte con el restaurante.', regra: 'Hasta 6 personas, la mesa queda confirmada al momento. Los grupos más grandes los confirma el equipo.',
+        limite: 'Too many bookings in a row. Please try again in a few minutes.', pausa: 'Online booking is closed right now. Please contact the restaurant.', cheio: 'That time is full. Pick another time or fewer guests.', site: 'This booking link is not active.', rede: "We couldn't send your booking. Check your connection and try again." } },
+    es: { sub: 'Reservar mesa', semSite: 'Este enlace de reservas no está activo. Contacte con el restaurante.', regra: 'Hasta 6 personas, la mesa queda confirmada al momento. Los grupos más grandes los confirma el equipo.', regraN: n => n === 1 ? 'Una persona queda confirmada al momento. Más personas las confirma el equipo.' : `Hasta ${n} personas, la mesa queda confirmada al momento. Los grupos más grandes los confirma el equipo.`, grupoN: n => `Para más de ${n} personas, el restaurante confirma por teléfono o e-mail.`, cheia: 'lleno', previa: 'Vista previa: pruebe libremente. El servidor comprueba el día, la hora y el aforo, pero no se guarda nada.', testeOk: 'Prueba: la reserva quedaría confirmada', testeP: 'Prueba: la reserva quedaría pendiente', testeNada: 'No se ha guardado nada.',
       ate: h => `Reservas hasta las ${h}.`, quantas: '¿Cuántas personas?', dia: 'Día', hora: 'Hora', almoco: 'Comida', jantar: 'Cena', escolhaDia: 'Elija un día', fechado: 'cerrado',
       semHoras: 'No quedan horas libres este día. Elija otro día.', grupo: 'Para más de 6 personas, el restaurante confirma por teléfono o e-mail.',
       lNome: 'Nombre', lTel: 'Móvil', lEmail: 'E-mail', lNota: 'Peticiones especiales', opc: '(opcional)', pNota: 'Cumpleaños, trona, alergias…',
@@ -236,7 +240,7 @@
       msg: (casa, res, n) => `Reserva en ${casa}: ${res}. A nombre de ${n}.`, mesAnt: 'Mes anterior', mesSeg: 'Mes siguiente', menos: 'Una persona menos', mais: 'Una persona más',
       e: { escolha: 'Elija el día y la hora.', nome: 'Escriba su nombre.', tel: 'Revise el número de móvil.', email: 'Revise el e-mail.', pessoas: 'Entre 1 y 30 personas.',
         data: 'Elija un día dentro de los próximos 4 meses.', hora: 'Esa hora ya ha pasado. Elija otra.', fechado: 'El restaurante cierra ese día.', horario: 'Esa hora está fuera del horario de reservas.',
-        limite: 'Demasiadas reservas seguidas. Inténtelo de nuevo en unos minutos.', pausa: 'Las reservas online están cerradas ahora. Contacte con el restaurante.', site: 'Este enlace de reservas no está activo.', rede: 'No hemos podido enviar la reserva. Revise la conexión e inténtelo de nuevo.' } }
+        limite: 'Demasiadas reservas seguidas. Inténtelo de nuevo en unos minutos.', pausa: 'Las reservas online están cerradas ahora. Contacte con el restaurante.', cheio: 'Esa hora está llena. Elija otra hora o menos personas.', site: 'Este enlace de reservas no está activo.', rede: 'No hemos podido enviar la reserva. Revise la conexión e inténtelo de nuevo.' } }
   };
   const LOC = { pt: 'pt-PT', en: 'en-GB', es: 'es-ES' };
   let lang = (q.get('l') || (navigator.language || 'pt')).slice(0, 2).toLowerCase();
@@ -245,7 +249,8 @@
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  let horario = null, nome = '', aspeto = {}, dia = null, hora = null, np = 2, mes = null, ultima = null;
+  let horario = null, nome = '', aspeto = {}, dia = null, hora = null, np = 2, mes = null, ultima = null, confAte = 6, temLotacao = false, cheias = [], cheiasDe = '';
+  const PREVIA = q.get('previa') === '1';
 
   const rpc = async (fn, body) => {
     const r = await fetch(`${URL_SB}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -313,6 +318,8 @@
     document.querySelectorAll('.lang button').forEach(b => { b.classList.toggle('on', b.dataset.l === lang); b.setAttribute('aria-pressed', b.dataset.l === lang); });
     $('cal-ant').setAttribute('aria-label', t.mesAnt); $('cal-seg').setAttribute('aria-label', t.mesSeg);
     $('menos').setAttribute('aria-label', t.menos); $('mais').setAttribute('aria-label', t.mais);
+    document.querySelector('[data-t=regra]').textContent = t.regraN(confAte); $('aviso-grupo').textContent = t.grupoN(confAte);
+    if (PREVIA) $('previa').textContent = t.previa;
     document.title = (nome ? nome + ' · ' : '') + t.sub;
   }
 
@@ -338,7 +345,10 @@
     const t = T[lang], tr = dia ? horasTurnos(dia) : [], L = tr.flatMap(x => x.horas);
     if (hora && !L.includes(hora)) hora = null;
     const nomeT = (x, i) => tr.length < 2 ? '' : `<span class="grupo">${min(x.abre) < 16 * 60 ? t.almoco : t.jantar}</span>`;
-    $('horas').innerHTML = tr.map((x, i) => nomeT(x, i) + x.horas.map(h => `<button type="button" data-h="${h}" class="${h === hora ? 'on' : ''}" aria-pressed="${h === hora}">${h}</button>`).join('')).join('');
+    const ch = cheiasDe === dia + '|' + np ? cheias : [];
+    if (hora && ch.includes(hora)) hora = null;
+    $('horas').innerHTML = tr.map((x, i) => nomeT(x, i) + x.horas.map(h => ch.includes(h) ? `<button type="button" data-h="${h}" class="cheia" disabled aria-label="${h} · ${t.cheia}">${h}<small>${t.cheia}</small></button>` : `<button type="button" data-h="${h}" class="${h === hora ? 'on' : ''}" aria-pressed="${h === hora}">${h}</button>`).join('')).join('');
+    lerCheias();
     $('sem-horas').classList.toggle('hidden', !dia || L.length > 0);
     const ult = dia && tr.length ? tr[tr.length - 1].horas.slice(-1)[0] : null;
     $('ate').textContent = ult ? t.ate(ult) : '';
@@ -346,8 +356,14 @@
   function pintarResumo() {
     const t = T[lang];
     $('np').textContent = np; $('menos').disabled = np <= 1; $('mais').disabled = np >= 30;
-    $('aviso-grupo').classList.toggle('hidden', np <= 6);
+    $('aviso-grupo').classList.toggle('hidden', np <= confAte);
     $('resumo').textContent = dia && hora ? t.resumo(fmtDia(dia, { weekday: 'long', day: 'numeric', month: 'long' }), hora, t.pess(np)) : '';
+  }
+  // lotação: quando o restaurante define quantas pessoas cabem, as horas cheias ficam riscadas (pergunta ao servidor)
+  let tCheias = 0;
+  function lerCheias() {
+    if (!temLotacao || !dia) return; const k = dia + '|' + np; if (k === cheiasDe) return;
+    clearTimeout(tCheias); tCheias = setTimeout(async () => { try { const r = await rpc('reserva_site_cheias', { p_token: token, p_data: dia, p_pessoas: np }); cheias = Array.isArray(r) ? r : []; cheiasDe = k; pintarHoras(); } catch (_) {} }, 150);
   }
   const pintar = () => { traduzir(); pintarCal(); pintarHoras(); pintarResumo(); if (ultima) pintarFeito(); };
 
@@ -365,12 +381,13 @@
   }
   function pintarFeito() {
     const t = T[lang], r = ultima;
-    $('feito-t').textContent = r.pend ? t.okP : t.okT;
-    $('det').innerHTML = `<b>${esc(mai(fmtDia(r.dia, { weekday: 'long', day: 'numeric', month: 'long' })))}</b><span>${esc(r.hora)} · ${esc(t.pess(r.np))}</span><span>${esc(t.emNome(r.nome))}</span>${r.pend ? `<span style="margin-top:8px;font-weight:700">${esc(t.pend)}</span>` : ''}`;
+    $('feito-t').textContent = r.teste ? (r.pend ? t.testeP : t.testeOk) : r.pend ? t.okP : t.okT;
+    $('det').innerHTML = `<b>${esc(mai(fmtDia(r.dia, { weekday: 'long', day: 'numeric', month: 'long' })))}</b><span>${esc(r.hora)} · ${esc(t.pess(r.np))}</span><span>${esc(t.emNome(r.nome))}</span>${r.pend ? `<span style="margin-top:8px;font-weight:700">${esc(t.pend)}</span>` : ''}${r.teste ? `<span style="margin-top:8px;font-weight:700">${esc(t.testeNada)}</span>` : ''}`;
     const txt = textoReserva();
     $('g-wpp').href = 'https://wa.me/?text=' + encodeURIComponent(txt);
     $('g-mail').href = 'mailto:' + encodeURIComponent(r.email || '') + '?subject=' + encodeURIComponent(t.sub + ' · ' + nome) + '&body=' + encodeURIComponent(txt);
     $('contacto').innerHTML = aspeto.tel ? t.ligar(esc(aspeto.tel)) : esc(t.semTel);
+    ['g-tit-x', 'g-wpp', 'g-linha-x'].forEach(id => { const el = $(id); if (el) el.classList.toggle('hidden', !!r.teste); });
   }
   $('g-cal').onclick = () => { const b = new Blob([ics()], { type: 'text/calendar;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'reserva.ics'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); };
   $('g-part').onclick = async () => {
@@ -384,8 +401,8 @@
   $('cal-ant').onclick = () => { const [y, m] = mes.split('-').map(Number), d = new Date(Date.UTC(y, m - 2, 1)); mes = iso(d).slice(0, 7); pintarCal(); };
   $('cal-seg').onclick = () => { const [y, m] = mes.split('-').map(Number), d = new Date(Date.UTC(y, m, 1)); mes = iso(d).slice(0, 7); pintarCal(); };
   $('horas').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; hora = b.dataset.h; $('erro').classList.add('hidden'); pintarHoras(); pintarResumo(); });
-  $('menos').onclick = () => { np = Math.max(1, np - 1); pintarResumo(); };
-  $('mais').onclick = () => { np = Math.min(30, np + 1); pintarResumo(); };
+  $('menos').onclick = () => { np = Math.max(1, np - 1); pintarResumo(); lerCheias(); };
+  $('mais').onclick = () => { np = Math.min(30, np + 1); pintarResumo(); lerCheias(); };
   $('outra').onclick = () => { ultima = null; $('ficha').classList.remove('feito'); $('feito').classList.add('hidden'); $('f').classList.remove('hidden'); hora = null; pintar(); scrollTo(0, 0); };
 
   $('f').addEventListener('submit', async e => {
@@ -397,9 +414,10 @@
     if (v.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) return erro('email');
     const btn = $('enviar'); btn.disabled = true; btn.textContent = T[lang].aEnviar;
     try {
-      const r = await rpc('reserva_site', { p_token: token, p_nome: v.nome, p_tel: v.tel, p_email: v.email || null, p_pessoas: np, p_data: dia, p_hora: hora, p_nota: v.nota || null, p_idioma: lang, p_origem: origem });
-      if (!r || !r.ok) return erro(r && r.erro);
-      ultima = { id: r.id, dia, hora, np, nome: v.nome, email: v.email, pend: r.estado === 'pendente' };
+      const r = PREVIA ? await rpc('reserva_site_simular', { p_token: token, p_pessoas: np, p_data: dia, p_hora: hora })
+        : await rpc('reserva_site', { p_token: token, p_nome: v.nome, p_tel: v.tel, p_email: v.email || null, p_pessoas: np, p_data: dia, p_hora: hora, p_nota: v.nota || null, p_idioma: lang, p_origem: origem });
+      if (!r || !r.ok) { if (r && r.erro === 'cheio') { cheiasDe = ''; lerCheias(); } return erro(r && r.erro); }
+      ultima = { id: r.id, dia, hora, np, nome: v.nome, email: v.email, pend: r.estado === 'pendente', teste: PREVIA };
       pintarFeito();
       $('f').classList.add('hidden'); $('feito').classList.remove('hidden'); $('ficha').classList.add('feito'); scrollTo(0, 0);
     } catch (_) { erro('rede'); }
@@ -413,12 +431,13 @@
     $('ini').textContent = (nome.trim()[0] || 'D').toUpperCase();
   }
   (async () => {
+    if (PREVIA) $('previa').classList.remove('hidden');
     traduzir();
     if (!token) return semSite();
     try {
       const r = await rpc('reserva_site_info', { p_token: token });
       if (!r || !r.ok) throw 0;
-      nome = r.nome || ''; aspeto = r.aspeto || {};
+      nome = r.nome || ''; aspeto = r.aspeto || {}; confAte = Number(r.confirmar_ate) > 0 ? Number(r.confirmar_ate) : 6; temLotacao = !!r.lotacao;
       $('nome').textContent = nome; aplicarAspeto();
       if (r.pausa) return semSite('pausa');
       horario = r.horario;
