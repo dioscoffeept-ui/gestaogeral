@@ -1360,7 +1360,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 27/12/2026 23:35</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 28/12/2026 00:05</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -21332,7 +21332,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798414523';
+        const DS_BUILD = '1798416310';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -33575,6 +33575,469 @@ html.dark .site-blk { background: #2A1B14; border-color: #44332A; } html.dark .s
     const oT = switchTab;
     switchTab = function (t) { const r = oT.apply(this, arguments); if (t === 'site') try { pintarSite(); } catch (e) { console.warn(e); } return r; };
     setTimeout(encostar, 300);
+})();
+</script>
+
+<!-- ===================================================================== ETAPA 5: SITES POR MODELOS + EDITOR SIMPLES
+     3 modelos (café/bar, restaurante, brunch/loja), prévia telemóvel/computador ao lado, secções ligar/desligar e ordenar,
+     rascunho e publicação com confirmação. Dados em site_modelos (rascunho/publicado). Os sites feitos à medida (site_sites)
+     e os links de reservas/cartão não mudam. O desenho do site é o mesmo da página pública: s/site.js. -->
+<script src="s/site.js?v=1798416310"></script>
+<style>
+#site-meu{background:#fff;border:1px solid var(--ds-linha,#E4DCCF);border-radius:16px;padding:20px;margin:0 0 16px}
+#site-meu h3{font:800 20px/1.15 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+#site-meu>p{margin:0 0 14px;color:#5B4A40;font-size:14px}
+.sm-mod{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sm-card{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid #E4DCCF;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.sm-card:hover,.sm-card:focus-visible{border-color:var(--brand,#983808)}.sm-card:focus-visible{outline:3px solid var(--brand,#983808);outline-offset:2px}
+.sm-card.on{border-color:var(--brand,#983808);box-shadow:inset 0 0 0 1.5px var(--brand,#983808)}
+.sm-card b{font-size:15px}.sm-card small{color:#5B4A40;font-size:12.5px;line-height:1.35}
+.sm-mini{height:92px;border-radius:10px;overflow:hidden;position:relative;display:grid;gap:5px;padding:8px}
+.sm-mini i{display:block;border-radius:4px;font-style:normal}
+.sm-est{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.sm-est .url{font-weight:700;color:var(--brand,#983808);word-break:break-all}
+.sm-tag{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px}
+.sm-tag.pub{background:#DCFCE7;color:#15803D}.sm-tag.ras{background:#FEF3C7;color:#B45309}
+.sm-b{min-height:44px;padding:0 16px;border-radius:12px;font-weight:800;font-size:14px;border:1.5px solid #E4DCCF;background:#fff;color:#231F20;cursor:pointer}
+.sm-b.p{background:var(--brand,#983808);border-color:var(--brand,#983808);color:#fff}
+.sm-outros{margin-top:14px;padding-top:12px;border-top:1px solid #E4DCCF;font-size:13.5px;color:#5B4A40}
+@media (max-width:640px){.sm-mod{grid-template-columns:1fr}.sm-mini{height:70px}}
+/* editor em ecrã inteiro */
+#se-ov{position:fixed;inset:0;z-index:67;background:#F6F3F0;display:none;flex-direction:column;font-family:'Schibsted Grotesk',system-ui,sans-serif;color:#231F20}
+#se-ov.on{display:flex}
+.se-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border-bottom:1px solid #E4DCCF;min-height:60px}
+.se-bar h2{font:800 18px/1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+.se-bar .est{font-size:12.5px;color:#7A6A60}
+.se-bar .sp{flex:1}
+.se-x{width:42px;height:42px;border-radius:12px;border:1.5px solid #E4DCCF;background:#fff;cursor:pointer;font-size:16px}
+.se-dev{display:inline-flex;border:1.5px solid #E4DCCF;border-radius:12px;overflow:hidden}
+.se-dev button{border:0;background:#fff;padding:0 12px;min-height:40px;font-weight:700;font-size:13px;cursor:pointer;color:#5B4A40}
+.se-dev button.on{background:#FBEDE6;color:#983808}
+.se-corpo{flex:1;display:flex;min-height:0}
+.se-lado{width:400px;flex:none;overflow-y:auto;background:#fff;border-right:1px solid #E4DCCF;padding:6px 0 0}
+.se-prev{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:18px}
+.se-prev .moldura{background:#fff;box-shadow:0 2px 0 rgba(35,31,32,.06),0 0 0 1px #E4DCCF;overflow:hidden;transform-origin:top left;position:absolute;left:0;top:0}
+.se-prev.tel .moldura{border-radius:30px;box-shadow:0 0 0 10px #231F20}
+.se-prev iframe{border:0;width:100%;height:100%;display:block;background:#fff}
+.se-g{border-bottom:1px solid #F0E9E1}
+.se-g>button.h{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:16px 18px;cursor:pointer;font-weight:800;font-size:15px}
+.se-g>button.h:focus-visible{outline:3px solid #983808;outline-offset:-3px}
+.se-g>button.h .n{width:26px;height:26px;border-radius:50%;background:#FBEDE6;color:#983808;display:grid;place-items:center;font-size:12.5px;flex:none}
+.se-g>button.h .ch{margin-left:auto;color:#7A6A60;transition:transform .15s}
+.se-g.ab>button.h .ch{transform:rotate(180deg)}
+.se-g .c{display:none;padding:0 18px 18px}.se-g.ab .c{display:block}
+.se-l{display:block;font-size:12.5px;font-weight:800;color:#5B4A40;margin:12px 0 5px}
+.se-i{width:100%;box-sizing:border-box;min-height:44px;border:1.5px solid #E4DCCF;border-radius:12px;padding:9px 12px;font:16px/1.4 'Schibsted Grotesk',system-ui,sans-serif;background:#fff;color:#231F20}
+textarea.se-i{min-height:84px;resize:vertical}
+.se-i:focus{outline:none;border-color:#983808;box-shadow:0 0 0 3px #FBEDE6}
+.se-h{font-size:12.5px;color:#7A6A60;margin:5px 0 0;line-height:1.4}
+.se-cores{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.se-cor{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #E4DCCF;cursor:pointer}
+.se-cor.on{box-shadow:0 0 0 2.5px #231F20}
+.se-op{display:flex;flex-wrap:wrap;gap:8px}
+.se-op button{min-height:42px;padding:0 14px;border-radius:12px;border:1.5px solid #E4DCCF;background:#fff;cursor:pointer;font-size:14px;color:#231F20}
+.se-op button.on{border-color:#983808;background:#FBEDE6;color:#983808;font-weight:800}
+.se-foto{display:flex;gap:12px;align-items:center}
+.se-foto .im{width:84px;height:62px;border-radius:10px;background:#F6F3F0 center/cover no-repeat;border:1.5px dashed #E4DCCF;flex:none}
+.se-gal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.se-gal div{position:relative;aspect-ratio:1;border-radius:8px;background:#F6F3F0 center/cover no-repeat}
+.se-gal button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(35,31,32,.8);color:#fff;cursor:pointer;font-size:12px}
+.se-mini{min-height:38px;padding:0 12px;border-radius:10px;border:1.5px solid #E4DCCF;background:#fff;font-weight:800;font-size:13px;cursor:pointer;color:#231F20}
+.se-mini.p{border-color:#983808;color:#983808}
+.se-sec{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1.5px solid #E4DCCF;border-radius:12px;margin-bottom:6px;background:#fff;touch-action:none}
+.se-sec.off .nm{color:#7A6A60;text-decoration:line-through}
+.se-sec.arr{opacity:.5}.se-sec.alvo{border-color:#983808}
+.se-sec .pega{cursor:grab;color:#7A6A60;padding:4px;font-size:14px}
+.se-sec .nm{flex:1;font-weight:700;font-size:14px}
+.se-sec .bt{width:32px;height:32px;border-radius:8px;border:1px solid #E4DCCF;background:#fff;cursor:pointer;color:#5B4A40;font-size:12px}
+.se-sec .bt:disabled{opacity:.35;cursor:default}
+.se-sw{position:relative;width:44px;height:26px;flex:none}.se-sw input{opacity:0;width:100%;height:100%;margin:0;cursor:pointer;position:absolute;z-index:1}
+.se-sw span{position:absolute;inset:0;border-radius:999px;background:#E4DCCF;transition:.15s}.se-sw span:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}
+.se-sw input:checked+span{background:#15803D}.se-sw input:checked+span:after{left:21px}.se-sw input:focus-visible+span{outline:3px solid #983808;outline-offset:2px}
+.se-sub{background:#F6F3F0;border-radius:12px;padding:4px 12px 12px;margin:-2px 0 10px}
+.se-item{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #EFE8E0}
+.se-item .tx{flex:1;min-width:0}.se-item .tx b{display:block;font-size:14px}.se-item .tx small{color:#7A6A60;font-size:12.5px}
+.se-item input{width:100%;box-sizing:border-box;border:1px solid #E4DCCF;border-radius:8px;padding:6px 8px;font-size:14px;margin-top:4px}
+.se-ok{color:#15803D;font-weight:700;font-size:12.5px}.se-av{color:#B45309;font-weight:700;font-size:12.5px}
+.se-fim{position:sticky;bottom:0;background:#fff;border-top:1px solid #E4DCCF;padding:12px 18px;display:flex;gap:8px;z-index:2;margin-top:10px}
+.se-fim button{flex:1}
+.se-verprev{display:none;align-items:center}
+.se-esc{max-height:50vh;overflow:auto;margin:10px 0}
+.se-esc label{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid #F0E9E1;cursor:pointer}
+.se-esc label input{width:20px;height:20px;accent-color:#983808}
+.se-esc .pp{margin-left:auto;font-weight:700;font-size:13px}
+@media (max-width:900px){
+ .se-lado{width:100%;border-right:0}.se-prev{display:none}.se-dev{display:none}
+ #se-ov.vp .se-lado{display:none}#se-ov.vp .se-prev{display:flex;padding:0}
+ #se-ov.vp .se-prev .moldura{position:static;transform:none!important;width:100%!important;height:100%!important;border-radius:0;box-shadow:none}
+ .se-verprev{display:inline-flex;align-items:center}
+ .se-bar .est{display:none}
+}
+[data-theme="dark"] #site-meu,[data-theme="escuro"] #site-meu{background:#2A1B14;border-color:#44332A}
+</style>
+<script>
+(() => {
+    const $ = id => document.getElementById(id);
+    const E = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+    const S = window.DSSite;
+    if (!S) return;
+    const online = () => typeof sb !== 'undefined' && sb && typeof dataOwnerId !== 'undefined' && dataOwnerId;
+    const podeEditar = () => typeof dsPerm === 'undefined' || dsPerm === 'dono' || dsPerm === 'tudo' || dsPerm === 'editar';
+    const chaveLocal = () => 'ds_site_rasc_' + ((typeof dataOwnerId !== 'undefined' && dataOwnerId) || 'local');
+    const empresaNome = () => (typeof currentEmpresa !== 'undefined' && currentEmpresa) || '';
+    const slugDe = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' e ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
+    const hora = t => { if (!t) return ''; const d = new Date(t); return d.toLocaleDateString('pt-PT', { day: 'numeric', month: 'numeric' }) + ' às ' + d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }); };
+    const HOR_PADRAO = { dias: { 0: { aberto: true, abre: '12:00', fecha: '23:00' }, 1: { aberto: false }, 2: { aberto: false }, 3: { aberto: true, abre: '12:00', fecha: '23:00' }, 4: { aberto: true, abre: '12:00', fecha: '23:00' }, 5: { aberto: true, abre: '12:00', fecha: '23:00' }, 6: { aberto: true, abre: '12:00', fecha: '23:00' } } };
+
+    // ------------------------------------------------------------------ estado
+    const ED = { linha: null, cfg: null, slug: '', sujo: false, guardadoEm: null, dev: 'pc', aberto: 'modelo', vivo: { horario: HOR_PADRAO }, medida: [], lido: false };
+    async function carregar() {
+        ED.linha = null;
+        if (online()) {
+            try { const { data } = await sb.from('site_modelos').select('slug,rascunho,publicado,publicado_em,atualizado_em').eq('dono_id', dataOwnerId).maybeSingle(); ED.linha = data || null; } catch (e) { console.warn(e); }
+        }
+        if (!ED.linha) { try { const l = JSON.parse(localStorage.getItem(chaveLocal()) || 'null'); if (l && l.rascunho) ED.linha = Object.assign({ local: true }, l); } catch (_) {} }
+        ED.lido = true; return ED.linha;
+    }
+    async function carregarVivo() {
+        const v = { nome: empresaNome(), horario: HOR_PADRAO, reservas: null, pedir: null, fidelidade: null };
+        if (online()) {
+            try { const { data } = await sb.rpc('site_horario_ler', { p_dono: dataOwnerId }); if (data && (data.dias || (data.horario && data.horario.dias))) v.horario = data.dias ? data : data.horario; } catch (_) {}
+            try { const { data } = await sb.from('empresas').select('nome,site_token,nfc_token').eq('user_id', dataOwnerId).maybeSingle(); if (data) { v.nome = data.nome || v.nome; v.reservas = data.site_token || null; v.pedir = data.nfc_token || null; } } catch (_) {}
+            try {
+                const lig = typeof fidCfg !== 'undefined' && fidCfg ? !!fidCfg.ligado : true;
+                const { data } = await sb.from('fidelidade_programas').select('curto,ativo').eq('dono_id', dataOwnerId).eq('ativo', true).order('ordem').limit(1);
+                if (lig && data && data[0] && data[0].curto) v.fidelidade = data[0].curto;
+            } catch (_) {}
+            try {
+                const { data: ss } = await sb.from('site_sites').select('slug,nome,url');
+                const meus = []; for (const s of ss || []) { const { data: ok } = await sb.rpc('pode_editar_site', { p_slug: s.slug }); if (ok) meus.push(s); }
+                const adm = await sb.rpc('is_admin').then(r => !!r.data, () => false);
+                ED.medida = adm ? [] : meus;   // o gestor vê todos: não mostra a lista inteira na conta do cliente
+            } catch (_) {}
+        }
+        ED.vivo = Object.assign(ED.vivo || {}, v, window.__dsSiteVivo || {});
+        return ED.vivo;
+    }
+    function guardarLocal() { try { localStorage.setItem(chaveLocal(), JSON.stringify({ slug: ED.slug, rascunho: ED.cfg, atualizado_em: new Date().toISOString(), publicado: ED.linha && ED.linha.publicado || null, publicado_em: ED.linha && ED.linha.publicado_em || null })); } catch (_) {} }
+
+    // os itens do menu vêm das fichas: nome, preço (PVP com IVA), foto e categoria atualizam sozinhos
+    const fichas = () => (appState.recipes || []).filter(r => r && r.name && !r.isMep && r.type !== 'MEP');
+    function sincronizarMenu(cfg) {
+        const rs = fichas();
+        for (const i of (cfg.menu && cfg.menu.itens) || []) {
+            const r = i.id && rs.find(x => String(x.id) === String(i.id)); if (!r) continue;
+            i.n = r.name; i.p = Number(r.pvp) > 0 ? Math.round(Number(r.pvp) * 100) / 100 : null; i.f = /^https:\/\//.test(r.image || '') ? r.image : ''; i.c = r.category || '';
+        }
+        return cfg;
+    }
+
+    // ------------------------------------------------------------------ cartão na aba Site
+    function miniModelo(k) {
+        const m = S.MODELOS[k], B = S.FUNDOS[m.tema.fundo], c = m.tema.cor;
+        if (k === 'restaurante') return `<div class="sm-mini" style="background:#2a1e18;grid-template-rows:1fr auto"><i style="background:linear-gradient(180deg,#5a4436,#2a1e18)"></i><i style="height:12px;width:46%;background:${c}"></i></div>`;
+        if (k === 'brunch') return `<div class="sm-mini" style="background:${B.bg};grid-template-columns:1fr 1fr;align-items:center"><div style="display:grid;gap:5px"><i style="height:10px;background:${B.tx};width:90%"></i><i style="height:10px;background:${B.tx};width:70%"></i><i style="height:12px;width:55%;background:${c};border-radius:99px"></i></div><i style="aspect-ratio:1;border-radius:48% 52% 44% 56%;background:${c};opacity:.55"></i></div>`;
+        return `<div class="sm-mini" style="background:${B.bg};grid-template-columns:1.1fr .9fr;align-items:center"><div style="display:grid;gap:5px"><i style="height:10px;background:${B.tx};width:85%"></i><i style="height:10px;background:${B.tx};width:60%"></i><i style="height:6px;background:${B.linha};width:80%"></i><i style="height:12px;width:50%;background:${c};border-radius:99px"></i></div><i style="height:74px;border-radius:40px 40px 8px 8px;background:${c};opacity:.5"></i></div>`;
+    }
+    function cartoesModelo(sel, acao) {
+        return `<div class="sm-mod">${Object.keys(S.MODELOS).map(k => `<button type="button" class="sm-card${sel === k ? ' on' : ''}" data-modelo="${k}" aria-pressed="${sel === k}" onclick="${acao}('${k}')">${miniModelo(k)}<b>${E(S.MODELOS[k].nome)}</b><small>${E(S.MODELOS[k].desc)}</small></button>`).join('')}</div>`;
+    }
+    async function painel() {
+        const pag = document.querySelector('#tab-site .ds-pag'); if (!pag) return;
+        let box = $('site-meu');
+        if (!box) { box = document.createElement('div'); box.id = 'site-meu'; const ed = $('site-editor'); pag.insertBefore(box, ed || null); }
+        const ed = $('site-editor'); if (ed && !ed.dataset.e5) { ed.dataset.e5 = 1; const h = ed.querySelector('h3'), p = ed.querySelector('p'); if (h) h.textContent = 'Ligado ao Balcão'; if (p) p.textContent = 'O site usa estes dados reais. Mude-os aqui ou no Balcão e o site atualiza sozinho, sem publicar de novo.'; }
+        if (!ED.lido) { box.innerHTML = '<h3>O seu site</h3><p>A carregar…</p>'; await carregar(); carregarVivo().then(pintarPainelSite); }
+        pintarPainelSite();
+    }
+    function pintarPainelSite() {
+        const box = $('site-meu'); if (!box) return;
+        const L = ED.linha, url = L && L.slug ? 'diostock.pt/s/' + L.slug + '/' : '';
+        const outros = (ED.medida || []).length ? `<div class="sm-outros"><b>Sites feitos à medida:</b> ${ED.medida.map(s => `${E(s.nome)} (<a href="${E(s.url)}" target="_blank" rel="noopener" style="color:var(--brand)">${E(String(s.url).replace(/^https:\/\//, '').replace(/\/$/, ''))}</a>)`).join(', ')}. Continuam iguais, no mesmo endereço. Os textos editam-se em <a href="gestao/" target="_blank" rel="noopener" style="color:var(--brand);font-weight:700">Editar site à medida</a>.</div>` : '';
+        if (!L || !L.rascunho) {
+            box.innerHTML = `<h3>O seu site</h3><p>Escolha um modelo. Depois muda as cores, as letras, o logótipo, os textos e as fotos, e vê logo como fica no telemóvel e no computador. O menu, o horário, as reservas e o cartão vêm do Balcão.</p>
+                ${podeEditar() ? cartoesModelo('', 'dsSiteNovo') : '<p class="se-av">Só quem pode editar a conta monta o site.</p>'}${outros}`;
+            return;
+        }
+        const pub = !!L.publicado, pendente = pub && JSON.stringify(L.rascunho) !== JSON.stringify(L.publicado);
+        box.innerHTML = `<h3>O seu site</h3><p>Modelo ${E(S.MODELOS[(L.rascunho || {}).modelo] ? S.MODELOS[L.rascunho.modelo].nome : '')}. O menu, o horário, as reservas e o cartão atualizam-se sozinhos a partir do Balcão.</p>
+            <div class="sm-est">${pub ? `<span class="sm-tag pub">Publicado</span><a class="url" href="https://${E(url)}" target="_blank" rel="noopener">${E(url)}</a><span style="font-size:13px;color:#7A6A60">em ${E(hora(L.publicado_em))}</span>` : '<span class="sm-tag ras">Ainda não publicado</span><span style="font-size:13px;color:#7A6A60">Rascunho guardado' + (L.atualizado_em ? ' ' + E(hora(L.atualizado_em)) : '') + '</span>'}
+            ${pendente ? '<span class="sm-tag ras">Há alterações por publicar</span>' : ''}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">${podeEditar() ? '<button type="button" class="sm-b p" id="sm-editar" onclick="dsSiteAbrir()">Editar o site</button>' : ''}${pub ? `<button type="button" class="sm-b" onclick="window.open('https://${E(url)}','_blank','noopener')">Ver o site</button>` : ''}</div>${outros}`;
+    }
+
+    // ------------------------------------------------------------------ editor
+    function ov() {
+        let o = $('se-ov'); if (o) return o;
+        document.body.insertAdjacentHTML('beforeend', `<div id="se-ov" role="dialog" aria-modal="true" aria-label="Editor do site">
+            <div class="se-bar"><button type="button" class="se-x" aria-label="Fechar o editor" onclick="dsSiteFechar()"><i class="fas fa-xmark"></i></button>
+              <div><h2>Editor do site</h2><div class="est" id="se-est"></div></div><span class="sp"></span>
+              <div class="se-dev" role="group" aria-label="Prévia"><button type="button" data-dev="tel" onclick="dsSiteDev('tel')"><i class="fas fa-mobile-screen"></i> Telemóvel</button><button type="button" data-dev="pc" onclick="dsSiteDev('pc')"><i class="fas fa-desktop"></i> Computador</button></div>
+              <button type="button" class="sm-b se-verprev" id="se-verprev" onclick="dsSiteVerPrevia()">Ver prévia</button>
+            </div>
+            <div class="se-corpo"><div class="se-lado" id="se-lado"></div><div class="se-prev" id="se-prev"><div class="moldura" id="se-mold"><iframe id="se-if" title="Prévia do site" sandbox="allow-scripts"></iframe></div></div></div></div>`);
+        o = $('se-ov');
+        addEventListener('resize', () => { if (o.classList.contains('on')) medir(); });
+        addEventListener('message', e => { if (e.data && e.data.dsSiteLink && o.classList.contains('on')) dsToast('Na prévia os links não abrem. Depois de publicar, abrem normalmente.'); });
+        o.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('#ds-dlg.on,.dsm.on')) dsSiteFechar(); });
+        return o;
+    }
+    function estado() {
+        const el = $('se-est'); if (!el) return;
+        const L = ED.linha || {};
+        el.textContent = ED.sujo ? 'Alterações por guardar' : ED.guardadoEm ? 'Rascunho guardado ' + hora(ED.guardadoEm) : L.publicado_em ? 'Publicado ' + hora(L.publicado_em) : 'Rascunho';
+    }
+    function medir() {
+        const p = $('se-prev'), m = $('se-mold'); if (!p || !m || getComputedStyle(p).display === 'none') return;
+        const W = p.clientWidth - 36, H = p.clientHeight - 36;
+        const [w, h] = ED.dev === 'tel' ? [390, 844] : [1280, Math.max(720, Math.round(H * 1280 / Math.max(W, 1)))];
+        const k = Math.min(W / w, H / h, 1);
+        Object.assign(m.style, { width: w + 'px', height: h + 'px', transform: `scale(${k})`, left: Math.round((p.clientWidth - w * k) / 2) + 'px', top: Math.round((p.clientHeight - h * k) / 2) + 'px' });
+        p.classList.toggle('tel', ED.dev === 'tel');
+        document.querySelectorAll('#se-ov .se-dev button').forEach(b => b.classList.toggle('on', b.dataset.dev === ED.dev));
+    }
+    let tPrev = 0;
+    function previa(ja) {
+        clearTimeout(tPrev);
+        const f = () => { const fr = $('se-if'); if (!fr) return; const y = (() => { try { return fr.contentWindow.scrollY; } catch (_) { return 0; } })(); fr.onload = () => { try { if (y) fr.contentWindow.scrollTo(0, y); } catch (_) {} }; fr.srcdoc = S.doc(ED.cfg, ED.vivo, { previa: true }); };
+        if (ja) f(); else tPrev = setTimeout(f, 180);
+    }
+    function mudou(semPainel) { ED.sujo = true; estado(); previa(); guardarLocal(); if (!semPainel) pintarLado(); }
+    const obter = p => p.split('.').reduce((o, k) => (o == null ? o : o[k]), ED.cfg);
+    function definir(p, v) { const ks = p.split('.'); let o = ED.cfg; for (const k of ks.slice(0, -1)) o = o[k] = o[k] || {}; o[ks[ks.length - 1]] = v; }
+
+    function grupo(k, n, titulo, corpo) { return `<div class="se-g${ED.aberto === k ? ' ab' : ''}" data-g="${k}"><button type="button" class="h" aria-expanded="${ED.aberto === k}" onclick="dsSiteGrupo('${k}')"><span class="n">${n}</span>${titulo}<i class="fas fa-chevron-down ch"></i></button><div class="c">${corpo}</div></div>`; }
+    const campo = (p, label, o = {}) => `<label class="se-l" for="se-f-${p.replace(/\./g, '-')}">${label}</label>${o.area ? `<textarea class="se-i" id="se-f-${p.replace(/\./g, '-')}" data-f="${p}" ${o.ph ? `placeholder="${E(o.ph)}"` : ''} maxlength="${o.max || 600}">${E(obter(p) || '')}</textarea>` : `<input class="se-i" id="se-f-${p.replace(/\./g, '-')}" data-f="${p}" value="${E(obter(p) || '')}" ${o.ph ? `placeholder="${E(o.ph)}"` : ''} ${o.tipo ? `type="${o.tipo}" inputmode="${o.tipo === 'tel' ? 'tel' : o.tipo === 'email' ? 'email' : 'text'}"` : ''} maxlength="${o.max || 160}">`}${o.h ? `<p class="se-h">${o.h}</p>` : ''}`;
+    const fotoBox = (p, label, h) => { const u = obter(p) || ''; return `<label class="se-l">${label}</label><div class="se-foto"><div class="im" style="${u ? `background-image:url('${E(u)}');border-style:solid` : ''}"></div><div style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="se-mini p" onclick="dsSiteFoto('${p}')">${u ? 'Trocar' : 'Escolher foto'}</button>${u ? `<button type="button" class="se-mini" onclick="dsSiteTirar('${p}')">Tirar</button>` : ''}</div></div>${h ? `<p class="se-h">${h}</p>` : ''}`; };
+
+    function blocoSeccao(k) {
+        const c = ED.cfg, v = ED.vivo;
+        if (k === 'menu') {
+            const it = c.menu.itens || [];
+            return `<div class="se-sub">${campo('menu.titulo', 'Título da secção', { max: 40 })}
+                <p class="se-l">${it.length} ${it.length === 1 ? 'ficha escolhida' : 'fichas escolhidas'}</p>
+                ${it.map((i, n) => `<div class="se-item"><div class="tx"><b>${E(i.n)}</b><small>${E(i.c || 'Sem categoria')} · ${Number(i.p) > 0 ? E(String(Number(i.p).toFixed(2)).replace('.', ',')) + ' €' : '<span class="se-av">sem preço na ficha</span>'}</small><input aria-label="Descrição de ${E(i.n)}" placeholder="Descrição curta (opcional)" maxlength="140" value="${E(i.d || '')}" data-item="${n}"></div><button type="button" class="bt se-mini" aria-label="Subir ${E(i.n)}" ${n ? '' : 'disabled'} onclick="dsSiteItem(${n},-1)">↑</button><button type="button" class="se-mini" aria-label="Tirar ${E(i.n)} do site" onclick="dsSiteItem(${n},0)">✕</button></div>`).join('')}
+                <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="se-mini p" onclick="dsSiteEscolherFichas()">Escolher fichas</button></div>
+                <p class="se-h">O nome, o preço (com IVA), a foto e a categoria vêm da ficha e atualizam sozinhos. Sem preço na ficha, o site não mostra preço.</p>
+                ${campo('menu.nota', 'Nota por baixo', { max: 160 })}</div>`;
+        }
+        if (k === 'reservas') return `<div class="se-sub">${v.reservas ? '<p class="se-ok">Ligada ao Balcão: as reservas entram em Balcão → Reservas, onde se atribui a mesa.</p>' : '<p class="se-av">O link de reservas ainda não está ativo.</p><button type="button" class="se-mini p" onclick="dsSiteAtivarReservas()">Ativar reservas</button>'}${campo('reservas.texto', 'Texto', { area: 1, max: 300 })}<p class="se-h">O horário das reservas muda em Balcão → Horário do site.</p></div>`;
+        if (k === 'fidelidade') return `<div class="se-sub">${v.fidelidade ? '<p class="se-ok">Ligada ao cartão de fidelidade do Balcão.</p>' : '<p class="se-av">O cartão de fidelidade está desligado. Ligue-o em Fidelidade para o botão aparecer.</p>'}${campo('fidelidade.texto', 'Texto', { area: 1, max: 300 })}</div>`;
+        if (k === 'encomendas') {
+            const m = c.encomendas.modo || 'telefone';
+            return `<div class="se-sub"><p class="se-l">Como o cliente encomenda</p><div class="se-op">${[['online', 'Menu online'], ['whatsapp', 'WhatsApp'], ['telefone', 'Telefone']].map(([k2, l]) => `<button type="button" class="${m === k2 ? 'on' : ''}" aria-pressed="${m === k2}" onclick="dsSiteSet('encomendas.modo','${k2}')">${l}</button>`).join('')}</div>
+                <p class="se-h">${m === 'online' ? (v.pedir ? '<span class="se-ok">Usa o menu online do Balcão: o cliente paga e o pedido chega ao balcão.</span>' : '<span class="se-av">O menu online ainda não está ativo em Balcão → Pagamentos.</span>') : m === 'whatsapp' ? 'Usa o número de WhatsApp dos contactos.' : 'Usa o telefone dos contactos.'}</p>${campo('encomendas.texto', 'Texto', { area: 1, max: 300 })}</div>`;
+        }
+        if (k === 'eventos') {
+            const ev = c.eventos || [];
+            return `<div class="se-sub">${ev.map((e, n) => `<div class="se-item" style="flex-wrap:wrap"><div class="tx"><input type="date" aria-label="Data do evento" value="${E(e.data || '')}" data-ev="${n}" data-k="data" style="max-width:170px"><input aria-label="Título do evento" placeholder="Título" maxlength="80" value="${E(e.titulo || '')}" data-ev="${n}" data-k="titulo"><input aria-label="Texto do evento" placeholder="Duas linhas sobre o evento" maxlength="200" value="${E(e.texto || '')}" data-ev="${n}" data-k="texto"></div><button type="button" class="se-mini" aria-label="Apagar evento" onclick="dsSiteEvento(${n})">✕</button></div>`).join('')}
+                <button type="button" class="se-mini p" style="margin-top:10px" onclick="dsSiteEvento(-1)">Adicionar evento</button><p class="se-h">Eventos com data passada saem do site sozinhos.</p></div>`;
+        }
+        if (k === 'sobre') return `<div class="se-sub">${campo('textos.sobreTitulo', 'Título', { max: 60 })}${campo('textos.sobre', 'Texto', { area: 1, max: 900, ph: 'Quem são, desde quando, o que faz a casa diferente.' })}</div>`;
+        if (k === 'galeria') {
+            const g = c.fotos.galeria || [];
+            return `<div class="se-sub"><div class="se-gal">${g.map((u, n) => `<div style="background-image:url('${E(u)}')"><button type="button" aria-label="Tirar foto ${n + 1}" onclick="dsSiteGal(${n})">✕</button></div>`).join('')}</div><button type="button" class="se-mini p" style="margin-top:10px" ${g.length >= 12 ? 'disabled' : ''} onclick="dsSiteFoto('galeria')">Adicionar fotos</button><p class="se-h">Até 12 fotos. Ficam mais leves sozinhas.</p></div>`;
+        }
+        if (k === 'horario') return `<div class="se-sub"><p class="se-ok" style="margin-top:10px">Vem do Balcão → Horário do site.</p></div>`;
+        if (k === 'contactos') return `<div class="se-sub"><p class="se-h" style="margin-top:10px">Morada, telefone e redes: no passo "Contactos e dados legais".</p></div>`;
+        return '';
+    }
+    let abertaSec = '';
+    function pintarLado() {
+        const L = $('se-lado'); if (!L) return;
+        const c = ED.cfg, y = L.scrollTop, pub = !!(ED.linha && ED.linha.publicado);
+        const secs = c.seccoes.map((s, n) => {
+            const fixa = s.k === 'capa';
+            const nome = s.k === 'menu' ? (c.menu.titulo || S.SECCOES.menu) : S.SECCOES[s.k];
+            const sub = !fixa && abertaSec === s.k ? blocoSeccao(s.k) : '';
+            return `<div class="se-sec${s.on ? '' : ' off'}" data-sec="${s.k}">${fixa ? '<span class="pega" aria-hidden="true"><i class="fas fa-thumbtack"></i></span>' : '<span class="pega" aria-hidden="true" title="Arrastar"><i class="fas fa-grip-vertical"></i></span>'}<span class="nm">${E(nome)}</span>
+                ${fixa ? '<small style="color:#7A6A60;font-size:12px">sempre no topo</small>' : `<button type="button" class="bt" aria-label="Editar ${E(nome)}" aria-expanded="${abertaSec === s.k}" onclick="dsSiteSec('${s.k}')"><i class="fas fa-pen"></i></button><button type="button" class="bt" aria-label="Subir ${E(nome)}" ${n <= 1 ? 'disabled' : ''} onclick="dsSiteMover('${s.k}',-1)"><i class="fas fa-arrow-up"></i></button><button type="button" class="bt" aria-label="Descer ${E(nome)}" ${n >= c.seccoes.length - 1 ? 'disabled' : ''} onclick="dsSiteMover('${s.k}',1)"><i class="fas fa-arrow-down"></i></button><label class="se-sw"><input type="checkbox" aria-label="Mostrar ${E(nome)}" ${s.on ? 'checked' : ''} onchange="dsSiteLigar('${s.k}',this.checked)"><span></span></label>`}</div>${sub}`;
+        }).join('');
+        const t = c.tema;
+        L.innerHTML = [
+            grupo('modelo', 1, 'Modelo', `<p class="se-h" style="margin:0 0 10px">Trocar de modelo mantém os textos, as fotos e o menu.</p>${cartoesModelo(c.modelo, 'dsSiteModelo')}`),
+            grupo('aspeto', 2, 'Cores, letras e logótipo', `<p class="se-l">Cor principal</p><div class="se-cores">${S.CORES.map(x => `<button type="button" class="se-cor${t.cor.toLowerCase() === x.toLowerCase() ? ' on' : ''}" style="background:${x}" aria-label="Cor ${x}" aria-pressed="${t.cor.toLowerCase() === x.toLowerCase()}" onclick="dsSiteSet('tema.cor','${x}')"></button>`).join('')}<label class="se-mini" style="display:inline-flex;align-items:center;gap:6px">Outra <input type="color" value="${E(t.cor)}" aria-label="Escolher outra cor" oninput="dsSiteSet('tema.cor',this.value,1)" style="width:28px;height:24px;border:0;padding:0;background:none"></label></div>
+                <p class="se-l">Letras</p><div class="se-op">${Object.entries(S.FONTES).map(([k, f]) => `<button type="button" class="${t.fonte === k ? 'on' : ''}" aria-pressed="${t.fonte === k}" style="font-family:${f.t},serif" onclick="dsSiteSet('tema.fonte','${k}')">${E(f.nome)}</button>`).join('')}</div>
+                <p class="se-l">Fundo</p><div class="se-op">${Object.entries(S.FUNDOS).map(([k, f]) => `<button type="button" class="${t.fundo === k ? 'on' : ''}" aria-pressed="${t.fundo === k}" onclick="dsSiteSet('tema.fundo','${k}')"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${f.bg};box-shadow:0 0 0 1px #ccc;vertical-align:-2px;margin-right:6px"></span>${E(f.nome)}</button>`).join('')}</div>
+                ${fotoBox('logo', 'Logótipo', 'PNG com fundo transparente fica melhor.')}`),
+            grupo('textos', 3, 'Textos e fotos', `${campo('nome', 'Nome no site', { ph: empresaNome(), max: 60, h: 'Vazio usa o nome da conta.' })}${campo('textos.titulo', 'Frase grande da capa', { max: 80 })}${campo('textos.subtitulo', 'Frase pequena da capa', { max: 160 })}${fotoBox('fotos.capa', 'Foto de capa', c.modelo === 'restaurante' ? 'Fica a toda a largura, com o texto por cima. Fotos na horizontal ficam melhor.' : 'Fotos na vertical ou quadradas ficam melhor.')}${ED.medida.length ? `<button type="button" class="se-mini" style="margin-top:12px" onclick="dsSiteAproveitar()">Aproveitar os textos do site atual</button>` : ''}`),
+            grupo('seccoes', 4, 'Secções', `<p class="se-h" style="margin:0 0 10px">Ligue, desligue e mude a ordem (setas ou arrastar). O lápis abre o que cada secção mostra.</p><div id="se-secs">${secs}</div>`),
+            grupo('contactos', 5, 'Contactos e dados legais', `${campo('contactos.morada', 'Morada', { area: 1, max: 200, ph: 'Rua, número, código postal, localidade' })}${campo('contactos.tel', 'Telefone', { tipo: 'tel', max: 20 })}${campo('contactos.whatsapp', 'WhatsApp', { tipo: 'tel', max: 20 })}${campo('contactos.email', 'E-mail', { tipo: 'email', max: 120 })}${campo('contactos.instagram', 'Instagram', { ph: '@onomedacasa', max: 80 })}
+                <p class="se-l" style="margin-top:18px">Dados legais (rodapé)</p><p class="se-h" style="margin:0">Como na fatura. Nada é preenchido por nós: só aparece o que escrever.</p>${campo('legal.nome', 'Nome legal da empresa', { max: 120 })}${campo('legal.nif', 'NIF', { max: 12, tipo: 'text' })}${campo('legal.morada', 'Sede (se for diferente)', { max: 200 })}<p class="se-h">O Livro de Reclamações eletrónico e a página de privacidade entram sempre no rodapé.</p>`),
+            grupo('endereco', 6, 'Endereço do site', `<label class="se-l" for="se-slug">diostock.pt/s/</label><input class="se-i" id="se-slug" value="${E(ED.slug)}" ${pub ? 'readonly aria-readonly="true"' : ''} maxlength="40" autocapitalize="off" spellcheck="false"><p class="se-h" id="se-slug-h">${pub ? 'Já publicado: o endereço fica fixo para não partir links.' : 'Só letras, números e hífen. Depois de publicar não muda.'}</p>`)
+        ].join('') + `<div class="se-fim"><button type="button" class="sm-b" id="se-guardar" onclick="dsSiteGuardar()">Guardar rascunho</button><button type="button" class="sm-b p" id="se-publicar" onclick="dsSitePublicar()">Publicar</button></div>`;
+        L.scrollTop = y;
+        ligarCampos(); ligarArrastar();
+    }
+    function ligarCampos() {
+        document.querySelectorAll('#se-lado [data-f]').forEach(i => i.oninput = () => { definir(i.dataset.f, i.value); mudou(true); });
+        document.querySelectorAll('#se-lado [data-item]').forEach(i => i.oninput = () => { ED.cfg.menu.itens[+i.dataset.item].d = i.value; mudou(true); });
+        document.querySelectorAll('#se-lado [data-ev]').forEach(i => i.oninput = () => { ED.cfg.eventos[+i.dataset.ev][i.dataset.k] = i.value; mudou(true); });
+        const sl = $('se-slug'); if (sl && !sl.readOnly) { sl.oninput = () => { const v = slugDe(sl.value); if (v !== sl.value) sl.value = v; ED.slug = v; mudou(true); }; sl.onblur = verSlug; }
+    }
+    async function verSlug() {
+        const h = $('se-slug-h'); if (!h) return true;
+        if (!/^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/.test(ED.slug)) { h.innerHTML = '<span class="se-av">Use 3 a 40 letras, números ou hífen.</span>'; return false; }
+        if (!online()) return true;
+        try { const { data } = await sb.rpc('site_slug_livre', { p_slug: ED.slug, p_dono: dataOwnerId }); h.innerHTML = data ? '<span class="se-ok">Endereço livre.</span>' : '<span class="se-av">Esse endereço já está ocupado. Experimente outro.</span>'; return !!data; } catch (_) { return true; }
+    }
+    // arrastar secções (rato e dedo); as setas fazem o mesmo para quem não arrasta
+    function ligarArrastar() {
+        const box = $('se-secs'); if (!box) return;
+        box.querySelectorAll('.se-sec .pega').forEach(p => {
+            const row = p.parentElement; if (row.dataset.sec === 'capa') return;
+            p.onpointerdown = e => {
+                e.preventDefault(); row.classList.add('arr'); p.setPointerCapture(e.pointerId);
+                const mv = ev => { box.querySelectorAll('.se-sec').forEach(r => r.classList.remove('alvo')); const t = document.elementFromPoint(ev.clientX, ev.clientY); const r = t && t.closest('.se-sec'); if (r && r !== row && r.dataset.sec !== 'capa') r.classList.add('alvo'); };
+                const up = ev => {
+                    p.onpointermove = p.onpointerup = p.onpointercancel = null; row.classList.remove('arr');
+                    const alvo = box.querySelector('.se-sec.alvo'); box.querySelectorAll('.se-sec').forEach(r => r.classList.remove('alvo'));
+                    if (alvo) { const L = ED.cfg.seccoes, de = L.findIndex(s => s.k === row.dataset.sec), para = L.findIndex(s => s.k === alvo.dataset.sec); const [x] = L.splice(de, 1); L.splice(para, 0, x); mudou(); }
+                };
+                p.onpointermove = mv; p.onpointerup = up; p.onpointercancel = up;
+            };
+        });
+    }
+    // fotos: reduz no aparelho (máx. 1600 px, logótipo 600 px) e guarda no Storage da conta
+    function reduzir(file, max, png) {
+        return new Promise((res, rej) => {
+            const fr = new FileReader(); fr.onerror = rej;
+            fr.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)); const cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); res(cv.toDataURL(png ? 'image/png' : 'image/jpeg', .84)); }; im.src = fr.result; };
+            fr.readAsDataURL(file);
+        });
+    }
+    async function enviarFoto(file, alvo) {
+        const logo = alvo === 'logo', png = logo && /png|webp/.test(file.type);
+        const d = await reduzir(file, logo ? 600 : 1600, png);
+        if (online() && typeof uploadPhoto === 'function') return uploadPhoto(d, 'site-' + (logo ? 'logo' : alvo === 'galeria' ? 'foto' : 'capa'));
+        return d;   // sem internet (ou cópia de teste): fica na prévia
+    }
+    window.dsSiteFoto = alvo => {
+        const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = alvo === 'galeria';
+        i.onchange = async () => {
+            const fs = [...(i.files || [])].slice(0, alvo === 'galeria' ? 12 - (ED.cfg.fotos.galeria || []).length : 1); if (!fs.length) return;
+            dsToast(fs.length > 1 ? 'A preparar ' + fs.length + ' fotos…' : 'A preparar a foto…');
+            try {
+                for (const f of fs) { const u = await enviarFoto(f, alvo); if (alvo === 'galeria') ED.cfg.fotos.galeria.push(u); else definir(alvo, u); }
+                mudou(); dsToast(fs.length > 1 ? 'Fotos adicionadas' : 'Foto adicionada');
+            } catch (e) { console.warn(e); dsToast('Não conseguimos usar essa foto. Experimente outra (JPG ou PNG).', true); }
+        };
+        i.click();
+    };
+    window.dsSiteTirar = p => { definir(p, ''); mudou(); };
+    window.dsSiteGal = n => { ED.cfg.fotos.galeria.splice(n, 1); mudou(); };
+    window.dsSiteSet = (p, v, semPainel) => { definir(p, v); mudou(!!semPainel); };
+    window.dsSiteGrupo = (k, abrir) => { ED.aberto = abrir ? k : ED.aberto === k ? '' : k; pintarLado(); const g = document.querySelector(`#se-lado [data-g="${k}"]`); if (g && ED.aberto) g.scrollIntoView({ block: 'nearest' }); };
+    window.dsSiteSec = k => { abertaSec = abertaSec === k ? '' : k; pintarLado(); };
+    window.dsSiteLigar = (k, on) => { const s = ED.cfg.seccoes.find(x => x.k === k); if (s) s.on = on; mudou(); };
+    window.dsSiteMover = (k, d) => { const L = ED.cfg.seccoes, i = L.findIndex(s => s.k === k), j = i + d; if (i < 1 || j < 1 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; mudou(); setTimeout(() => { const b = document.querySelector(`#se-secs [data-sec="${k}"] .bt[aria-label^="${d < 0 ? 'Subir' : 'Descer'}"]`); if (b && !b.disabled) b.focus(); }, 0); };
+    window.dsSiteItem = (n, d) => { const L = ED.cfg.menu.itens; if (d === 0) L.splice(n, 1); else if (n + d >= 0) [L[n], L[n + d]] = [L[n + d], L[n]]; mudou(); };
+    window.dsSiteEvento = n => { if (n < 0) ED.cfg.eventos.push({ data: '', titulo: '', texto: '' }); else ED.cfg.eventos.splice(n, 1); mudou(); };
+    window.dsSiteModelo = k => { if (ED.cfg.modelo === k) return; ED.cfg = S.trocarModelo(ED.cfg, k); mudou(); dsToast('Modelo ' + S.MODELOS[k].nome + '. Textos, fotos e menu mantêm-se.'); };
+    window.dsSiteDev = d => { ED.dev = d; try { localStorage.setItem('ds_site_dev', d); } catch (_) {} medir(); };
+    window.dsSiteVerPrevia = () => { const o = $('se-ov'); o.classList.toggle('vp'); $('se-verprev').textContent = o.classList.contains('vp') ? 'Voltar a editar' : 'Ver prévia'; previa(true); };
+    window.dsSiteEscolherFichas = () => {
+        const rs = fichas(), sel = new Set((ED.cfg.menu.itens || []).map(i => String(i.id)));
+        if (!rs.length) return dsToast('Ainda sem fichas. Crie as fichas primeiro: o menu do site vem delas.', true);
+        const grupos = {}; for (const r of rs) (grupos[r.category || (r.type === 'KITCHEN' ? 'Cozinha' : 'Bar')] = grupos[r.category || (r.type === 'KITCHEN' ? 'Cozinha' : 'Bar')] || []).push(r);
+        dsModal('se-fichas', `<div class="flex items-start justify-between gap-3"><h3>Fichas no site</h3><button type="button" class="x" onclick="dsModalFechar('se-fichas')" aria-label="Fechar"><i class="fas fa-xmark"></i></button></div>
+            <input class="se-i" placeholder="Procurar ficha…" oninput="document.querySelectorAll('#se-fichas .se-esc label').forEach(l=>l.style.display=l.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none')">
+            <div class="se-esc">${Object.entries(grupos).map(([g, l]) => `<p class="se-l">${E(g)}</p>` + l.map(r => `<label><input type="checkbox" value="${E(r.id)}" ${sel.has(String(r.id)) ? 'checked' : ''}><span>${E(r.name)}</span><span class="pp">${Number(r.pvp) > 0 ? E(Number(r.pvp).toFixed(2).replace('.', ',')) + ' €' : '<span class="se-av">sem preço</span>'}</span></label>`).join('')).join('')}</div>
+            <button type="button" class="bp" onclick="dsSiteFichasOk()">Usar estas fichas</button>`);
+    };
+    window.dsSiteFichasOk = () => {
+        const ids = [...document.querySelectorAll('#se-fichas .se-esc input:checked')].map(i => i.value), rs = fichas();
+        const antes = new Map((ED.cfg.menu.itens || []).map(i => [String(i.id), i]));
+        ED.cfg.menu.itens = ids.map(id => antes.get(id) || { id, n: '', d: '' }).filter(i => rs.some(r => String(r.id) === String(i.id)));
+        sincronizarMenu(ED.cfg); dsModalFechar('se-fichas'); abertaSec = 'menu'; mudou();
+    };
+    window.dsSiteAtivarReservas = async () => {
+        if (!online()) return dsToast('Precisa de estar ligado à internet.', true);
+        const { data, error } = await sb.rpc('reserva_link_ativar', { p_dono: dataOwnerId });
+        if (error || !data || !data.token) return dsToast('Não foi possível ativar as reservas.', true);
+        ED.vivo.reservas = data.token; pintarLado(); previa(true); dsToast('Reservas ativas. Entram em Balcão → Reservas.');
+    };
+    window.dsSiteAproveitar = async () => {
+        const s = ED.medida[0]; if (!s || !online()) return;
+        try {
+            const { data } = await sb.from('site_conteudo').select('dados').eq('site_slug', s.slug).maybeSingle();
+            const t = (data && data.dados && data.dados.topo) || {}, limpo = x => String(x || '').replace(/\*/g, '').trim();
+            if (!t.titulo && !t.texto) return dsToast('O site atual não tem textos de topo para aproveitar.', true);
+            if (t.titulo) ED.cfg.textos.titulo = limpo(t.titulo).slice(0, 80); if (t.texto) ED.cfg.textos.subtitulo = limpo(t.texto).slice(0, 160);
+            mudou(); dsToast('Textos do site atual copiados. O site atual não muda.');
+        } catch (_) { dsToast('Não conseguimos ler o site atual.', true); }
+    };
+
+    async function guardar(silencioso) {
+        if (!(await verSlug())) { ED.aberto = 'endereco'; pintarLado(); dsToast('Escolha um endereço válido para o site.', true); return false; }
+        guardarLocal();
+        if (!online()) { ED.sujo = false; ED.guardadoEm = new Date().toISOString(); estado(); if (!silencioso) dsToast('Rascunho guardado neste aparelho.'); ED.linha = Object.assign(ED.linha || {}, { slug: ED.slug, rascunho: JSON.parse(JSON.stringify(ED.cfg)), atualizado_em: ED.guardadoEm }); return true; }
+        const { data, error } = await sb.rpc('site_modelo_guardar', { p_dono: dataOwnerId, p_slug: ED.slug, p_rascunho: ED.cfg });
+        if (error) { dsToast(/ocupado/.test(error.message) ? 'Esse endereço já está ocupado. Escolha outro.' : /permiss/.test(error.message) ? 'Só quem pode editar a conta guarda o site.' : /demasiado/.test(error.message) ? 'O site tem demasiado texto. Encurte as descrições.' : 'Não conseguimos guardar. Verifique a ligação e tente de novo.', true); return false; }
+        ED.sujo = false; ED.guardadoEm = (data && data.atualizado_em) || new Date().toISOString();
+        ED.linha = Object.assign(ED.linha || {}, { slug: ED.slug, rascunho: JSON.parse(JSON.stringify(ED.cfg)), atualizado_em: ED.guardadoEm }); delete ED.linha.local;
+        estado(); if (!silencioso) dsToast('Rascunho guardado. O site publicado não mudou.'); return true;
+    }
+    window.dsSiteGuardar = () => guardar(false);
+    function faltas() {
+        const c = ED.cfg, v = ED.vivo, on = k => (c.seccoes.find(s => s.k === k) || {}).on, f = [];
+        if (!c.fotos.capa) f.push('foto de capa');
+        if (on('menu') && !(c.menu.itens || []).length) f.push('fichas no ' + (c.menu.titulo || 'menu').toLowerCase());
+        if (on('reservas') && !v.reservas) f.push('link de reservas (a secção fica escondida)');
+        if (on('fidelidade') && !v.fidelidade) f.push('cartão de fidelidade ligado (a secção fica escondida)');
+        if (on('contactos') && !c.contactos.morada && !c.contactos.tel && !c.contactos.email) f.push('morada ou contacto');
+        if (!c.legal.nome || !c.legal.nif) f.push('nome legal e NIF no rodapé');
+        return f;
+    }
+    window.dsSitePublicar = async () => {
+        if (!online()) return dsToast('Para publicar precisa de estar ligado à internet.', true);
+        sincronizarMenu(ED.cfg);
+        const f = faltas(), url = 'diostock.pt/s/' + ED.slug + '/';
+        const jaPub = !!(ED.linha && ED.linha.publicado);
+        const ok = await dsConfirm(jaPub ? 'Publicar as alterações?' : 'Publicar o site?', (jaPub ? 'O site em ' + url + ' passa a mostrar esta versão.' : 'O site fica visível para todos em ' + url + '. O endereço não muda depois.') + (f.length ? ' Ainda falta: ' + f.join(', ') + '.' : ''), { ok: 'Publicar', icon: 'fa-globe' });
+        if (!ok) return;
+        if (!(await guardar(true))) return;
+        const { data, error } = await sb.rpc('site_modelo_publicar', { p_dono: dataOwnerId });
+        if (error || !data || !data.ok) return dsToast('Não conseguimos publicar. Verifique a ligação e tente de novo.', true);
+        ED.linha.publicado = JSON.parse(JSON.stringify(ED.cfg)); ED.linha.publicado_em = data.publicado_em; ED.guardadoEm = null; estado();
+        try { if (typeof dsAudit === 'function') dsAudit('Site publicado em ' + url); } catch (_) {}
+        dsToast('Site publicado em ' + url + ' A pré-visualização no WhatsApp fica pronta em poucos minutos.');
+        pintarPainelSite();
+    };
+    window.dsSiteNovo = async modelo => {
+        if (!podeEditar()) return dsToast('Só quem pode editar a conta monta o site.', true);
+        const cfg = S.novo(modelo, '');
+        ED.slug = slugDe(empresaNome()) || 'o-meu-site'; if (ED.slug.length < 3) ED.slug += '-site';
+        ED.linha = { slug: ED.slug, rascunho: cfg }; ED.cfg = cfg; ED.sujo = true; ED.aberto = 'textos';
+        await abrir(); guardarLocal();
+    };
+    async function abrir() {
+        const o = ov();
+        if (!ED.cfg) ED.cfg = S.completar(ED.linha.rascunho);
+        ED.slug = ED.slug || ED.linha.slug || slugDe(empresaNome());
+        sincronizarMenu(ED.cfg);
+        try { ED.dev = localStorage.getItem('ds_site_dev') || (innerWidth < 900 ? 'tel' : 'pc'); } catch (_) {}
+        o.classList.add('on'); o.classList.remove('vp'); document.body.style.overflow = 'hidden';
+        pintarLado(); estado(); medir(); previa(true);
+        if (!ED.vivo.nome) carregarVivo().then(() => { pintarLado(); previa(true); });
+        setTimeout(() => { const b = o.querySelector('.se-x'); if (b) b.focus(); }, 50);
+    }
+    window.dsSiteAbrir = async () => {
+        if (!ED.lido) await carregar();
+        if (!ED.linha) return dsToast('Escolha primeiro um modelo.', true);
+        ED.cfg = S.completar(ED.linha.rascunho); ED.slug = ED.linha.slug; ED.sujo = false; ED.guardadoEm = null;
+        await abrir();
+    };
+    window.dsSiteFechar = async () => {
+        const o = $('se-ov'); if (!o) return;
+        if (ED.sujo) await guardar(true).then(ok => ok && dsToast('Rascunho guardado. Publique quando estiver pronto.'));
+        o.classList.remove('on', 'vp'); document.body.style.overflow = '';
+        pintarPainelSite();
+    };
+    window.dsSiteEditor = { ED, carregar, carregarVivo, faltas, sincronizarMenu, slugDe, previa: () => previa(true), html: () => S.doc(ED.cfg, ED.vivo, { previa: true }), reset: () => { ED.linha = null; ED.cfg = null; ED.lido = false; ED.slug = ''; } };
+
+    const oT = switchTab;
+    switchTab = function (t) { const r = oT.apply(this, arguments); if (t === 'site') try { painel(); } catch (e) { console.warn(e); } return r; };
 })();
 </script>
 

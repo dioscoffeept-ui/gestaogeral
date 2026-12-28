@@ -2,7 +2,7 @@ name: Testes da app (números de confiança)
 # Corre a app real num navegador e confirma: conversão g↔kg, abate de stock, rendimento das fichas, ingredientes sem preço e escala.
 on:
   push:
-    paths: ['index.html', 'tests/**']
+    paths: ['index.html', 'tests/**', 's/**']
   pull_request:
 jobs:
   testes:
@@ -35,3 +35,4 @@ jobs:
       - run: node tests/guia-ficha.test.mjs
       - run: node tests/custo-mise.test.mjs
       - run: node tests/ingredientes.test.mjs
+      - run: node tests/sites.test.mjs

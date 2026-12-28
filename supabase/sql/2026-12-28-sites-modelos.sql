@@ -1,0 +1,13 @@
+-- Etapa 5 (28/12/2026): sites por modelos. Aplicado no projeto brisrzuvvxkkzhmhsgro (migração site_modelos_etapa5).
+-- Antes: cópia em backup_20261227_site_sites, backup_20261227_site_conteudo e backup_20261227_empresas_site (RLS ligado, sem acesso público).
+-- Não mexe em site_sites/site_conteudo (sites feitos à medida), nem em empresas.site_token (link de reservas), nem nos cartões.
+--
+-- public.site_modelos (dono_id PK → empresas, slug único, rascunho jsonb, publicado jsonb, publicado_em, atualizado_em, atualizado_por)
+-- public.site_modelos_hist (cada publicação fica guardada; nada se apaga)
+-- RLS: ler = pode_aceder(dono) ou is_admin(); escrever só pelas funções:
+--   site_slug_livre(slug, dono)            endereço válido, não reservado, sem colidir com site_sites nem com outra conta
+--   site_modelo_guardar(dono, slug, json)  pode_editar(dono) ou is_admin(); até 300 KB; endereço fixo depois de publicado
+--   site_modelo_publicar(dono)             copia rascunho → publicado e guarda no histórico
+--   site_modelo_publico(slug)              anónimo: só o publicado + horário, token de reservas, menu online e cartão ativos
+--   site_modelo_paginas()                  anónimo: lista para scripts/sites.mjs (sem contas de teste, bloqueadas ou arquivadas)
+-- O texto completo das funções está na migração aplicada (supabase_migrations.schema_migrations, nome site_modelos_etapa5).

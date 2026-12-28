@@ -32,6 +32,9 @@
     var base = p.replace(/\/(n|c|m)\/[^/]*\/?.*$/, '/');
     if (n) { location.replace(base + 'cartao.html?n=' + n[1]); return; }
     if (c) { location.replace(base + 'cartao.html?k=' + c[1]); return; }
+    // sites feitos por modelo (s/<endereço>/): a página própria é gerada a cada 5 minutos; até lá abre a página geral
+    var sm = p.match(/^\/s\/([a-z0-9-]{3,40})\/?$/i);
+    if (sm) { location.replace('/s/?n=' + sm[1].toLowerCase() + (location.hash || '')); return; }
         window.__nada = true;
   })();
 </script>
