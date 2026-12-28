@@ -37,5 +37,6 @@ jobs:
       - run: node tests/custo-mise.test.mjs
       - run: node tests/ingredientes.test.mjs
       - run: node tests/sites.test.mjs
+      - run: node tests/site-estado.test.mjs
       - run: node tests/dominio.test.mjs
       - run: node tests/preco.test.mjs

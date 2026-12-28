@@ -149,7 +149,7 @@
       okDP: (r, n) => `${r}. Em nome de ${n}. O restaurante vai confirmar por telefone ou e-mail.`,
       e: { escolha: 'Escolha o dia e a hora.', nome: 'Escreva o seu nome.', tel: 'Verifique o número de telemóvel.', email: 'Verifique o e-mail.', pessoas: 'Número de pessoas entre 1 e 30.',
         data: 'Escolha um dia dentro dos próximos 4 meses.', hora: 'Essa hora já passou. Escolha outra.', fechado: 'O restaurante está fechado nesse dia.', horario: 'Essa hora está fora do horário de reservas.',
-        limite: 'Foram feitas muitas reservas seguidas. Tente de novo dentro de alguns minutos.', site: 'Este link de reservas não está ativo.', rede: 'Não conseguimos enviar a reserva. Verifique a ligação e tente de novo.' } },
+        limite: 'Foram feitas muitas reservas seguidas. Tente de novo dentro de alguns minutos.', pausa: 'As reservas online estão fechadas de momento. Contacte o restaurante.', site: 'Este link de reservas não está ativo.', rede: 'Não conseguimos enviar a reserva. Verifique a ligação e tente de novo.' } },
     en: { sub: 'Book a table', semSite: 'This booking link is not active. Please contact the restaurant.', quando: 'When?', dia: 'Day', quantas: 'Guests', hora: 'Time',
       semHoras: 'No times left on this day. Please pick another day.', grupo: 'For more than 6 guests, the restaurant confirms by phone or e-mail.',
       dados: 'Your details', lNome: 'Name', lTel: 'Mobile', lEmail: 'E-mail (optional)', lNota: 'Note (optional)', pNota: 'E.g. high chair, birthday',
@@ -159,7 +159,7 @@
       okDP: (r, n) => `${r}. Under ${n}. The restaurant will confirm by phone or e-mail.`,
       e: { escolha: 'Pick a day and time.', nome: 'Please enter your name.', tel: 'Please check your mobile number.', email: 'Please check your e-mail.', pessoas: 'Guests between 1 and 30.',
         data: 'Pick a day within the next 4 months.', hora: 'That time has passed. Pick another.', fechado: 'The restaurant is closed that day.', horario: 'That time is outside booking hours.',
-        limite: 'Too many bookings in a row. Please try again in a few minutes.', site: 'This booking link is not active.', rede: "We couldn't send your booking. Check your connection and try again." } },
+        limite: 'Too many bookings in a row. Please try again in a few minutes.', pausa: 'Online booking is closed right now. Please contact the restaurant.', site: 'This booking link is not active.', rede: "We couldn't send your booking. Check your connection and try again." } },
     es: { sub: 'Reservar mesa', semSite: 'Este enlace de reservas no está activo. Contacte con el restaurante.', quando: '¿Cuándo?', dia: 'Día', quantas: 'Personas', hora: 'Hora',
       semHoras: 'No quedan horas libres este día. Elija otro día.', grupo: 'Para más de 6 personas, el restaurante confirma por teléfono o e-mail.',
       dados: 'Sus datos', lNome: 'Nombre', lTel: 'Móvil', lEmail: 'E-mail (opcional)', lNota: 'Nota (opcional)', pNota: 'Ej.: trona, cumpleaños',
@@ -169,7 +169,7 @@
       okDP: (r, n) => `${r}. A nombre de ${n}. El restaurante confirmará por teléfono o e-mail.`,
       e: { escolha: 'Elija el día y la hora.', nome: 'Escriba su nombre.', tel: 'Revise el número de móvil.', email: 'Revise el e-mail.', pessoas: 'Entre 1 y 30 personas.',
         data: 'Elija un día dentro de los próximos 4 meses.', hora: 'Esa hora ya ha pasado. Elija otra.', fechado: 'El restaurante cierra ese día.', horario: 'Esa hora está fuera del horario de reservas.',
-        limite: 'Demasiadas reservas seguidas. Inténtelo de nuevo en unos minutos.', site: 'Este enlace de reservas no está activo.', rede: 'No hemos podido enviar la reserva. Revise la conexión e inténtelo de nuevo.' } }
+        limite: 'Demasiadas reservas seguidas. Inténtelo de nuevo en unos minutos.', pausa: 'Las reservas online están cerradas ahora. Contacte con el restaurante.', site: 'Este enlace de reservas no está activo.', rede: 'No hemos podido enviar la reserva. Revise la conexión e inténtelo de nuevo.' } }
   };
   const LOC = { pt: 'pt-PT', en: 'en-GB', es: 'es-ES' };
   let lang = (q.get('l') || (navigator.language || 'pt')).slice(0, 2).toLowerCase();
@@ -279,6 +279,7 @@
     try {
       const r = await rpc('reserva_site_info', { p_token: token });
       if (!r || !r.ok) throw 0;
+      if (r.pausa) { $('nome').textContent = r.nome || ''; const el = $('erro-site'); el.textContent = T[lang].e.pausa; el.classList.remove('hidden'); return; }
       horario = r.horario; nome = r.nome || '';
       $('nome').textContent = nome;
       const hoje = agoraLx().d; dias = Array.from({ length: 60 }, (_, i) => addDias(hoje, i));

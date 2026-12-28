@@ -1,0 +1,11 @@
+-- Etapa 7, parte A (28/12/2026). Aplicado com as migrações etapa7a_site_estado_reservas_fidelidade,
+-- etapa7a_reserva_site_pausa e etapa7a_site_medida_estado. Cópias antes: backup_20261228c_empresas_site, backup_20261228c_site_modelos.
+-- 1) site_vivo / site_vivo_de: uma regra só para o que o site mostra ligado ao Balcão (prévia = site público).
+--    Cartão de fidelidade: programa ativo e não posto em pausa. Antes exigia uma linha em fidelidade_cfg com ligado=true;
+--    a tabela está vazia (a app trata "sem configuração" como ligado), por isso o botão do cartão nunca aparecia no site.
+-- 2) empresas.reservas_pausa + reserva_online_definir: interruptor das reservas online (site, Google, link). Em pausa o link
+--    fica guardado, reserva_site responde 'pausa' e reserva_site_info devolve pausa=true.
+-- 3) site_modelo_estado / site_medida_estado: o que o público vê agora (no ar, escondido, conta bloqueada…).
+--    site_modelo_publicar devolve também 'oculto'; site_modelo_mostrar volta a mostrar um site escondido (só com confirmação do dono).
+-- Provas (transação desfeita): dio-stock escondido → null; mostrado → fidelidade TNkchS e reservas; pausa → sem reservas
+--   e reserva_site devolve 'pausa'; cartão em pausa → sem fidelidade.

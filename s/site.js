@@ -245,7 +245,8 @@ ${MODELO_CSS[c.modelo] || ''}`;
     const nav = c.seccoes.filter(s => s.on && s.k !== 'capa' && ['menu', 'reservas', 'eventos', 'encomendas', 'contactos', 'galeria'].includes(s.k))
       .map(s => `<a href="#${ids[s.k]}">${esc(s.k === 'menu' ? c.menu.titulo || M.menu : s.k === 'contactos' ? 'Contactos' : s.k === 'encomendas' ? 'Encomendar' : SECCOES[s.k])}</a>`).join('');
     const ctaTopo = c.modelo === 'restaurante' && ligada('reservas') && urlRes ? `<a class="btn" href="${esc(urlRes)}">Reservar</a>` :
-      c.modelo === 'brunch' && ligada('encomendas') && urlEnc ? `<a class="btn" href="${esc(urlEnc)}">Encomendar</a>` : '';
+      c.modelo === 'brunch' && ligada('encomendas') && urlEnc ? `<a class="btn" href="${esc(urlEnc)}">Encomendar</a>` :
+      ligada('reservas') && urlRes ? `<a class="btn" href="${esc(urlRes)}">Reservar</a>` : '';
     const logo = url(c.logo);
     const topo = `<header class="top"><div class="w"><a class="marca" href="#">${logo ? `<img src="${esc(logo)}" alt="">` : ''}<span>${esc(nome)}</span></a><nav aria-label="Secções">${nav}</nav>${ctaTopo}</div></header>`;
 
@@ -277,7 +278,7 @@ ${MODELO_CSS[c.modelo] || ''}`;
     S.reservas = () => {
       if (!urlRes && !prev) return '';
       const hl = ligada('horario') ? [] : horarioLinhas(vivo.horario);
-      return `<section id="reservas"><div class="w"><div class="res" style="${c.modelo === 'restaurante' ? '' : 'background:var(--bg2);border-radius:28px;padding:40px'}"><div><h2>Reservar mesa</h2><p class="lead" style="margin-bottom:22px">${esc(c.reservas.texto)}</p>${urlRes ? `<a class="btn" href="${esc(urlRes)}">Escolher dia e hora</a>` : falta('Ative o link de reservas no Balcão para o botão aparecer.')}</div>${hl.length ? `<ul class="hor">${hl.map(l => `<li><span>${esc(l.dias)}</span><span>${esc(l.t)}</span></li>`).join('')}</ul>` : ''}</div></div></section>`;
+      return `<section id="reservas"><div class="w"><div class="res" style="${c.modelo === 'restaurante' ? '' : 'background:var(--bg2);border-radius:28px;padding:40px'}"><div><h2>Reservar mesa</h2><p class="lead" style="margin-bottom:22px">${esc(c.reservas.texto)}</p>${urlRes ? `<a class="btn" href="${esc(urlRes)}">Escolher dia e hora</a>` : falta('As reservas online estão desligadas. Ligue-as aqui no editor (Secções → Reservas) ou em Balcão → Reservas para o botão Reservar aparecer.')}</div>${hl.length ? `<ul class="hor">${hl.map(l => `<li><span>${esc(l.dias)}</span><span>${esc(l.t)}</span></li>`).join('')}</ul>` : ''}</div></div></section>`;
     };
     S.galeria = () => fotos.length ? `<section id="fotos"><div class="w"><h2>Fotos</h2><div class="gal">${fotos.map(f => `<img src="${esc(f)}" alt="" loading="lazy">`).join('')}</div></div></section>` : (prev ? `<section id="fotos"><div class="w"><h2>Fotos</h2>${falta('Adicione até 12 fotos da casa e dos pratos.')}</div></section>` : '');
     S.eventos = () => {

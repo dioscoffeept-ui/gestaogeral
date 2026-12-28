@@ -25,7 +25,7 @@ testar('café: cartão de fidelidade aponta para a página aprovada n/<código>/
 {
     const c = S.novo('restaurante', ''); c.seccoes.find(s => s.k === 'reservas').on = true;
     const pub = S.doc(c, { horario: H }, {}), prev = S.doc(c, { horario: H }, { previa: true });
-    testar('sem link de reservas ativo, a página pública esconde a secção; a prévia avisa', !pub.includes('id="reservas"') && /Ative o link de reservas no Balcão/.test(prev));
+    testar('sem link de reservas ativo, a página pública esconde a secção; a prévia avisa', !pub.includes('id="reservas"') && /reservas online estão desligadas/.test(prev));
     testar('dados legais em falta: a prévia avisa, a página pública não mostra aviso', /Nome legal e NIF/.test(prev) && !/Nome legal e NIF/.test(pub));
 }
 {

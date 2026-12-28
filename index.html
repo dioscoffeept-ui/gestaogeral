@@ -1360,7 +1360,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 28/12/2026 13:31</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 28/12/2026 15:01</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -21334,7 +21334,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798464689';
+        const DS_BUILD = '1798470106';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -27729,7 +27729,7 @@ async function dsTrPreparar() {
         // 2) Fechar / Cancelar / Esc com alterações por guardar pergunta "Sair sem guardar?".
         // 3) Enter guarda (nos campos de uma linha; no texto longo, o Enter continua a mudar de linha).
         (function () {
-            const EXCL = new Set(['ds-dlg', 'dlg-ov', 'auth-screen']);
+            const EXCL = new Set(['ds-dlg', 'dlg-ov', 'auth-screen', 'se-ov']);   // o editor do site guarda sozinho e mostra o próprio estado
             const visivel = el => !!el && el.offsetParent !== null || (el && getComputedStyle(el).position === 'fixed' && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0);
             const campos = ov => [...ov.querySelectorAll('input, textarea, select')].filter(i => !/^(hidden|checkbox|radio|button|submit|file|range|color|search)$/i.test(i.type) && i.offsetWidth > 0);
             const eOverlay = el => { if (!el || el === document.body || el.nodeType !== 1 || EXCL.has(el.id)) return false; const cs = getComputedStyle(el); if (cs.position !== 'fixed') return false; const r = el.getBoundingClientRect(); return r.width >= innerWidth - 2 && r.height >= innerHeight - 2; };
@@ -33589,8 +33589,8 @@ html.dark .site-blk { background: #2A1B14; border-color: #44332A; } html.dark .s
      3 modelos (café/bar, restaurante, brunch/loja), prévia telemóvel/computador ao lado, secções ligar/desligar e ordenar,
      rascunho e publicação com confirmação. Dados em site_modelos (rascunho/publicado). Os sites feitos à medida (site_sites)
      e os links de reservas/cartão não mudam. O desenho do site é o mesmo da página pública: s/site.js. -->
-<script src="s/dominio.js?v=1798464689"></script>
-<script src="s/site.js?v=1798464689"></script>
+<script src="s/dominio.js?v=1798470106"></script>
+<script src="s/site.js?v=1798470106"></script>
 <style>
 #site-meu{background:#fff;border:1px solid var(--ds-linha,#E4DCCF);border-radius:16px;padding:20px;margin:0 0 16px}
 #site-meu h3{font:800 20px/1.15 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
@@ -33694,8 +33694,10 @@ textarea.se-i{min-height:84px;resize:vertical}
  #se-ov.vp .se-lado{display:none}#se-ov.vp .se-prev{display:flex;padding:0}
  #se-ov.vp .se-prev .moldura{position:static;transform:none!important;width:100%!important;height:100%!important;border-radius:0;box-shadow:none}
  .se-verprev{display:inline-flex;align-items:center}
- .se-bar .est{display:none}
+ .se-bar .est{font-size:11.5px;line-height:1.25}
 }
+#se-est[data-fase=erro]{color:#B91C1C;font-weight:700}#se-est[data-fase=publicar],#se-est[data-fase=guardar]{color:#983808;font-weight:700}
+.se-barra{height:8px;border-radius:99px;background:#F0E9E1;overflow:hidden;margin:10px 0}.se-barra i{display:block;height:100%;background:#983808;transition:width .4s}
 [data-theme="dark"] #site-meu,[data-theme="escuro"] #site-meu{background:#2A1B14;border-color:#44332A}
 </style>
 <script>
@@ -33721,6 +33723,7 @@ textarea.se-i{min-height:84px;resize:vertical}
         ED.linha = null;
         if (online()) {
             try { const { data } = await sb.from('site_modelos').select('slug,rascunho,publicado,publicado_em,atualizado_em').eq('dono_id', donoAlvo()).maybeSingle(); ED.linha = data || null; } catch (e) { console.warn(e); }
+            try { const { data } = await sb.rpc('site_modelo_estado', { p_dono: donoAlvo() }); ED.estadoServ = data || null; } catch (_) { ED.estadoServ = null; }
         }
         if (!ED.linha) { try { const l = JSON.parse(localStorage.getItem(chaveLocal()) || 'null'); if (l && l.rascunho) ED.linha = Object.assign({ local: true }, l); } catch (_) {} }
         ED.lido = true; await carregarDominio(); return ED.linha;
@@ -33736,6 +33739,8 @@ textarea.se-i{min-height:84px;resize:vertical}
                 if (lig && data && data[0] && data[0].curto) v.fidelidade = data[0].curto;
             } catch (_) {}
         }
+        // a regra do site público (reservas ligadas/pausa, cartão ativo): a prévia mostra o mesmo que o site
+        if (online()) { try { const { data } = await sb.rpc('site_vivo', { p_dono: donoAlvo() }); if (data) { v.nome = data.nome || v.nome; if (data.horario && data.horario.dias) v.horario = data.horario; v.reservas = data.reservas || null; v.reservasLink = !!data.reservas_link; v.reservasPausa = !!data.reservas_pausa; v.pedir = data.pedir || null; v.fidelidade = data.fidelidade || null; } } catch (_) {} }
         ED.vivo = Object.assign(ED.vivo || {}, v, window.__dsSiteVivo || {});
         await carregarMedida();
         return ED.vivo;
@@ -33794,7 +33799,7 @@ textarea.se-i{min-height:84px;resize:vertical}
             const pub = !!L.publicado, pendente = pub && JSON.stringify(L.rascunho) !== JSON.stringify(L.publicado);
             const url = ED.dominio && ED.dominio.estado === 'ligado' ? ED.dominio.dominio + '/' : 'diostock.pt/s/' + L.slug + '/';
             modelo = `<div class="sm-lista"><div class="sm-linha"><div class="sm-tx"><b>${E(L.rascunho.nome || empresaNome() || 'Site')} · site novo por modelo</b>${pub ? `<a class="url" href="https://${E(url)}" target="_blank" rel="noopener">${E(url)}</a>` : `<span class="url" style="color:#7A6A60">${E(url)}</span>`}
-                <div class="sm-est">${pub ? '<span class="sm-tag pub">Publicado</span>' : '<span class="sm-tag ras">Ainda não publicado</span>'}${pendente ? '<span class="sm-tag ras">Rascunho por publicar</span>' : ''}${tagDominio()}<small>Modelo ${E(S.MODELOS[L.rascunho.modelo] ? S.MODELOS[L.rascunho.modelo].nome : '')}${pub ? ' · publicado ' + E(hora(L.publicado_em)) : L.atualizado_em ? ' · rascunho ' + E(hora(L.atualizado_em)) : ''}</small></div></div>
+                <div class="sm-est">${pub && ED.estadoServ && ED.estadoServ.motivo === 'escondido' ? '<span class="sm-tag ras">Publicado, mas escondido do público</span><button type="button" class="se-mini" onclick="dsSiteMostrar()">Mostrar ao público</button>' : pub && ED.estadoServ && ED.estadoServ.no_ar ? '<span class="sm-tag pub">Publicado e no ar</span>' : pub ? '<span class="sm-tag pub">Publicado</span>' : '<span class="sm-tag ras">Ainda não publicado</span>'}${pendente ? '<span class="sm-tag ras">Rascunho por publicar</span>' : ''}${tagDominio()}<small>Modelo ${E(S.MODELOS[L.rascunho.modelo] ? S.MODELOS[L.rascunho.modelo].nome : '')}${pub ? ' · publicado ' + E(hora(L.publicado_em)) : L.atualizado_em ? ' · rascunho ' + E(hora(L.atualizado_em)) : ''}</small></div></div>
                 <div class="sm-acoes">${podeEditar() || alheio() ? '<button type="button" class="sm-b p" id="sm-editar" onclick="dsSiteAbrir()">Editar</button><button type="button" class="sm-b" id="sm-dominio" onclick="dsSiteDominio()">' + (ED.dominio ? 'Domínio' : 'Usar o meu domínio') + '</button>' : ''}${pub ? `<button type="button" class="sm-b" onclick="window.open('https://${E(url)}','_blank','noopener')">Ver site</button>` : ''}</div></div></div>`;
         }
         box.innerHTML = `<h3>${med.length || (L && L.rascunho) ? (med.length + (L && L.rascunho ? 1 : 0) > 1 ? 'Os seus sites' : 'O seu site') : 'O seu site'}</h3><p>${med.length || (L && L.rascunho) ? 'Edite textos, fotos e contactos aqui. Nada muda no site real até carregar em Publicar.' : 'Escolha um modelo. Depois muda as cores, as letras, o logótipo, os textos e as fotos, e vê logo como fica no telemóvel e no computador. O menu, o horário, as reservas e o cartão vêm do Balcão.'}</p>${gestor}${lista}${modelo}`;
@@ -33818,7 +33823,10 @@ textarea.se-i{min-height:84px;resize:vertical}
     }
     function estado() {
         const el = $('se-est'); if (!el) return;
-        if (ED.tipo === 'medida') { const x = ED.site || {}; el.textContent = (ED.sujo ? 'Alterações por guardar' : ED.guardadoEm ? 'Rascunho guardado ' + hora(ED.guardadoEm) : x.pub ? 'Publicado ' + quando(x.pub.atualizado_em, x.pub.atualizado_por) : 'Rascunho') + ' · ' + (x.nome || ''); return; }
+        // estado claro: a guardar, a publicar, erro com motivo; senão rascunho guardado / publicado com hora
+        if (ED.fase) { el.dataset.fase = ED.fase.t; el.textContent = ED.fase.t === 'erro' ? 'Erro: ' + ED.fase.msg : ED.fase.t === 'guardar' ? 'A guardar…' : 'A publicar…'; return; }
+        el.dataset.fase = '';
+        if (ED.tipo === 'medida') { const x = ED.site || {}; el.textContent = (ED.sujo ? 'Alterações por guardar' : ED.guardadoEm ? 'Rascunho guardado ' + hora(ED.guardadoEm) : x.pub ? 'Publicado ' + quando(x.pub.atualizado_em, x.pub.atualizado_por) : 'Rascunho por publicar') + ' · ' + (x.nome || ''); return; }
         const L = ED.linha || {};
         el.textContent = ED.sujo ? 'Alterações por guardar' : ED.guardadoEm ? 'Rascunho guardado ' + hora(ED.guardadoEm) : L.publicado_em ? 'Publicado ' + hora(L.publicado_em) : 'Rascunho';
     }
@@ -33837,7 +33845,7 @@ textarea.se-i{min-height:84px;resize:vertical}
         const f = () => { const fr = $('se-if'); if (!fr) return; if (ED.tipo === 'medida') return previaViva(fr); if (fr.dataset.vivo) { fr.dataset.vivo = ''; fr.setAttribute('sandbox', 'allow-scripts'); fr.removeAttribute('src'); } const y = (() => { try { return fr.contentWindow.scrollY; } catch (_) { return 0; } })(); fr.onload = () => { try { if (y) fr.contentWindow.scrollTo(0, y); } catch (_) {} }; fr.srcdoc = S.doc(ED.cfg, ED.vivo, { previa: true }); };
         if (ja) f(); else tPrev = setTimeout(f, 180);
     }
-    function mudou(semPainel) { ED.versao = (ED.versao || 0) + 1; ED.sujo = true; estado(); previa(); if (ED.tipo === 'modelo') guardarLocal(); else guardarLocalMedida(); if (!semPainel) pintarLado(); }
+    function mudou(semPainel) { ED.versao = (ED.versao || 0) + 1; ED.sujo = true; ED.fase = null; estado(); previa(); if (ED.tipo === 'modelo') guardarLocal(); else guardarLocalMedida(); if (!semPainel) pintarLado(); }
     const obter = p => p.split('.').reduce((o, k) => (o == null ? o : o[k]), ED.cfg);
     function definir(p, v) { const ks = p.split('.'); let o = ED.cfg; for (const k of ks.slice(0, -1)) o = o[k] = o[k] || {}; o[ks[ks.length - 1]] = v; }
 
@@ -33856,8 +33864,9 @@ textarea.se-i{min-height:84px;resize:vertical}
                 <p class="se-h">O nome, o preço (com IVA), a foto e a categoria vêm da ficha e atualizam sozinhos. Sem preço na ficha, o site não mostra preço.</p>
                 ${campo('menu.nota', 'Nota por baixo', { max: 160 })}</div>`;
         }
-        if (k === 'reservas') return `<div class="se-sub">${v.reservas ? '<p class="se-ok">Ligada ao Balcão: as reservas entram em Balcão → Reservas, onde se atribui a mesa.</p>' : '<p class="se-av">O link de reservas ainda não está ativo.</p><button type="button" class="se-mini p" onclick="dsSiteAtivarReservas()">Ativar reservas</button>'}${campo('reservas.texto', 'Texto', { area: 1, max: 300 })}<p class="se-h">O horário das reservas muda em Balcão → Horário do site.</p></div>`;
-        if (k === 'fidelidade') return `<div class="se-sub">${v.fidelidade ? '<p class="se-ok">Ligada ao cartão de fidelidade do Balcão.</p>' : '<p class="se-av">O cartão de fidelidade está desligado. Ligue-o em Fidelidade para o botão aparecer.</p>'}${campo('fidelidade.texto', 'Texto', { area: 1, max: 300 })}</div>`;
+        if (k === 'reservas') return `<div class="se-sub"><div class="se-item" id="se-rv-sw"><div class="tx"><b>Reservas online</b><small>${v.reservas ? 'Ligadas: o botão Reservar aparece no site e as reservas entram em Balcão → Reservas.' : v.reservasPausa ? 'Em pausa: o site não mostra o botão Reservar. O link do Google fica guardado.' : 'Desligadas: ligue para o botão Reservar aparecer no site.'}</small></div><label class="se-sw"><input type="checkbox" aria-label="Reservas online" ${v.reservas ? 'checked' : ''} onchange="dsSiteReservasOnline(this.checked)"><span></span></label></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0"><button type="button" class="se-mini p" onclick="dsSiteIr('reservas')">Abrir Balcão → Reservas</button>${v.reservas ? `<button type="button" class="se-mini" onclick="window.open('https://diostock.pt/reservar/?r=${encodeURIComponent(v.reservas)}&o=site','_blank','noopener')">Ver página de reservas</button>` : ''}</div>${campo('reservas.texto', 'Texto', { area: 1, max: 300 })}<p class="se-h">O horário das reservas muda em Balcão → Horário do site.</p></div>`;
+        if (k === 'fidelidade') return `<div class="se-sub">${v.fidelidade ? '<p class="se-ok">Ligada ao cartão de fidelidade do Balcão.</p>' : '<p class="se-av">O cartão de fidelidade está em pausa ou sem cartão ativo. Ligue-o em Fidelidade para o botão aparecer.</p><button type="button" class="se-mini p" onclick="dsSiteIr(\'fidelidade\')">Abrir Fidelidade</button>'}${campo('fidelidade.texto', 'Texto', { area: 1, max: 300 })}</div>`;
         if (k === 'encomendas') {
             const m = c.encomendas.modo || 'telefone';
             return `<div class="se-sub"><p class="se-l">Como o cliente encomenda</p><div class="se-op">${[['online', 'Menu online'], ['whatsapp', 'WhatsApp'], ['telefone', 'Telefone']].map(([k2, l]) => `<button type="button" class="${m === k2 ? 'on' : ''}" aria-pressed="${m === k2}" onclick="dsSiteSet('encomendas.modo','${k2}')">${l}</button>`).join('')}</div>
@@ -34006,12 +34015,69 @@ textarea.se-i{min-height:84px;resize:vertical}
         } catch (_) { dsToast('Não conseguimos ler o site atual.', true); }
     };
 
+    // motivo legível de um erro do servidor
+    const motivoErro = e => { const m = (e && e.message) || ''; return /permiss/i.test(m) ? 'esta conta não tem permissão para mexer neste site.' : /ocupado/i.test(m) ? 'esse endereço já está ocupado. Escolha outro.' : /demasiado/i.test(m) ? 'o site tem demasiado texto. Encurte as descrições.' : /guarde o rascunho/i.test(m) ? 'guarde o rascunho primeiro.' : !m || /fetch|network|Failed|ligação|timeout/i.test(m) ? 'sem ligação ao servidor. Verifique a internet e tente de novo.' : m + '.'; };
+    const MOTIVO_NO_AR = { escondido: 'o site está escondido do público (por exemplo, um site de teste).', nao_publicado: 'o servidor ainda não tem esta publicação.', conta_bloqueada: 'a conta está bloqueada.', conta_arquivada: 'a conta está arquivada.', servidor: 'o servidor ainda devolve a versão anterior.', rede: 'sem ligação ao servidor.' };
+    const PRAZO_NO_AR = 60;   // segundos prometidos até o site mostrar a versão publicada
+    async function verificarNoAr(o) {
+        if (o.tipo === 'medida') { const { data, error } = await sb.rpc('site_medida_estado', { p_slug: o.slug }); if (error || !data) return { ok: false, motivo: 'rede' }; return data.no_ar && data.igual ? { ok: true } : { ok: false, motivo: data.motivo || 'servidor' }; }
+        const { data: est, error } = await sb.rpc('site_modelo_estado', { p_dono: donoAlvo() }); if (error || !est) return { ok: false, motivo: 'rede' };
+        ED.estadoServ = est;
+        if (!est.no_ar) return { ok: false, motivo: est.motivo || 'servidor' };
+        const { data: pub } = await sb.rpc('site_modelo_publico', { p_slug: est.slug });   // o que o público recebe agora
+        return pub && pub.site && new Date(pub.publicado_em) >= new Date(o.em) - 2000 ? { ok: true } : { ok: false, motivo: 'servidor' };
+    }
+    function noAr(o) {
+        const t0 = Date.now(), dom = domin(o.url) || o.url; let fim = false; ED.noAr = o;
+        dsModal('se-noar', `<div class="flex items-start justify-between gap-3"><h3>Publicado</h3><button type="button" class="x" onclick="dsModalFechar('se-noar')" aria-label="Fechar"><i class="fas fa-xmark"></i></button></div><div id="se-noar-c" aria-live="polite"></div>`);
+        const pintar = h => { const el = $('se-noar-c'); if (el) el.innerHTML = h; };
+        const verBt = `<button type="button" class="bp" onclick="window.open(${E(JSON.stringify(o.url + (o.url.includes('?') ? '&' : '?') + 'v=' + Date.now()))},'_blank','noopener')">Ver online</button>`;
+        const passo = async () => {
+            if (fim || !$('se-noar-c')) return;
+            const s = Math.round((Date.now() - t0) / 1000);
+            let r; try { r = await verificarNoAr(o); } catch (_) { r = { ok: false, motivo: 'rede' }; }
+            if (r.ok) { fim = true; pintarPainelSite(); pintar(`<p class="se-ok" style="font-size:15px">No ar desde ${E(hora(o.em))}.</p><p class="se-h">O servidor confirmou em ${Math.max(1, s)} s que quem abrir ${E(dom)} já recebe esta versão. Se o seu telemóvel ainda mostrar a anterior, atualize a página. A pré-visualização no WhatsApp pode levar alguns minutos.</p>${verBt}`); return; }
+            if (r.motivo === 'escondido') { fim = true; pintarPainelSite(); pintar(`<p class="se-av" style="font-size:15px">Publicado, mas o site está escondido do público.</p><p class="se-h">O rascunho foi publicado, mas este site foi escondido (é o site de teste). Ninguém o vê até decidir mostrá-lo.</p><button type="button" class="bp" onclick="dsSiteMostrar()">Mostrar ao público</button>`); return; }
+            if (s >= PRAZO_NO_AR) { fim = true; pintar(`<p class="se-av" style="font-size:15px">Ao fim de ${PRAZO_NO_AR} s o site ainda não mostra esta versão.</p><p class="se-h">Motivo: ${E(MOTIVO_NO_AR[r.motivo] || r.motivo)}</p><button type="button" class="bp" onclick="dsSiteNoAr()">Verificar de novo</button>`); return; }
+            pintar(`<p style="font-weight:800;margin:0">A pôr no ar… ${s} s</p><div class="se-barra"><i style="width:${Math.min(100, Math.round(s / PRAZO_NO_AR * 100))}%"></i></div><p class="se-h">Costuma ficar no ar em poucos segundos. Prazo: ${PRAZO_NO_AR} s.</p>`);
+            setTimeout(passo, 1500);
+        };
+        passo();
+    }
+    window.dsSiteNoAr = () => { if (ED.noAr) noAr(ED.noAr); };
+    window.dsSiteMostrar = async () => {
+        if (!online()) return;
+        const url = 'diostock.pt/s/' + ((ED.linha && ED.linha.slug) || ED.slug) + '/';
+        if (!(await dsConfirm('Mostrar o site ao público?', 'Este site estava escondido. Fica visível para todos em ' + url + '.', { ok: 'Mostrar', icon: 'fa-eye' }))) return;
+        const { error } = await sb.rpc('site_modelo_mostrar', { p_dono: donoAlvo() });
+        if (error) return dsToast('Não conseguimos mostrar o site: ' + motivoErro(error), true);
+        try { if (typeof dsAudit === 'function') dsAudit('Site mostrado ao público: ' + url); } catch (_) {}
+        noAr({ tipo: 'modelo', url: 'https://' + url, em: (ED.linha && ED.linha.publicado_em) || new Date(0).toISOString() });
+    };
+    // reservas online: ligar/pausar daqui ou do Balcão (o mesmo interruptor)
+    window.dsSiteReservasOnline = async on => {
+        if (!online()) { dsToast('Precisa de estar ligado à internet.', true); return pintarLado(); }
+        if (!on && !(await dsConfirm('Pausar as reservas online?', 'O site deixa de mostrar o botão Reservar e o link do Google deixa de aceitar reservas. As reservas já feitas ficam.', { ok: 'Pausar', danger: true, icon: 'fa-pause' }))) return pintarLado();
+        const { data, error } = await sb.rpc('reserva_online_definir', { p_dono: donoAlvo(), p_ligado: !!on });
+        if (error || !data) { dsToast('Não conseguimos mudar as reservas: ' + motivoErro(error), true); return pintarLado(); }
+        Object.assign(ED.vivo, { reservas: on ? data.token : null, reservasLink: !!data.token, reservasPausa: !on });
+        pintarLado(); previa(true); dsToast(on ? 'Reservas online ligadas. O botão Reservar aparece no site.' : 'Reservas online em pausa.');
+    };
+    window.dsSiteIr = async destino => {
+        await dsSiteFechar();
+        if (destino === 'fidelidade') return switchTab('fidelidade');
+        switchTab('balcao');
+        setTimeout(() => { try { balView('reservas'); } catch (_) {} setTimeout(() => { const s = $('rv-online'); if (s) { s.scrollIntoView({ block: 'center', behavior: 'smooth' }); s.animate && s.animate([{ boxShadow: '0 0 0 0 #983808' }, { boxShadow: '0 0 0 6px #FBEDE6' }, { boxShadow: '0 0 0 0 #983808' }], { duration: 900, iterations: 2 }); } }, 250); }, 60);
+    };
+
     async function guardar(silencioso) {
         if (!(await verSlug())) { ED.aberto = 'endereco'; pintarLado(); dsToast('Escolha um endereço válido para o site.', true); return false; }
         guardarLocal();
         if (!online()) { ED.sujo = false; ED.guardadoEm = new Date().toISOString(); estado(); if (!silencioso) dsToast('Rascunho guardado neste aparelho.'); ED.linha = Object.assign(ED.linha || {}, { slug: ED.slug, rascunho: JSON.parse(JSON.stringify(ED.cfg)), atualizado_em: ED.guardadoEm }); return true; }
-        const { data, error } = await sb.rpc('site_modelo_guardar', { p_dono: donoAlvo(), p_slug: ED.slug, p_rascunho: ED.cfg });
-        if (error) { dsToast(/ocupado/.test(error.message) ? 'Esse endereço já está ocupado. Escolha outro.' : /permiss/.test(error.message) ? 'Só quem pode editar a conta guarda o site.' : /demasiado/.test(error.message) ? 'O site tem demasiado texto. Encurte as descrições.' : 'Não conseguimos guardar. Verifique a ligação e tente de novo.', true); return false; }
+        ED.fase = { t: 'guardar' }; estado();
+        const { data, error } = await sb.rpc('site_modelo_guardar', { p_dono: donoAlvo(), p_slug: ED.slug, p_rascunho: ED.cfg }).catch(e => ({ error: e }));
+        if (error) { const m = motivoErro(error); ED.fase = { t: 'erro', msg: m }; estado(); dsToast('Não conseguimos guardar: ' + m, true); return false; }
+        ED.fase = null;
         ED.sujo = false; ED.guardadoEm = (data && data.atualizado_em) || new Date().toISOString();
         ED.linha = Object.assign(ED.linha || {}, { slug: ED.slug, rascunho: JSON.parse(JSON.stringify(ED.cfg)), atualizado_em: ED.guardadoEm }); delete ED.linha.local;
         estado(); if (!silencioso) dsToast('Rascunho guardado. O site publicado não mudou.'); return true;
@@ -34036,12 +34102,14 @@ textarea.se-i{min-height:84px;resize:vertical}
         const ok = await dsConfirm(jaPub ? 'Publicar as alterações?' : 'Publicar o site?', (jaPub ? 'O site em ' + url + ' passa a mostrar esta versão.' : 'O site fica visível para todos em ' + url + '. O endereço não muda depois.') + (f.length ? ' Ainda falta: ' + f.join(', ') + '.' : ''), { ok: 'Publicar', icon: 'fa-globe' });
         if (!ok) return;
         if (!(await guardar(true))) return;
-        const { data, error } = await sb.rpc('site_modelo_publicar', { p_dono: donoAlvo() });
-        if (error || !data || !data.ok) return dsToast('Não conseguimos publicar. Verifique a ligação e tente de novo.', true);
+        ED.fase = { t: 'publicar' }; estado();
+        const { data, error } = await sb.rpc('site_modelo_publicar', { p_dono: donoAlvo() }).catch(e => ({ error: e }));
+        if (error || !data || !data.ok) { const m = motivoErro(error); ED.fase = { t: 'erro', msg: m }; estado(); return dsToast('Não conseguimos publicar: ' + m, true); }
+        ED.fase = null;
         ED.linha.publicado = JSON.parse(JSON.stringify(ED.cfg)); ED.linha.publicado_em = data.publicado_em; ED.guardadoEm = null; estado();
         try { if (typeof dsAudit === 'function') dsAudit('Site publicado em ' + url); } catch (_) {}
-        dsToast('Site publicado em ' + url + ' A pré-visualização no WhatsApp fica pronta em poucos minutos.');
         pintarPainelSite();
+        noAr({ tipo: 'modelo', url: 'https://diostock.pt/s/' + ED.slug + '/', em: data.publicado_em });
     };
     window.dsSiteNovo = async modelo => {
         ED.tipo = 'modelo';
@@ -34073,7 +34141,8 @@ textarea.se-i{min-height:84px;resize:vertical}
     };
     window.dsSiteFechar = async () => {
         const o = $('se-ov'); if (!o) return;
-        if (ED.sujo) await (ED.tipo === 'medida' ? guardarMedida(true) : guardar(true)).then(ok => ok && dsToast('Rascunho guardado. O site real só muda quando publicar.'));
+        if (ED.sujo) { const ok = await (ED.tipo === 'medida' ? guardarMedida(true) : guardar(true)); if (ok) dsToast('Rascunho guardado. O site real só muda quando publicar.'); else if (!(await dsConfirm('O rascunho não foi guardado', 'Motivo: ' + ((ED.fase && ED.fase.msg) || 'desconhecido') + ' Fica guardado neste aparelho e volta a aparecer quando abrir o editor. Sair na mesma?', { ok: 'Sair', cancel: 'Continuar a editar', icon: 'fa-triangle-exclamation' }))) return; }
+        ED.fase = null;
         o.classList.remove('on', 'vp'); document.body.style.overflow = '';
         if (ED.tipo === 'medida') { ED.tipo = 'modelo'; ED.cfg = null; carregarMedida().then(pintarPainelSite); }
         pintarPainelSite();
@@ -34248,8 +34317,10 @@ img,video{max-width:100%;max-height:260px;border-radius:10px;display:block;objec
     async function guardarMedida(silencioso) {
         guardarLocalMedida();
         if (!online()) { ED.sujo = false; ED.guardadoEm = new Date().toISOString(); estado(); if (!silencioso) dsToast('Rascunho guardado neste aparelho.'); return true; }
-        const { data, error } = await sb.rpc('site_medida_guardar', { p_slug: ED.site.slug, p_dados: ED.dados });
-        if (error) { dsToast(/permiss/.test(error.message) ? 'Esta conta não pode editar este site.' : /demasiado/.test(error.message) ? 'O site tem demasiado texto.' : 'Não conseguimos guardar. Verifique a ligação e tente de novo.', true); return false; }
+        ED.fase = { t: 'guardar' }; estado();
+        const { data, error } = await sb.rpc('site_medida_guardar', { p_slug: ED.site.slug, p_dados: ED.dados }).catch(e => ({ error: e }));
+        if (error) { const m = motivoErro(error); ED.fase = { t: 'erro', msg: m }; estado(); dsToast('Não conseguimos guardar: ' + m, true); return false; }
+        ED.fase = null;
         ED.sujo = false; ED.guardadoEm = (data && data.atualizado_em) || new Date().toISOString();
         ED.site.rasc = { dados: JSON.parse(JSON.stringify(ED.dados)), atualizado_em: ED.guardadoEm, atualizado_por: (typeof currentUser !== 'undefined' && currentUser && currentUser.email) || '' };
         try { localStorage.removeItem(chaveMedida()); } catch (_) {}
@@ -34272,12 +34343,14 @@ img,video{max-width:100%;max-height:260px;border-radius:10px;display:block;objec
         const ok = await dsConfirm('Publicar em ' + dom + '?', 'O site real passa a mostrar este rascunho' + (x.noAr === false ? ' (a página ainda não está no ar: fica pronto para quando estiver)' : '') + '. A versão atual fica guardada em Versões e pode ser reposta.' + (f.length ? ' Atenção: ' + f.join('; ') + '.' : ''), { ok: 'Publicar', icon: 'fa-globe' });
         if (!ok) return;
         if (!(await guardarMedida(true))) return;
-        const { data, error } = await sb.rpc('site_medida_publicar', { p_slug: x.slug });
-        if (error || !data || !data.ok) return dsToast('Não conseguimos publicar. Verifique a ligação e tente de novo.', true);
+        ED.fase = { t: 'publicar' }; estado();
+        const { data, error } = await sb.rpc('site_medida_publicar', { p_slug: x.slug }).catch(e => ({ error: e }));
+        if (error || !data || !data.ok) { const m = motivoErro(error); ED.fase = { t: 'erro', msg: m }; estado(); return dsToast('Não conseguimos publicar: ' + m, true); }
+        ED.fase = null;
         x.pub = { dados: JSON.parse(JSON.stringify(ED.dados)), atualizado_em: data.publicado_em, atualizado_por: (typeof currentUser !== 'undefined' && currentUser && currentUser.email) || '' };
         ED.guardadoEm = null; ED.versoes = undefined; estado(); pintarLadoMedida();
         try { if (typeof dsAudit === 'function') dsAudit('Site publicado: ' + dom); } catch (_) {}
-        dsToast('Publicado em ' + dom + '.');
+        noAr({ tipo: 'medida', slug: x.slug, url: x.url, em: data.publicado_em });
     }
     // ------------------------------------------------------------------ versões (os dois tipos de site)
     async function carregarVersoes() {
@@ -34465,5 +34538,40 @@ img,video{max-width:100%;max-height:260px;border-radius:10px;display:block;objec
 })();
 </script>
 
+
+<script>
+// ===================================================================== ETAPA 7A: RESERVAS ONLINE COM INTERRUPTOR NO BALCÃO
+// O mesmo interruptor do editor do site: ligado = o site mostra "Reservar" e o link aceita reservas; em pausa = não.
+(function () {
+    if (typeof rvPintar !== 'function') return;
+    let est, lendo = false;
+    const dono = () => (typeof dataOwnerId !== 'undefined' && dataOwnerId) || null;
+    async function ler() {
+        if (lendo || typeof sb === 'undefined' || !sb || !dono()) return;
+        lendo = true;
+        try { const { data } = await sb.rpc('site_vivo', { p_dono: dono() }); est = data || null; } catch (_) { est = null; }
+        lendo = false; rvPintar();
+    }
+    function pintarSw() {
+        const card = document.querySelector('#balcao-reservas .bal-card'); if (!card || document.getElementById('rv-online')) return;
+        if (est === undefined) { est = null; ler(); }
+        const lig = !!(est && est.reservas_link && !est.reservas_pausa), pausa = !!(est && est.reservas_pausa);
+        card.insertAdjacentHTML('afterbegin', `<div id="rv-online" class="flex items-center gap-3 flex-wrap" style="background:#fff;border:1.5px solid ${lig ? '#BBF7D0' : '#E4DCCF'};border-radius:14px;padding:12px 14px">
+            <div style="flex:1;min-width:200px"><b class="text-slate-900" style="font-size:15px">Reservas online</b> <span class="sm-tag ${lig ? 'pub' : 'ras'}">${lig ? 'Ligadas' : pausa ? 'Em pausa' : 'Desligadas'}</span>
+              <span class="block text-sm text-slate-600" style="margin-top:2px">${lig ? 'O site mostra o botão Reservar e o link do Google aceita reservas. Entram aqui.' : pausa ? 'O site não mostra o botão Reservar e o link não aceita reservas. O link fica guardado.' : 'Ligue para o site mostrar o botão Reservar e para ter o link do Google.'}</span></div>
+            <label class="se-sw" title="Reservas online"><input type="checkbox" aria-label="Reservas online" ${lig ? 'checked' : ''} onchange="rvOnline(this.checked)"><span></span></label></div>`);
+    }
+    const o = rvPintar;
+    rvPintar = function () { const r = o.apply(this, arguments); try { pintarSw(); } catch (e) { console.warn(e); } return r; };
+    window.rvOnline = async on => {
+        if (typeof sb === 'undefined' || !sb || !dono()) { dsToast('Precisa de estar ligado à internet.', true); return rvPintar(); }
+        if (!on && !(await dsConfirm('Pausar as reservas online?', 'O site deixa de mostrar o botão Reservar e o link do Google deixa de aceitar reservas. As reservas já feitas ficam.', { ok: 'Pausar', danger: true, icon: 'fa-pause' }))) return rvPintar();
+        const { data, error } = await sb.rpc('reserva_online_definir', { p_dono: dono(), p_ligado: !!on });
+        if (error || !data) { dsToast(/permiss/.test((error && error.message) || '') ? 'Só quem pode editar a conta muda as reservas online.' : 'Não conseguimos mudar as reservas. Tente de novo.', true); return rvPintar(); }
+        est = Object.assign(est || {}, { reservas_link: !!data.token, reservas_pausa: !on, reservas: on ? data.token : null });
+        rvPintar(); dsToast(on ? 'Reservas online ligadas. O botão Reservar aparece no site.' : 'Reservas online em pausa.');
+    };
+})();
+</script>
 </body>
 </html>
