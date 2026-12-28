@@ -8,7 +8,7 @@ fs.mkdirSync('capturas', { recursive: true });
 const b = await chromium.launch(); const rel = [];
 for (const u of urls) {
   for (const [w, h, n] of [[1280, 900, 'computador'], [390, 844, 'telemovel']]) {
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: w < 500, hasTouch: w < 500, deviceScaleFactor: w < 500 ? 2 : 1, reducedMotion: 'reduce' });
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: w < 500, hasTouch: w < 500, deviceScaleFactor: w < 500 ? 2 : 1, reducedMotion: 'reduce', locale: 'pt-PT' });
     const p = await ctx.newPage(); const erros = [];
     p.on('pageerror', e => erros.push(e.message)); p.on('requestfailed', r => erros.push('falhou: ' + r.url()));
     const r = await p.goto(u, { waitUntil: 'networkidle', timeout: 45000 }).catch(e => { erros.push(e.message); return null; });

@@ -6,6 +6,8 @@ on:
       urls:
         description: 'Endereços separados por espaços (https://diostock.pt/… ou domínio .pt do cliente)'
         required: true
+permissions:
+  contents: write
 jobs:
   capturas:
     runs-on: ubuntu-latest
@@ -25,3 +27,10 @@ jobs:
           name: capturas
           path: capturas/
           retention-days: 7
+      # também no ramo "capturas" (pasta run/), para se verem sem descarregar o artefacto
+      - run: |
+          mkdir -p /tmp/out && cp -r capturas /tmp/out/
+          git config user.name "Dio'Stock"; git config user.email "diostockpt@users.noreply.github.com"
+          if git fetch -q origin capturas; then git switch -q -c capturas FETCH_HEAD; else git switch -q --orphan capturas; fi
+          rm -rf run && mkdir -p run && cp -r /tmp/out/capturas/* run/
+          git add -A run && git commit -qm "Capturas ${{ github.run_id }}" && git push -q origin capturas
