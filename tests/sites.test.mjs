@@ -152,7 +152,7 @@ const temSec = (h, id) => h.includes(`id="${id}"`);
     testar('publicar pede confirmação no cartão da app, com o endereço e o que falta', /Publicar o site\?/.test(msg) && /diostock\.pt\/s\/pastelaria-sao-joao\//.test(msg) && /foto de capa/.test(msg), msg);
     await page.click('#ds-dlg .b2'); await page.waitForTimeout(200);
     testar('cancelar não publica nada', await page.evaluate(() => !window.__log.some(x => x[0] === 'site_modelo_publicar')));
-    await page.click('#se-publicar'); await page.waitForTimeout(300); await page.click('#ds-dlg .b1'); await page.waitForTimeout(600);
+    await page.click('#se-publicar'); await page.waitForTimeout(300); await page.click('#ds-dlg .b1'); await page.waitForTimeout(600); await page.evaluate(() => { if (document.getElementById('se-noar')) dsModalFechar('se-noar'); }); // janela "no ar" (etapa 7A)
     const log = await page.evaluate(() => window.__log.map(x => x.join(':')));
     testar('confirmar guarda o rascunho e publica', log.includes('site_modelo_guardar:pastelaria-sao-joao') && log.indexOf('site_modelo_publicar:') > log.indexOf('site_modelo_guardar:pastelaria-sao-joao'), log);
     await page.evaluate(() => dsSiteGrupo('endereco', 1)); await page.waitForTimeout(200);
@@ -217,7 +217,7 @@ const MOCK = "// Supabase simulado no navegador (só leitura dos dados copiados;
     await page.click('#ds-dlg .b2'); await page.waitForTimeout(200);
     log = await page.evaluate(() => window.__log.map(x => x[0]));
     testar('cancelar não publica', !log.includes('site_medida_publicar'));
-    await page.click('#se-publicar'); await page.waitForTimeout(300); await page.click('#ds-dlg .b1'); await page.waitForTimeout(500);
+    await page.click('#se-publicar'); await page.waitForTimeout(300); await page.click('#ds-dlg .b1'); await page.waitForTimeout(500); await page.evaluate(() => { if (document.getElementById('se-noar')) dsModalFechar('se-noar'); }); // janela "no ar" (etapa 7A)
     log = await page.evaluate(() => window.__log.map(x => x[0] + ':' + (x[1] && (x[1].p_slug || ''))));
     testar('confirmar publica só este site', log.includes('site_medida_publicar:loja'), log);
     await page.evaluate(() => dsSiteGrupo('versoes', 1)); await page.waitForTimeout(400);
