@@ -16,11 +16,24 @@ const rpc = async (fn, body) => {
   if (!r.ok) throw new Error(fn + ' ' + r.status + ' ' + await r.text());
   return r.json();
 };
-let lista, publicos = {};
-if (process.env.SITES_JSON) { const j = JSON.parse(fs.readFileSync(process.env.SITES_JSON, 'utf8')); lista = j.lista; publicos = j.publicos; }   // teste local
+let lista, publicos = {}, dominios = [];
+if (process.env.SITES_JSON) { const j = JSON.parse(fs.readFileSync(process.env.SITES_JSON, 'utf8')); lista = j.lista; publicos = j.publicos; dominios = j.dominios || []; }   // teste local
 else {
   try { lista = await rpc('site_modelo_paginas'); } catch (e) { console.error('Erro ao ler os sites', e.message); process.exit(1); }
   for (const s of lista) { try { publicos[s.slug] = await rpc('site_modelo_publico', { p_slug: s.slug }); } catch (e) { console.error(s.slug, e.message); } }
+  try { dominios = await rpc('site_dominios_paginas'); } catch (e) { console.error('domínios', e.message); }
+}
+// domínio próprio ligado = o site responde no domínio, com HTTPS, com o endereço certo (ficheiro ds-dominio.txt). Só então o
+// endereço diostock.pt/s/<endereço>/ passa a levar para lá; antes disso continua a mostrar o site (nada se parte).
+const ligado = {};
+for (const d of dominios || []) {
+  if (!/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(d.dominio || '')) continue;
+  try {
+    let ok;
+    if (process.env.DOMINIOS_OK) ok = JSON.parse(process.env.DOMINIOS_OK).includes(d.dominio);
+    else { const r = await fetch('https://' + d.dominio + '/ds-dominio.txt?t=' + Date.now(), { redirect: 'follow' }); ok = r.ok && (await r.text()).trim() === d.slug; }
+    if (ok) ligado[d.slug] = d.dominio;
+  } catch (_) {}
 }
 lista = (lista || []).filter(s => /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/.test(s.slug || ''));
 
@@ -57,7 +70,7 @@ for (const s of lista) {
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${u}">
+<link rel="canonical" href="${ligado[s.slug] ? 'https://' + ligado[s.slug] + '/' : u}">${ligado[s.slug] ? `\n<meta http-equiv="refresh" content="0; url=https://${ligado[s.slug]}/">\n<script>location.replace('https://${ligado[s.slug]}/' + location.hash);</script>` : ''}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(s.nome)}">
 <meta property="og:locale" content="pt_PT">

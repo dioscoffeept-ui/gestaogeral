@@ -140,6 +140,7 @@ body{overflow-x:hidden}
 <div id="toast" role="status"></div>
 
 <script src="supabase.js"></script>
+<script src="../s/dominio.js"></script>
 <script>
 const sb = supabase.createClient('https://brisrzuvvxkkzhmhsgro.supabase.co', 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs', { auth: { persistSession: true, storageKey: 'ds-gestor-auth' } });
 const PRECO = { gratis: 5, cafe: 15, pro: 32 }, PNOME = { free: 'Expresso', gratis: 'Expresso', cafe: 'Café', pro: 'PRO' };
@@ -294,22 +295,31 @@ const FICHA_EST = { 'nova': 'Nova', 'em curso': 'Em curso', 'site criado': 'Site
 const FICHA_SEC = { empresa: 'Empresa', responsavel: 'Responsável', publico: 'No site', redes: 'Redes sociais', dominio: 'Domínio e email', conteudos: 'Conteúdos', acessos: 'Acessos', legal: 'Legal' };
 async function vSites() {
   $('#mn').innerHTML = '<p class="vazio">A carregar…</p>';
-  const [st, ed, fc, md0] = await Promise.all([
+  const [st, ed, fc, md0, dm0] = await Promise.all([
     sb.from('site_sites').select('slug,nome,url,criado_em').order('nome'),
     sb.from('site_editores').select('site_slug,email'),
     sb.from('site_fichas').select('id,ref,criado_em,estado,nome,email,site_slug').order('criado_em', { ascending: false }),
-    sb.from('site_modelos').select('dono_id,slug,publicado_em,atualizado_em,atualizado_por').order('atualizado_em', { ascending: false })
+    sb.from('site_modelos').select('dono_id,slug,publicado_em,atualizado_em,atualizado_por').order('atualizado_em', { ascending: false }),
+    sb.from('site_dominios').select('dominio,dono_id,slug,estado,detalhe,verificado_em,atualizado_por').neq('estado', 'cancelado').order('atualizado_em', { ascending: false })
   ]);
-  const M = (md0 && md0.data) || [];
+  const M = (md0 && md0.data) || [], DM = (dm0 && dm0.data) || [];
+  const DOM_EST = { a_espera: 'À espera dos registos', dns_ok: 'Registos certos · à espera do HTTPS', ligado: 'Ligado', erro: 'Falta corrigir' };
   if (st.error || fc.error) { $('#mn').innerHTML = '<p class="vazio">Não foi possível ler os sites. Atualize a página.</p>'; return; }
   const S = st.data, E = ed.data || [], F = fc.data;
   const link = location.origin + '/questionario/';
   $('#mn').innerHTML = `<div class="grid k4">${kpi('Sites', S.length, 'com página de gestão')}${kpi('Pessoas com acesso', E.length, 'dos clientes')}${kpi('Questionários', F.length, F.filter(f => f.estado === 'nova').length + ' por ver')}${kpi('Gestão', '<a href="../gestao/" style="color:inherit">Abrir</a>', 'todos os sites')}</div>
   <div class="grid k2" style="margin-top:14px">
-   <div class="card"><h2>Sites</h2>${S.length ? S.map(x => { const ps = E.filter(e => e.site_slug === x.slug); return `<div class="row"><div style="flex:1;min-width:0"><b>${esc(x.nome)}</b><span class="sub">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(x.url.replace(/^https?:\/\//, ''))}</a>` : 'sem endereço'} · ${ps.length ? esc(ps.map(p => p.email).join(', ')) : 'só administradores'}</span></div><a class="btn" href="../?site=${encodeURIComponent(x.slug)}" target="_blank" rel="noopener" title="Abre o editor na aba Site da app; fica registado quem edita">Editar</a><a class="btn" href="../gestao/?site=${encodeURIComponent(x.slug)}" style="margin-left:6px">Edição antiga</a></div>`; }).join('') : '<p class="vazio">Ainda sem sites.</p>'}${(M || []).length ? `<h2 style="margin-top:18px">Sites por modelo</h2>${M.map(m => `<div class="row"><div style="flex:1;min-width:0"><b>${esc(m.slug)}</b><span class="sub">${m.publicado_em ? 'publicado' : 'rascunho'} · alterado ${esc(new Date(m.atualizado_em).toLocaleString('pt-PT', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }))}${m.atualizado_por ? ' por ' + esc(m.atualizado_por) : ''}</span></div><a class="btn" href="../?siteConta=${encodeURIComponent(m.dono_id)}" target="_blank" rel="noopener">Editar</a></div>`).join('')}` : ''}</div>
+   <div class="card"><h2>Sites</h2>${S.length ? S.map(x => { const ps = E.filter(e => e.site_slug === x.slug); return `<div class="row"><div style="flex:1;min-width:0"><b>${esc(x.nome)}</b><span class="sub">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(x.url.replace(/^https?:\/\//, ''))}</a>` : 'sem endereço'} · ${ps.length ? esc(ps.map(p => p.email).join(', ')) : 'só administradores'}</span></div><a class="btn" href="../?site=${encodeURIComponent(x.slug)}" target="_blank" rel="noopener" title="Abre o editor na aba Site da app; fica registado quem edita">Editar</a><a class="btn" href="../gestao/?site=${encodeURIComponent(x.slug)}" style="margin-left:6px">Edição antiga</a></div>`; }).join('') : '<p class="vazio">Ainda sem sites.</p>'}${(M || []).length ? `<h2 style="margin-top:18px">Sites por modelo</h2>${M.map(m => `<div class="row"><div style="flex:1;min-width:0"><b>${esc(m.slug)}</b><span class="sub">${m.publicado_em ? 'publicado' : 'rascunho'} · alterado ${esc(new Date(m.atualizado_em).toLocaleString('pt-PT', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }))}${m.atualizado_por ? ' por ' + esc(m.atualizado_por) : ''}</span></div><a class="btn" href="../?siteConta=${encodeURIComponent(m.dono_id)}" target="_blank" rel="noopener">Editar</a></div>`).join('')}` : ''}${DM.length ? `<h2 style="margin-top:18px">Domínios dos clientes</h2>${DM.map(d => `<div class="row"><div style="flex:1;min-width:0"><b>${esc(d.dominio)}</b><span class="sub">${esc(DOM_EST[d.estado] || d.estado)} · site ${esc(d.slug)}${d.verificado_em ? ' · verificado ' + esc(new Date(d.verificado_em).toLocaleString('pt-PT', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })) : ''}${d.detalhe && d.detalhe.falta && d.detalhe.falta[0] ? ' · ' + esc(d.detalhe.falta[0]) : ''}</span></div><button class="btn" data-dom="${esc(d.dominio)}" data-slug="${esc(d.slug)}">Verificar</button><a class="btn" style="margin-left:6px" href="../?siteConta=${encodeURIComponent(d.dono_id)}" target="_blank" rel="noopener">Abrir conta</a></div>`).join('')}` : ''}</div>
    <div class="card"><h2>Cliente novo</h2><p style="margin:0 0 12px;color:var(--ink3)">Envie este link ao cliente. Ele preenche tudo de uma vez e a ficha aparece aqui.</p><div class="row" style="border:0"><code style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(link)}</code><button class="btn" id="q-cp">Copiar</button></div></div>
   </div>
   <div class="card" style="margin-top:14px"><h2>Questionários recebidos</h2>${F.length ? F.map(f => `<div class="row" data-fc="${f.id}" style="cursor:pointer"><div style="flex:1;min-width:0"><b>${esc(f.nome)}</b><span class="sub">${esc(f.ref)} · ${esc(f.email)} · ${dia(f.criado_em)}</span></div><span class="sub">${esc(FICHA_EST[f.estado] || f.estado)}</span></div>`).join('') : '<p class="vazio">Ainda sem questionários. Quando um cliente enviar, aparece aqui.</p>'}</div>`;
+  $('#mn').querySelectorAll('[data-dom]').forEach(b => b.onclick = async () => {
+    b.disabled = true; b.textContent = 'A verificar…';
+    const r = await window.DSDominio.verificar(b.dataset.dom, { slug: b.dataset.slug });
+    const { error } = await sb.rpc('site_dominio_verificado', { p_dominio: b.dataset.dom, p_estado: r.estado, p_detalhe: r });
+    toast(error ? 'Verificado, mas não guardou: ' + error.message : (r.estado === 'ligado' ? 'Ligado.' : r.falta[0] || 'Verificado.'));
+    vSites();
+  });
   $('#q-cp').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Link copiado.'); } catch (e) { toast('Não foi possível copiar: selecione o link.'); } };
   $('#mn').querySelectorAll('[data-fc]').forEach(r => r.onclick = () => abrirFicha(r.dataset.fc));
 }

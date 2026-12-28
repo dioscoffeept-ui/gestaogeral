@@ -23,3 +23,8 @@
 --   (?ds_previa=1 só dentro do editor da app): recebem o rascunho por mensagem de https://diostock.pt e nada enviam.
 -- Teste da reserva pelo link: reserva_site() com o token do Beach Pizza dentro de uma transação desfeita no fim
 --   (linha criada em reservas_site com o dono certo e estado confirmada; depois 0 linhas ficaram guardadas).
+-- 28/12/2026 (migração site_dominios): domínio próprio do cliente para o site por modelo.
+--   site_dominios (dominio PK, dono_id, slug, estado a_espera|dns_ok|ligado|erro|cancelado, detalhe da última verificação,
+--   quem pediu/alterou). Funções: site_dominio_pedir, site_dominio_verificado, site_dominio_cancelar, site_dominios_paginas.
+--   O Dio'Stock nunca altera o DNS do cliente; a página diostock.pt/s/<endereço>/ só leva para o domínio depois de ele
+--   responder com HTTPS (verificado pelo gerador). Repositórios s-<endereço> no GitHub: scripts/dominios.mjs (precisa de SITES_TOKEN).

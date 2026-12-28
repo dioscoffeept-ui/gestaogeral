@@ -1360,7 +1360,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 28/12/2026 00:50</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 28/12/2026 01:08</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -21332,7 +21332,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798419035';
+        const DS_BUILD = '1798420103';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -33582,7 +33582,8 @@ html.dark .site-blk { background: #2A1B14; border-color: #44332A; } html.dark .s
      3 modelos (café/bar, restaurante, brunch/loja), prévia telemóvel/computador ao lado, secções ligar/desligar e ordenar,
      rascunho e publicação com confirmação. Dados em site_modelos (rascunho/publicado). Os sites feitos à medida (site_sites)
      e os links de reservas/cartão não mudam. O desenho do site é o mesmo da página pública: s/site.js. -->
-<script src="s/site.js?v=1798419035"></script>
+<script src="s/dominio.js?v=1798420103"></script>
+<script src="s/site.js?v=1798420103"></script>
 <style>
 #site-meu{background:#fff;border:1px solid var(--ds-linha,#E4DCCF);border-radius:16px;padding:20px;margin:0 0 16px}
 #site-meu h3{font:800 20px/1.15 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
@@ -33671,6 +33672,9 @@ textarea.se-i{min-height:84px;resize:vertical}
 .se-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.se-tags span{background:#F6F3F0;border-radius:999px;padding:6px 6px 6px 12px;font-size:14px;display:inline-flex;align-items:center;gap:4px}
 .se-tags span button{border:0;background:#E4DCCF;border-radius:50%;width:26px;height:26px;cursor:pointer}
 .se-ver{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #EFE8E0;font-size:13.5px}.se-ver span{flex:1}
+.se-tab{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}.se-tab th{text-align:left;font-size:12px;color:#7A6A60;padding:4px 6px}.se-tab td{padding:8px 6px;border-top:1px solid #EFE8E0;vertical-align:middle}
+.se-dd{margin-top:12px}.se-dd summary{cursor:pointer;font-weight:800;font-size:14px;color:#983808;min-height:32px;display:flex;align-items:center}
+.se-passos{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.5}.se-passos li{margin:0 0 6px}
 .se-fim{position:sticky;bottom:0;background:#fff;border-top:1px solid #E4DCCF;padding:12px 18px;display:flex;gap:8px;z-index:2;margin-top:10px}
 .se-fim button{flex:1}
 .se-verprev{display:none;align-items:center}
@@ -33712,7 +33716,7 @@ textarea.se-i{min-height:84px;resize:vertical}
             try { const { data } = await sb.from('site_modelos').select('slug,rascunho,publicado,publicado_em,atualizado_em').eq('dono_id', donoAlvo()).maybeSingle(); ED.linha = data || null; } catch (e) { console.warn(e); }
         }
         if (!ED.linha) { try { const l = JSON.parse(localStorage.getItem(chaveLocal()) || 'null'); if (l && l.rascunho) ED.linha = Object.assign({ local: true }, l); } catch (_) {} }
-        ED.lido = true; return ED.linha;
+        ED.lido = true; await carregarDominio(); return ED.linha;
     }
     async function carregarVivo() {
         const v = { nome: empresaNome(), horario: HOR_PADRAO, reservas: null, pedir: null, fidelidade: null };
@@ -33781,9 +33785,10 @@ textarea.se-i{min-height:84px;resize:vertical}
             modelo = podeEditar() || alheio() ? `${med.length ? '<h4 class="sm-h4">Novo site a partir de um modelo</h4><p class="sm-p">Para uma segunda casa ou para substituir um site antigo. Os sites acima não mudam.</p>' : ''}${cartoesModelo('', 'dsSiteNovo')}` : '<p class="se-av">Só quem pode editar a conta monta o site.</p>';
         } else {
             const pub = !!L.publicado, pendente = pub && JSON.stringify(L.rascunho) !== JSON.stringify(L.publicado);
+            const url = ED.dominio && ED.dominio.estado === 'ligado' ? ED.dominio.dominio + '/' : 'diostock.pt/s/' + L.slug + '/';
             modelo = `<div class="sm-lista"><div class="sm-linha"><div class="sm-tx"><b>${E(L.rascunho.nome || empresaNome() || 'Site')} · site novo por modelo</b>${pub ? `<a class="url" href="https://${E(url)}" target="_blank" rel="noopener">${E(url)}</a>` : `<span class="url" style="color:#7A6A60">${E(url)}</span>`}
-                <div class="sm-est">${pub ? '<span class="sm-tag pub">Publicado</span>' : '<span class="sm-tag ras">Ainda não publicado</span>'}${pendente ? '<span class="sm-tag ras">Rascunho por publicar</span>' : ''}<small>Modelo ${E(S.MODELOS[L.rascunho.modelo] ? S.MODELOS[L.rascunho.modelo].nome : '')}${pub ? ' · publicado ' + E(hora(L.publicado_em)) : L.atualizado_em ? ' · rascunho ' + E(hora(L.atualizado_em)) : ''}</small></div></div>
-                <div class="sm-acoes">${podeEditar() || alheio() ? '<button type="button" class="sm-b p" id="sm-editar" onclick="dsSiteAbrir()">Editar</button>' : ''}${pub ? `<button type="button" class="sm-b" onclick="window.open('https://${E(url)}','_blank','noopener')">Ver site</button>` : ''}</div></div></div>`;
+                <div class="sm-est">${pub ? '<span class="sm-tag pub">Publicado</span>' : '<span class="sm-tag ras">Ainda não publicado</span>'}${pendente ? '<span class="sm-tag ras">Rascunho por publicar</span>' : ''}${tagDominio()}<small>Modelo ${E(S.MODELOS[L.rascunho.modelo] ? S.MODELOS[L.rascunho.modelo].nome : '')}${pub ? ' · publicado ' + E(hora(L.publicado_em)) : L.atualizado_em ? ' · rascunho ' + E(hora(L.atualizado_em)) : ''}</small></div></div>
+                <div class="sm-acoes">${podeEditar() || alheio() ? '<button type="button" class="sm-b p" id="sm-editar" onclick="dsSiteAbrir()">Editar</button><button type="button" class="sm-b" id="sm-dominio" onclick="dsSiteDominio()">' + (ED.dominio ? 'Domínio' : 'Usar o meu domínio') + '</button>' : ''}${pub ? `<button type="button" class="sm-b" onclick="window.open('https://${E(url)}','_blank','noopener')">Ver site</button>` : ''}</div></div></div>`;
         }
         box.innerHTML = `<h3>${med.length || (L && L.rascunho) ? (med.length + (L && L.rascunho ? 1 : 0) > 1 ? 'Os seus sites' : 'O seu site') : 'O seu site'}</h3><p>${med.length || (L && L.rascunho) ? 'Edite textos, fotos e contactos aqui. Nada muda no site real até carregar em Publicar.' : 'Escolha um modelo. Depois muda as cores, as letras, o logótipo, os textos e as fotos, e vê logo como fica no telemóvel e no computador. O menu, o horário, as reservas e o cartão vêm do Balcão.'}</p>${gestor}${lista}${modelo}`;
     }
@@ -34311,7 +34316,81 @@ img,video{max-width:100%;max-height:260px;border-radius:10px;display:block;objec
         }, 500);
     })();
 
-    window.dsSiteEditor = { ED, carregarMedida, docMedida, carregar, carregarVivo, faltas, sincronizarMenu, slugDe, previa: () => previa(true), html: () => S.doc(ED.cfg, ED.vivo, { previa: true }), reset: () => { ED.linha = null; ED.cfg = null; ED.lido = false; ED.slug = ''; } };
+    // ================================================================== DOMÍNIO PRÓPRIO (ex.: meucafe.pt) para o site por modelo
+    const DD = () => window.DSDominio;
+    const EST_DOM = { a_espera: ['À espera dos registos', 'ras'], dns_ok: ['Registos certos · à espera do HTTPS', 'ras'], ligado: ['Ligado', 'pub'], erro: ['Falta corrigir', 'err'] };
+    async function carregarDominio() {
+        ED.dominio = null;
+        if (!online()) { try { ED.dominio = JSON.parse(localStorage.getItem('ds_site_dom_' + (donoAlvo() || 'local')) || 'null'); } catch (_) {} return; }
+        try { const { data } = await sb.from('site_dominios').select('dominio,slug,estado,detalhe,verificado_em').eq('dono_id', donoAlvo()).neq('estado', 'cancelado').maybeSingle(); ED.dominio = data || null; } catch (_) { ED.dominio = null; }
+    }
+    function tagDominio() {
+        const d = ED.dominio; if (!d) return '';
+        const [t, c] = EST_DOM[d.estado] || EST_DOM.a_espera;
+        return `<span class="sm-tag ${c === 'pub' ? 'pub' : 'ras'}"${c === 'err' ? ' style="background:#FEE2E2;color:#B91C1C"' : ''}>${E(d.dominio)} · ${E(t)}</span>`;
+    }
+    function htmlDominio(res) {
+        const d = ED.dominio, slug = (ED.linha && ED.linha.slug) || '';
+        const cab = `<div class="flex items-start justify-between gap-3"><h3>O seu domínio</h3><button type="button" class="x" onclick="dsModalFechar('se-dom')" aria-label="Fechar"><i class="fas fa-xmark"></i></button></div>`;
+        const semDom = `<details class="se-dd"><summary>Ainda não tenho domínio</summary><ol class="se-passos">
+            <li>Escolha o nome (ex.: <b>meucafe.pt</b>) e registe-o num fornecedor de domínios português ou internacional (por exemplo PTisp, Amen, Dominios.pt ou GoDaddy). O preço varia por fornecedor.</li>
+            <li><b>Registe-o em seu nome</b> (nome e NIF da empresa) e com o seu e-mail. Assim o domínio é seu: pode mudar de fornecedor ou deixar o Dio'Stock quando quiser.</li>
+            <li>Não precisa de comprar alojamento: o site fica no Dio'Stock. Só precisa do domínio.</li>
+            <li>Volte aqui, escreva o domínio e siga os passos.</li></ol></details>`;
+        if (!d) return cab + `<p class="se-h" style="margin:0 0 10px">O site passa a abrir no seu endereço, por exemplo <b>meucafe.pt</b>. O domínio continua seu e o e-mail não muda.</p>
+            <label class="se-l" for="se-dom-in">O seu domínio</label><input class="se-i" id="se-dom-in" placeholder="meucafe.pt" autocapitalize="off" spellcheck="false" inputmode="url">
+            <button type="button" class="bp" style="margin-top:12px" onclick="dsSiteDominioPedir()">Continuar</button>${semDom}`;
+        const R = DD().registos(d.dominio), det = res || d.detalhe || {}, [et, ec] = EST_DOM[d.estado] || EST_DOM.a_espera;
+        const linha = (r, i) => `<tr><td><b>${r.tipo}</b></td><td>${E(r.nome)}</td><td style="word-break:break-all">${E(r.valor)}</td><td><button type="button" class="se-mini" aria-label="Copiar ${E(r.valor)}" onclick="dsSiteCopiar(this,'${E(r.valor)}')">Copiar</button></td></tr>`;
+        const em = det.email || {};
+        const emTxt = det.email ? `<div class="se-sub" style="margin-top:10px;padding-top:10px"><b>E-mail deste domínio</b><br>${em.mx && em.mx.length ? 'Encontrámos ' + em.mx.length + ' servidor' + (em.mx.length > 1 ? 'es' : '') + ' de e-mail (' + E(em.mx.slice(0, 2).join(', ')) + ')' : 'Não encontrámos e-mail neste domínio'}${em.spf ? ', SPF' : ''}${em.dmarc ? ', DMARC' : ''}. ${em.mx && em.mx.length ? 'Ficam iguais: os registos acima não lhes mexem.' : ''}${(em.avisos || []).map(a => `<br><span class="se-av">${E(a)}</span>`).join('')}</div>` : '';
+        const resTxt = det.quando ? `<div style="margin-top:12px">${(det.ok || []).map(x => `<p class="se-ok" style="margin:4px 0">✓ ${E(x)}</p>`).join('')}${(det.falta || []).map(x => `<p class="se-av" style="margin:4px 0">• ${E(x)}</p>`).join('')}<p class="se-h">Verificado ${E(hora(det.quando))}.</p></div>` : '';
+        return cab + `<p style="margin:0 0 8px"><span class="sm-tag ${ec === 'pub' ? 'pub' : 'ras'}"${ec === 'err' ? ' style="background:#FEE2E2;color:#B91C1C"' : ''}>${E(et)}</span> <b>${E(d.dominio)}</b></p>
+            ${d.estado === 'ligado' ? `<p class="se-ok">O site abre em <a href="https://${E(d.dominio)}" target="_blank" rel="noopener">https://${E(d.dominio)}</a>. O endereço diostock.pt/s/${E(slug)}/ continua a funcionar e leva para aqui.</p>` : `
+            <p class="se-h" style="margin:0 0 8px">No sítio onde comprou o domínio, abra a <b>zona DNS</b> (às vezes chama-se "Gerir DNS" ou "Registos") e crie estes registos. Em "Nome" o <b>@</b> quer dizer o próprio domínio; se o fornecedor pedir, deixe vazio.</p>
+            <div class="se-aviso" style="margin-bottom:10px"><b>O e-mail não muda.</b> Não apague nem altere registos MX ou TXT (SPF, DMARC): são do e-mail. Se já existir um registo A ou CNAME no "@" ou no "www" de um site antigo, substitua só esse.</div>`}
+            <table class="se-tab"><thead><tr><th>Tipo</th><th>Nome</th><th>Valor</th><th></th></tr></thead><tbody>${R.filter(r => r.obrig).map(linha).join('')}</tbody></table>
+            <details class="se-dd"><summary>Opcional: registos AAAA (IPv6)</summary><table class="se-tab"><tbody>${R.filter(r => !r.obrig).map(linha).join('')}</tbody></table><p class="se-h">Só se o fornecedor permitir. O site funciona sem eles.</p></details>
+            ${emTxt}${resTxt}
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" class="bp" id="se-dom-ver" style="flex:1" onclick="dsSiteDominioVerificar()">Verificar</button><button type="button" class="se-mini" onclick="dsSiteDominioMudar()">Mudar de domínio</button><button type="button" class="se-mini" onclick="dsSiteDominioCancelar()">Deixar de usar</button></div>
+            <p class="se-h">Os registos costumam demorar de 15 minutos a umas horas a valer. Pode fechar esta janela e verificar mais tarde.</p>`;
+    }
+    window.dsSiteDominio = async () => {
+        if (!ED.linha || !ED.linha.slug) return dsToast('Crie primeiro o site.', true);
+        if (ED.dominio === undefined) await carregarDominio();
+        dsModal('se-dom', htmlDominio());
+    };
+    window.dsSiteCopiar = (b, v) => { const ok = () => { b.textContent = 'Copiado'; setTimeout(() => { b.textContent = 'Copiar'; }, 1500); }; try { navigator.clipboard.writeText(v).then(ok, ok); } catch (_) { ok(); } };
+    window.dsSiteDominioPedir = async () => {
+        const v = DD().normalizar(($('se-dom-in') || {}).value || '');
+        if (!DD().valido(v)) return dsToast('Escreva só o nome do domínio, por exemplo meucafe.pt.', true);
+        if (online()) {
+            const { data, error } = await sb.rpc('site_dominio_pedir', { p_dono: donoAlvo(), p_dominio: v });
+            if (error) return dsToast(/já usado/.test(error.message) ? 'Esse domínio já está ligado a outra conta.' : /crie primeiro/.test(error.message) ? 'Guarde primeiro o site.' : /permiss/.test(error.message) ? 'Só quem pode editar a conta liga o domínio.' : 'Não conseguimos guardar. Tente de novo.', true);
+            ED.dominio = { dominio: data.dominio, slug: data.slug, estado: 'a_espera', detalhe: {} };
+        } else { ED.dominio = { dominio: v, slug: ED.linha.slug, estado: 'a_espera', detalhe: {} }; try { localStorage.setItem('ds_site_dom_' + (donoAlvo() || 'local'), JSON.stringify(ED.dominio)); } catch (_) {} }
+        dsModal('se-dom', htmlDominio()); pintarPainelSite();
+    };
+    window.dsSiteDominioVerificar = async () => {
+        const d = ED.dominio; if (!d) return;
+        const b = $('se-dom-ver'); if (b) { b.disabled = true; b.textContent = 'A verificar…'; }
+        const res = await DD().verificar(d.dominio, { slug: d.slug, fetch: window.__dsFetchDominio });
+        d.estado = res.estado; d.detalhe = res; d.verificado_em = res.quando;
+        if (online()) { try { await sb.rpc('site_dominio_verificado', { p_dominio: d.dominio, p_estado: res.estado, p_detalhe: res }); } catch (_) {} }
+        else { try { localStorage.setItem('ds_site_dom_' + (donoAlvo() || 'local'), JSON.stringify(d)); } catch (_) {} }
+        dsModal('se-dom', htmlDominio(res)); pintarPainelSite();
+        dsToast(res.estado === 'ligado' ? 'Domínio ligado.' : res.estado === 'dns_ok' ? 'Registos certos. Falta o HTTPS ficar pronto.' : 'Ainda falta: veja a lista.', res.estado === 'erro');
+    };
+    window.dsSiteDominioMudar = async () => { const ok = await dsConfirm('Mudar de domínio?', 'Escreve outro domínio a seguir. O atual deixa de ser usado pelo site. O DNS dele não é alterado por nós.', { ok: 'Mudar' }); if (!ok) return; ED.dominio = null; dsModal('se-dom', htmlDominio()); };
+    window.dsSiteDominioCancelar = async () => {
+        const d = ED.dominio; if (!d) return;
+        const ok = await dsConfirm('Deixar de usar ' + d.dominio + '?', 'O site continua em diostock.pt/s/' + d.slug + '/. Se quiser, apague depois os registos A e CNAME no fornecedor do domínio. O e-mail não é afetado.', { ok: 'Deixar de usar', danger: true }); if (!ok) return;
+        if (online()) { const { error } = await sb.rpc('site_dominio_cancelar', { p_dominio: d.dominio }); if (error) return dsToast('Não conseguimos guardar. Tente de novo.', true); }
+        else try { localStorage.removeItem('ds_site_dom_' + (donoAlvo() || 'local')); } catch (_) {}
+        ED.dominio = null; dsModalFechar('se-dom'); pintarPainelSite(); dsToast('O site voltou a usar só o endereço do Dio\'Stock.');
+    };
+
+    window.dsSiteEditor = { ED, carregarDominio, carregarMedida, docMedida, carregar, carregarVivo, faltas, sincronizarMenu, slugDe, previa: () => previa(true), html: () => S.doc(ED.cfg, ED.vivo, { previa: true }), reset: () => { ED.linha = null; ED.cfg = null; ED.lido = false; ED.slug = ''; } };
 
     const oT = switchTab;
     switchTab = function (t) { const r = oT.apply(this, arguments); if (t === 'site') try { painel(); } catch (e) { console.warn(e); } return r; };
