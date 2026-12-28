@@ -1,0 +1,27 @@
+name: Capturas de páginas
+# Manual: tira capturas (telemóvel e computador) de páginas públicas para verificar um site depois de publicar.
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'Endereços separados por espaços (https://diostock.pt/… ou domínio .pt do cliente)'
+        required: true
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm i --no-save --no-package-lock playwright@1.48.2
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/capturas.mjs
+        env:
+          URLS: ${{ inputs.urls }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: capturas/
+          retention-days: 7
