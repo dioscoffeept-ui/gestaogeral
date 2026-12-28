@@ -36,42 +36,6 @@
     "erros": []
   },
   {
-    "u": "https://diostock.pt/s/dio-stock/menu/",
-    "n": "computador",
-    "estado": 200,
-    "titulo": "Menu · Dio'Stock",
-    "url": "https://diostock.pt/s/dio-stock/menu/",
-    "og": "https://diostock.pt/s/dio-stock/og.jpg?v=81d39ebe",
-    "links": [
-      "/s/dio-stock/",
-      "/s/dio-stock/menu/",
-      "/s/dio-stock/galeria/",
-      "/s/dio-stock/sobre/",
-      "/s/dio-stock/reservas/",
-      "/s/dio-stock/contactos/"
-    ],
-    "imgs": 0,
-    "erros": []
-  },
-  {
-    "u": "https://diostock.pt/s/dio-stock/menu/",
-    "n": "telemovel",
-    "estado": 200,
-    "titulo": "Menu · Dio'Stock",
-    "url": "https://diostock.pt/s/dio-stock/menu/",
-    "og": "https://diostock.pt/s/dio-stock/og.jpg?v=81d39ebe",
-    "links": [
-      "/s/dio-stock/",
-      "/s/dio-stock/menu/",
-      "/s/dio-stock/galeria/",
-      "/s/dio-stock/sobre/",
-      "/s/dio-stock/reservas/",
-      "/s/dio-stock/contactos/"
-    ],
-    "imgs": 0,
-    "erros": []
-  },
-  {
     "u": "https://diostock.pt/s/dio-stock/galeria/",
     "n": "computador",
     "estado": 200,
@@ -131,6 +95,42 @@
     "estado": 200,
     "titulo": "Contactos · Dio'Stock",
     "url": "https://diostock.pt/s/dio-stock/contactos/",
+    "og": "https://diostock.pt/s/dio-stock/og.jpg?v=81d39ebe",
+    "links": [
+      "/s/dio-stock/",
+      "/s/dio-stock/menu/",
+      "/s/dio-stock/galeria/",
+      "/s/dio-stock/sobre/",
+      "/s/dio-stock/reservas/",
+      "/s/dio-stock/contactos/"
+    ],
+    "imgs": 0,
+    "erros": []
+  },
+  {
+    "u": "https://diostock.pt/s/dio-stock/reservas/",
+    "n": "computador",
+    "estado": 200,
+    "titulo": "Reservas · Dio'Stock",
+    "url": "https://diostock.pt/s/dio-stock/reservas/",
+    "og": "https://diostock.pt/s/dio-stock/og.jpg?v=81d39ebe",
+    "links": [
+      "/s/dio-stock/",
+      "/s/dio-stock/menu/",
+      "/s/dio-stock/galeria/",
+      "/s/dio-stock/sobre/",
+      "/s/dio-stock/reservas/",
+      "/s/dio-stock/contactos/"
+    ],
+    "imgs": 0,
+    "erros": []
+  },
+  {
+    "u": "https://diostock.pt/s/dio-stock/reservas/",
+    "n": "telemovel",
+    "estado": 200,
+    "titulo": "Reservas · Dio'Stock",
+    "url": "https://diostock.pt/s/dio-stock/reservas/",
     "og": "https://diostock.pt/s/dio-stock/og.jpg?v=81d39ebe",
     "links": [
       "/s/dio-stock/",
