@@ -9,3 +9,8 @@
 --    site_modelo_publicar devolve também 'oculto'; site_modelo_mostrar volta a mostrar um site escondido (só com confirmação do dono).
 -- Provas (transação desfeita): dio-stock escondido → null; mostrado → fidelidade TNkchS e reservas; pausa → sem reservas
 --   e reserva_site devolve 'pausa'; cartão em pausa → sem fidelidade.
+-- Etapa 7, parte B (migração etapa7b_partilha_e_aspeto_reservas):
+--   site_modelo_paginas: a imagem de partilha (og) usa fotos.partilha (cartão 1200×630 cortado pelo dono) e, sem ele, a capa.
+--   reserva_site_info: devolve também 'aspeto' (cor, letras, logótipo, capa com enquadramento, telefone, morada, site) do site
+--   publicado e não escondido, para a página de reservas ter o aspeto da casa. Sem site, a página fica com o aspeto Dio'Stock.
+--   Fotos: fotos.aj (ponto focal e zoom por foto) e fotos.legendas (por foto) ficam no rascunho/publicado; nada mudou na tabela.

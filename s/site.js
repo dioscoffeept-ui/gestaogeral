@@ -74,11 +74,20 @@
     if (!c.menu.titulo || Object.values(MODELOS).some(x => x.menu === c.menu.titulo)) c.menu.titulo = m.menu;
     return c;
   }
+  // estilo de uma foto enquadrada: ponto focal + zoom (o corte é feito pelo quadro de cada sítio: capa, galeria, cartão)
+  function ajuste(a) {
+    a = a || {}; const n = (v, d, lo, hi) => { v = Number(v); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+    return { x: n(a.x, 50, 0, 100), y: n(a.y, 50, 0, 100), z: n(a.z, 1, 1, 3) };
+  }
+  function estiloAj(a) { a = ajuste(a); return `object-position:${a.x}% ${a.y}%${a.z > 1 ? `;transform:scale(${a.z});transform-origin:${a.x}% ${a.y}%` : ''}`; }
   function completar(cfg) {
     const c = Object.assign(novo(cfg && cfg.modelo), JSON.parse(JSON.stringify(cfg || {})));
     const base = novo(c.modelo);
     for (const k of ['tema', 'textos', 'fotos', 'contactos', 'legal', 'menu', 'encomendas', 'reservas', 'fidelidade']) c[k] = Object.assign({}, base[k], c[k] || {});
     if (!Array.isArray(c.fotos.galeria)) c.fotos.galeria = [];
+    // enquadramento de cada foto (ponto focal x/y em %, zoom 1–3) e legendas: mapas por endereço da foto
+    if (!c.fotos.aj || typeof c.fotos.aj !== 'object' || Array.isArray(c.fotos.aj)) c.fotos.aj = {};
+    if (!c.fotos.legendas || typeof c.fotos.legendas !== 'object' || Array.isArray(c.fotos.legendas)) c.fotos.legendas = {};
     if (!Array.isArray(c.menu.itens)) c.menu.itens = [];
     if (!Array.isArray(c.eventos)) c.eventos = [];
     const vistos = new Set(); c.seccoes = (Array.isArray(c.seccoes) ? c.seccoes : base.seccoes).filter(s => s && SECCOES[s.k] && !vistos.has(s.k) && vistos.add(s.k));
@@ -153,7 +162,9 @@ h2{font-size:clamp(30px,4.4vw,46px);margin-bottom:14px}
 .it img{width:64px;height:64px;object-fit:cover;border-radius:12px;flex:none}
 .nota{color:var(--t2);font-size:14px;margin-top:22px}
 .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px}
+.gal figure{margin:0;position:relative;overflow:hidden;border-radius:14px;aspect-ratio:1;background:var(--bg2)}
+.aj{display:block;width:100%;height:100%;overflow:hidden;border-radius:inherit}.aj img{width:100%;height:100%;object-fit:cover;display:block}
+.gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 10px;font-size:14px;line-height:1.3;color:#fff;background:linear-gradient(180deg,transparent,rgba(0,0,0,.62))}
 .hor{list-style:none;padding:0;margin:0;max-width:440px}
 .hor li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--ln)}
 .hor li span:last-child{font-weight:700}
@@ -202,12 +213,12 @@ ${MODELO_CSS[c.modelo] || ''}`;
 .carta .cat{margin:0 0 30px}.carta .cat h3{text-align:center;font-size:28px;padding-bottom:12px;border-bottom:1px solid var(--ln);margin-bottom:6px}
 .carta .it{border-bottom:0;padding:14px 0}
 .res{background:var(--bg2);border-radius:28px;padding:48px;display:grid;grid-template-columns:1.2fr .8fr;gap:36px;align-items:center}
-.gal{grid-template-columns:2fr 1fr 1fr;grid-auto-rows:220px}.gal img{aspect-ratio:auto;height:100%}.gal img:first-child{grid-row:span 2}
+.gal{grid-template-columns:2fr 1fr 1fr;grid-auto-rows:220px}.gal figure{aspect-ratio:auto;height:100%}.gal figure:first-child{grid-row:span 2}
 @media (max-width:760px){.capa{min-height:86vh}.carta{grid-template-columns:1fr}.res{grid-template-columns:1fr;padding:30px}.gal{grid-template-columns:1fr 1fr;grid-auto-rows:150px}}`,
     brunch: `
 .capa{padding:42px 0 70px;overflow:hidden}.capa .w{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
 .capa h1{font-size:clamp(44px,6.6vw,84px)}.capa p{font-size:20px;color:var(--t2);margin:18px 0 28px;max-width:32ch}
-.capa .foto{position:relative}.capa .foto img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:48% 52% 44% 56% / 52% 44% 56% 48%}
+.capa .foto{position:relative}.capa .foto .aj{aspect-ratio:1;height:auto;border-radius:48% 52% 44% 56% / 52% 44% 56% 48%}
 .capa .selo{position:absolute;left:-8px;bottom:18px;background:var(--c);color:var(--on);font:var(--tw) 17px/1.15 var(--ft);border-radius:999px;padding:14px 20px;transform:rotate(-5deg)}
 .acoes{display:flex;flex-wrap:wrap;gap:12px}
 .prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
@@ -240,6 +251,7 @@ ${MODELO_CSS[c.modelo] || ''}`;
     const itens = (c.menu.itens || []).filter(i => i && i.n);
     const cats = []; for (const i of itens) { const k = i.c || ''; let g = cats.find(x => x.k === k); if (!g) cats.push(g = { k, l: [] }); g.l.push(i); }
     const fotos = (c.fotos.galeria || []).map(url).filter(Boolean).slice(0, 12);
+    const imgAj = (u, alt, lazy) => `<span class="aj"><img src="${esc(u)}" alt="${esc(alt || '')}"${lazy ? ' loading="lazy"' : ''} style="${estiloAj(c.fotos.aj[u])}"></span>`;
     const capaFoto = url(c.fotos.capa);
     const ids = { sobre: 'sobre', menu: 'menu', reservas: 'reservas', galeria: 'fotos', eventos: 'eventos', encomendas: 'encomendar', fidelidade: 'cartao', horario: 'horario', contactos: 'contactos' };
     const nav = c.seccoes.filter(s => s.on && s.k !== 'capa' && ['menu', 'reservas', 'eventos', 'encomendas', 'contactos', 'galeria'].includes(s.k))
@@ -261,7 +273,7 @@ ${MODELO_CSS[c.modelo] || ''}`;
     const S = {};
     S.capa = () => {
       const h = `<h1>${esc(T.titulo || nome)}</h1>${T.subtitulo ? `<p>${esc(T.subtitulo)}</p>` : ''}${acoesCapa()}`;
-      const img = capaFoto ? `<img src="${esc(capaFoto)}" alt="">` : '';
+      const img = capaFoto ? imgAj(capaFoto, '') : '';
       if (c.modelo === 'restaurante') return `<section class="capa" aria-label="${esc(nome)}"><div class="fundo">${img}</div><div class="w">${h}${!img && prev ? '<p style="font-size:14px;opacity:.75">Escolha uma foto de capa: fica a toda a largura.</p>' : ''}</div></section>`;
       if (c.modelo === 'brunch') return `<section class="capa"><div class="w"><div>${h}</div><div class="foto">${img || falta('Foto de capa')}${ligada('encomendas') && urlEnc ? '<span class="selo">Levantamento<br>ao balcão</span>' : ''}</div></div></section>`;
       return `<section class="capa"><div class="w"><div>${h}</div><div class="foto">${img || falta('Foto de capa')}</div></div></section>`;
@@ -280,7 +292,7 @@ ${MODELO_CSS[c.modelo] || ''}`;
       const hl = ligada('horario') ? [] : horarioLinhas(vivo.horario);
       return `<section id="reservas"><div class="w"><div class="res" style="${c.modelo === 'restaurante' ? '' : 'background:var(--bg2);border-radius:28px;padding:40px'}"><div><h2>Reservar mesa</h2><p class="lead" style="margin-bottom:22px">${esc(c.reservas.texto)}</p>${urlRes ? `<a class="btn" href="${esc(urlRes)}">Escolher dia e hora</a>` : falta('As reservas online estão desligadas. Ligue-as aqui no editor (Secções → Reservas) ou em Balcão → Reservas para o botão Reservar aparecer.')}</div>${hl.length ? `<ul class="hor">${hl.map(l => `<li><span>${esc(l.dias)}</span><span>${esc(l.t)}</span></li>`).join('')}</ul>` : ''}</div></div></section>`;
     };
-    S.galeria = () => fotos.length ? `<section id="fotos"><div class="w"><h2>Fotos</h2><div class="gal">${fotos.map(f => `<img src="${esc(f)}" alt="" loading="lazy">`).join('')}</div></div></section>` : (prev ? `<section id="fotos"><div class="w"><h2>Fotos</h2>${falta('Adicione até 12 fotos da casa e dos pratos.')}</div></section>` : '');
+    S.galeria = () => fotos.length ? `<section id="fotos"><div class="w"><h2>Fotos</h2><div class="gal">${fotos.map(f => { const l = String(c.fotos.legendas[f] || '').trim().slice(0, 120); return `<figure>${imgAj(f, l, 1)}${l ? `<figcaption>${esc(l)}</figcaption>` : ''}</figure>`; }).join('')}</div></div></section>` : (prev ? `<section id="fotos"><div class="w"><h2>Fotos</h2>${falta('Adicione até 12 fotos da casa e dos pratos.')}</div></section>` : '');
     S.eventos = () => {
       const hoje = new Date().toISOString().slice(0, 10);
       const evs = (c.eventos || []).filter(e => e && e.titulo && (!e.data || e.data >= hoje || prev)).sort((a, b) => String(a.data || '').localeCompare(String(b.data || '')));
@@ -329,7 +341,7 @@ ${MODELO_CSS[c.modelo] || ''}`;
     const r = render(cfg, vivo, op);
     return `<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(r.titulo)}</title><style>${r.css}</style></head><body>${r.html}${op && op.previa ? '<script>document.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;const h=a.getAttribute("href")||"";if(h.startsWith("#")){e.preventDefault();const t=document.querySelector(h==="#"?"body":h);t&&t.scrollIntoView({behavior:"smooth"});return;}e.preventDefault();parent.postMessage({dsSiteLink:h},"*");});</script>' : ''}</body></html>`;
   }
-  const api = { MODELOS, SECCOES, FONTES, FUNDOS, CORES, novo, completar, trocarModelo, render, doc, horarioLinhas, esc, url, corTexto, contraste };
+  const api = { MODELOS, SECCOES, FONTES, FUNDOS, CORES, novo, completar, trocarModelo, render, doc, horarioLinhas, esc, url, corTexto, contraste, ajuste, estiloAj };
   root.DSSite = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
