@@ -1,28 +1,74 @@
 [
   {
-    "u": "https://diostock.pt/conhecer/",
+    "u": "https://diostock.pt/s/dio-stock/",
     "n": "computador",
     "estado": 200,
-    "titulo": "Dio’Stock · Gestão de restaurantes, cafés e equipas: fichas, stock e formação",
-    "url": "https://diostock.pt/conhecer/",
-    "og": "https://diostock.pt/diostock-og.png?v=3",
-    "links": [],
-    "imgs": 4,
-    "erros": [
-      "falhou: https://brisrzuvvxkkzhmhsgro.supabase.co/rest/v1/rpc/registar_evento"
-    ]
+    "titulo": "Dio'Stock · Café a sério, todos os dias.",
+    "url": "https://diostock.pt/s/dio-stock/",
+    "og": "https://diostock.pt/s/dio-stock/og.jpg?v=81d39ebe",
+    "links": [
+      "/s/dio-stock/",
+      "/s/dio-stock/menu/",
+      "/s/dio-stock/galeria/",
+      "/s/dio-stock/sobre/",
+      "/s/dio-stock/reservas/",
+      "/s/dio-stock/contactos/"
+    ],
+    "imgs": 0,
+    "erros": []
   },
   {
-    "u": "https://diostock.pt/conhecer/",
+    "u": "https://diostock.pt/s/dio-stock/",
     "n": "telemovel",
     "estado": 200,
-    "titulo": "Dio’Stock · Gestão de restaurantes, cafés e equipas: fichas, stock e formação",
-    "url": "https://diostock.pt/conhecer/",
-    "og": "https://diostock.pt/diostock-og.png?v=3",
-    "links": [],
-    "imgs": 4,
-    "erros": [
-      "falhou: https://brisrzuvvxkkzhmhsgro.supabase.co/rest/v1/rpc/registar_evento"
-    ]
+    "titulo": "Dio'Stock · Café a sério, todos os dias.",
+    "url": "https://diostock.pt/s/dio-stock/",
+    "og": "https://diostock.pt/s/dio-stock/og.jpg?v=81d39ebe",
+    "links": [
+      "/s/dio-stock/",
+      "/s/dio-stock/menu/",
+      "/s/dio-stock/galeria/",
+      "/s/dio-stock/sobre/",
+      "/s/dio-stock/reservas/",
+      "/s/dio-stock/contactos/"
+    ],
+    "imgs": 0,
+    "erros": []
+  },
+  {
+    "u": "https://diostock.pt/s/dio-stock/menu/",
+    "n": "computador",
+    "estado": 200,
+    "titulo": "Menu · Dio'Stock",
+    "url": "https://diostock.pt/s/dio-stock/menu/",
+    "og": "https://diostock.pt/s/dio-stock/og.jpg?v=81d39ebe",
+    "links": [
+      "/s/dio-stock/",
+      "/s/dio-stock/menu/",
+      "/s/dio-stock/galeria/",
+      "/s/dio-stock/sobre/",
+      "/s/dio-stock/reservas/",
+      "/s/dio-stock/contactos/"
+    ],
+    "imgs": 0,
+    "erros": []
+  },
+  {
+    "u": "https://diostock.pt/s/dio-stock/menu/",
+    "n": "telemovel",
+    "estado": 200,
+    "titulo": "Menu · Dio'Stock",
+    "url": "https://diostock.pt/s/dio-stock/menu/",
+    "og": "https://diostock.pt/s/dio-stock/og.jpg?v=81d39ebe",
+    "links": [
+      "/s/dio-stock/",
+      "/s/dio-stock/menu/",
+      "/s/dio-stock/galeria/",
+      "/s/dio-stock/sobre/",
+      "/s/dio-stock/reservas/",
+      "/s/dio-stock/contactos/"
+    ],
+    "imgs": 0,
+    "erros": []
   }
 ]
