@@ -456,9 +456,9 @@ html.anim .capa h1,html.anim .capa p,html.anim .capa .acoes,html.anim .capa .fot
     else if (pag === 'inicio') {
       // Início: capa + resumo das outras páginas + as secções que não têm página própria (cartão, horário…) ou cuja página está desligada
       const naInicio = c.seccoes.filter(s => s.on && S[s.k] && s.k !== 'capa' && !(PAG_DE[s.k] && vis(PAG_DE[s.k])));
-      const fotoDe = k => k === 'menu' ? (itens.map(i => url(i.f)).find(Boolean) || fotos[0]) : k === 'galeria' ? fotos[0] : k === 'sobre' ? (fotos[1] || '') : k === 'eventos' ? '' : '';
+      const fotoDe = k => k === 'menu' ? (itens.map(i => url(i.f)).find(Boolean) || fotos[0]) : k === 'galeria' ? fotos[0] : k === 'sobre' ? (fotos[1] || '') : k === 'reservas' ? (fotos[2] || '') : k === 'eventos' ? '' : '';
       const resumo = k => {
-        if (k === 'menu') return itens.length ? (itens.length === 1 ? '1 prato' : itens.length + (c.modelo === 'brunch' ? ' produtos' : ' pratos')) + ', com os preços.' : PAGINAS.menu.d;
+        if (k === 'menu') return itens.length ? (itens.length === 1 ? (c.modelo === 'brunch' || c.modelo === 'cafe' ? '1 produto' : '1 prato') : itens.length + (c.modelo === 'brunch' || c.modelo === 'cafe' ? ' produtos' : ' pratos')) + ', com os preços.' : PAGINAS.menu.d;
         if (k === 'sobre') return T.sobre ? String(T.sobre).replace(/\s+/g, ' ').slice(0, 90) + (String(T.sobre).length > 90 ? '…' : '') : 'A nossa história.';
         if (k === 'galeria') return fotos.length ? fotos.length + (fotos.length === 1 ? ' foto' : ' fotos') + ' da casa.' : 'As nossas fotos.';
         if (k === 'reservas') return 'Escolha o dia, a hora e quantas pessoas.';

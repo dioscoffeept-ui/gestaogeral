@@ -255,6 +255,15 @@ const prev = page => page.evaluate(() => document.getElementById('se-if').srcdoc
     await page.screenshot({ path: CAPS + '/e7e-editor-previa-telemovel.png' });
     await ctx.close();
 }
+{   // café: cartões do Início dizem "produtos" e o cartão Reservas tem foto
+    const c = cheio('cafe'); c.menu.itens = [{ n: 'Latte', p: 3.8, c: 'Cafés' }, { n: 'Expresso', p: 2, c: 'Cafés' }];
+    const h = S.render(c, VIVO, { link: k => '/' + k + '/' }).html;
+    testar('café: cartão Menu diz "2 produtos" (não "pratos")', /2 produtos, com os preços/.test(h) && !/2 pratos/.test(h));
+    const r = cheio('restaurante'), hr = S.render(r, VIVO, { link: k => '/' + k + '/' }).html;
+    testar('restaurante continua a dizer "pratos"', /3 pratos, com os preços/.test(hr));
+    const card = (hr.match(/<a[^>]*href="\/reservas\/"[^>]*>[\s\S]*?<\/a>/g) || []).find(x => /Escolha o dia/.test(x)) || '';
+    testar('Início: cartão Reservas com foto (3.ª foto da galeria)', /g3\.jpg/.test(card), card.slice(0, 200));
+}
 await browser.close(); srv.close();
 console.log(`\n${ok} certos, ${falhas} falhas`);
 process.exit(falhas ? 1 : 0);
