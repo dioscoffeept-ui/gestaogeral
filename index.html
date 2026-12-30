@@ -1366,7 +1366,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
         </div>
     </div>
     <div id="app-loading" class="hidden fixed inset-0 z-[65] bg-slate-50 flex items-center justify-center">
-        <div class="text-center text-slate-500 text-sm font-semibold"><i class="fas fa-circle-notch fa-spin text-2xl mb-3 block"></i>A carregar os dados da empresa…</div>
+        <div style="width:min(560px,92vw)"><div class="ds-sk" aria-busy="true" aria-label="A carregar"><div class="ds-sk-l" style="height:56px"></div><div class="ds-sk-l" style="height:120px"></div><div class="ds-sk-l" style="height:120px;width:72%"></div></div><p class="text-center text-slate-500 text-sm font-semibold mt-3">A carregar os dados da empresa…</p></div>
     </div>
 
     <!-- Header Navigation -->
@@ -1780,7 +1780,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                 </div>
                 <button type="button" onclick="admCarregar()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700"><i class="fas fa-rotate mr-1"></i>Atualizar</button>
             </div>
-            <div id="adm-body"><p class="text-sm text-slate-500">A carregar…</p></div>
+            <div id="adm-body"><div class="ds-sk" aria-busy="true" aria-label="A carregar"><div class="ds-sk-l" style="height:56px"></div><div class="ds-sk-l" style="height:120px"></div><div class="ds-sk-l" style="height:120px;width:72%"></div></div></div>
         </div>
 
         <div id="balcao-dev" class="hidden">
@@ -5117,7 +5117,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
         // colaboradores
         async function loadCollaborators() {
             const box = document.getElementById('set-colab-list');
-            box.innerHTML = '<p class="text-xs text-slate-400 py-3">A carregar…</p>';
+            box.innerHTML = dsSk(2, 40);
             const { data, error } = await sb.from('membros').select('id, email, membro_id, criado_em').eq('dono_id', currentUser.id).order('criado_em');
             if (error) { box.innerHTML = '<p class="text-xs text-red-600 py-3">Não foi possível carregar os colaboradores.</p>'; return; }
             box.innerHTML = (data || []).map(m => `
@@ -8155,15 +8155,17 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                 purchaseProgress(null); startPurchaseReview(text, filaUltimo.qr);
             } catch (e) { purchaseProgress(null); alert(e.message || 'Erro ao ler a foto.'); }
         }
+        const filaEscondidas = new Set();
         async function filaRender() {
             const box = document.getElementById('fila-faturas-box'); if (!box || !sb || !dataOwnerId) return;
             const desde = new Date(Date.now() - 14 * 864e5).toISOString();
             const { data, error } = await sb.from('fila_faturas').select('id, criado_em, estado, tentativas, proxima_em, mensagem, verificacao, ficheiros')
                 .eq('dono_id', dataOwnerId).not('estado', 'in', '(aplicada,descartada)').gte('criado_em', desde).order('criado_em', { ascending: false }).limit(20);
-            if (error || !data || !data.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+            const vis = (data || []).filter(x => !filaEscondidas.has(x.id));
+            if (error || !vis.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
             box.classList.remove('hidden');
             const hora = d => new Date(d).toLocaleString('pt-PT', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
-            box.innerHTML = `<p class="text-xs font-black text-slate-800 uppercase"><i class="fas fa-hourglass-half mr-1" style="color:var(--brand)"></i> Faturas em leitura</p>` + data.map(f => {
+            box.innerHTML = `<p class="text-xs font-black text-slate-800 uppercase"><i class="fas fa-hourglass-half mr-1" style="color:var(--brand)"></i> Faturas em leitura</p>` + vis.map(f => {
                 const [txt, cls] = FILA_EST[f.estado] || [f.estado, 'bg-slate-100 text-slate-700'];
                 const atual = purchaseFila && purchaseFila.id === f.id;
                 const prox = f.estado === 'a_ler' && f.proxima_em ? ' · tenta de novo às ' + new Date(f.proxima_em).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) : '';
@@ -8197,9 +8199,15 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             if (res && res.ok) filaAbrirResultado(res.fila, null); else { alert(res ? res.msg : 'Erro.'); filaRender(); }
         }
         async function filaDescartar(id) {
-            if (!(await dsConfirmar('Tirar esta fatura da lista de leitura? Não regista nada nem mexe no stock.'))) return;
-            const { error } = await sb.rpc('fila_fatura_marcar', { p_id: id, p_estado: 'descartada' });
-            if (error) alert(error.message); filaRender();
+            // aparece logo fora da lista; só vai ao servidor depois do tempo de Desfazer
+            filaEscondidas.add(id); filaRender();
+            let cancelado = false;
+            const envio = setTimeout(async () => {
+                if (cancelado) return;
+                let error = null; try { ({ error } = await sb.rpc('fila_fatura_marcar', { p_id: id, p_estado: 'descartada' })); } catch (e) { error = e; }
+                if (error) { filaEscondidas.delete(id); filaRender(); dsToast('A fatura voltou à lista: ' + dsMotivo(error) + '.', true); }
+            }, 6500);
+            dsDesfazer('Fatura tirada da lista. Não regista nada nem mexe no stock.', () => { cancelado = true; clearTimeout(envio); filaEscondidas.delete(id); filaRender(); dsToast('A fatura voltou à lista.'); }, 6000);
         }
         // a mesma fatura (NIF do fornecedor + número) já registada?
         function compraDuplicada(nif, numero) {
@@ -13449,6 +13457,24 @@ var qrcode = function() {
             clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), warn ? 4500 : 2200);
         }
         posToast = function (msg) { dsToast(msg); };
+        // ---- rapidez: Desfazer, motivo do servidor, esqueleto (auditoria de rapidez)
+        function dsDesfazer(msg, fn, ms) {
+            dsToast(msg);
+            const t = document.getElementById('ds-toast2'); if (!t) return;
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'desf-b'; b.textContent = 'Desfazer';
+            b.onclick = () => { t.classList.remove('on', 'desf'); clearTimeout(t._h); try { fn(); } catch (e) { console.error(e); } };
+            t.appendChild(b); t.classList.add('desf');
+            clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on', 'desf'), ms || 6000);
+        }
+        function dsMotivo(e) {
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'está sem internet';
+            const m = String((e && (e.message || e.msg || e.error_description)) || e || '');
+            if (/42501|permiss|sem acesso|row-level|RLS|not allowed|unauthori/i.test(m + ' ' + ((e && e.code) || ''))) return 'não tem permissão para isto nesta conta';
+            if (/fetch|network|Failed to|timeout|ECONN|Load failed/i.test(m)) return 'a ligação falhou';
+            if (/JWT|expired|sess/i.test(m)) return 'a sessão expirou: entre de novo';
+            return m && m.length < 140 && !/^\s*\{/.test(m) ? m.replace(/\.$/, '') : 'o servidor recusou';
+        }
+        function dsSk(n, alto) { let h = '<div class="ds-sk" aria-busy="true" aria-label="A carregar">'; for (let i = 0; i < (n || 3); i++) h += `<div class="ds-sk-l" style="height:${alto || 44}px;${i % 3 === 2 ? 'width:72%' : ''}"></div>`; return h + '</div>'; }
         posWarnToast = function (msg) { dsToast(msg, true); };
 
         // ---- confirmações do balcão no novo design
@@ -15096,7 +15122,7 @@ var qrcode = function() {
             try { closeAccountMenu(); } catch (_) {}
             const m = document.getElementById('lig-modal'); m.classList.remove('hidden'); m.classList.add('flex');
             const b = document.getElementById('lig-body');
-            b.innerHTML = '<p class="text-sm text-slate-500 py-6 text-center"><i class="fas fa-spinner fa-spin mr-1"></i> A ver o que já está ligado…</p>';
+            b.innerHTML = dsSk(4, 48);
             let su = null, vd = null, pay = null;
             try { [su, vd, pay] = await Promise.all([typeof suCall === 'function' ? suCall('estado').catch(() => null) : null, typeof vdRefresh === 'function' ? vdRefresh().catch(() => null) : null, typeof payRefresh === 'function' ? payRefresh().catch(() => null) : null]); } catch (_) {}
             const est = (ok, txt) => `<span class="est" style="background:${ok === true ? '#E3F1E8;color:#2F7D4F' : ok === 'meio' ? '#FEF3C7;color:#92400E' : '#F2ECE4;color:#5B4A40'}">${txt}</span>`;
@@ -15763,8 +15789,11 @@ var qrcode = function() {
         }
         const fmtQtdEst = q => (Math.round(q * 100) / 100).toString().replace('.', ',');
         async function estPronto(id) {
+            const t = estDados.find(x => x.id === id), pos = estDados.indexOf(t);
             estDados = estDados.filter(t => t.id !== id); estPintar();
-            try { await sb.from('pedidos_estacao').update({ estado: 'pronto', pronto_em: new Date().toISOString() }).eq('id', id); } catch (_) {}
+            let error = null; try { ({ error } = await sb.from('pedidos_estacao').update({ estado: 'pronto', pronto_em: new Date().toISOString() }).eq('id', id)); } catch (e) { error = e; }
+            if (error) { if (t && !estDados.some(x => x.id === id)) estDados.splice(Math.max(0, pos), 0, t); estPintar(); dsToast('O pedido voltou: não ficou pronto porque ' + dsMotivo(error) + '.', true); return false; }
+            return true;
         }
         function estImprimirId(id) { const t = estDados.find(x => x.id === id); if (t) estImprimir([t]); }
         function estImprimir(lista) {
@@ -16101,7 +16130,7 @@ var qrcode = function() {
                     <a class="ct-lnk" href="mailto:geral@diostock.pt?subject=Dio%E2%80%99Stock"><i class="fas fa-envelope"></i><span>E-mail<small>geral@diostock.pt</small></span></a>
                     <a class="ct-lnk" href="https://diostock.pt/conhecer/" target="_blank" rel="noopener"><i class="fas fa-globe"></i><span>Site<small>Planos e novidades</small></span></a>
                 </div>
-                <div><p class="text-xs font-black text-slate-600 mb-2">Redes sociais</p><div id="ct-redes" class="grid sm:grid-cols-2 gap-2"><p class="text-sm text-slate-500">A carregar…</p></div></div>
+                <div><p class="text-xs font-black text-slate-600 mb-2">Redes sociais</p><div id="ct-redes" class="grid sm:grid-cols-2 gap-2"><div class="ds-sk-l" style="height:44px"></div><div class="ds-sk-l" style="height:44px"></div></div></div>
             </section>`);
         })();
         async function ctCarregar() {
@@ -16423,7 +16452,7 @@ var qrcode = function() {
             estPronto = async function (id) {
                 const t = estDados.find(x => x.id === id);
                 const r = await oPr.apply(this, arguments);
-                if (t) estUndo(t);
+                if (t && r !== false) estUndo(t);
                 return r;
             };
         })();
@@ -16431,13 +16460,21 @@ var qrcode = function() {
             const t = estDados.find(x => x.id === id); if (!t || !t.itens || !t.itens[k]) return;
             t.itens[k].feito = !t.itens[k].feito;
             estPintar();
-            try { await sb.from('pedidos_estacao').update({ itens: t.itens }).eq('id', id); } catch (_) {}
+            let error = null; try { ({ error } = await sb.from('pedidos_estacao').update({ itens: t.itens }).eq('id', id)); } catch (e) { error = e; }
+            if (error) { t.itens[k].feito = !t.itens[k].feito; estPintar(); dsToast('Não ficou marcado: ' + dsMotivo(error) + '.', true); }
         }
         function estVerFeitos() { estVista = 'feitos'; estFeitos = []; estPintar(); estBuscar(); }
         async function estReabrir(id) {
+            const t = estFeitos.find(x => x.id === id), pos = estFeitos.indexOf(t), antes = t ? t.pronto_em : null;
             estFeitos = estFeitos.filter(t => t.id !== id); estPintar();
-            try { await sb.from('pedidos_estacao').update({ estado: 'novo', pronto_em: null }).eq('id', id); } catch (_) {}
-            dsToast('Pedido voltou a ficar aberto');
+            let error = null; try { ({ error } = await sb.from('pedidos_estacao').update({ estado: 'novo', pronto_em: null }).eq('id', id)); } catch (e) { error = e; }
+            if (error) { if (t) estFeitos.splice(Math.max(0, pos), 0, t); estPintar(); return dsToast('O pedido não reabriu: ' + dsMotivo(error) + '.', true); }
+            estBuscar();
+            dsDesfazer('Pedido voltou a ficar aberto', async () => {
+                let e2 = null; try { ({ error: e2 } = await sb.from('pedidos_estacao').update({ estado: 'pronto', pronto_em: antes || new Date().toISOString() }).eq('id', id)); } catch (e) { e2 = e; }
+                if (e2) return dsToast('Não foi possível desfazer: ' + dsMotivo(e2) + '.', true);
+                estBuscar(); dsToast('Pedido outra vez pronto.');
+            });
         }
         function estUndo(t) {
             let u = document.getElementById('est-undo'); if (u) u.remove();
@@ -16446,7 +16483,8 @@ var qrcode = function() {
         }
         async function estDesfazer(id) {
             const x = document.getElementById('est-undo'); if (x) x.remove();
-            try { await sb.from('pedidos_estacao').update({ estado: 'novo', pronto_em: null }).eq('id', id); } catch (_) {}
+            let error = null; try { ({ error } = await sb.from('pedidos_estacao').update({ estado: 'novo', pronto_em: null }).eq('id', id)); } catch (e) { error = e; }
+            if (error) dsToast('Não foi possível desfazer: ' + dsMotivo(error) + '.', true);
             estBuscar();
         }
     </script>
@@ -18468,8 +18506,9 @@ var qrcode = function() {
         async function suVendasLer() {
             const dia = document.getElementById('su-dia').value, bt = document.getElementById('su-vendas-ir'), msg = document.getElementById('su-vendas-msg');
             if (!dia) return dsToast('Escolha o dia.', true);
-            bt.disabled = true; bt.innerHTML = '<i class="fas fa-spinner fa-spin mr-1.5"></i>A ler a SumUp…'; msg.textContent = 'Pode demorar uns segundos se houve muitas vendas.';
-            const r = await suCall('vendas', { dia });
+            bt.disabled = true; bt.innerHTML = '<i class="fas fa-spinner fa-spin mr-1.5"></i>A ler a SumUp…';
+            const fimEsp = dsEspera(msg, { texto: 'A ler os pagamentos do dia na SumUp', prazo: [3, 20], depois: 'confira as vendas e aplique ao stock.', linha: true });
+            const r = await suCall('vendas', { dia }); fimEsp();
             bt.disabled = false; bt.innerHTML = '<i class="fas fa-download mr-1.5"></i>Importar vendas';
             if (!r || r.erro) { msg.textContent = (r && (r.mensagem || r.erro)) || 'Não foi possível ler a SumUp.'; return; }
             if (!r.n) { msg.textContent = 'Não há pagamentos na SumUp em ' + salesDiaTxt(dia) + '.'; return; }
@@ -18956,7 +18995,7 @@ var qrcode = function() {
         }
         async function fidAbrir() {
             if (!hasPlan('cafe')) return openUpgrade('cafe');
-            dsModal('fid-modal', '<p class="text-sm text-slate-500 py-8 text-center"><i class="fas fa-spinner fa-spin mr-1"></i>A abrir…</p>');
+            dsModal('fid-modal', dsSk(4, 40));
             await fidCarregar(); fidPintar();
         }
         function fidPintar() {
@@ -19013,10 +19052,16 @@ var qrcode = function() {
             k.carimbos = novo; k.historico = hist; if (tipo === 'premio') k.premios = (k.premios || 0) + 1;
             fidLista();
             const { error } = await sb.from('fidelidade_cartoes').update({ carimbos: k.carimbos, premios: k.premios, historico: hist }).eq('id', id);
-            if (error) { Object.assign(k, antes); fidLista(); return dsToast('Não foi possível guardar. Verifique a internet.', true); }
+            if (error) { Object.assign(k, antes); fidLista(); return dsToast('O carimbo não ficou: ' + dsMotivo(error) + '. O cartão está como estava.', true); }
+            const desf = async () => {
+                const agora = { ...k }; Object.assign(k, { carimbos: antes.carimbos, premios: antes.premios, historico: antes.historico }); fidLista();
+                const { error: e2 } = await sb.from('fidelidade_cartoes').update({ carimbos: antes.carimbos, premios: antes.premios, historico: antes.historico }).eq('id', id);
+                if (e2) { Object.assign(k, agora); fidLista(); return dsToast('Não foi possível desfazer: ' + dsMotivo(e2) + '.', true); }
+                dsToast(k.nome.split(' ')[0] + ' tem ' + k.carimbos + '/' + fidCfgDe(k).alvo + ', como antes.');
+            };
             if (tipo === 'premio') dsToast('Prémio entregue a ' + k.nome.split(' ')[0]);
-            else if (d > 0 && k.carimbos >= fidCfgDe(k).alvo) dsToast(k.nome.split(' ')[0] + ' completou o cartão: ' + fidCfgDe(k).premio.toLowerCase());
-            else dsToast((d > 0 ? '+' + d : d) + ' · ' + k.nome.split(' ')[0] + ' tem ' + k.carimbos + '/' + fidCfgDe(k).alvo);
+            else if (d > 0 && k.carimbos >= fidCfgDe(k).alvo) dsDesfazer(k.nome.split(' ')[0] + ' completou o cartão: ' + fidCfgDe(k).premio.toLowerCase(), desf);
+            else dsDesfazer((d > 0 ? '+' + d : d) + ' · ' + k.nome.split(' ')[0] + ' tem ' + k.carimbos + '/' + fidCfgDe(k).alvo, desf);
         }
         async function fidUsar(id) {
             const k = fidCartoes.find(x => x.id === id); if (!k || k.carimbos < fidCfgDe(k).alvo) return;
@@ -19578,7 +19623,7 @@ var qrcode = function() {
                     document.querySelectorAll('[data-grupo=balcao] button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
                     if (t === 'fidelidade') {
                         const p = document.getElementById('fid-page');
-                        if (!fidCarregado) p.innerHTML = '<p class="text-sm text-slate-500 py-8 text-center"><i class="fas fa-spinner fa-spin mr-1"></i>A abrir…</p>';
+                        if (!fidCarregado) p.innerHTML = dsSk(5, 52);
                         (fidCarregado ? Promise.resolve() : fidCarregar()).then(() => { if (fidNaPagina()) fidPintar(); });
                     }
                 } catch (_) {}
@@ -21008,8 +21053,8 @@ var qrcode = function() {
             const b = document.getElementById('vx-sf');
             if (b) b.onclick = async () => {
                 const [ano, mes] = document.getElementById('vx-mes').value.split('-').map(Number);
-                b.disabled = true; b.innerHTML = '<i class="fas fa-spinner fa-spin mr-1.5"></i>A pedir ao Vendus…';
-                const r = await vdCall('saft', { ano, mes });
+                b.disabled = true; const fimEsp = dsBotaoEspera(b, 'A pedir ao Vendus…');
+                const r = await vdCall('saft', { ano, mes }); fimEsp();
                 b.disabled = false; b.innerHTML = '<i class="fas fa-file-code mr-1.5"></i>Descarregar SAF-T (.xml)';
                 if (r.erro || !r.xml) return dsToast(r.erro || 'Não foi possível obter o SAF-T.', true);
                 const bin = atob(r.xml), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
@@ -21131,7 +21176,8 @@ var qrcode = function() {
         async function fidMsgLida(id, v) {
             const m = fidMsgs.find(x => x.id === id); if (!m) return;
             m.lida = v; fidMsgsPintar();
-            try { await sb.from('fidelidade_mensagens').update({ lida: v }).eq('id', id); } catch (_) {}
+            let error = null; try { ({ error } = await sb.from('fidelidade_mensagens').update({ lida: v }).eq('id', id)); } catch (e) { error = e; }
+            if (error) { m.lida = !v; fidMsgsPintar(); dsToast('Não ficou marcada: ' + dsMotivo(error) + '.', true); }
         }
         async function fidMsgApagar(id) {
             if (!(await dsConfirm('Apagar esta mensagem?', '', { danger: true, ok: 'Apagar' }))) return;
@@ -21334,7 +21380,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798502672';
+        const DS_BUILD = '1798624152';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -23447,7 +23493,7 @@ var qrcode = function() {
             // colaboradores com permissões
             loadCollaborators = async function () {
                 const box = document.getElementById('set-colab-list');
-                box.innerHTML = '<p class="text-xs text-slate-400 py-3">A carregar…</p>';
+                box.innerHTML = dsSk(2, 40);
                 const { data, error } = await sb.from('membros').select('id, email, membro_id, criado_em, permissao, tipo').eq('dono_id', currentUser.id).order('criado_em');
                 if (error) { box.innerHTML = '<p class="text-xs text-red-600 py-3">Não foi possível carregar os colaboradores.</p>'; return; }
                 box.innerHTML = (data || []).map(m => `
@@ -30462,7 +30508,7 @@ async function dsTrPreparar() {
                 const p = (appState.purchases || []).find(x => x.id === pid); if (!p || !file) return;
                 abrirModal();
                 $('rl-sub').textContent = invSupName(p) + (p.number ? ' · ' + p.number : '') + ' · ' + eur2(p.total);
-                $('rl-body').innerHTML = '<p class="text-sm text-slate-600 py-6 text-center"><i class="fas fa-circle-notch fa-spin mr-2"></i>A ler o PDF…</p>';
+                dsEspera($('rl-body'), { texto: 'A ler o PDF da fatura', prazo: [2, 15], depois: 'veja o que muda e confirme.' });
                 try {
                     const f = await lerPdf(file);
                     atual = { pid, f, plano: planear(p, f), nome: file.name };
@@ -31824,7 +31870,7 @@ async function dsTrPreparar() {
                 if (!pdf && !img) return carregar(files);
                 if (typeof switchTab === 'function') switchTab('sales');
                 if (img) { dsImpFechar(); return salesFromImage({ files: [img], value: '' }); }
-                $('iv-b').innerHTML = '<p class="text-sm text-slate-600 py-6 text-center"><i class="fas fa-spinner fa-spin mr-1"></i>A ler o PDF…</p>'; $('iv-f').innerHTML = '';
+                dsEspera($('iv-b'), { texto: 'A ler o PDF das vendas', prazo: [2, 15], depois: 'confira os produtos e as quantidades antes de importar.' }); $('iv-f').innerHTML = '';
                 try {
                     const txt = await impPdfTexto(pdf);
                     const parsed = parseSalesText(txt);
@@ -31835,7 +31881,7 @@ async function dsTrPreparar() {
             window.dsImpEntrada = entrada;
             async function carregar(files) {
                 abrirJanela();
-                $('iv-b').innerHTML = '<p class="text-sm text-slate-600 py-6 text-center"><i class="fas fa-spinner fa-spin mr-1"></i>A ler o ficheiro…</p>'; $('iv-f').innerHTML = '';
+                dsEspera($('iv-b'), { texto: 'A ler o ficheiro', prazo: [1, 10], depois: 'confira os dias e as vendas antes de importar.' }); $('iv-f').innerHTML = '';
                 const fs = [], erros = [];
                 for (const file of files) {
                     try {
@@ -33589,8 +33635,8 @@ html.dark .site-blk { background: #2A1B14; border-color: #44332A; } html.dark .s
      3 modelos (café/bar, restaurante, brunch/loja), prévia telemóvel/computador ao lado, secções ligar/desligar e ordenar,
      rascunho e publicação com confirmação. Dados em site_modelos (rascunho/publicado). Os sites feitos à medida (site_sites)
      e os links de reservas/cartão não mudam. O desenho do site é o mesmo da página pública: s/site.js. -->
-<script src="s/dominio.js?v=1798502672"></script>
-<script src="s/site.js?v=1798502672"></script>
+<script src="s/dominio.js?v=1798624152"></script>
+<script src="s/site.js?v=1798624152"></script>
 <style>
 #site-meu{background:#fff;border:1px solid var(--ds-linha,#E4DCCF);border-radius:16px;padding:20px;margin:0 0 16px}
 #site-meu h3{font:800 20px/1.15 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
@@ -33802,7 +33848,7 @@ textarea.se-i{min-height:84px;resize:vertical}
         let box = $('site-meu');
         if (!box) { box = document.createElement('div'); box.id = 'site-meu'; const ed = $('site-editor'); pag.insertBefore(box, ed || null); }
         const ed = $('site-editor'); if (ed && !ed.dataset.e5) { ed.dataset.e5 = 1; const h = ed.querySelector('h3'), p = ed.querySelector('p'); if (h) h.textContent = 'Horário e reservas (vêm do Balcão)'; if (p) p.innerHTML = '<b>Horário:</b> muda-se num sítio só (Editar horário). O que guardar aparece logo no site e nas reservas do Balcão, sem publicar o site de novo.<br><b>Reservas:</b> o link abre a página onde o cliente escolhe dia, hora e pessoas. Cada reserva entra em Balcão → Reservas, onde se confirma e se dá a mesa.'; }
-        if (!ED.lido) { box.innerHTML = '<h3>O seu site</h3><p>A carregar…</p>'; await carregar(); carregarVivo().then(pintarPainelSite); }
+        if (!ED.lido) { box.innerHTML = '<h3>O seu site</h3>' + dsSk(3, 40); await carregar(); carregarVivo().then(pintarPainelSite); }
         pintarPainelSite();
     }
     const quando = (t, por) => t ? hora(t) + (por ? ' por ' + por : '') : '';
@@ -34602,7 +34648,7 @@ img,video{max-width:100%;max-height:260px;border-radius:10px;display:block;objec
         } catch (e) { console.warn(e); }
     }
     function blocoVersoes() {
-        if (ED.versoes === undefined) { carregarVersoes().then(() => { if (ED.aberto === 'versoes') pintarLado(); }); return '<p class="se-h">A carregar…</p>'; }
+        if (ED.versoes === undefined) { carregarVersoes().then(() => { if (ED.aberto === 'versoes') pintarLado(); }); return dsSk(4, 36); }
         const x = ED.tipo === 'medida' ? ED.site : null, L = ED.linha || {};
         const agora = x ? (x.pub ? `<div class="se-ver"><span><b>No ar agora</b><br>${E(quando(x.pub.atualizado_em, x.pub.atualizado_por))}</span></div>` : '') : (L.publicado_em ? `<div class="se-ver"><span><b>No ar agora</b><br>${E(hora(L.publicado_em))}</span></div>` : '');
         const rasc = x ? (x.rasc ? `<div class="se-ver"><span><b>Rascunho</b><br>${E(quando(x.rasc.atualizado_em, x.rasc.atualizado_por))}</span></div>` : '') : (L.atualizado_em ? `<div class="se-ver"><span><b>Rascunho</b><br>${E(hora(L.atualizado_em))}${L.atualizado_por ? ' por ' + E(L.atualizado_por) : ''}</span></div>` : '');
@@ -34881,7 +34927,7 @@ img,video{max-width:100%;max-height:260px;border-radius:10px;display:block;objec
         if (!box) { box = document.createElement('section'); box.id = 'site-rv'; box.setAttribute('aria-labelledby', 'site-rv-t'); pag.insertBefore(box, $('site-editor') || null); }
         { const meu = $('site-meu'); if (meu && meu.nextElementSibling !== box) meu.after(box); }   // depois do cartão do site
         { const ed = $('site-editor'); if (ed) { const vis = [...ed.querySelectorAll('.site-sec')].filter(x => x.style.display !== 'none'); ed.style.display = vis.length ? '' : 'none'; const h = ed.querySelector('h3'), pp = ed.querySelector('p'); if (vis.length) { if (h) h.textContent = 'Outras ligações ao site'; if (pp) pp.textContent = 'Também alimentadas pela app.'; } } }
-        if (!RV.lido) { box.innerHTML = '<h3 id="site-rv-t">Reservas pelo site</h3><p class="sm">A carregar…</p>'; ler(); return; }
+        if (!RV.lido) { box.innerHTML = '<h3 id="site-rv-t">Reservas pelo site</h3>' + dsSk(3, 40); ler(); return; }
         const e = RV.est || {}, lig = !!(e.reservas_link && !e.reservas_pausa), pausa = !!e.reservas_pausa, g = e.reservas_regras || { duracao: 90, confirmar_ate: 6 };
         const M = mesas(), url = base(), hor = linhasHorario(e.horario), ex = ((e.horario && e.horario.excecoes) || []).length, ed = podeEditar();
         const tag = lig ? '<span class="sm-tag pub">Ligadas</span>' : pausa ? '<span class="sm-tag ras">Em pausa</span>' : '<span class="sm-tag ras">Desligadas</span>';
@@ -34950,6 +34996,158 @@ img,video{max-width:100%;max-height:260px;border-radius:10px;display:block;objec
     if (typeof rvHorarioGuardar === 'function') { const o = rvHorarioGuardar; rvHorarioGuardar = async function () { const r = await o.apply(this, arguments); if ($('site-rv')) window.dsRvPintar(); return r; }; }
     const oT = switchTab;
     switchTab = function (t) { const r = oT.apply(this, arguments); if (t === 'site') setTimeout(() => { try { RV.lido = false; pintar(); } catch (e) { console.warn(e); } }, 0); return r; };
+})();
+</script>
+
+<style id="ds-rapidez">
+/* validação na hora */
+.ds-fe{display:block;color:#B91C1C;font-size:12.5px;font-weight:700;margin-top:4px;line-height:1.3}
+input.ds-inv,input[aria-invalid="true"]{border-color:#B91C1C!important;box-shadow:0 0 0 2px #FEE2E2!important}
+/* esqueleto: só enquanto chegam dados reais */
+.ds-sk{display:grid;gap:10px;padding:6px 0}
+.ds-sk-l{border-radius:14px;background:linear-gradient(90deg,#EFE8DF 0%,#F8F4EF 45%,#EFE8DF 90%);background-size:220% 100%;animation:dsSk 1.3s ease-in-out infinite}
+@keyframes dsSk{0%{background-position:120% 0}100%{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.ds-sk-l{animation:none}}
+[data-theme="escuro"] .ds-sk-l,.dark .ds-sk-l{background:#2A1B14}
+/* espera com prazo */
+.ds-esp{padding:14px 4px;text-align:left}
+.ds-esp .t{font-weight:800;font-size:14px;color:#231F20;margin:0 0 8px;display:flex;gap:8px;align-items:center}
+.ds-esp .t i{color:var(--brand,#983808)}
+.ds-esp-b{height:6px;border-radius:99px;background:#EFE8DF;overflow:hidden}.ds-esp-b i{display:block;height:100%;background:var(--brand,#983808);border-radius:99px;transition:width .9s linear}
+.ds-esp .m,.ds-esp-m{font-size:12.5px;color:#5B4A40;margin:6px 0 0;line-height:1.35}
+.ds-esp .m.av,.ds-esp-m.av{color:#B45309;font-weight:700}
+</style>
+<script id="ds-rapidez-js">
+(function () {
+    const E = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    // ---------------------------------------------------------------- 3. espera com prazo
+    let nEsp = 0;
+    window.dsEspera = function (el, o) {
+        if (!el) return () => {};
+        const tok = 'e' + (++nEsp), t0 = Date.now(), [a, b] = o.prazo || [];
+        let h = 0;
+        const fim = () => { clearInterval(h); h = 0; };
+        const pintar = () => {
+            if (h && !el.querySelector('[data-esp="' + tok + '"]')) return fim();   // o conteúdo mudou: acabou
+            const s = Math.floor((Date.now() - t0) / 1000), atraso = b && s > b;
+            const tempo = s + ' s' + (a && b ? ' · costuma levar ' + a + '–' + b + ' s' : '');
+            const dep = atraso ? (o.atraso || 'Está a demorar mais do que o normal. Pode esperar mais um pouco ou fechar e tentar de novo.') : 'Depois: ' + o.depois;
+            if (o.linha) { el.innerHTML = `<span data-esp="${tok}" role="status">${E(o.texto)}… ${E(tempo)}.</span> <span class="${atraso ? 'ds-esp-m av' : ''}">${E(dep)}</span>`; return; }
+            el.innerHTML = `<div class="ds-esp" data-esp="${tok}" role="status" aria-live="polite"><p class="t"><i class="fas fa-circle-notch fa-spin"></i>${E(o.texto)}…</p>${b ? `<div class="ds-esp-b" aria-hidden="true"><i style="width:${Math.min(96, Math.round(s / b * 100))}%"></i></div>` : ''}<p class="m">${E(tempo)}</p><p class="m${atraso ? ' av' : ''}">${E(dep)}</p></div>`;
+        };
+        pintar(); h = setInterval(pintar, 1000);
+        return fim;
+    };
+    window.dsBotaoEspera = function (b, texto) {
+        const t0 = Date.now(); const p = () => { b.innerHTML = '<i class="fas fa-spinner fa-spin mr-1.5"></i>' + E(texto) + ' ' + Math.floor((Date.now() - t0) / 1000) + ' s'; };
+        p(); const h = setInterval(p, 1000); return () => clearInterval(h);
+    };
+    // barras de progresso já existentes (fatura por foto/PDF/áudio, relatório de vendas por foto): + tempo e próximo passo
+    function comTempo(nome, boxId, depois) {
+        const orig = window[nome]; if (typeof orig !== 'function') return;
+        let t0 = 0, h = 0, lab = '';
+        const pintar = () => {
+            const box = document.getElementById(boxId); if (!box || box.classList.contains('hidden')) { clearInterval(h); h = 0; t0 = 0; return; }
+            let m = box.querySelector('.ds-esp-m'); if (!m) { m = document.createElement('p'); m.className = 'ds-esp-m'; m.setAttribute('aria-live', 'polite'); box.appendChild(m); }
+            const s = Math.floor((Date.now() - t0) / 1000), pz = /\((\d+)\s*[–-]\s*(\d+)\s*segundos\)/.exec(lab), max = pz ? +pz[2] : 0, atraso = max && s > max;
+            m.classList.toggle('av', !!atraso);
+            m.textContent = s + ' s' + (pz && !atraso ? ' (costuma levar ' + pz[1] + '–' + pz[2] + ' s)' : '') + (atraso ? ' · está a demorar mais do que o normal. Pode esperar ou registar à mão.' : ' · Depois: ' + depois(lab));
+        };
+        window[nome] = function (label) {
+            const r = orig.apply(this, arguments);
+            if (label === null) { clearInterval(h); h = 0; t0 = 0; return r; }
+            lab = String(label || ''); if (!t0) { t0 = Date.now(); clearInterval(h); h = setInterval(pintar, 1000); }
+            pintar(); return r;
+        };
+    }
+    comTempo('purchaseProgress', 'purchase-progress', l => /áudio|ouvir/i.test(l) ? 'confira o que ouvimos e guarde a compra.' : 'confira as linhas da fatura e guarde a compra.');
+    comTempo('salesProgress', 'sales-progress', () => 'confira as vendas e aplique ao stock.');
+
+    // ---------------------------------------------------------------- 1. validação na hora
+    const FORA = '#balcao-dev, #pos-cart, .pos-pad';           // Balcão fica intacto
+    const rotulo = el => ((el.labels && el.labels[0] && el.labels[0].textContent) || el.getAttribute('aria-label') || el.placeholder || '') + ' ' + (el.id || '') + ' ' + (el.name || '');
+    function tipo(el) {
+        if (!el || el.tagName !== 'INPUT' || el.disabled || el.readOnly || el.type === 'hidden' || el.closest(FORA)) return null;
+        if (el.dataset.val) return el.dataset.val;
+        if (el.id === 'se-dom-in') return 'dominio';
+        if (el.type === 'email' || (el.type === 'text' && /(^|[-_])e-?mail([-_]|$)/i.test(el.id || el.name || ''))) return 'email';
+        if (el.type === 'time') return 'hora';
+        if (el.type === 'number' || el.inputMode === 'decimal' || el.inputMode === 'numeric') return 'numero';
+        return null;
+    }
+    const num = v => { v = String(v).trim().replace(/\s/g, '').replace(',', '.'); if (v === '') return null; return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(v) ? parseFloat(v) : NaN; };
+    const fmt = n => String(n).replace('.', ',');
+    const minutos = v => { const m = /^(\d{1,2}):(\d{2})/.exec(v || ''); return m ? +m[1] * 60 + +m[2] : null; };
+    function horaPar(el) {
+        const row = el.closest('.rvh'); if (!row) return '';
+        const g = c => minutos((row.querySelector('.' + c) || {}).value), ab = g('rvh-ab'), co = g('rvh-co'), fe = g('rvh-fe');
+        if (el.classList.contains('rvh-fe') && ab != null && fe != null && ab === fe) return 'Abre e fecha à mesma hora.';
+        if (el.classList.contains('rvh-co') && ab != null && fe != null && co != null && ab !== fe) {
+            const f2 = fe <= ab ? fe + 1440 : fe, c2 = co < ab ? co + 1440 : co;
+            if (c2 > f2) return 'Tem de ser entre a abertura e o fecho.';
+        }
+        return '';
+    }
+    function erro(el) {
+        const t = tipo(el); if (!t) return '';
+        const v = el.value, r = rotulo(el).toLowerCase();
+        if (t === 'numero') {
+            if (el.validity && el.validity.badInput) return 'Escreva só números, por exemplo 3,50.';
+            const n = num(v); if (n === null) return '';
+            if (isNaN(n)) return 'Escreva só números, por exemplo 3,50.';
+            const mn = el.getAttribute('min'), mx = el.getAttribute('max');
+            const temMn = mn !== null && mn !== '' && !isNaN(+mn), temMx = mx !== null && mx !== '' && !isNaN(+mx);
+            if (temMn && temMx && (n < +mn || n > +mx)) return 'Tem de ser entre ' + fmt(mn) + ' e ' + fmt(mx) + '.';
+            if (temMn && n < +mn) return 'O mínimo é ' + fmt(mn) + '.';
+            if (mx !== null && mx !== '' && !isNaN(+mx) && n > +mx) return 'O máximo é ' + fmt(mx) + '.';
+            if (n < 0 && /pre[çc]o|pvp|custo|valor|€|quant|qtd|stock|pessoas|unid|peso|kg|litro|embal|mesas|lugares/.test(r)) return 'Não pode ser negativo.';
+            if (/pre[çc]o|pvp/.test(r) && n > 100000) return 'Valor muito alto. Confirme o preço.';
+            return '';
+        }
+        if (t === 'email') { const x = v.trim(); return !x || /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(x) ? '' : 'E-mail incompleto, por exemplo nome@empresa.pt.'; }
+        if (t === 'hora') { if (el.validity && el.validity.badInput) return 'Hora incompleta, por exemplo 09:30.'; return horaPar(el); }
+        if (t === 'dominio') { const D = window.DSDominio, x = v.trim(); if (!x || !D) return ''; return D.valido(D.normalizar(x)) ? '' : 'Escreva só o nome do domínio, por exemplo meucafe.pt.'; }
+        return '';
+    }
+    function mostrar(el, msg) {
+        let f = el._dsFe && el._dsFe.isConnected ? el._dsFe : null;
+        if (!msg) { if (f) f.remove(); el._dsFe = null; el.classList.remove('ds-inv'); if (el.getAttribute('aria-invalid') === 'true') el.removeAttribute('aria-invalid'); return; }
+        if (!f) { f = document.createElement('small'); f.className = 'ds-fe'; f.id = 'dsfe-' + Math.random().toString(36).slice(2, 8); el.insertAdjacentElement('afterend', f); el._dsFe = f; el.setAttribute('aria-describedby', ((el.getAttribute('aria-describedby') || '') + ' ' + f.id).trim()); }
+        f.textContent = msg; el.classList.add('ds-inv'); el.setAttribute('aria-invalid', 'true');
+    }
+    window.dsValidarCampo = el => { const m = erro(el); mostrar(el, m); return m; };
+    const vizinhos = el => { const row = el.closest('.rvh'); return row ? [...row.querySelectorAll('.rvh-co, .rvh-fe')] : [el]; };
+    document.addEventListener('input', ev => {
+        const el = ev.target; if (!tipo(el)) return;
+        clearTimeout(el._dsT);
+        const já = el.classList.contains('ds-inv');
+        // erro corrigido some logo; erro novo aparece ao parar de escrever (sem gritar a cada tecla)
+        if (já || el.type === 'time') vizinhos(el).forEach(x => window.dsValidarCampo(x));
+        else el._dsT = setTimeout(() => vizinhos(el).forEach(x => window.dsValidarCampo(x)), 450);
+    }, true);
+    document.addEventListener('change', ev => {
+        const el = ev.target; if (!tipo(el)) return;
+        if (document.activeElement === el) return vizinhos(el).forEach(x => window.dsValidarCampo(x));
+        clearTimeout(el._dsT); el._dsT = setTimeout(() => vizinhos(el).forEach(x => window.dsValidarCampo(x)), 350);   // saiu do campo: espera o toque acabar
+    }, true);
+    document.addEventListener('focusout', ev => {
+        const el = ev.target; if (!tipo(el)) return; clearTimeout(el._dsT);
+        // a sair do campo para carregar num botão: não mexer no desenho a meio do toque (o botão fugia do dedo)
+        const vai = ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('button, [role="button"], a, input[type="submit"]');
+        if (vai) el._dsT = setTimeout(() => window.dsValidarCampo(el), 350); else window.dsValidarCampo(el);
+    }, true);
+    // não deixa guardar/publicar com um campo errado: mostra o campo em vez de esperar pelo servidor
+    const ACAO = /^(guardar|gravar|publicar|adicionar|criar|continuar|aplicar|registar|confirmar|enviar|pôr no ar|definir|importar|concluir|save|add)\b/i;
+    document.addEventListener('click', ev => {
+        const b = ev.target && ev.target.closest && ev.target.closest('button, [role="button"], input[type="submit"]'); if (!b || b.closest(FORA)) return;
+        if (!ACAO.test((b.textContent || b.value || '').trim())) return;
+        const zona = b.closest('.dsm, [role="dialog"], form, .se-ov, #se-lado, #site-rv'); if (!zona) return;
+        const maus = [...zona.querySelectorAll('input')].filter(el => tipo(el) && el.offsetParent !== null && window.dsValidarCampo(el));
+        if (!maus.length) return;
+        ev.preventDefault(); ev.stopImmediatePropagation();
+        maus[0].focus(); try { maus[0].scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {}
+        if (typeof dsToast === 'function') dsToast(maus.length > 1 ? 'Corrija os ' + maus.length + ' campos assinalados a vermelho.' : erro(maus[0]), true);
+    }, true);
 })();
 </script>
 </body>
