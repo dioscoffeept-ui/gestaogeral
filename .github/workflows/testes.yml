@@ -49,3 +49,4 @@ jobs:
       - run: node tests/dominio.test.mjs
       - run: node tests/preco.test.mjs
       - run: node tests/escala.test.mjs
+      - run: node tests/acesso.test.mjs

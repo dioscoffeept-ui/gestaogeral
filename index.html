@@ -1264,6 +1264,89 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
 </head>
 <body class="h-full flex flex-col text-slate-800">
 
+<!-- ABERTURA (30/12/2026): logótipo, vapor a subir e o nome a formar-se. Máx. 1,2 s, só na 1.ª abertura desta sessão. -->
+<div id="ds-abre" role="presentation" aria-hidden="true">
+<style>
+#ds-abre{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(900px 520px at 50% 115%,rgba(152,56,8,.22),transparent 70%),#F6F3F0;transition:opacity .25s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#ds-abre.sai{opacity:0;pointer-events:none}
+#ds-abre .ab-logo{display:flex;align-items:center;gap:14px;position:relative}
+#ds-abre .ab-ic{width:64px;height:64px;animation:abIc .35s cubic-bezier(.2,.7,.2,1) both}
+#ds-abre .ab-nome{height:42px;width:auto;animation:abNome .6s .32s cubic-bezier(.2,.7,.2,1) both;-webkit-mask-image:linear-gradient(90deg,#000 45%,transparent 60%);mask-image:linear-gradient(90deg,#000 45%,transparent 60%);-webkit-mask-size:260% 100%;mask-size:260% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+#ds-abre .ab-vapor{position:absolute;left:8px;bottom:58px;width:72px;height:70px;overflow:visible}
+#ds-abre .ab-vapor path{fill:none;stroke:#983808;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:90;stroke-dashoffset:90;opacity:0;animation:abVapor .95s cubic-bezier(.3,.6,.3,1) both}
+#ds-abre .ab-vapor path:nth-child(2){animation-delay:.12s}#ds-abre .ab-vapor path:nth-child(3){animation-delay:.24s}
+#ds-abre .ab-off{display:none;text-align:center;max-width:300px;font:500 15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#5B4A40}
+#ds-abre .ab-off b{display:block;color:#231F20;font-size:16px;margin-bottom:2px}
+#ds-abre .ab-off button{margin-top:14px;min-height:48px;padding:0 22px;border-radius:14px;border:0;background:#983808;color:#fff;font:700 15px system-ui,-apple-system,Segoe UI,sans-serif;cursor:pointer}
+#ds-abre .ab-off button:focus-visible{outline:3px solid #231F20;outline-offset:3px}
+#ds-abre.off{cursor:default}#ds-abre.off .ab-off{display:block;animation:abOff .3s ease both}
+#ds-abre.volta .ab-off b::before{content:'✓ '}
+@keyframes abIc{from{opacity:0;transform:scale(.9)}}
+@keyframes abNome{from{opacity:0;transform:translateY(5px);-webkit-mask-position:100% 0;mask-position:100% 0}to{opacity:1;transform:none;-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes abVapor{0%{opacity:0;stroke-dashoffset:90;transform:translate(0,8px)}35%{opacity:.75}100%{opacity:0;stroke-dashoffset:0;transform:translate(14px,-18px)}}
+@keyframes abOff{from{opacity:0;transform:translateY(6px)}}
+@keyframes abAbana{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+#ds-abre .ab-off.abana{animation:abAbana .32s ease}
+#ds-abre .nm-t{fill:#231F20}#ds-abre .nm-b{fill:#983808}
+html.dark #ds-abre{background:radial-gradient(900px 520px at 50% 115%,rgba(152,56,8,.35),transparent 70%),#1F130E}
+html.dark #ds-abre .nm-t{fill:#F2ECE4}html.dark #ds-abre .nm-b,html.dark #ds-abre .ab-vapor path{fill:#E0794F;stroke:#E0794F}html.dark #ds-abre .ab-vapor path{fill:none}
+html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2ECE4}
+@media (max-width:420px){#ds-abre .ab-ic{width:52px;height:52px}#ds-abre .ab-nome{height:34px}#ds-abre .ab-vapor{bottom:48px;left:4px}}
+#ds-abre.parado *{animation:none!important}#ds-abre.parado .ab-vapor{display:none}#ds-abre.parado .ab-nome{-webkit-mask-image:none;mask-image:none}
+@media (prefers-reduced-motion:reduce){#ds-abre,#ds-abre *{animation:none!important;transition-duration:.001ms!important}#ds-abre .ab-vapor{display:none}#ds-abre .ab-nome{-webkit-mask-image:none;mask-image:none}}
+</style>
+<div class="ab-logo">
+<svg class="ab-vapor" viewBox="0 0 72 70" aria-hidden="true"><path d="M14 66 C4 52 24 44 14 30 C6 19 20 12 14 2"/><path d="M34 66 C24 52 44 44 34 30 C26 19 40 12 34 2"/><path d="M54 66 C44 52 64 44 54 30 C46 19 60 12 54 2"/></svg>
+<svg class="ab-ic" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="110" fill="#983808"/><path fill="#FFFFFF" fill-rule="evenodd" transform="translate(-310.56 -358.57) scale(2.0901)" d="M285.94,221.79h-71.81v144.01h104.27l9.08-55.02-41.54-89ZM275.92,336.73h-31.92v-51.88h31.92v51.88Z"/></svg>
+<svg class="ab-nome" viewBox="1580 -760 4380 790" aria-hidden="true"><g class="nm-t"><path d="M1672 0V-117H1864Q1920 -117 1957 -141.5Q1994 -166 2013 -213Q2032 -260 2032 -328Q2032 -384 2020 -424.5Q2008 -465 1984.5 -491Q1961 -517 1925.5 -530Q1890 -543 1842 -543H1672V-660H1837Q1957 -660 2033 -621Q2109 -582 2145 -509.5Q2181 -437 2181 -336Q2181 -260 2163 -204Q2145 -148 2114.5 -109Q2084 -70 2044 -46Q2004 -22 1959 -11Q1914 0 1868 0ZM1603 0V-660H1747V0Z M2276 0V-525H2420V0ZM2349 -604Q2307 -604 2284.5 -621.5Q2262 -639 2262 -673Q2262 -708 2284.5 -726Q2307 -744 2349 -744Q2392 -744 2414.5 -726Q2437 -708 2437 -673Q2437 -640 2414.5 -622Q2392 -604 2349 -604Z M2771 14Q2692 14 2632 -17.5Q2572 -49 2538 -110.5Q2504 -172 2504 -264Q2504 -356 2538.5 -417Q2573 -478 2633.5 -508.5Q2694 -539 2771 -539Q2850 -539 2910.5 -508Q2971 -477 3005.5 -415.5Q3040 -354 3040 -262Q3040 -169 3004.5 -107.5Q2969 -46 2908.5 -16Q2848 14 2771 14ZM2776 -93Q2815 -93 2841.5 -111Q2868 -129 2881.5 -165.5Q2895 -202 2895 -254Q2895 -309 2880.5 -347.5Q2866 -386 2838 -406.5Q2810 -427 2767 -427Q2730 -427 2703 -409.5Q2676 -392 2662 -355.5Q2648 -319 2648 -266Q2648 -181 2682 -137Q2716 -93 2776 -93Z"/><path d="M3549 14Q3484 14 3432.5 1.5Q3381 -11 3344.5 -36.5Q3308 -62 3287.5 -100.5Q3267 -139 3264 -189L3390 -230Q3392 -185 3412.5 -155Q3433 -125 3471 -111Q3509 -97 3556 -97Q3601 -97 3632 -108Q3663 -119 3679 -137.5Q3695 -156 3695 -178Q3695 -204 3675 -220Q3655 -236 3620.5 -247Q3586 -258 3542 -268Q3493 -279 3445.5 -293Q3398 -307 3359.5 -329Q3321 -351 3298.5 -386Q3276 -421 3276 -474Q3276 -535 3306.5 -579.5Q3337 -624 3396 -649Q3455 -674 3538 -674Q3622 -674 3681.5 -649.5Q3741 -625 3774 -580.5Q3807 -536 3810 -475L3680 -439Q3680 -470 3670 -493Q3660 -516 3642 -531.5Q3624 -547 3597.5 -555Q3571 -563 3537 -563Q3498 -563 3469.5 -553Q3441 -543 3426.5 -526Q3412 -509 3412 -486Q3412 -459 3434.5 -441.5Q3457 -424 3494.5 -413Q3532 -402 3577 -392Q3620 -383 3664.5 -369.5Q3709 -356 3747.5 -334.5Q3786 -313 3809.5 -276.5Q3833 -240 3833 -185Q3833 -125 3801 -80Q3769 -35 3705.5 -10.5Q3642 14 3549 14Z M4114 12Q4026 12 3984.5 -34.5Q3943 -81 3943 -183V-412H3867L3869 -525H3922Q3953 -525 3968 -534Q3983 -543 3986 -567L3999 -642H4081V-525H4214V-408H4081V-189Q4081 -153 4098 -137Q4115 -121 4150 -121Q4169 -121 4186.5 -125Q4204 -129 4217 -138V-4Q4186 6 4160 9Q4134 12 4114 12Z M4534 14Q4455 14 4395 -17.5Q4335 -49 4301 -110.5Q4267 -172 4267 -264Q4267 -356 4301.5 -417Q4336 -478 4396.5 -508.5Q4457 -539 4534 -539Q4613 -539 4673.5 -508Q4734 -477 4768.5 -415.5Q4803 -354 4803 -262Q4803 -169 4767.5 -107.5Q4732 -46 4671.5 -16Q4611 14 4534 14ZM4539 -93Q4578 -93 4604.5 -111Q4631 -129 4644.5 -165.5Q4658 -202 4658 -254Q4658 -309 4643.5 -347.5Q4629 -386 4601 -406.5Q4573 -427 4530 -427Q4493 -427 4466 -409.5Q4439 -392 4425 -355.5Q4411 -319 4411 -266Q4411 -181 4445 -137Q4479 -93 4539 -93Z M5128 14Q5060 14 5009 -6Q4958 -26 4924 -62Q4890 -98 4873 -147.5Q4856 -197 4856 -256Q4856 -318 4873.5 -369.5Q4891 -421 4925 -459Q4959 -497 5009 -518Q5059 -539 5123 -539Q5187 -539 5234.5 -518Q5282 -497 5311.5 -459.5Q5341 -422 5352 -371L5219 -328Q5216 -359 5202.5 -381.5Q5189 -404 5166.5 -415.5Q5144 -427 5116 -427Q5087 -427 5066 -415.5Q5045 -404 5030.5 -382.5Q5016 -361 5008.5 -330.5Q5001 -300 5001 -262Q5001 -208 5015.5 -170.5Q5030 -133 5058.5 -113.5Q5087 -94 5129 -94Q5169 -94 5193 -109.5Q5217 -125 5228.5 -149.5Q5240 -174 5243 -200L5369 -172Q5364 -133 5347.5 -99Q5331 -65 5301 -40Q5271 -15 5228.5 -0.5Q5186 14 5128 14Z M5431 0V-715H5573V-318Q5604 -339 5632.5 -363.5Q5661 -388 5684.5 -415Q5708 -442 5726.5 -470Q5745 -498 5758 -525H5923Q5908 -487 5883.5 -448.5Q5859 -410 5825.5 -377.5Q5792 -345 5748 -322Q5704 -299 5651 -291V-274Q5718 -286 5762 -272Q5806 -258 5834.5 -227.5Q5863 -197 5880 -157.5Q5897 -118 5911 -78L5934 0H5777L5764 -49Q5750 -98 5733 -135Q5716 -172 5688.5 -192.5Q5661 -213 5613 -213H5573V0Z"/></g><rect class="nm-b" x="3096" y="-660" width="75" height="270"/></svg>
+</div>
+<div class="ab-off" role="alert"><b>Sem internet</b><span class="ab-off-t">Verifique o Wi‑Fi ou os dados móveis. A app abre assim que a ligação voltar.</span><br><button type="button" class="ab-tentar">Tentar outra vez</button></div>
+<script>
+(function () {
+  var d = document.getElementById('ds-abre'); if (!d) return;
+  var ja = null; try { ja = sessionStorage.getItem('ds-abertura'); } catch (e) {}
+  var offline = navigator.onLine === false;
+  // só na 1.ª abertura desta sessão (voltar de outra aba ou recarregar não repete), exceto sem internet
+  if (ja && !offline) { d.parentNode.removeChild(d); window.dsAbre = { pronto: function () {}, fechar: function () {} }; return; }
+  try { sessionStorage.setItem('ds-abertura', '1'); } catch (e) {}
+  try { performance.mark('ds-abre'); } catch (e) {}
+  var parado = false; try { parado = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  if (parado) d.className = 'parado';
+  var fim = false, pronto = false;
+  function fechar() {
+    if (fim || d.classList.contains('off')) return; fim = true;
+    d.classList.add('sai'); try { performance.mark('ds-abre-sai'); } catch (e) {} setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 260);
+  }
+  function semNet() { d.classList.add('off'); d.removeAttribute('aria-hidden'); d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Sem internet'); var b = d.querySelector('.ab-tentar'); setTimeout(function () { try { b.focus(); } catch (e) {} }, 50); }
+  function voltou() {
+    if (!d.classList.contains('off')) return;
+    d.classList.add('volta'); d.querySelector('.ab-off b').textContent = 'Ligação de volta';
+    d.querySelector('.ab-off-t').textContent = 'A abrir…';
+    try { if (!document.body.classList.contains('ds-entrou') && typeof initAuth === 'function') initAuth(); } catch (e) {}
+    setTimeout(function () { d.classList.remove('off'); fechar(); }, 450);
+  }
+  window.dsAbre = {
+    pronto: function () { pronto = true; if (navigator.onLine === false) { semNet(); return; } fechar(); },
+    fechar: fechar
+  };
+  d.querySelector('.ab-tentar').addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    if (navigator.onLine !== false) { voltou(); return; }
+    var o = d.querySelector('.ab-off'); o.classList.remove('abana'); void o.offsetWidth; o.classList.add('abana');
+    d.querySelector('.ab-off-t').textContent = 'Ainda sem internet. Tente outra vez daqui a pouco.';
+  });
+  window.addEventListener('online', voltou);
+  window.addEventListener('offline', function () { if (pronto && !document.body.classList.contains('ds-entrou') && d.parentNode) semNet(); });
+  // toque ou tecla salta (nunca atrasa quem já quer usar)
+  d.addEventListener('pointerdown', function () { if (!d.classList.contains('off')) fechar(); });
+  document.addEventListener('keydown', function k(e) { if (d.classList.contains('off')) return; fechar(); document.removeEventListener('keydown', k); }, true);
+  if (offline) semNet();
+  // nunca mais de 1,2 s no total (0,75 s com "reduzir movimento"), mesmo que a app ainda esteja a carregar
+  setTimeout(function () { if (navigator.onLine === false && !pronto) return; fechar(); }, parado ? 500 : 950);   // + 0,25 s a desaparecer = 1,2 s
+})();
+</script>
+</div>
+
     <!-- ===== ECRÃ DE LOGIN (Dio’Stock) ===== -->
     <div id="auth-screen" class="fixed inset-0 z-[70] overflow-y-auto" style="background:var(--app-bg)">
         <div class="min-h-full flex items-center justify-center p-4">
@@ -4945,7 +5028,15 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
         window.addEventListener('online', () => { if (cloudDirty) pushCloud(); syncPhotos(); });
         window.addEventListener('focus', refreshFromCloud);
 
+        // abertura e página de acesso sabem quando a decisão (entrar ou mostrar acesso) está tomada
         async function initAuth() {
+            try { await initAuth0(); } finally {
+                window.__dsAuthPronto = true;
+                try { if (window.dsAbre) dsAbre.pronto(); } catch (_) {}
+                try { if (window.dsAcessoPronto) dsAcessoPronto(); } catch (_) {}
+            }
+        }
+        async function initAuth0() {
             try {
                 const last = JSON.parse(localStorage.getItem('diostock-last-login') || 'null');
                 if (last) document.getElementById('login-id').value = last.id || last.email || '';
@@ -21405,7 +21496,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798650705';
+        const DS_BUILD = '1798652009';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -35314,5 +35405,326 @@ html.dark #ds-lado .it.on { color: #F0A07C; } html.dark #ds-lado > .ds-cap { bac
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
 })();
 </script>
+
+<!-- ACESSO (30/12/2026): página de entrada nova. Só desenho e ajuda: os formulários, as funções de entrar/criar/recuperar e as regras ficam iguais. -->
+<style id="ds-acesso">
+#auth-screen.ac{background:#1F130E!important;color:#231F20;isolation:isolate}
+#auth-screen.ac .ac-fundo{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(1100px 680px at 85% 0%,rgba(152,56,8,.55),transparent 62%),radial-gradient(900px 620px at 0% 100%,rgba(122,52,18,.55),transparent 60%),linear-gradient(160deg,#2A1710 0%,#3A1F12 48%,#1F130E 100%)}
+#auth-screen.ac .ac-fundo svg{position:absolute;opacity:.55}
+#auth-screen.ac .ac-fundo .ac-chavena{width:min(760px,95vw);right:-18vw;bottom:-22vh;filter:blur(1.5px)}
+#auth-screen.ac .ac-fundo .ac-graos{width:min(520px,80vw);left:-6vw;top:-4vh;opacity:.35;filter:blur(.6px)}
+#auth-screen.ac .ac-fundo .ac-luz{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(246,226,204,.22),transparent 65%);left:30%;top:18%;filter:blur(10px)}
+#auth-screen.ac > .min-h-full{position:relative;padding:max(20px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));gap:56px}
+#auth-screen.ac .ac-lado{display:none;max-width:420px;color:#F6F3F0}
+#auth-screen.ac .ac-lado h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-size:46px;line-height:1.05;letter-spacing:-.02em;margin:0 0 16px}
+#auth-screen.ac .ac-lado p{font-size:17px;line-height:1.5;color:#E9DCCF;margin:0}
+#auth-screen.ac .ac-lado ul{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:10px;color:#E9DCCF;font-size:15px}
+#auth-screen.ac .ac-lado li{display:flex;gap:10px;align-items:center}#auth-screen.ac .ac-lado li i{color:#E0794F;width:18px;text-align:center}
+@media (min-width:1024px){#auth-screen.ac .ac-lado{display:block}}
+/* logótipo e idioma sobre o fundo café */
+#auth-screen.ac .max-w-md{max-width:440px}
+#auth-screen.ac .max-w-md > .flex:first-child h1{color:#F6F3F0!important}
+#auth-screen.ac .max-w-md > .flex:first-child p{color:#E9DCCF!important}
+#auth-screen.ac .auth-logo rect{fill:#983808}
+#auth-screen.ac .auth-logo{box-shadow:0 10px 24px -10px rgba(0,0,0,.6)}
+#auth-screen.ac select[aria-label^="Idioma"]{background-color:rgba(255,255,255,.12);color:#F6F3F0;border-color:rgba(255,255,255,.28);min-height:36px}
+#auth-screen.ac select[aria-label^="Idioma"] option{color:#231F20}
+/* cartão de vidro */
+#auth-screen.ac .ac-cartao{background:rgba(255,251,247,.93)!important;-webkit-backdrop-filter:blur(18px) saturate(1.15);backdrop-filter:blur(18px) saturate(1.15);border:1px solid rgba(255,255,255,.55)!important;border-radius:24px!important;box-shadow:0 34px 70px -34px rgba(0,0,0,.75)!important;animation:acSobe .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes acSobe{from{opacity:0;transform:translateY(14px) scale(.985)}}
+/* separadores: pílula que desliza */
+#auth-screen.ac .ac-tabs{position:relative;display:flex;margin:14px 14px 0;padding:4px;border:0!important;border-radius:14px;background:rgba(35,31,32,.07);font-size:14px}
+#auth-screen.ac .ac-tabs button{position:relative;z-index:1;flex:1;min-height:44px;padding:0 6px!important;border:0!important;border-radius:11px;color:#5B4A40!important;font-weight:700;transition:color .2s ease}
+#auth-screen.ac .ac-tabs button[aria-selected="true"]{color:#231F20!important}
+#auth-screen.ac .ac-tabs .ac-pilula{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:11px;background:#fff;box-shadow:0 2px 8px -2px rgba(35,31,32,.25);transition:transform .28s cubic-bezier(.2,.7,.2,1),opacity .2s ease}
+#auth-screen.ac[data-ac-tab="-1"] .ac-pilula{opacity:0}
+#auth-screen.ac .ac-corpo{padding:20px 22px 24px!important;overflow:hidden;transition:height .26s cubic-bezier(.2,.7,.2,1)}
+#auth-screen.ac .ac-cab{display:flex;align-items:flex-start;gap:10px;margin:0 0 2px}
+#auth-screen.ac .ac-cab h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-size:24px;line-height:1.1;letter-spacing:-.02em;color:#231F20;margin:0;outline:none}
+#auth-screen.ac .ac-cab p{margin:4px 0 0;font-size:14px;color:#5B4A40;line-height:1.4}
+#auth-screen.ac .ac-voltar{flex-shrink:0;width:40px;height:40px;margin:-4px 0 0 -8px;border-radius:12px;display:none;align-items:center;justify-content:center;color:#231F20}
+#auth-screen.ac .ac-voltar:hover{background:rgba(35,31,32,.07)}
+#auth-screen.ac[data-ac-modo="reset"] .ac-voltar,#auth-screen.ac[data-ac-modo="code"] .ac-voltar,#auth-screen.ac[data-ac-modo="password"] .ac-voltar{display:flex}
+#auth-screen.ac form{animation:acModo .26s cubic-bezier(.2,.7,.2,1) both}
+@keyframes acModo{from{opacity:0;transform:translateY(8px)}}
+/* campos grandes */
+#auth-screen.ac label{font-size:13px!important;color:#3D302A!important}
+#auth-screen.ac input[type="text"],#auth-screen.ac input[type="email"],#auth-screen.ac input[type="password"],#auth-screen.ac input:not([type]){min-height:52px;font-size:16px!important;border-radius:14px!important;border:1.5px solid #DCCFBF!important;background:#fff!important;color:#231F20!important;padding:12px 14px!important;transition:border-color .15s ease,box-shadow .15s ease}
+#auth-screen.ac input[type="password"],#auth-screen.ac input[data-eye]{padding-right:52px!important}
+#auth-screen.ac input:focus{outline:none;border-color:#983808!important;box-shadow:0 0 0 4px rgba(152,56,8,.16)!important}
+#auth-screen.ac input[aria-invalid="true"]{border-color:#B91C1C!important;box-shadow:0 0 0 4px rgba(185,28,28,.12)!important}
+#auth-screen.ac input::placeholder{color:#8F7F74}
+#auth-screen.ac #code-input{font-size:24px!important;letter-spacing:.35em}
+#auth-screen.ac .pw-eye{width:48px;justify-content:center;color:#5B4A40!important;border-radius:0 14px 14px 0}
+#auth-screen.ac .pw-eye:focus-visible{outline:2px solid #983808;outline-offset:-4px}
+#auth-screen.ac .ac-erro{display:flex;gap:6px;align-items:flex-start;margin:6px 2px 0;font-size:13px;font-weight:600;color:#B91C1C;line-height:1.35}
+#auth-screen.ac .ac-erro::before{content:'!';flex-shrink:0;width:16px;height:16px;margin-top:1px;border-radius:50%;background:#B91C1C;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}
+/* botão principal com estado */
+#auth-screen.ac .auth-submit{min-height:54px;font-size:16px!important;border-radius:14px!important;background:#983808!important;color:#fff!important;box-shadow:0 10px 22px -12px rgba(152,56,8,.9);display:inline-flex;align-items:center;justify-content:center;gap:8px;opacity:1!important}
+#auth-screen.ac .auth-submit:hover{background:#87300F!important}
+#auth-screen.ac .auth-submit[aria-busy="true"]{cursor:progress;background:#87300F!important}
+#auth-screen.ac .ac-roda{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:acRoda .7s linear infinite}
+@keyframes acRoda{to{transform:rotate(360deg)}}
+#auth-screen.ac form button[type="button"]:not(.pw-eye):not(.c){min-height:40px}
+#auth-screen.ac a,#auth-screen.ac form button[type="button"]{color:inherit}
+#auth-screen.ac :is(a,button,select,input[type="checkbox"]):focus-visible{outline:2px solid #983808;outline-offset:2px}
+#auth-screen.ac #auth-msg:not(.hidden){font-size:14px!important;border-radius:14px!important;padding:12px 14px!important;animation:acModo .22s ease both}
+#auth-screen.ac .ac-aviso{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#FEF3C7;color:#7A3E06;font-size:14px;font-weight:600;line-height:1.4;margin:0 0 14px}
+#auth-screen.ac .ac-aviso i{margin-top:2px}
+/* experimentar ou comprar já */
+#auth-screen.ac .ac-plano{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 2px}
+#auth-screen.ac .ac-plano button{min-height:64px;padding:10px 12px;border-radius:14px;border:1.5px solid #DCCFBF;background:#fff;text-align:left;font-size:13px;color:#5B4A40;line-height:1.3;transition:border-color .15s ease,background-color .15s ease}
+#auth-screen.ac .ac-plano button b{display:block;font-size:14.5px;color:#231F20}
+#auth-screen.ac .ac-plano button[aria-pressed="true"]{border-color:#983808;background:#FBEDE6;box-shadow:inset 0 0 0 1px #983808}
+#auth-screen.ac #first-teste{display:none!important}
+#auth-screen.ac .ac-preco{font-size:13px;color:#5B4A40;line-height:1.45;margin:6px 2px 0}
+#auth-screen.ac .ac-preco b{color:#231F20}
+/* rodapé sobre o fundo */
+#auth-screen.ac .max-w-md > p,#auth-screen.ac .max-w-md > div:not(.ac-cartao):not(.flex) {color:#E9DCCF}
+#auth-screen.ac .max-w-md > p *{color:#E9DCCF!important}
+#auth-screen.ac .max-w-md > p a{text-decoration:underline;text-underline-offset:2px}
+#auth-screen.ac .max-w-md > p{color:#E9DCCF!important;opacity:.92}
+/* entrar → app: transição suave */
+#app-loading:not(.hidden){animation:acEntra .22s ease both}
+@keyframes acEntra{from{opacity:0}}
+/* sessão terminou (dentro da app) */
+#ac-sessao{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);padding:10px 10px 10px 16px;border-radius:16px;background:#231F20;color:#F6F3F0;font-size:14px;font-weight:600;box-shadow:0 18px 40px -18px rgba(0,0,0,.6);animation:acModo .25s ease both}
+#ac-sessao button{min-height:40px;padding:0 14px;border-radius:12px;background:#983808;color:#fff;font-weight:800;white-space:nowrap}
+/* tema escuro: vidro escuro */
+html.dark #auth-screen.ac .ac-cartao{background:rgba(31,19,14,.82)!important;border-color:rgba(255,255,255,.12)!important}
+html.dark #auth-screen.ac .ac-cab h2,html.dark #auth-screen.ac .ac-plano button b,html.dark #auth-screen.ac .ac-preco b{color:#F2ECE4}
+html.dark #auth-screen.ac .ac-cab p,html.dark #auth-screen.ac .ac-preco,html.dark #auth-screen.ac label{color:#C9BBAF!important}
+html.dark #auth-screen.ac .ac-tabs{background:rgba(255,255,255,.08)}
+html.dark #auth-screen.ac .ac-tabs button{color:#C9BBAF!important}html.dark #auth-screen.ac .ac-tabs button[aria-selected="true"]{color:#231F20!important}
+html.dark #auth-screen.ac input[type="text"],html.dark #auth-screen.ac input[type="email"],html.dark #auth-screen.ac input[type="password"]{background:#2A1B14!important;color:#F2ECE4!important;border-color:#44332A!important}
+html.dark #auth-screen.ac .ac-plano button{background:#2A1B14;border-color:#44332A;color:#C9BBAF}
+html.dark #auth-screen.ac .ac-plano button[aria-pressed="true"]{background:#3A2218}
+html.dark #auth-screen.ac .ac-voltar{color:#F2ECE4}
+html.dark #auth-screen.ac .ac-cartao a{color:#E0794F!important}
+html.dark #auth-screen.ac .ac-erro{color:#F87171}html.dark #auth-screen.ac .ac-erro::before{background:#F87171;color:#1F130E}
+@media (max-width:640px){#auth-screen.ac .ac-tabs i{display:none}#auth-screen.ac .ac-corpo{padding:18px 18px 22px!important}#auth-screen.ac .ac-cab h2{font-size:22px}#auth-screen.ac .ac-tabs{margin:12px 12px 0;font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){#auth-screen.ac *,#auth-screen.ac *::before,#app-loading,#ac-sessao{animation:none!important;transition-duration:.001ms!important}#auth-screen.ac .ac-roda{animation:acRoda 1.6s linear infinite!important}}
+@media (prefers-reduced-motion:no-preference){#auth-screen.ac .ac-fundo .ac-chavena{animation:acGira 90s linear infinite}#auth-screen.ac .ac-fundo .ac-luz{animation:acLuz 14s ease-in-out infinite alternate}}
+@keyframes acGira{to{transform:rotate(360deg)}}
+@keyframes acLuz{to{transform:translate(-60px,40px) scale(1.15)}}
+</style>
+<script id="ds-acesso-js">
+(function () {
+    const a = document.getElementById('auth-screen'); if (!a) return;
+    const $ = id => document.getElementById(id);
+    a.classList.add('ac');
+    a.querySelectorAll('form').forEach(f => { f.noValidate = true; });   // os avisos aparecem por baixo de cada campo, não em balões
+    // fundo: chávena vista de cima com latte art, grãos e uma luz suave (desenho leve, funciona sem internet)
+    a.insertAdjacentHTML('afterbegin', `<div class="ac-fundo" aria-hidden="true"><div class="ac-luz"></div>
+      <svg class="ac-chavena" viewBox="0 0 400 400"><circle cx="200" cy="200" r="190" fill="#F1E4D3" opacity=".16"/><circle cx="200" cy="200" r="160" fill="#4A2412"/><circle cx="200" cy="200" r="150" fill="#6B3418"/>
+        <g fill="none" stroke="#F3E2CC" stroke-linecap="round" opacity=".75"><path d="M200 92c46 0 82 38 82 92s-36 104-82 120c-46-16-82-66-82-120s36-92 82-92z" stroke-width="9"/><path d="M200 122c32 0 58 28 58 64s-26 72-58 86c-32-14-58-50-58-86s26-64 58-64z" stroke-width="8"/><path d="M200 152c18 0 34 16 34 36s-16 42-34 52c-18-10-34-32-34-52s16-36 34-36z" stroke-width="7"/><path d="M200 300v40" stroke-width="7"/></g></svg>
+      <svg class="ac-graos" viewBox="0 0 300 300"><g fill="#C9855A"><ellipse cx="60" cy="70" rx="26" ry="18" transform="rotate(-30 60 70)"/><ellipse cx="150" cy="40" rx="22" ry="15" transform="rotate(20 150 40)"/><ellipse cx="110" cy="140" rx="24" ry="16" transform="rotate(60 110 140)"/><ellipse cx="220" cy="110" rx="20" ry="14" transform="rotate(-10 220 110)"/></g><g stroke="#3A1F12" stroke-width="3" fill="none" stroke-linecap="round"><path d="M42 80q18-4 36-20"/><path d="M134 46q16-2 32-12"/><path d="M100 156q12-10 20-32"/><path d="M204 114q16 0 32-8"/></g></svg></div>`);
+    const col = a.querySelector('.max-w-md'), linha = col && col.parentElement;
+    if (linha) linha.insertAdjacentHTML('afterbegin', `<div class="ac-lado"><h2>Saiba quanto ganha em cada café.</h2><p>Fichas técnicas, stock, vendas e equipa num só sítio, feito por quem serve café.</p><ul><li><i class="fas fa-mug-hot"></i>Custo e margem de cada ficha</li><li><i class="fas fa-boxes-stacked"></i>Stock que desconta a cada venda</li><li><i class="fas fa-lock"></i>Cada empresa vê só os seus dados</li></ul></div>`);
+    const cartao = col && [...col.children].find(x => x.querySelector && x.querySelector('#auth-form-login'));
+    if (!cartao) return;
+    cartao.classList.add('ac-cartao');
+    const tabs = $('auth-tab-login').parentElement, corpo = $('auth-msg').parentElement;
+    tabs.classList.add('ac-tabs'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Como quer entrar');
+    tabs.insertAdjacentHTML('afterbegin', '<span class="ac-pilula" aria-hidden="true"></span>');
+    const TABS = ['auth-tab-first', 'auth-tab-login', 'auth-tab-colab'];
+    TABS.forEach(id => { const b = $(id); if (b) { b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'ac-corpo'); } });
+    corpo.classList.add('ac-corpo'); corpo.id = 'ac-corpo';
+    corpo.insertAdjacentHTML('afterbegin', `<div class="ac-cab"><button type="button" class="ac-voltar" aria-label="Voltar"><i class="fas fa-arrow-left"></i></button><div><h2 id="ac-titulo" tabindex="-1">Entrar</h2><p id="ac-sub"></p></div></div>`);
+    const am = $('auth-msg'); am.setAttribute('role', 'status'); am.setAttribute('aria-live', 'polite');
+    // "palavra-passe" em vez de "senha" (como no resto da marca), só nos textos deste ecrã
+    const pp = t => t.replace(/\bsenhas\b/g, 'palavras-passe').replace(/\bSenhas\b/g, 'Palavras-passe').replace(/\bsenha\b/g, 'palavra-passe').replace(/\bSenha\b/g, 'Palavra-passe');
+    const ppNos = raiz => { const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (/senha/i.test(n.nodeValue)) n.nodeValue = pp(n.nodeValue); } };
+    ppNos(cartao); a.querySelectorAll('.pw-eye').forEach(b => { b.title = pp(b.title); b.setAttribute('aria-label', pp(b.getAttribute('aria-label') || '')); });
+    if (typeof authMsg === 'function') { const o = authMsg; authMsg = function (t, k) { return o.call(this, typeof t === 'string' ? pp(t) : t, k); }; }
+
+    // --------------------------------------------------- modo atual, título e pílula
+    const TEXTO = {
+        login: ['Entrar', 'Bom regresso. Os seus dados estão guardados.'],
+        first: ['Criar conta', '14 dias com tudo incluído, sem cartão.'],
+        reset: ['Recuperar acesso', 'Enviamos um código para o seu e-mail.'],
+        invite: ['Entrar com convite', 'Use o e-mail que a empresa registou.'],
+        colab: ['Colaborador', 'Entre na empresa onde trabalha.'],
+        code: ['Código de validação', 'Veja o e-mail que acabámos de enviar.'],
+        password: ['Nova palavra-passe', 'Pelo menos 8 caracteres.']
+    };
+    const vis = id => { const f = $(id); return !!f && !f.classList.contains('hidden'); };
+    const modoAgora = () => {
+        const m = typeof authMode !== 'undefined' ? authMode : '';
+        if (vis('auth-form-password')) return 'password';
+        if (vis('auth-form-code')) return 'code';
+        if (vis('auth-form-login')) return 'login';
+        if (vis('auth-form-colab')) return 'colab';
+        if (vis('auth-form-first')) return m === 'reset' || m === 'invite' ? m : 'first';
+        return 'login';
+    };
+    let ultimo = '', alturaAnt = 0;
+    function pintar() {
+        const m = modoAgora();
+        const idx = { first: 0, login: 1, colab: 2, invite: 2 }[m]; const i = idx === undefined ? -1 : idx;
+        a.dataset.acModo = m; a.dataset.acTab = String(i);
+        TABS.forEach((id, k) => { const b = $(id); if (b) { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = (k === i || (i < 0 && k === 1)) ? 0 : -1; } });
+        const p = tabs.querySelector('.ac-pilula'); if (p && i >= 0) p.style.transform = `translateX(${i * 100}%)`;
+        const t = TEXTO[m] || TEXTO.login; $('ac-titulo').textContent = t[0]; $('ac-sub').textContent = t[1];
+        if (ultimo && m !== ultimo) {
+            // altura do cartão acompanha o modo novo sem saltos
+            const novo = corpo.scrollHeight;
+            if (alturaAnt && Math.abs(novo - alturaAnt) > 4 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                corpo.style.height = alturaAnt + 'px'; void corpo.offsetHeight; corpo.style.height = novo + 'px';
+                clearTimeout(pintar.t); pintar.t = setTimeout(() => { corpo.style.height = ''; alturaAnt = corpo.offsetHeight; }, 300);
+            }
+        }
+        ultimo = m; planoPintar(); try { ppNos(corpo); } catch (_) {}
+    }
+    new ResizeObserver(() => { if (!corpo.style.height) alturaAnt = corpo.offsetHeight; }).observe(corpo);
+    const mo = new MutationObserver(pintar);
+    ['auth-form-login', 'auth-form-colab', 'auth-form-first', 'auth-form-code', 'auth-form-password'].forEach(id => { const f = $(id); if (f) mo.observe(f, { attributes: true, attributeFilter: ['class'] }); });
+    if (typeof authShow === 'function') { const o = authShow; authShow = function () { const r = o.apply(this, arguments); try { pintar(); } catch (_) {} return r; }; }
+    corpo.querySelector('.ac-voltar').addEventListener('click', () => {
+        const m = typeof authMode !== 'undefined' ? authMode : 'login';
+        authShow(m === 'first' ? 'first' : m === 'invite' ? 'colab' : 'login');
+        $('ac-titulo').focus();
+    });
+    // separadores com setas do teclado
+    tabs.addEventListener('keydown', e => {
+        if (!/^Arrow(Left|Right)$/.test(e.key)) return;
+        const k = TABS.indexOf(document.activeElement && document.activeElement.id); if (k < 0) return;
+        e.preventDefault(); const n = (k + (e.key === 'ArrowRight' ? 1 : 2)) % 3; $(TABS[n]).click(); $(TABS[n]).focus();
+    });
+
+    // --------------------------------------------------- experimentar 14 dias ou comprar já (preço igual ao resto da app)
+    function planoPintar() {
+        const f = $('auth-form-first'); if (!f) return;
+        let box = $('ac-plano-box');
+        const mostrar = (typeof authMode === 'undefined' || authMode === 'first') && vis('auth-form-first');
+        if (!mostrar) { if (box) box.hidden = true; return; }
+        if (!box) {
+            const alvo = $('first-empresa-wrap'); if (!alvo) return;
+            alvo.insertAdjacentHTML('afterend', `<div id="ac-plano-box"><div class="ac-plano" role="group" aria-label="Como quer começar">
+                <button type="button" data-p="teste"><b>Experimentar</b>14 dias com tudo, sem cartão</button>
+                <button type="button" data-p="comprar"><b>Comprar já</b>20 €/mês + 100 € de arranque</button></div>
+                <p class="ac-preco">Depois dos 14 dias: <b>20 € por mês</b>. No 1.º pagamento soma-se <b>100 € de arranque</b> (120 € nessa vez). Sem renovação automática.</p></div>`);
+            box = $('ac-plano-box');
+            box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+                if (b.dataset.p === 'comprar') { try { localStorage.setItem('ds_comprar', JSON.stringify({ p: 'unico', per: 'mes', em: Date.now() })); } catch (_) {} authShow('first'); }
+                else if (typeof dsComprarCancelar === 'function') dsComprarCancelar();
+                planoPintar();
+            }));
+        }
+        box.hidden = false;
+        const comprar = typeof dsComprarIntencao === 'function' && !!dsComprarIntencao();
+        box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.p === 'comprar') === comprar)));
+        const av = $('ds-comprar-aviso'); if (av) av.hidden = true;   // a escolha acima já diz o mesmo
+        box.querySelector('.ac-preco').innerHTML = comprar
+            ? 'Vai comprar: <b>120 € no 1.º pagamento</b> (100 € de arranque + 20 € do mês), depois <b>20 € por mês</b>. Ao criar a conta aparece logo o pagamento por MB WAY ou transferência. Sem renovação automática.'
+            : 'Depois dos 14 dias: <b>20 € por mês</b>. No 1.º pagamento soma-se <b>100 € de arranque</b> (120 € nessa vez). Sem renovação automática.';
+    }
+
+    // --------------------------------------------------- validação na hora (sem dizer se a conta existe)
+    const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const REGRAS = {
+        'login-id': v => !v.trim() ? 'Escreva o e-mail ou o nome da empresa.' : (v.includes('@') && !EMAIL.test(v.trim()) ? 'Este e-mail parece incompleto, por exemplo nome@empresa.pt.' : ''),
+        'login-password': v => v ? '' : 'Escreva a palavra-passe.',
+        'first-email': v => EMAIL.test(v.trim()) ? '' : 'Escreva um e-mail completo, por exemplo nome@empresa.pt.',
+        'first-empresa': (v, el) => el.required && v.trim().length < 2 ? 'Escreva o nome da empresa.' : '',
+        'colab-email': v => EMAIL.test(v.trim()) ? '' : 'Escreva o e-mail com que pediu acesso.',
+        'code-input': v => /^\d{6,10}$/.test(v.replace(/\s/g, '')) ? '' : 'O código tem 6 a 10 números.',
+        'new-password': v => v.length >= 8 ? '' : 'Use pelo menos 8 caracteres.',
+        'new-password2': v => v === ($('new-password') || {}).value ? '' : 'As duas palavras-passe têm de ser iguais.'
+    };
+    const tocado = new Set();
+    function marcar(el, msg) {
+        const id = 'ac-e-' + el.id; let p = $(id);
+        const caixa = el.closest('.relative') || el;
+        if (!msg) { el.removeAttribute('aria-invalid'); if (p) p.remove(); return true; }
+        if (el.getAttribute('aria-invalid') === 'true') { el.removeAttribute('aria-invalid'); void el.offsetWidth; }
+        el.setAttribute('aria-invalid', 'true');
+        if (!p) { p = document.createElement('p'); p.id = id; p.className = 'ac-erro'; p.setAttribute('aria-live', 'polite'); caixa.insertAdjacentElement('afterend', p); }
+        p.textContent = msg; el.setAttribute('aria-describedby', id);
+        return false;
+    }
+    const verificar = el => { const r = REGRAS[el.id]; return r ? marcar(el, r(el.value || '', el)) : true; };
+    a.addEventListener('focusout', e => {
+        const el = e.target; if (!REGRAS[el.id] || !el.value) return;
+        // a ir carregar num botão: não mexe na página agora (o aviso empurrava o botão e o toque falhava); o envio verifica tudo
+        const para = e.relatedTarget; if (para && para.closest && para.closest('button')) { tocado.add(el.id); return; }
+        tocado.add(el.id); verificar(el);
+    });
+    a.addEventListener('input', e => { const el = e.target; if (tocado.has(el.id)) verificar(el); else if (el.getAttribute('aria-invalid') === 'true') verificar(el); if (el.id === 'new-password' && tocado.has('new-password2')) verificar($('new-password2')); });
+    // ao enviar: se algo falta, foca o campo e abana só esse (o envio nem sai do aparelho)
+    a.addEventListener('submit', e => {
+        const f = e.target; let primeiro = null;
+        f.querySelectorAll('input').forEach(el => {
+            if (!REGRAS[el.id] || el.closest('.hidden') || el.offsetParent === null) return;
+            if (el.id === 'login-password' && !$('login-id').value.trim()) return;
+            tocado.add(el.id); if (!verificar(el) && !primeiro) primeiro = el;
+        });
+        if (primeiro) { e.preventDefault(); e.stopPropagation(); primeiro.focus(); }
+    }, true);
+
+    // --------------------------------------------------- botão com estado ("A entrar…")
+    const ROTULO = { 'auth-form-login': 'A entrar…', 'auth-form-colab': 'A entrar…', 'auth-form-first': 'A enviar o código…', 'auth-form-code': 'A validar…', 'auth-form-password': 'A guardar…' };
+    if (typeof authBusy === 'function') {
+        const o = authBusy;
+        authBusy = function (on) {
+            const r = o.apply(this, arguments);
+            try {
+                document.querySelectorAll('#auth-screen .auth-submit').forEach(b => {
+                    if (on) {
+                        const f = b.closest('form'); if (!f || f.classList.contains('hidden') || b.dataset.acOrig) return;
+                        let txt = ROTULO[f.id] || 'Um momento…';
+                        if (f.id === 'auth-form-colab' && !$('colab-senha').value) txt = 'A enviar o código…';
+                        b.dataset.acOrig = b.innerHTML; b.setAttribute('aria-busy', 'true');
+                        b.innerHTML = `<span class="ac-roda" aria-hidden="true"></span><span>${txt}</span>`;
+                    } else if (b.dataset.acOrig) { b.innerHTML = b.dataset.acOrig; delete b.dataset.acOrig; b.removeAttribute('aria-busy'); }
+                });
+            } catch (_) {}
+            return r;
+        };
+    }
+
+    // --------------------------------------------------- olho da palavra-passe acessível pelo teclado
+    a.querySelectorAll('.pw-eye').forEach(b => { b.tabIndex = 0; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => { const i = b.parentElement.querySelector('input'); b.setAttribute('aria-pressed', String(i && i.type === 'text')); b.title = pp(b.title); b.setAttribute('aria-label', b.title); }); });
+
+    // --------------------------------------------------- telemóvel: o teclado não tapa o botão
+    a.addEventListener('focusin', e => {
+        const el = e.target; if (!el.matches || !el.matches('input')) return;
+        setTimeout(() => {
+            const vv = window.visualViewport, alto = vv ? vv.height : innerHeight;
+            const f = el.closest('form'), b = f && [...f.querySelectorAll('.auth-submit')].find(x => x.offsetParent);
+            const ri = el.getBoundingClientRect();
+            if (ri.top < 8 || ri.bottom > alto - 8) el.scrollIntoView({ block: 'center' });
+            if (b) { const rb = b.getBoundingClientRect(), r2 = el.getBoundingClientRect(); const falta = rb.bottom + 12 - alto; if (falta > 0) a.scrollBy({ top: Math.min(falta, r2.top - 12) }); }
+        }, 320);
+    });
+
+    // --------------------------------------------------- sessão terminou: volta aqui com aviso simples
+    const lsGet = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+    function avisoSessao() {
+        if ($('ac-aviso-sessao') || document.body.classList.contains('ds-entrou')) return;
+        let flag = false; try { flag = sessionStorage.getItem('ds-sessao-terminou') === '1'; sessionStorage.removeItem('ds-sessao-terminou'); } catch (_) {}
+        const temToken = [localStorage, sessionStorage].some(st => { try { return Object.keys(st).some(k => /^sb-.*-auth-token$/.test(k)); } catch (_) { return false; } });
+        const expirou = flag || (navigator.onLine !== false && !temToken && lsGet('ds_ja_entrou') === '1' && lsGet('diostock-saiu') !== '1' && lsGet('diostock-remember') === '1' && !!lsGet('diostock-last-login'));
+        if (!expirou || a.classList.contains('hidden')) return;
+        $('auth-msg').insertAdjacentHTML('beforebegin', '<div id="ac-aviso-sessao" class="ac-aviso" role="status"><i class="fas fa-clock"></i><span>A sua sessão terminou. Entre outra vez: os dados estão guardados.</span></div>');
+        if (!vis('auth-form-login') && !vis('auth-form-colab')) authShow('login');
+    }
+    window.dsAcessoPronto = () => setTimeout(avisoSessao, 50);
+    if (window.__dsAuthPronto) window.dsAcessoPronto();
+    // na app: se o servidor terminar a sessão (não foi "Sair"), avisa e leva de volta à entrada
+    try {
+        if (typeof sb !== 'undefined' && sb && sb.auth) sb.auth.onAuthStateChange(ev => {
+            if (ev !== 'SIGNED_OUT' || !document.body.classList.contains('ds-entrou') || lsGet('diostock-saiu') === '1' || $('ac-sessao')) return;
+            document.body.insertAdjacentHTML('beforeend', '<div id="ac-sessao" role="alert"><span>A sessão terminou. As alterações deste aparelho ficam guardadas.</span><button type="button">Entrar outra vez</button></div>');
+            $('ac-sessao').querySelector('button').onclick = () => { try { sessionStorage.setItem('ds-sessao-terminou', '1'); } catch (_) {} location.reload(); };
+        });
+    } catch (_) {}
+    // a entrada limpa o aviso
+    if (typeof enterApp === 'function') { const o = enterApp; enterApp = async function () { const av = $('ac-aviso-sessao'); if (av) av.remove(); return o.apply(this, arguments); }; }
+
+    pintar();
+})();
+</script>
+<!-- /ACESSO -->
 </body>
 </html>
