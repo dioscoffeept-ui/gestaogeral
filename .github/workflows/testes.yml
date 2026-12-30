@@ -45,6 +45,7 @@ jobs:
       - run: node tests/rapidez.test.mjs
       - run: node tests/seguranca-xss.test.mjs
       - run: node tests/seguranca-app.test.mjs
+      - run: node tests/vidro.test.mjs
       - run: node tests/dominio.test.mjs
       - run: node tests/preco.test.mjs
       - run: node tests/escala.test.mjs

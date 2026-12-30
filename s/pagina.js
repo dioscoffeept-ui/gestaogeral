@@ -22,6 +22,7 @@
     document.body.innerHTML = o.html;
     document.documentElement.lang = 'pt-PT';
     if (o.anim && DSSite.animar) DSSite.animar(document);
+    if (DSSite.vidroTopo) DSSite.vidroTopo(document);
   }
   document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.mnav a'); if (a) { var d = a.closest('details'); if (d) d.open = false; } });
   function semSite() {

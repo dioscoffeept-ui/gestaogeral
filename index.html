@@ -21405,7 +21405,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798649320';
+        const DS_BUILD = '1798650705';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -33657,8 +33657,8 @@ html.dark .site-blk { background: #2A1B14; border-color: #44332A; } html.dark .s
      3 modelos (café/bar, restaurante, brunch/loja), prévia telemóvel/computador ao lado, secções ligar/desligar e ordenar,
      rascunho e publicação com confirmação. Dados em site_modelos (rascunho/publicado). Os sites feitos à medida (site_sites)
      e os links de reservas/cartão não mudam. O desenho do site é o mesmo da página pública: s/site.js. -->
-<script src="s/dominio.js?v=1798640613"></script>
-<script src="s/site.js?v=1798640613"></script>
+<script src="s/dominio.js?v=1798650705"></script>
+<script src="s/site.js?v=1798650705"></script>
 <style>
 #site-meu{background:#fff;border:1px solid var(--ds-linha,#E4DCCF);border-radius:16px;padding:20px;margin:0 0 16px}
 #site-meu h3{font:800 20px/1.15 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
@@ -35234,5 +35234,85 @@ input.ds-inv, input[aria-invalid="true"], select[aria-invalid="true"], textarea[
     :where(.recipe-card-bar, .recipe-card-kitchen):hover { translate: none; }
 }
 </style>
+
+<style id="ds-vidro">
+/* ===== Navegação em vidro (30/12/2026): barra de baixo flutuante (telemóvel) e menu lateral (computador).
+   Vidro = fundo translúcido + desfoque leve; o ativo é uma cápsula café que desliza. Sem atrasar o toque. */
+:root { --vd-bg: rgba(255,255,255,.78); --vd-ln: rgba(35,31,32,.10); --vd-sombra: 0 14px 34px -16px rgba(35,31,32,.42), 0 2px 6px -2px rgba(35,31,32,.10); --vd-blur: blur(12px) saturate(1.5); }
+html.ds-vidro-leve { --vd-blur: blur(6px); }
+html.dark { --vd-bg: rgba(42,27,20,.80); --vd-ln: rgba(255,255,255,.10); --vd-sombra: 0 14px 34px -14px rgba(0,0,0,.7); }
+.ds-cap { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 0; pointer-events: none; opacity: 0; will-change: transform;
+    transition: transform .34s cubic-bezier(.3,.9,.3,1.04), width .34s cubic-bezier(.3,.9,.3,1.04), height .34s cubic-bezier(.3,.9,.3,1.04), opacity .18s ease; }
+/* --- telemóvel e tablet: barra de baixo flutuante */
+@media (max-width: 1023px) {
+    body.ds-entrou #ds-nav2 { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); padding: 6px; gap: 2px; border-radius: 24px;
+        background: var(--vd-bg); -webkit-backdrop-filter: var(--vd-blur); backdrop-filter: var(--vd-blur); border: 1px solid var(--vd-ln); box-shadow: var(--vd-sombra); }
+    body.ds-entrou { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+    body.ds-entrou main { padding-bottom: calc(100px + env(safe-area-inset-bottom)) !important; }
+}
+#ds-nav2 > button { z-index: 1; background: transparent !important; color: #3E302A; min-height: 56px; border-radius: 18px; -webkit-tap-highlight-color: transparent; }
+#ds-nav2 > button.on { color: #fff; }
+#ds-nav2 > button:not(.on):active { background: rgba(152,56,8,.08) !important; }
+html.dark #ds-nav2 > button { color: #E2D6CC; } html.dark #ds-nav2 > button.on { color: #fff; }
+#ds-nav2 > .ds-cap { border-radius: 18px; background: linear-gradient(180deg, #B24A1A 0%, #983808 62%, #87300F 100%);
+    box-shadow: 0 8px 18px -8px rgba(152,56,8,.75), inset 0 1px 0 rgba(255,255,255,.30), inset 0 -1px 0 rgba(0,0,0,.12); }
+#ds-nav2 > .ds-cap::after { content: ''; position: absolute; inset: 1px 1px auto; height: 50%; border-radius: 17px 17px 0 0; background: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,0)); }
+#ds-nav2 .ds-n { z-index: 2; box-shadow: 0 0 0 2px var(--vd-bg); }
+/* --- computador: menu lateral em vidro discreto */
+@media (min-width: 1024px) {
+    body.ds-entrou #ds-lado { background: rgba(255,255,255,.70); -webkit-backdrop-filter: var(--vd-blur); backdrop-filter: var(--vd-blur); border-right: 1px solid var(--vd-ln); box-shadow: 8px 0 28px -24px rgba(35,31,32,.45); }
+    html.dark body.ds-entrou #ds-lado { background: rgba(42,27,20,.78); }
+    #ds-lado, main { transition: width .26s cubic-bezier(.3,.9,.3,1), margin-left .26s cubic-bezier(.3,.9,.3,1), max-width .26s cubic-bezier(.3,.9,.3,1); }
+    body.ds-entrou #ds-lado .lb { display: inline-block; white-space: nowrap; overflow: hidden; max-width: 170px; opacity: 1; transition: max-width .26s cubic-bezier(.3,.9,.3,1), opacity .18s ease, display .26s allow-discrete; }
+    body.ds-entrou.ds-lado-min #ds-lado .lb { display: none; max-width: 0; opacity: 0; }
+    @starting-style { body.ds-entrou:not(.ds-lado-min) #ds-lado .lb { max-width: 0; opacity: 0; } }
+    body.ds-lado-min #ds-lado .it, body.ds-lado-min #ds-lado .tg { gap: 0; }
+}
+#ds-lado { position: fixed; }
+#ds-lado > .it, #ds-lado .mais .it, #ds-lado > .tg { z-index: 1; }
+#ds-lado .it.on { background: transparent !important; color: #983808; }
+#ds-lado .it.on::before { display: none !important; }
+#ds-lado .it:not(.on):hover { background: rgba(152,56,8,.06) !important; }
+#ds-lado > .ds-cap { border-radius: 12px; background: linear-gradient(180deg, rgba(152,56,8,.13), rgba(152,56,8,.09)); box-shadow: inset 0 0 0 1px rgba(152,56,8,.24), 0 6px 14px -10px rgba(152,56,8,.7); }
+#ds-lado > .ds-cap::before { content: ''; position: absolute; left: 6px; top: 9px; bottom: 9px; width: 3px; border-radius: 3px; background: #983808; }
+html.dark #ds-lado .it.on { color: #F0A07C; } html.dark #ds-lado > .ds-cap { background: rgba(224,121,79,.16); box-shadow: inset 0 0 0 1px rgba(224,121,79,.32); } html.dark #ds-lado > .ds-cap::before { background: #E0794F; }
+/* sem suporte de desfoque, ou "reduzir transparência": fundo sólido (continua legível) */
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) { body.ds-entrou #ds-nav2, body.ds-entrou #ds-lado { background: #fff; } html.dark body.ds-entrou #ds-nav2, html.dark body.ds-entrou #ds-lado { background: #2A1B14; } }
+@media (prefers-reduced-transparency: reduce) { body.ds-entrou #ds-nav2, body.ds-entrou #ds-lado { background: #fff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ds-cap, #ds-lado, main, #ds-lado .lb { transition: none !important; } #ds-nav2 button.on i { animation: none !important; } }
+</style>
+<script id="ds-vidro-js">
+(function () {
+    try { if ((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)) document.documentElement.classList.add('ds-vidro-leve'); } catch (_) {}
+    // cápsula que desliza até ao item ativo; o clique muda logo de página, a cápsula só acompanha
+    function cap(nav, sel) {
+        if (!nav || !nav.offsetParent && getComputedStyle(nav).position !== 'fixed') return;
+        let c = nav.querySelector(':scope > .ds-cap'), nova = false;
+        if (!c) { c = document.createElement('span'); c.className = 'ds-cap'; c.setAttribute('aria-hidden', 'true'); nav.prepend(c); nova = true; }
+        const on = nav.querySelector(sel);
+        if (!on || !on.getClientRects().length) { c.style.opacity = '0'; return; }
+        const nr = nav.getBoundingClientRect(), r = on.getBoundingClientRect();
+        const t = `translate(${Math.round(r.left - nr.left - nav.clientLeft + nav.scrollLeft)}px,${Math.round(r.top - nr.top - nav.clientTop + nav.scrollTop)}px)`;
+        if (nova && nav._capT) { c.style.transition = 'none'; c.style.transform = nav._capT; c.style.width = nav._capW; c.style.height = nav._capH; c.style.opacity = '1'; void c.offsetWidth; c.style.transition = ''; }
+        else if (nova) { c.style.transition = 'none'; c.style.transform = t; void c.offsetWidth; c.style.transition = ''; }
+        c.style.transform = t; c.style.width = r.width + 'px'; c.style.height = r.height + 'px'; c.style.opacity = '1';
+        nav._capT = t; nav._capW = r.width + 'px'; nav._capH = r.height + 'px';
+    }
+    let raf = 0;
+    const encosta = () => { const h = document.querySelector('header'), l = document.getElementById('ds-lado'); if (h && l && innerWidth >= 1024) l.style.top = Math.max(0, Math.round(h.getBoundingClientRect().bottom)) + 'px'; };
+    const tudo = () => { raf = 0; encosta(); cap(document.getElementById('ds-nav2'), ':scope > button.on'); cap(document.getElementById('ds-lado'), '.it.on'); };
+    const pedir = () => { if (!raf) raf = requestAnimationFrame(tudo); };
+    function ligar() {
+        const n = document.getElementById('ds-nav2'), l = document.getElementById('ds-lado');
+        if (!n || !l) return setTimeout(ligar, 300);
+        const mo = new MutationObserver(pedir);
+        [n, l].forEach(x => mo.observe(x, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }));
+        l.addEventListener('transitionend', pedir); addEventListener('resize', pedir);
+        if (window.ResizeObserver) { const ro = new ResizeObserver(pedir); ro.observe(l); const h = document.querySelector('header'); if (h) ro.observe(h); }
+        pedir();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
+})();
+</script>
 </body>
 </html>

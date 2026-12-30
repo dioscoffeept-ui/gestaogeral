@@ -302,8 +302,27 @@ footer details[open] summary~*{animation:dsAbre .2s ease}@keyframes dsAbre{from{
 @media (hover:hover) and (pointer:fine){.btn:hover{box-shadow:0 10px 22px -12px color-mix(in srgb,var(--c) 70%,transparent);translate:0 -1px}.mais a:hover,.mnav nav a:hover{background:var(--bg2)}.top nav a:hover{color:var(--ac)}.prod:hover,.ev:hover{translate:0 -3px;box-shadow:0 18px 34px -22px rgba(0,0,0,.45)}.gal figure:hover .aj img,.prod:hover img,.ex-c:hover .aj img{scale:1.04}}
 @media (hover:none){.ex-c:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.001ms!important;animation-duration:.001ms!important}.btn:active,.mais a:active,.ex-c:active,.prod:active,.mnav summary:active{scale:none}.btn:hover,.prod:hover,.ev:hover{translate:none}.gal figure:hover .aj img,.prod:hover img,.ex-c:hover .aj img{scale:none}}`);
+    // menu do topo em vidro quando fica preso ao topo (30/12/2026): fundo translúcido, desfoque leve, ativo em cápsula suave
+    x.push(`.top nav{gap:4px;align-items:center}.top nav a{padding:8px 12px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+.top nav a[aria-current=page]{background:color-mix(in srgb,var(--ac) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 22%,transparent)}
+@media (hover:hover) and (pointer:fine){.top nav a:not([aria-current=page]):hover{background:color-mix(in srgb,var(--tx) 7%,transparent);color:var(--tx)}}
+.top .btn{box-shadow:0 8px 20px -10px color-mix(in srgb,var(--c) 80%,transparent),inset 0 1px 0 rgba(255,255,255,.22);font-weight:800}
+.top{transition:background-color .25s ease,box-shadow .25s ease,border-color .25s ease}
+.top.preso{background:color-mix(in srgb,var(--bg) 74%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);border-bottom-color:color-mix(in srgb,var(--tx) 10%,transparent);box-shadow:0 12px 30px -24px rgba(0,0,0,.6)}
+.top.preso .marca,.top.preso nav a{text-shadow:none}
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){.top.preso{background:var(--bg)}}
+@media (prefers-reduced-transparency:reduce){.top.preso{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (max-width:760px){.top.preso{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}}`);
+    if (c.modelo === 'restaurante') x.push(`.pg-inicio .top nav a,.pg-inicio .top .marca{text-shadow:0 1px 10px rgba(0,0,0,.45)}.pg-inicio .top nav a[aria-current=page]{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);color:#fff}
+@media (hover:hover) and (pointer:fine){.pg-inicio .top nav a:not([aria-current=page]):hover{background:rgba(255,255,255,.14);color:#fff}}`);
     return x.join('\n');
   }
+  // vidro só quando o menu está preso ao topo e a página já desceu
+  function vidroTopo(d) {
+    var w = d.defaultView || window, f = function () { var t = d.querySelector('.top'); if (!t) return; var fixo = w.getComputedStyle(t).position === 'sticky'; t.classList.toggle('preso', fixo && (w.scrollY || d.documentElement.scrollTop) > 4); };
+    if (!w.__dsVidro) { w.__dsVidro = 1; w.addEventListener('scroll', f, { passive: true }); } f();
+  }
+  const VIDRO_JS = '<script>(' + vidroTopo.toString() + ')(document)<\/script>';
   const MODELO_CSS = {
     cafe: `
 .capa{padding:56px 0 72px}.capa .w{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
@@ -501,9 +520,9 @@ footer details[open] summary~*{animation:dsAbre .2s ease}@keyframes dsAbre{from{
   }
   function doc(cfg, vivo, op) {
     const r = render(cfg, vivo, op);
-    return `<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(r.titulo)}</title><style>${r.css}</style></head><body>${r.html}${op && op.previa ? '<script>document.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;const pg=a.dataset.pag;if(pg){e.preventDefault();parent.postMessage({dsPag:pg},"*");return;}const h=a.getAttribute("href")||"";if(h.startsWith("#")){e.preventDefault();const t=document.querySelector(h==="#"?"body":h);t&&t.scrollIntoView({behavior:"smooth"});return;}e.preventDefault();parent.postMessage({dsSiteLink:h},"*");});</script>' : ''}<script>document.addEventListener("click",e=>{const a=e.target.closest(".mnav a");if(a){const d=a.closest("details");if(d)d.open=false;}});</script>${r.anim ? '<script>(' + animar.toString() + ')(document);</script>' : ''}</body></html>`;
+    return `<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(r.titulo)}</title><style>${r.css}</style></head><body>${r.html}${VIDRO_JS}${op && op.previa ? '<script>document.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;const pg=a.dataset.pag;if(pg){e.preventDefault();parent.postMessage({dsPag:pg},"*");return;}const h=a.getAttribute("href")||"";if(h.startsWith("#")){e.preventDefault();const t=document.querySelector(h==="#"?"body":h);t&&t.scrollIntoView({behavior:"smooth"});return;}e.preventDefault();parent.postMessage({dsSiteLink:h},"*");});</script>' : ''}<script>document.addEventListener("click",e=>{const a=e.target.closest(".mnav a");if(a){const d=a.closest("details");if(d)d.open=false;}});</script>${r.anim ? '<script>(' + animar.toString() + ')(document);</script>' : ''}</body></html>`;
   }
-  const api = { MODELOS, SECCOES, FONTES, FUNDOS, CORES, ESPACOS, FORMAS, BOTOES, ANIM, CTAS, PAGINAS, PAG_DE, paginasVisiveis, paginasComConteudo, nomePagina, listaPaginas, animar, novo, completar, trocarModelo, render, doc, horarioLinhas, esc, url, corTexto, contraste, ajuste, estiloAj, lreUrl, LRE };
+  const api = { vidroTopo, MODELOS, SECCOES, FONTES, FUNDOS, CORES, ESPACOS, FORMAS, BOTOES, ANIM, CTAS, PAGINAS, PAG_DE, paginasVisiveis, paginasComConteudo, nomePagina, listaPaginas, animar, novo, completar, trocarModelo, render, doc, horarioLinhas, esc, url, corTexto, contraste, ajuste, estiloAj, lreUrl, LRE };
   root.DSSite = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
