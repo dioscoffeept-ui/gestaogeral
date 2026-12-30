@@ -21380,7 +21380,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798624152';
+        const DS_BUILD = '1798640481';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -35150,5 +35150,67 @@ input.ds-inv,input[aria-invalid="true"]{border-color:#B91C1C!important;box-shado
     }, true);
 })();
 </script>
+
+<style id="ds-micro">
+/* ===== Microanimações (30/12/2026): só aparência. Nada espera por elas; "reduzir movimento" desliga tudo.
+   Fora do Balcão (POS, mesas, pagamentos): lá nada muda. ===== */
+:root { --dsm-r: cubic-bezier(.2,.7,.2,1); }
+/* botões e cartões: toque com escala leve (propriedade "scale", não mexe no transform de ninguém) */
+:where(button, a.btn, .btn, [role="button"], #ds-hoje .k, .ds-tr, .fm-c, .dh-lin, .recipe-card-bar, .recipe-card-kitchen) {
+    transition: scale .12s var(--dsm-r), background-color .15s ease, color .15s ease, border-color .15s ease, box-shadow .18s ease, opacity .15s ease;
+}
+:where(button, a.btn, .btn, [role="button"], #ds-hoje .k, .ds-tr, .fm-c, .dh-lin):not(:disabled):active { scale: .97; }
+:where(.recipe-card-bar, .recipe-card-kitchen):active { scale: .985; }
+#tab-balcao :where(button, .btn, [role="button"], .pm):active, #pp-modal :where(button):active, .ms-planta :where(.pm):active { scale: none; }
+/* foco visível só para teclado */
+:where(button, a, [role="button"], [tabindex], summary, input[type="checkbox"], input[type="radio"]):focus-visible { outline: 2px solid var(--brand, #983808); outline-offset: 2px; border-radius: 10px; }
+/* realce suave só onde há rato (no telemóvel não fica "preso") */
+@media (hover: hover) and (pointer: fine) {
+    :where(#ds-hoje .k, .ds-tr, .fm-c, .ev, .dh-card):hover { box-shadow: 0 10px 24px -16px rgba(35,31,32,.35); }
+    :where(.recipe-card-bar, .recipe-card-kitchen):hover { translate: 0 -2px; }
+}
+:where(.recipe-card-bar, .recipe-card-kitchen) { transition: translate .18s var(--dsm-r), box-shadow .18s ease, scale .12s var(--dsm-r); }
+/* estado ativo claro: transições nos separadores, menu lateral e barra de baixo */
+.ds-tab, .tab-btn, #ds-lado .it, #ds-lado .tg, #ds-nav2 button, #ds-menu2 .it, .eq-seg button, .bal-view, .cf-chips button, .se-g > button.h { transition: background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease, scale .12s var(--dsm-r); }
+#ds-lado .it.on::before { transform-origin: center; animation: dsmBarra .22s var(--dsm-r); }
+@keyframes dsmBarra { from { transform: scaleY(.2); opacity: 0; } }
+#ds-nav2 button.on i { animation: dsmIco .24s var(--dsm-r); }
+@keyframes dsmIco { 40% { transform: translateY(-2px) scale(1.08); } }
+#ds-lado .lb { transition: opacity .15s ease; }
+/* interruptores, setas e acordeões */
+.se-sw span, .se-sw span:after { transition: background-color .18s ease, left .2s var(--dsm-r); }
+details > summary :is(.chev, .fa-chevron-down, .fa-chevron-right, .ch) { transition: transform .2s var(--dsm-r); display: inline-block; }
+details[open] > summary :is(.fa-chevron-down, .chev) { transform: rotate(180deg); }
+details[open] > summary .fa-chevron-right { transform: rotate(90deg); }
+details[open] > summary ~ * { animation: dsmAbre .2s var(--dsm-r); }
+@keyframes dsmAbre { from { opacity: 0; } }
+.se-g > button.h .ch { transition: transform .2s var(--dsm-r); }
+/* janelas: fundo escurece leve e o cartão sobe */
+.dsm.on { animation: dsmFundo .18s ease-out; }
+.dsm.on > div { animation: dsmJanela .22s var(--dsm-r); }
+@keyframes dsmFundo { from { background-color: rgba(15,23,42,0); } }
+@keyframes dsmJanela { from { opacity: 0; transform: translateY(12px) scale(.985); } }
+@media (max-width: 640px) { @keyframes dsmJanela { from { opacity: .4; transform: translateY(28px); } } }
+/* listas: entrada discreta só ao mudar de ecrã (não a cada atualização, para não piscar) */
+.tab-content:not(.hidden) { animation: dsmEntra .2s var(--dsm-r); }
+@keyframes dsmEntra { from { opacity: 0; } }
+#tab-balcao.tab-content:not(.hidden) { animation: none; }
+/* arrastar: sombra no que se arrasta, destino bem visível */
+.se-sec.arr, .se-gal2 .gi.arr { opacity: .92 !important; scale: 1.02; box-shadow: 0 16px 30px -14px rgba(35,31,32,.45); position: relative; z-index: 2; cursor: grabbing; }
+.se-sec.alvo, .se-gal2 .gi.alvo { border-color: #983808 !important; box-shadow: inset 0 0 0 2px #983808, 0 0 0 4px rgba(152,56,8,.12); background: #FBEDE6; }
+.se-sec, .se-gal2 .gi { transition: box-shadow .15s ease, background-color .15s ease, border-color .15s ease, scale .15s var(--dsm-r); }
+/* guardar / publicar / carregar: muda sem piscar; sucesso discreto; erro abana só o campo errado */
+button:disabled, button[aria-busy="true"] { transition: opacity .2s ease; }
+.ds-toast2.on:not(.warn) .i { animation: dsmOk .3s var(--dsm-r); }
+@keyframes dsmOk { 0% { transform: scale(.6); } 70% { transform: scale(1.12); } }
+input.ds-inv, input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { animation: dsmAbana .32s ease; }
+@keyframes dsmAbana { 20%, 60% { translate: -5px 0; } 40%, 80% { translate: 5px 0; } }
+/* reduzir movimento: tudo desligado */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+    :where(button, a.btn, .btn, [role="button"], #ds-hoje .k, .ds-tr, .fm-c, .dh-lin, .recipe-card-bar, .recipe-card-kitchen):active { scale: none; }
+    :where(.recipe-card-bar, .recipe-card-kitchen):hover { translate: none; }
+}
+</style>
 </body>
 </html>

@@ -290,6 +290,18 @@ section{padding-top:var(--sp);padding-bottom:var(--sp)}.ex-c{border-radius:var(-
 html.anim .capa h1,html.anim .capa p,html.anim .capa .acoes,html.anim .capa .foto{animation:dsEntra .8s cubic-bezier(.2,.7,.2,1) both}html.anim .capa p{animation-delay:.08s}html.anim .capa .acoes{animation-delay:.16s}html.anim .capa .foto{animation-delay:.1s}
 @keyframes dsEntra{from{opacity:0;transform:translateY(18px)}}
 @media (prefers-reduced-motion:reduce){html.anim .rv{opacity:1;transform:none;transition:none}html.anim .capa *{animation:none!important}}`);
+    // microanimações (todos os modelos): toque, realce só com rato, menu, galeria; "reduzir movimento" desliga
+    x.push(`.btn,.mais a,.top nav a,.mnav summary,.mnav nav a,.prod,.ev,.ex-c,.fid,.it{transition:scale .12s cubic-bezier(.2,.7,.2,1),background-color .18s ease,color .18s ease,box-shadow .2s ease,translate .2s cubic-bezier(.2,.7,.2,1)}
+.btn:active,.mais a:active,.mnav summary:active,.ex-c:active,.prod:active{scale:.97}
+.btn:focus-visible,.mais a:focus-visible,.top nav a:focus-visible,.mnav summary:focus-visible,.mnav nav a:focus-visible,.ex-c:focus-visible,.gal a:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.gal .aj img,.prod img,.ex-c .aj img{transition:scale .5s cubic-bezier(.2,.7,.2,1)}
+.mnav[open] nav{animation:dsMenu .18s cubic-bezier(.2,.7,.2,1)}@keyframes dsMenu{from{opacity:0;translate:0 -6px}}
+.mnav summary i{transition:box-shadow .2s ease,background-color .2s ease}.mnav[open] summary i{background:transparent;box-shadow:0 0 0 currentColor,0 0 0 currentColor}
+.mnav[open] summary i::before,.mnav[open] summary i::after{content:'';position:absolute;width:16px;height:2px;background:currentColor;border-radius:1px}.mnav summary i{position:relative}.mnav[open] summary i::before{rotate:45deg}.mnav[open] summary i::after{rotate:-45deg}
+footer details[open] summary~*{animation:dsAbre .2s ease}@keyframes dsAbre{from{opacity:0}}
+@media (hover:hover) and (pointer:fine){.btn:hover{box-shadow:0 10px 22px -12px color-mix(in srgb,var(--c) 70%,transparent);translate:0 -1px}.mais a:hover,.mnav nav a:hover{background:var(--bg2)}.top nav a:hover{color:var(--ac)}.prod:hover,.ev:hover{translate:0 -3px;box-shadow:0 18px 34px -22px rgba(0,0,0,.45)}.gal figure:hover .aj img,.prod:hover img,.ex-c:hover .aj img{scale:1.04}}
+@media (hover:none){.ex-c:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.001ms!important;animation-duration:.001ms!important}.btn:active,.mais a:active,.ex-c:active,.prod:active,.mnav summary:active{scale:none}.btn:hover,.prod:hover,.ev:hover{translate:none}.gal figure:hover .aj img,.prod:hover img,.ex-c:hover .aj img{scale:none}}`);
     return x.join('\n');
   }
   const MODELO_CSS = {
