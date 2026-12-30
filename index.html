@@ -21496,7 +21496,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798654154';
+        const DS_BUILD = '1798657191';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -33721,7 +33721,7 @@ html.dark .site-blk { background: #2A1B14; border-color: #44332A; } html.dark .s
 
     // ---------------------------------------------------------------- menu lateral: encosta ao topo quando o cabeçalho sai do ecrã
     let raf = 0;
-    const encostar = () => { raf = 0; const h = document.querySelector('header'), l = $('ds-lado'); if (!h || !l) return; const b = Math.max(0, Math.round(h.getBoundingClientRect().bottom)); l.style.top = b + 'px'; };
+    const encostar = () => { raf = 0; if (innerWidth < 1024) return; const h = document.querySelector('header'), l = $('ds-lado'); if (!h || !l) return; const b = Math.max(0, Math.round(h.getBoundingClientRect().bottom)); l.style.top = b + 'px'; };
     addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(encostar); }, { passive: true });
     addEventListener('resize', encostar);
 
@@ -35326,159 +35326,70 @@ input.ds-inv, input[aria-invalid="true"], select[aria-invalid="true"], textarea[
 }
 </style>
 
-<style id="ds-vidro">
-/* ===== Navegação em vidro (30/12/2026): barra de baixo flutuante (telemóvel) e menu lateral (computador).
-   Vidro = fundo translúcido + desfoque leve; o ativo é uma cápsula café que desliza. Sem atrasar o toque. */
-:root { --vd-bg: rgba(255,255,255,.78); --vd-ln: rgba(35,31,32,.10); --vd-sombra: 0 14px 34px -16px rgba(35,31,32,.42), 0 2px 6px -2px rgba(35,31,32,.10); --vd-blur: blur(12px) saturate(1.5); }
-html.ds-vidro-leve { --vd-blur: blur(6px); }
-html.dark { --vd-bg: rgba(42,27,20,.80); --vd-ln: rgba(255,255,255,.10); --vd-sombra: 0 14px 34px -14px rgba(0,0,0,.7); }
-.ds-cap { transform-origin: 0 0; position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; opacity: 0; will-change: transform; overflow: hidden; contain: layout paint; transition: opacity .18s ease; }
-.ds-cap-in { transform-origin: 0 0; position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: none; will-change: transform; z-index: 1; }
-.ds-cap-in, .ds-cap-in * { animation: none !important; transition: none !important; }
-.ds-cap-in > * { background: transparent !important; box-shadow: none !important; border-color: transparent !important; }
-
-/* --- telemóvel e tablet: barra de baixo flutuante */
+<style id="ds-barra">
+/* ===== Barra de navegação (30/12/2026, 2.ª versão): mais séria e leve para telemóveis como o iPhone 13.
+   Sem desfoque nem cópias de botões: fundo sólido, cantos retos, ícones de traço reto, e um traço café no topo
+   do item ativo que desliza só com transform (o navegador anima sozinho, sem JavaScript a medir nada). */
 @media (max-width: 1023px) {
-    body.ds-entrou #ds-nav2 { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); padding: 6px; gap: 2px; border-radius: 24px;
-        background: var(--vd-bg); -webkit-backdrop-filter: var(--vd-blur); backdrop-filter: var(--vd-blur); border: 1px solid var(--vd-ln); box-shadow: var(--vd-sombra); }
-    body.ds-entrou { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
-    body.ds-entrou main { padding-bottom: calc(100px + env(safe-area-inset-bottom)) !important; }
+    body.ds-entrou #ds-nav2 { left: 0; right: 0; bottom: 0; padding: 0 4px env(safe-area-inset-bottom); gap: 0; border-radius: 0;
+        background: #FFFFFF; border-top: 1px solid #E4DCCF; box-shadow: 0 -6px 18px -14px rgba(35,31,32,.35); }
+    body.ds-entrou { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+    body.ds-entrou main { padding-bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
+    html.dark body.ds-entrou #ds-nav2 { background: #1F130E; border-top-color: #44332A; }
 }
-#ds-nav2 > button { z-index: 1; background: transparent !important; color: #3E302A; min-height: 56px; border-radius: 18px; -webkit-tap-highlight-color: transparent; }
-#ds-nav2 > button.on { color: #fff; }
-#ds-nav2.ds-cap-ok > button.on i, #ds-lado.ds-cap-ok .it.on::before { animation: none !important; }
-#ds-nav2.ds-cap-ok > button.on { color: #3E302A; } html.dark #ds-nav2.ds-cap-ok > button.on { color: #E2D6CC; }
-#ds-nav2 .ds-cap-in, #ds-nav2 .ds-cap-in * { color: #fff !important; } #ds-nav2 .ds-cap-in .ds-n { color: #fff !important; background: #231F20 !important; }
-#ds-nav2 > button:not(.on):active { background: rgba(152,56,8,.08) !important; }
-html.dark #ds-nav2 > button { color: #E2D6CC; } html.dark #ds-nav2 > button.on { color: #fff; }
-#ds-nav2 > .ds-cap { border-radius: 18px; background: linear-gradient(180deg, #B24A1A 0%, #983808 62%, #87300F 100%);
-    box-shadow: 0 8px 18px -8px rgba(152,56,8,.75), inset 0 1px 0 rgba(255,255,255,.30), inset 0 -1px 0 rgba(0,0,0,.12); }
-#ds-nav2 > .ds-cap::after { z-index: 2; content: ''; position: absolute; inset: 1px 1px auto; height: 50%; border-radius: 17px 17px 0 0; background: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,0)); }
-#ds-nav2 .ds-n { z-index: 2; box-shadow: 0 0 0 2px var(--vd-bg); }
-/* --- computador: menu lateral em vidro discreto */
+#ds-nav2 { --i: 0; contain: layout paint; }
+#ds-nav2:has(> button:nth-of-type(1).on) { --i: 0; } #ds-nav2:has(> button:nth-of-type(2).on) { --i: 1; } #ds-nav2:has(> button:nth-of-type(3).on) { --i: 2; }
+#ds-nav2:has(> button:nth-of-type(4).on) { --i: 3; } #ds-nav2:has(> button:nth-of-type(5).on) { --i: 4; }
+/* traço do ativo: um só elemento do próprio menu (não se perde quando o menu se redesenha) */
+#ds-nav2::before { content: ''; position: absolute; top: -1px; left: 4px; width: calc((100% - 8px) / 5); height: 3px; background: #983808; pointer-events: none; z-index: 2;
+    transform: translateX(calc(var(--i) * 100%)) scaleX(.42); transition: transform .24s cubic-bezier(.2,.7,.2,1); }
+#ds-nav2:not(:has(> button.on)) ::before, #ds-nav2:not(:has(> button.on))::before { opacity: 0; }
+html.dark #ds-nav2::before { background: #E0794F; }
+#ds-nav2 > button { min-height: 60px; padding: 9px 0 7px; gap: 5px; border-radius: 0 !important; background: transparent !important; color: #6B5A50; box-shadow: none !important;
+    font: 700 11px/1.1 'Schibsted Grotesk', system-ui, sans-serif; letter-spacing: .01em; -webkit-tap-highlight-color: transparent; transition: color .18s ease, background-color .12s ease !important; scale: none !important; }
+#ds-nav2 > button.on { color: #983808; }
+html.dark #ds-nav2 > button { color: #C9BBAF; } html.dark #ds-nav2 > button.on { color: #F0A07C; }
+#ds-nav2 > button:active { background: #F6F3F0 !important; } html.dark #ds-nav2 > button:active { background: #2A1B14 !important; }
+#ds-nav2 > button:focus-visible { outline: 2px solid #983808; outline-offset: -2px; }
+/* ícones de traço reto (desenhados para o Dio'Stock) no lugar dos ícones redondos */
+#ds-nav2 > button i { display: block; width: 22px; height: 22px; font-size: 0 !important; background: currentColor; animation: none !important;
+    -webkit-mask: center / 22px 22px no-repeat; mask: center / 22px 22px no-repeat; }
+#ds-nav2 > button i::before { content: none !important; }
+#ds-nav2 > button[data-k="home"] i { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3 10.5L12 3l9 7.5M5.5 8.5V21h13V8.5M10 21v-6h4v6'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3 10.5L12 3l9 7.5M5.5 8.5V21h13V8.5M10 21v-6h4v6'/%3E%3C/svg%3E"); }
+#ds-nav2 > button[data-k="fichas"] i { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M5 3h10l4 4v14H5zM15 3v4h4M8.5 11.5h7M8.5 15h7M8.5 18.5h4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M5 3h10l4 4v14H5zM15 3v4h4M8.5 11.5h7M8.5 15h7M8.5 18.5h4'/%3E%3C/svg%3E"); }
+#ds-nav2 > button[data-k="ingredientes"] i { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3 7.5L12 3l9 4.5v9L12 21l-9-4.5zM3 7.5L12 12l9-4.5M12 12v9'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3 7.5L12 3l9 4.5v9L12 21l-9-4.5zM3 7.5L12 12l9-4.5M12 12v9'/%3E%3C/svg%3E"); }
+#ds-nav2 > button[data-k="vendas"] i { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3 21h18M5 21v-7h3.5v7M10.25 21V9h3.5v12M15.5 21V4H19v17'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3 21h18M5 21v-7h3.5v7M10.25 21V9h3.5v12M15.5 21V4H19v17'/%3E%3C/svg%3E"); }
+#ds-nav2 > button[data-k="__menu"] i { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3.5 6h17M3.5 12h17M3.5 18h17'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3.5 6h17M3.5 12h17M3.5 18h17'/%3E%3C/svg%3E"); }
+#ds-nav2 .ds-n { top: 5px; right: calc(50% - 21px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 3px; font-size: 10.5px; line-height: 17px; box-shadow: 0 0 0 2px #fff; }
+html.dark #ds-nav2 .ds-n { box-shadow: 0 0 0 2px #1F130E; }
+/* menu lateral (computador): sólido, cantos retos, ativo com traço café */
 @media (min-width: 1024px) {
-    body.ds-entrou #ds-lado { background: rgba(255,255,255,.70); -webkit-backdrop-filter: var(--vd-blur); backdrop-filter: var(--vd-blur); border-right: 1px solid var(--vd-ln); box-shadow: 8px 0 28px -24px rgba(35,31,32,.45); }
-    html.dark body.ds-entrou #ds-lado { background: rgba(42,27,20,.78); }
-    #ds-lado, main { transition: width .26s cubic-bezier(.3,.9,.3,1), margin-left .26s cubic-bezier(.3,.9,.3,1), max-width .26s cubic-bezier(.3,.9,.3,1); }
-    body.ds-entrou #ds-lado .lb { display: inline-block; white-space: nowrap; overflow: hidden; max-width: 170px; opacity: 1; transition: max-width .26s cubic-bezier(.3,.9,.3,1), opacity .18s ease, display .26s allow-discrete; }
+    body.ds-entrou #ds-lado .lb { display: inline-block; white-space: nowrap; overflow: hidden; max-width: 170px; opacity: 1; transition: max-width .22s cubic-bezier(.2,.7,.2,1), opacity .15s ease, display .22s allow-discrete; }
     body.ds-entrou.ds-lado-min #ds-lado .lb { display: none; max-width: 0; opacity: 0; }
     @starting-style { body.ds-entrou:not(.ds-lado-min) #ds-lado .lb { max-width: 0; opacity: 0; } }
-    body.ds-lado-min #ds-lado .it, body.ds-lado-min #ds-lado .tg { gap: 0; }
 }
-#ds-lado { position: fixed; }
-#ds-lado > .it, #ds-lado .mais .it, #ds-lado > .tg { z-index: 1; }
-#ds-lado .it.on { background: transparent !important; color: #983808; }
-#ds-lado.ds-cap-ok .it.on { color: inherit; } #ds-lado.ds-cap-ok .it.on i.ic { color: #7A6A60; }
-#ds-lado .ds-cap-in, #ds-lado .ds-cap-in * { color: #983808 !important; } #ds-lado .ds-cap-in .ds-n { color: #fff !important; }
-html.dark #ds-lado .ds-cap-in, html.dark #ds-lado .ds-cap-in * { color: #F0A07C !important; }
-#ds-lado .it.on::before { display: none !important; }
-#ds-lado .it:not(.on):hover { background: rgba(152,56,8,.06) !important; }
-#ds-lado > .ds-cap { border-radius: 12px; background: linear-gradient(180deg, rgba(152,56,8,.13), rgba(152,56,8,.09)); box-shadow: inset 0 0 0 1px rgba(152,56,8,.24), 0 6px 14px -10px rgba(152,56,8,.7); }
-#ds-lado > .ds-cap::before { z-index: 2; content: ''; position: absolute; left: 6px; top: 9px; bottom: 9px; width: 3px; border-radius: 3px; background: #983808; }
-html.dark #ds-lado .it.on { color: #F0A07C; } html.dark #ds-lado > .ds-cap { background: rgba(224,121,79,.16); box-shadow: inset 0 0 0 1px rgba(224,121,79,.32); } html.dark #ds-lado > .ds-cap::before { background: #E0794F; }
-/* sem suporte de desfoque, ou "reduzir transparência": fundo sólido (continua legível) */
-@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) { body.ds-entrou #ds-nav2, body.ds-entrou #ds-lado { background: #fff; } html.dark body.ds-entrou #ds-nav2, html.dark body.ds-entrou #ds-lado { background: #2A1B14; } }
-@media (prefers-reduced-transparency: reduce) { body.ds-entrou #ds-nav2, body.ds-entrou #ds-lado { background: #fff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }
-@media (prefers-reduced-motion: reduce) { .ds-cap, #ds-lado, main, #ds-lado .lb { transition: none !important; } #ds-nav2 button.on i { animation: none !important; } }
+#ds-lado .it, #ds-lado .tg, #ds-lado .guia { border-radius: 4px; }
+#ds-lado .it.on { background: #FBEDE6; color: #983808; }
+#ds-lado .it.on::before { left: -12px; top: 6px; bottom: 6px; width: 3px; border-radius: 0; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { #ds-nav2::before, #ds-nav2 > button, #ds-lado .lb { transition: none !important; } }
 </style>
-<script id="ds-vidro-js">
+<script id="ds-barra-js">
 (function () {
-    try { if ((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)) document.documentElement.classList.add('ds-vidro-leve'); } catch (_) {}
-    // Cápsula ligada (30/12/2026): a cápsula desliza só com transform (corre no compositor: fluida mesmo com a página nova a desenhar)
-    // e leva dentro uma cópia dos botões na cor ativa, que anda ao contrário: as letras mudam de cor à medida que a cápsula passa.
-    // Parte no toque (antes de a página nova se desenhar), retoma de onde estiver se tocar a meio, e sobrevive aos redesenhos do menu.
-    const RM = matchMedia('(prefers-reduced-motion: reduce)');
-    const DUR = 520;
-    const st = new Map();
-    function estado(nav) {
-        let e = st.get(nav);
-        if (!e) {
-            const cap = document.createElement('span'); cap.className = 'ds-cap'; cap.setAttribute('aria-hidden', 'true');
-            const inn = document.createElement('div'); inn.className = 'ds-cap-in'; cap.appendChild(inn);
-            e = { cap, inn, x: null, y: null, alvo: null, anim: [] }; st.set(nav, e);
-        }
-        if (e.cap.parentNode !== nav) nav.prepend(e.cap);
-        return e;
-    }
-    // onde a cápsula está agora no ecrã (a meio de uma animação também)
-    function agora(e) { const m = new DOMMatrixReadOnly(getComputedStyle(e.cap).transform); return { x: m.m41, y: m.m42 }; }
-    function copiar(nav, e) {
-        const cs = getComputedStyle(nav), inn = e.inn;
-        inn.style.width = nav.clientWidth + 'px'; inn.style.height = Math.max(nav.clientHeight, nav.scrollHeight) + 'px';
-        inn.style.padding = cs.padding; inn.style.display = cs.display; inn.style.flexDirection = cs.flexDirection;
-        inn.style.gridTemplateColumns = cs.gridTemplateColumns; inn.style.gap = cs.gap; inn.style.alignItems = cs.alignItems;
-        const frag = document.createDocumentFragment();
-        for (const ch of nav.children) { if (ch !== e.cap) frag.appendChild(espelho(ch)); }
-        inn.replaceChildren(frag);
-    }
-    // cópia "muda" de um botão: só desenho (spans com o estilo calculado do original), sem ser botão nem item do menu
-    const PROPS = ['display', 'flex-direction', 'align-items', 'justify-content', 'gap', 'padding', 'margin', 'min-height', 'height', 'width', 'box-sizing', 'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing', 'text-align', 'white-space', 'overflow', 'text-overflow', 'max-width', 'opacity', 'border-radius', 'position', 'top', 'right', 'bottom', 'left', 'min-width', 'text-transform'];
-    function espelho(o) {
-        if (o.nodeType !== 1) return o.cloneNode(false);
-        const tag = /^(BUTTON|A|LABEL|INPUT|SELECT)$/.test(o.tagName) ? 'span' : o.tagName.toLowerCase();
-        const c = document.createElement(tag), cs = getComputedStyle(o);
-        if (cs.display === 'none') { c.style.display = 'none'; return c; }
-        const keep = [...o.classList].filter(k => /^(fa|fas|far|fab|fa-.+|ds-n)$/.test(k)); if (keep.length) c.className = keep.join(' ');
-        c.setAttribute('style', PROPS.map(p => p + ':' + cs.getPropertyValue(p)).join(';'));
-        for (const n of o.childNodes) c.appendChild(espelho(n));
-        return c;
-    }
-    function mover(nav, sel, anima) {
-        if (!nav || !nav.getClientRects().length) return;
-        const e = estado(nav);
-        nav.classList.add('ds-cap-ok');
-        const on = (e.alvo && e.alvo.isConnected && e.alvo) || [...nav.querySelectorAll(sel)].find(x => !x.closest('.ds-cap'));
-        copiar(nav, e);
-        if (!on || !on.getClientRects().length) { e.cap.style.opacity = '0'; e.x = null; return; }
-        // medidas de layout (offset*), não do ecrã: um botão a encolher no toque não desalinha a cápsula
-        let x = 0, y = 0, el = on;
-        while (el && el !== nav) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; if (el && el !== nav && !nav.contains(el)) { const nr = nav.getBoundingClientRect(), r = on.getBoundingClientRect(); x = r.left - nr.left - nav.clientLeft + nav.scrollLeft; y = r.top - nr.top - nav.clientTop + nav.scrollTop; break; } }
-        x = Math.round(x); y = Math.round(y);
-        e.cap.style.width = on.offsetWidth + 'px'; e.cap.style.height = on.offsetHeight + 'px'; e.cap.style.opacity = '1';
-        if (e.x === x && e.y === y) return;
-        const T = (a, b) => `translate(${a}px,${b}px)`;
-        const de = e.x === null ? null : agora(e);
-        e.anim.forEach(a => a.cancel()); e.anim = [];
-        e.cap.style.transform = T(x, y); e.inn.style.transform = T(-x, -y);
-        if (de && anima !== false && !RM.matches && e.cap.animate && (Math.abs(de.x - x) > 1 || Math.abs(de.y - y) > 1)) {
-            // estica um pouco na direção do movimento (como uma gota) e volta ao tamanho ao chegar; a cópia de dentro faz o inverso
-            const w = on.offsetWidth, h = on.offsetHeight, dx = x - de.x, dy = y - de.y, hor = Math.abs(dx) >= Math.abs(dy);
-            const sx = hor ? 1.16 : 1.02, sy = hor ? .94 : 1.12;
-            const mx = de.x + dx * .62 - (dx < 0 && hor ? w * (sx - 1) : 0) - (hor ? 0 : w * (sx - 1) / 2), my = de.y + dy * .62 + (hor ? h * (1 - sy) / 2 : (dy < 0 ? -h * (sy - 1) : 0));
-            const C = (a, b, p, q) => `translate(${a}px,${b}px) scale(${p},${q})`, I = (a, b, p, q) => `scale(${1 / p},${1 / q}) translate(${-a}px,${-b}px)`;
-            const o = { duration: DUR, easing: 'linear' }, e1 = 'cubic-bezier(.45,.05,.55,1)', e2 = 'cubic-bezier(.25,1.35,.45,1)';
-            e.anim = [
-                e.cap.animate([{ transform: C(de.x, de.y, 1, 1), easing: e1 }, { offset: .4, transform: C(mx, my, sx, sy), easing: e2 }, { transform: C(x, y, 1, 1) }], o),
-                e.inn.animate([{ transform: I(de.x, de.y, 1, 1), easing: e1 }, { offset: .4, transform: I(mx, my, sx, sy), easing: e2 }, { transform: I(x, y, 1, 1) }], o)
-            ];
-        }
-        e.x = x; e.y = y;
-    }
-    let raf = 0;
-    const encosta = () => { const h = document.querySelector('header'), l = document.getElementById('ds-lado'); if (h && l && innerWidth >= 1024) l.style.top = Math.max(0, Math.round(h.getBoundingClientRect().bottom)) + 'px'; };
-    const tudo = anima => { raf = 0; encosta(); mover(document.getElementById('ds-nav2'), ':scope > button.on', anima); mover(document.getElementById('ds-lado'), '.it.on', anima); };
-    const pedir = () => { if (!raf) raf = requestAnimationFrame(() => tudo()); };
-    const doCap = x => x && x.nodeType === 1 && (x.classList.contains('ds-cap') || !!x.closest('.ds-cap'));
+    // o traço parte logo no toque (antes de a página nova se desenhar); depois o próprio menu confirma a posição
     function ligar() {
-        const n = document.getElementById('ds-nav2'), l = document.getElementById('ds-lado');
-        if (!n || !l) return setTimeout(ligar, 300);
-        // ao tocar: a cápsula parte logo para o botão tocado, antes de a página nova se desenhar
-        [n, l].forEach(nav => nav.addEventListener('click', ev => {
-            const b = ev.target.closest('[data-k]'); if (!b || !nav.contains(b) || /^__/.test(b.dataset.k)) return;
-            const e = estado(nav); e.alvo = b; mover(nav, nav === n ? ':scope > button.on' : '.it.on');
-            requestAnimationFrame(() => requestAnimationFrame(() => { e.alvo = null; }));
-        }, true));
-        // o menu redesenha-se (innerHTML): repõe a mesma cápsula já, sem cortar a animação, e atualiza a cópia
-        const mo = new MutationObserver(ms => {
-            const nosso = ms.every(m => doCap(m.target) || (m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every(x => x.nodeType === 1 && x.classList.contains('ds-cap'))));
-            if (nosso) return;
-            [n, l].forEach(nav => { const e = st.get(nav); if (e && e.cap.parentNode !== nav) nav.prepend(e.cap); });
-            pedir();
-        });
-        [n, l].forEach(x => mo.observe(x, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }));
-        l.addEventListener('transitionend', ev => { if (ev.target === l) pedir(); }); addEventListener('resize', pedir);
-        if (window.ResizeObserver) { const ro = new ResizeObserver(pedir); ro.observe(l); ro.observe(n); const h = document.querySelector('header'); if (h) ro.observe(h); }
-        tudo(false);
+        const n = document.getElementById('ds-nav2'); if (!n) return setTimeout(ligar, 400);
+        let t = 0;
+        n.addEventListener('pointerdown', ev => {
+            const b = ev.target.closest('button[data-k]'); if (!b || b.parentNode !== n || b.dataset.k === '__menu') return;
+            n.style.setProperty('--i', [...n.children].filter(x => x.tagName === 'BUTTON').indexOf(b));
+            clearTimeout(t); t = setTimeout(() => n.style.removeProperty('--i'), 900);
+        }, { passive: true });
+        // computador: o menu lateral encosta ao fundo do topo (só quando o topo muda de altura; no telemóvel não corre)
+        const h = document.querySelector('header'), l = document.getElementById('ds-lado'), pc = matchMedia('(min-width: 1024px)');
+        const encosta = () => { if (l && h && pc.matches) l.style.top = Math.max(0, Math.round(h.getBoundingClientRect().bottom)) + 'px'; };
+        let ro = null;
+        const vigiar = () => { if (pc.matches && h && window.ResizeObserver && !ro) { ro = new ResizeObserver(encosta); ro.observe(h); } else if (!pc.matches && ro) { ro.disconnect(); ro = null; } encosta(); };
+        pc.addEventListener('change', vigiar); vigiar();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
 })();

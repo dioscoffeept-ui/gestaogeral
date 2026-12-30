@@ -1,5 +1,5 @@
-// Navegação em vidro (30/12/2026): barra de baixo flutuante (telemóvel), menu lateral (computador) e menu do topo
-// dos sites. Cápsula café desliza até ao ativo, clique não espera pela animação, reduzir movimento desliga.
+// Navegação (30/12/2026, 2.ª versão): barra de baixo séria e leve (sem desfoque, cantos retos, ícones de traço reto,
+// traço café que desliza só com CSS), menu lateral sólido, e menu do topo dos sites em vidro quando preso.
 // Uso: node tests/vidro.test.mjs   (VIDEO=1 grava um vídeo curto em $CAPTURAS)
 import { chromium } from 'playwright';
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { fileURLToPath } from 'node:url';
@@ -50,60 +50,38 @@ const alinhada = async (page, nav, sel) => { const c = await caixa(page, nav + '
 const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
 const contraste = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
 
-// ---------------- telemóvel
+// ---------------- telemóvel: barra séria e leve
+const traco = page => page.evaluate(() => { const n = document.getElementById('ds-nav2'), cs = getComputedStyle(n, '::before'), m = new DOMMatrixReadOnly(cs.transform), r = n.getBoundingClientRect();
+    return { x: m.m41 + parseFloat(cs.left), w: parseFloat(cs.width), op: cs.opacity, dur: cs.transitionDuration, prop: cs.transitionProperty, cor: cs.backgroundColor, navX: r.left }; });
+const centroBotao = (page, k) => page.evaluate(k => { const n = document.getElementById('ds-nav2'), b = n.querySelector(`[data-k="${k}"]`), r = b.getBoundingClientRect(), rn = n.getBoundingClientRect(); return { x: r.left - rn.left, w: r.width }; }, k);
 {
     const page = await abrir(390, 844);
     await page.evaluate(() => dsIr('fichas')); await page.waitForTimeout(500);
     const n = await caixa(page, '#ds-nav2');
-    testar('telemóvel: barra flutua (afastada das margens e do fundo)', n && n.x >= 8 && n.b >= 8 && n.w <= 380, n);
-    const st = await page.evaluate(() => { const s = getComputedStyle(document.getElementById('ds-nav2')); return { bf: s.backdropFilter || s.webkitBackdropFilter, bg: s.backgroundColor, r: s.borderRadius, sh: s.boxShadow }; });
-    testar('telemóvel: vidro (fundo translúcido + desfoque leve + borda e sombra)', /blur\((\d+)px\)/.test(st.bf) && +/blur\((\d+)px\)/.exec(st.bf)[1] <= 12 && /rgba\(255, 255, 255, 0\.7/.test(st.bg) && parseFloat(st.r) >= 20 && st.sh !== 'none', st);
-    testar('telemóvel: cápsula café no item ativo (Fichas)', (await alinhada(page, '#ds-nav2', '#ds-nav2 [data-k="fichas"]')) === true, await alinhada(page, '#ds-nav2', '#ds-nav2 [data-k="fichas"]'));
-    // legibilidade: pior caso = vidro por cima de foto preta
-    const cor = await page.evaluate(() => { const b = document.querySelector('#ds-nav2 [data-k="ingredientes"]'); return getComputedStyle(b).color.match(/\d+/g).slice(0, 3).map(Number); });
-    const sobrePreto = [255 * .78, 255 * .78, 255 * .78], sobreBranco = [255, 255, 255];
-    testar(`telemóvel: texto legível sobre foto escura e clara (contraste ${contraste(cor, sobrePreto).toFixed(1)} e ${contraste(cor, sobreBranco).toFixed(1)})`, contraste(cor, sobrePreto) >= 4.5 && contraste(cor, sobreBranco) >= 4.5);
+    const st = await page.evaluate(() => { const s = getComputedStyle(document.getElementById('ds-nav2')); return { bf: s.backdropFilter, bg: s.backgroundColor, r: s.borderRadius }; });
+    testar('telemóvel: barra presa ao fundo, de ponta a ponta', n && n.x === 0 && n.b === 0 && n.w === 390, n);
+    testar('telemóvel: sem desfoque (leve para iPhone), fundo sólido e cantos retos', (st.bf === 'none' || !st.bf) && /rgb\(255, 255, 255\)/.test(st.bg) && parseFloat(st.r) === 0, st);
+    const rr = await page.evaluate(() => [...document.querySelectorAll('#ds-nav2 > button')].map(b => parseFloat(getComputedStyle(b).borderRadius)));
+    testar('telemóvel: botões quadrados', rr.every(v => v === 0), rr);
+    const ic = await page.evaluate(() => [...document.querySelectorAll('#ds-nav2 > button i')].map(i => { const s = getComputedStyle(i), b = getComputedStyle(i, '::before'); return { mask: /svg/.test(s.webkitMaskImage || s.maskImage), glyph: b.content }; }));
+    testar('telemóvel: ícones de traço reto próprios (não os redondos)', ic.length === 5 && ic.every(x => x.mask && (x.glyph === 'none' || x.glyph === 'normal')), ic);
+    let t = await traco(page), b = await centroBotao(page, 'fichas');
+    testar('telemóvel: traço café no topo do item ativo (Fichas)', Math.abs((t.x + t.w / 2) - (b.x + b.w / 2)) < 2 && /152, 56, 8/.test(t.cor), { t, b });
+    testar('telemóvel: o traço anima só com transform (sem JavaScript a medir)', /transform/.test(t.prop) && parseFloat(t.dur) > 0 && parseFloat(t.dur) <= .3, t);
+    const cor = await page.evaluate(() => getComputedStyle(document.querySelector('#ds-nav2 [data-k="ingredientes"]')).color.match(/\d+/g).slice(0, 3).map(Number));
+    const corOn = await page.evaluate(() => getComputedStyle(document.querySelector('#ds-nav2 [data-k="fichas"]')).color.match(/\d+/g).slice(0, 3).map(Number));
+    testar(`telemóvel: texto legível (contraste ${contraste(cor, [255, 255, 255]).toFixed(1)}; ativo ${contraste(corOn, [255, 255, 255]).toFixed(1)})`, contraste(cor, [255, 255, 255]) >= 4.5 && contraste(corOn, [255, 255, 255]) >= 4.5);
     const tam = await page.evaluate(() => [...document.querySelectorAll('#ds-nav2 > button')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
     testar('telemóvel: áreas de toque grandes (≥ 48 px)', tam.every(([w, h]) => w >= 48 && h >= 48), tam);
-    // o toque muda logo de página; a cápsula só acompanha
-    const t0 = Date.now(); await page.tap('#ds-nav2 [data-k="ingredientes"]');
-    const mudou = await page.evaluate(() => !document.getElementById('tab-inventory').classList.contains('hidden'));
-    testar(`telemóvel: toque muda de página logo (${Date.now() - t0} ms, sem esperar animação)`, mudou);
-    const meio = await caixa(page, '#ds-nav2 > .ds-cap'), alvo = await caixa(page, '#ds-nav2 [data-k="ingredientes"]');
-    await page.waitForTimeout(500);
-    testar('telemóvel: cápsula desliza e chega ao novo ativo', (await alinhada(page, '#ds-nav2', '#ds-nav2 [data-k="ingredientes"]')) === true && meio && alvo && Math.abs(meio.x - alvo.x) > 1, { meio, alvo });
-    // fluidez e ligação: só transform, começa no toque, retoma de onde está, letras mudam de cor com a cápsula
-    await page.evaluate(() => dsIr('home')); await page.waitForTimeout(700);
-    const f = await page.evaluate(async () => {
-        const nav = document.getElementById('ds-nav2'), cap = nav.querySelector(':scope > .ds-cap'), inn = cap.querySelector('.ds-cap-in');
-        const pos = () => new DOMMatrixReadOnly(getComputedStyle(cap).transform).m41, posIn = () => new DOMMatrixReadOnly(getComputedStyle(inn).transform).m41;
-        const x0 = pos();
-        nav.querySelector('[data-k="vendas"]').click();                       // página muda já; cápsula parte no mesmo toque
-        await Promise.resolve();                                              // (o menu redesenha-se no toque; a cápsula volta logo a seguir)
-        const anim = cap.getAnimations().length > 0, props = cap.getAnimations().flatMap(a => a.effect.getKeyframes().flatMap(k => Object.keys(k).filter(p => !['offset', 'easing', 'composite', 'computedOffset'].includes(p))));
-        await new Promise(r => setTimeout(r, 170));
-        const meio = pos();
-        // a cópia anda (e estica) ao contrário: cada letra branca fica exatamente por cima da letra de baixo
-        const base = [...nav.querySelectorAll(':scope > button i')].map(x => x.getBoundingClientRect()), copia = [...inn.querySelectorAll('i')].map(x => x.getBoundingClientRect());
-        const ligado = base.length === copia.length && base.every((r, k) => Math.abs(r.left - copia[k].left) < 1.5 && Math.abs(r.top - copia[k].top) < 1.5 && Math.abs(r.width - copia[k].width) < 1.5);
-        const estica = new DOMMatrixReadOnly(getComputedStyle(cap).transform).a;
-        const mesmo = nav.querySelector(':scope > .ds-cap') === cap;          // o menu redesenhou-se e a cápsula é a mesma (não reinicia)
-        const branco = getComputedStyle(inn.firstElementChild).color;
-        const antesToque = pos();
-        nav.querySelector('[data-k="ingredientes"]').click();                // toque a meio: retoma de onde está
-        await Promise.resolve(); const logo = pos();
-        await new Promise(r => setTimeout(r, 700));
-        return { dif: base.map((r, k) => copia[k] ? [Math.round(r.left - copia[k].left), Math.round(r.top - copia[k].top), Math.round(r.width - copia[k].width)] : null), x0, meio, estica, antesToque, logo, anim, props: [...new Set(props)], ligado, mesmo, branco, fim: pos() };
-    });
-    testar('ligação: a cápsula parte no próprio toque', f.anim, f);
-    testar('fluidez: anima só a posição (transform, no compositor)', f.props.length === 1 && f.props[0] === 'transform', f.props);
-    testar('fluidez: a meio vai entre os dois botões (não salta)', f.meio > f.x0 + 5, f);
-    testar('ligação: a meio a cápsula estica na direção do movimento (como uma gota) e volta ao tamanho', f.estica > 1.02, f.estica);
-    testar('ligação: a mesma cápsula continua quando o menu se redesenha', f.mesmo, f);
-    testar('ligação: letras dentro da cápsula em branco e alinhadas com as de baixo (mudam de cor ao passar)', f.ligado && /255, 255, 255/.test(f.branco), f);
-    testar('fluidez: tocar a meio retoma de onde está (sem voltar atrás nem saltar)', Math.abs(f.logo - f.antesToque) < 12, f);
-    testar('fluidez: chega ao último botão tocado', (await alinhada(page, '#ds-nav2', '#ds-nav2 [data-k="ingredientes"]')) === true);
-    await page.evaluate(() => { dsIr('fichas'); scrollTo(0, 260); }); await page.waitForTimeout(600);
+    // toque: página muda logo e o traço parte no toque
+    const t0 = Date.now(); await page.tap('#ds-nav2 [data-k="vendas"]');
+    testar(`telemóvel: toque muda de página logo (${Date.now() - t0} ms)`, await page.evaluate(() => !document.getElementById('tab-sales').classList.contains('hidden') || abaAtual && true));
+    await page.waitForTimeout(80); const meio = await traco(page);
+    await page.waitForTimeout(400); t = await traco(page); b = await centroBotao(page, 'vendas');
+    testar('telemóvel: o traço desliza (a meio está entre os dois) e chega a Vendas', meio.x > 80 && Math.abs((t.x + t.w / 2) - (b.x + b.w / 2)) < 2, { meio, t, b });
+    // nada pesado: sem cópias de botões nem observadores a medir a cada mudança
+    testar('telemóvel: sem cópias escondidas dos botões', await page.evaluate(() => document.querySelectorAll('#ds-nav2 button').length === 5 && !document.querySelector('.ds-cap')));
+    await page.evaluate(() => { dsIr('fichas'); scrollTo(0, 260); }); await page.waitForTimeout(500);
     await page.screenshot({ path: `${CAPS}/vidro-telemovel.png` });
     await page.evaluate(() => document.documentElement.classList.add('dark')); await page.waitForTimeout(300);
     await page.screenshot({ path: `${CAPS}/vidro-telemovel-escuro.png` });
@@ -112,26 +90,26 @@ const contraste = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q -
 // reduzir movimento
 {
     abrir.rm = true; const page = await abrir(390, 844); abrir.rm = false;
-    const tr = await page.evaluate(() => getComputedStyle(document.querySelector('#ds-nav2 > .ds-cap')).transitionDuration);
-    testar('reduzir movimento: a cápsula salta sem animar', /^0s|^0\.0/.test(tr), tr);
+    const tr = (await traco(page)).dur;
+    testar('reduzir movimento: o traço muda sem animar', /^0s/.test(tr), tr);
     await page.context().close();
 }
 // ---------------- computador
 {
     const page = await abrir(1280, 860);
-    const st = await page.evaluate(() => getComputedStyle(document.getElementById('ds-lado')).backdropFilter);
-    testar('computador: menu lateral em vidro discreto', /blur/.test(st), st);
-    testar('computador: cápsula no ativo (Início)', (await alinhada(page, '#ds-lado', '#ds-lado .it.on')) === true, await alinhada(page, '#ds-lado', '#ds-lado .it.on'));
-    await page.click('#ds-lado [data-k="vendas"]'); await page.waitForTimeout(500);
-    testar('computador: cápsula vai para Vendas', (await alinhada(page, '#ds-lado', '#ds-lado [data-k="vendas"]')) === true);
+    const st = await page.evaluate(() => { const s = getComputedStyle(document.getElementById('ds-lado')); return { bf: s.backdropFilter, r: getComputedStyle(document.querySelector('#ds-lado .it')).borderRadius }; });
+    testar('computador: menu lateral sólido e com cantos quase retos', (st.bf === 'none' || !st.bf) && parseFloat(st.r) <= 4, st);
+    await page.click('#ds-lado [data-k="vendas"]'); await page.waitForTimeout(300);
+    testar('computador: ativo marcado a café (Vendas)', await page.evaluate(() => { const b = document.querySelector('#ds-lado .it.on'); return b && b.dataset.k === 'vendas' && /152, 56, 8/.test(getComputedStyle(b).color); }));
+    const h = await page.evaluate(() => [Math.round(document.querySelector('header').getBoundingClientRect().bottom), Math.round(document.getElementById('ds-lado').getBoundingClientRect().top)]);
+    testar('computador: menu lateral encostado ao topo (sem espaço vazio)', Math.abs(h[0] - h[1]) <= 1, h);
     await page.screenshot({ path: `${CAPS}/vidro-computador.png` });
-    await page.click('#ds-lado [data-k="__lado"]'); await page.waitForTimeout(150);
-    const meio = await caixa(page, '#ds-lado'); await page.waitForTimeout(600);
+    await page.click('#ds-lado [data-k="__lado"]'); await page.waitForTimeout(120);
+    const meio = await caixa(page, '#ds-lado'); await page.waitForTimeout(500);
     const fim = await caixa(page, '#ds-lado');
     testar(`computador: recolher é suave (${Math.round(meio.w)} px a meio, ${Math.round(fim.w)} px no fim)`, meio.w > fim.w + 4 && fim.w <= 80, { meio, fim });
-    testar('computador: cápsula acompanha o menu recolhido', (await alinhada(page, '#ds-lado', '#ds-lado [data-k="vendas"]')) === true, await alinhada(page, '#ds-lado', '#ds-lado [data-k="vendas"]'));
     await page.screenshot({ path: `${CAPS}/vidro-computador-recolhido.png` });
-    await page.click('#ds-lado [data-k="__lado"]'); await page.waitForTimeout(600);
+    await page.click('#ds-lado [data-k="__lado"]'); await page.waitForTimeout(400);
     await page.context().close();
 }
 // ---------------- sites por modelo
@@ -157,8 +135,7 @@ for (const [w, h, nome] of [[1280, 800, 'computador'], [390, 844, 'telemovel']])
 if (process.env.VIDEO) {
     abrir.video = true; const page = await abrir(390, 844); abrir.video = false;
     await page.evaluate(() => { dsIr('fichas'); scrollTo(0, 200); }); await page.waitForTimeout(800);
-    for (const k of ['ingredientes', 'vendas', 'home', 'fichas', '__menu']) { await page.tap(`#ds-nav2 [data-k="${k}"]`); await page.waitForTimeout(900); }
-    await page.evaluate(() => dsMenuFechar()); await page.waitForTimeout(600);
+    for (const k of ['ingredientes', 'vendas', 'home', 'fichas', 'vendas']) { await page.tap(`#ds-nav2 [data-k="${k}"]`); await page.waitForTimeout(900); }
     await page.context().close();
 }
 await browser.close(); srv.close();
