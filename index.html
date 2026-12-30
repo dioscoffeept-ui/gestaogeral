@@ -5126,7 +5126,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                         <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(m.email)}</p>
                         <p class="text-[11px] ${m.membro_id ? 'text-emerald-600' : 'text-amber-600'} font-semibold">${m.membro_id ? 'Ativo' : 'À espera do primeiro acesso'}</p>
                     </div>
-                    <button type="button" onclick="removeCollaborator('${m.id}', '${escapeHtml(m.email)}')" class="text-xs font-bold text-slate-400 hover:text-red-600 px-2 py-1"><i class="fas fa-user-minus mr-1"></i>Remover</button>
+                    <button type="button" onclick="removeCollaborator('${m.id}', ${jsq(m.email)})" class="text-xs font-bold text-slate-400 hover:text-red-600 px-2 py-1"><i class="fas fa-user-minus mr-1"></i>Remover</button>
                 </div>`).join('') || '<p class="text-xs text-slate-400 py-3">Ainda não adicionou colaboradores.</p>';
         }
         async function addCollaborator(e) {
@@ -6596,6 +6596,9 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             }
         }
 
+        // texto do utilizador dentro de onclick="f(...)": primeiro como texto de JavaScript, depois como atributo HTML
+        // (escapeHtml sozinho não chega: o navegador desfaz &#039; antes de correr o código)
+        function jsq(v) { return escapeHtml(JSON.stringify(String(v == null ? '' : v))) || '&quot;&quot;'; }
         function escapeHtml(text) {
             if (!text) return '';
             return String(text)
@@ -8215,7 +8218,18 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             if (!n) return null;
             return (appState.purchases || []).find(p => String(p.number || '').replace(/\s+/g, '').toUpperCase() === n && (!f || String((p.supplier && p.supplier.nif) || '').replace(/\D/g, '') === f || !(p.supplier && p.supplier.nif))) || null;
         }
+        // o que a IA lê num documento é só uma proposta: textos curtos e sem caracteres de controlo, números finitos e com tamanho de gente.
+        // Nada disto é gravado sem a pessoa rever e carregar em Guardar; ids de stock só valem se já existirem.
+        function dsLimparIA(v, d) {
+            d = d || 0; if (d > 6) return null;
+            if (typeof v === 'string') return v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, '').slice(0, 300);
+            if (typeof v === 'number') return Number.isFinite(v) && Math.abs(v) < 1e7 ? v : null;
+            if (Array.isArray(v)) return v.slice(0, 300).map(x => dsLimparIA(x, d + 1));
+            if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v).slice(0, 60)) o[k] = dsLimparIA(v[k], d + 1); return o; }
+            return typeof v === 'boolean' ? v : null;
+        }
         function startPurchaseFromAi(f, qr) {
+            f = dsLimparIA(f || {}) || {};
             const fo = f.fornecedor || {}, doc = f.documento || {};
             fillPurchaseHeader({ name: fo.nome || '', nif: String(fo.nif || '').replace(/\D/g, ''), phone: fo.telefone || '', email: fo.email || '', website: fo.site || '', address: fo.morada || '',
                 number: doc.numero || (qr && qr.number) || '', date: isoDate(doc.data) || (qr && qr.date) || '', due: isoDate(doc.vencimento) || '', mode: doc.precos_com_iva ? 'gross' : 'net' }, qr);
@@ -8561,7 +8575,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
                         ${!p.paid ? '<span class="text-[10px] text-slate-400">(ao escolher, a fatura fica como paga)</span>' : ''}</div>
                     ${(p.lines || []).map(l => `<div class="flex justify-between gap-2 border-t border-slate-100 pt-1"><span class="text-slate-700">${escapeHtml(l.desc || l.name)}${l.units ? ' · ' + l.units + (l.unitPrice ? ' × ' + eurU(l.unitPrice) : '') : ''}${l.disc ? ' · −' + l.disc + '%' : ''} · IVA ${l.iva}%${l.lote ? ' · val. ' + dmy(l.lote) : ''}</span><b class="text-slate-800 whitespace-nowrap">${eur2(l.net)}</b></div>`).join('')}
                     <div class="flex flex-wrap justify-between gap-2 border-t border-slate-200 pt-1 font-semibold text-slate-600"><span>Sem IVA ${eur2(p.net || 0)} · IVA ${eur2(p.iva || 0)}${p.qr ? ' · <i class="fas fa-qrcode"></i> QR ' + eur2(p.qr.total) : ''}</span>
-                        <span class="flex gap-3">${p.file ? `<button type="button" onclick="openInvoiceFile('${p.file}')" class="font-bold underline" style="color:var(--brand)"><i class="fas fa-file-invoice mr-1"></i>Ver fatura</button>` : ''}
+                        <span class="flex gap-3">${p.file ? `<button type="button" onclick="openInvoiceFile(${jsq(p.file)})" class="font-bold underline" style="color:var(--brand)"><i class="fas fa-file-invoice mr-1"></i>Ver fatura</button>` : ''}
                         <button type="button" onclick="invoiceDeleteAsk('${p.id}')" class="font-bold text-rose-600 hover:underline"><i class="fas fa-trash mr-1"></i>Apagar fatura</button></span></div>
                 </div></details>`;
         }
@@ -8588,13 +8602,13 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             const bar = document.getElementById('sup-cat-filter'); if (!bar) return;
             const cats = supAllCats();
             if (supCatFilter && !cats.includes(supCatFilter)) supCatFilter = '';
-            const chip = (c, label) => `<button type="button" onclick="supSetFilter('${escapeHtml(c).replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-full text-[11px] font-bold border transition" style="${supCatFilter === c ? 'background:var(--brand);color:#fff;border-color:var(--brand)' : 'background:#fff;color:#475569;border-color:#e2e8f0'}">${label}</button>`;
+            const chip = (c, label) => `<button type="button" onclick="supSetFilter(${jsq(c)})" class="px-3 py-1 rounded-full text-[11px] font-bold border transition" style="${supCatFilter === c ? 'background:var(--brand);color:#fff;border-color:var(--brand)' : 'background:#fff;color:#475569;border-color:#e2e8f0'}">${label}</button>`;
             bar.innerHTML = cats.length ? chip('', 'Todas') + cats.map(c => chip(c, escapeHtml(c) + ' <span class="opacity-60">' + appState.suppliers.filter(s => supCats(s).includes(c)).length + '</span>')).join('') : '';
         }
         function renderSupFormCats() {
             const box = document.getElementById('sup-cats-box'); if (!box) return;
             const all = uniqCats(supFormCats.concat(appState.inventoryCategories, supAllCats(), SUP_CATS_EXTRA));
-            box.innerHTML = all.map(c => { const on = supFormCats.includes(c); return `<button type="button" onclick="supToggleCat('${escapeHtml(c).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition" style="${on ? 'background:var(--brand);color:#fff;border-color:var(--brand)' : 'background:#fff;color:#475569;border-color:#e2e8f0'}">${on ? '<i class="fas fa-check mr-1"></i>' : ''}${escapeHtml(c)}</button>`; }).join('') +
+            box.innerHTML = all.map(c => { const on = supFormCats.includes(c); return `<button type="button" onclick="supToggleCat(${jsq(c)})" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition" style="${on ? 'background:var(--brand);color:#fff;border-color:var(--brand)' : 'background:#fff;color:#475569;border-color:#e2e8f0'}">${on ? '<i class="fas fa-check mr-1"></i>' : ''}${escapeHtml(c)}</button>`; }).join('') +
                 '<button type="button" onclick="supNewCat()" class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-dashed border-slate-300 text-slate-500 hover:text-slate-800"><i class="fas fa-plus mr-1"></i>Outra</button>';
         }
         function supToggleCat(c) { supFormCats = supFormCats.includes(c) ? supFormCats.filter(x => x !== c) : supFormCats.concat(c); renderSupFormCats(); }
@@ -10263,7 +10277,7 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
             const q = normTxt(document.getElementById('pos-search').value || '').trim();
             const all = posRecipes();
             const usedCats = (cats || []).filter(c => all.some(r => r.category === c));
-            const chip = (v, l) => `<button type="button" onclick="posCat='${escapeHtml(v).replace(/'/g, "\\'")}';posRenderGrid()" class="px-3 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap" style="${posCat === v ? 'background:var(--brand);color:#fff;border-color:var(--brand)' : 'background:#fff;color:#475569;border-color:#e2e8f0'}">${l}</button>`;
+            const chip = (v, l) => `<button type="button" onclick="posCat=${jsq(v)};posRenderGrid()" class="px-3 py-1 rounded-full text-[11px] font-bold border whitespace-nowrap" style="${posCat === v ? 'background:var(--brand);color:#fff;border-color:var(--brand)' : 'background:#fff;color:#475569;border-color:#e2e8f0'}">${l}</button>`;
             document.getElementById('pos-cats').innerHTML = chip('', 'Todos') + usedCats.map(c => chip(c, escapeHtml(c))).join('');
             const list = all.filter(r => (!posCat || r.category === posCat) && (!q || normTxt(r.name).includes(q)))
                 .sort((a, b) => (usedCats.indexOf(a.category) - usedCats.indexOf(b.category)) || a.name.localeCompare(b.name));
@@ -13815,7 +13829,7 @@ var qrcode = function() {
             const r = await payCall('nfc', novo ? { novo: true } : {});
             if (!r.url) { box.innerHTML = `<p class="text-xs text-rose-600">${escapeHtml(r.mensagem || r.erro || 'Erro')}</p>`; return; }
             appState.perfil = appState.perfil || {}; if (!appState.perfil.nfcOn) { appState.perfil.nfcOn = true; saveStorage(); }
-            box.innerHTML = `<div class="flex items-center gap-2 rounded-xl bg-slate-50 border border-slate-200 p-2"><input readonly value="${escapeHtml(r.url)}" onclick="this.select()" class="flex-1 min-w-0 bg-transparent border-0 text-[11px] text-slate-600 p-1"><button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText('${escapeHtml(r.url)}').then(()=>dsToast('Link copiado'))" class="px-3 py-1.5 rounded-lg text-xs font-black text-white shrink-0" style="background:var(--brand)">Copiar</button></div>
+            box.innerHTML = `<div class="flex items-center gap-2 rounded-xl bg-slate-50 border border-slate-200 p-2"><input readonly value="${escapeHtml(r.url)}" onclick="this.select()" class="flex-1 min-w-0 bg-transparent border-0 text-[11px] text-slate-600 p-1"><button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(${jsq(r.url)}).then(()=>dsToast('Link copiado'))" class="px-3 py-1.5 rounded-lg text-xs font-black text-white shrink-0" style="background:var(--brand)">Copiar</button></div>
                 <ol class="text-[11px] text-slate-600 list-decimal pl-4 space-y-0.5 mt-2"><li>Instale a app gratuita <b>NFC Tools</b> no telemóvel.</li><li><b>Escrever → Adicionar um registo → URL/URI</b> e cole o link.</li><li>Toque em <b>Escrever</b> e encoste a etiqueta ao telemóvel.</li><li>Teste: crie um pedido, escolha <b>QR</b> e encoste outro telemóvel à etiqueta.</li></ol>
                 <button type="button" onclick="nfcMostrar(true)" class="mt-1 text-[11px] font-bold text-slate-400 underline">Trocar link (se a etiqueta se perder)</button>`;
         }
@@ -15105,7 +15119,7 @@ var qrcode = function() {
                     const card = `<div class="dash-card overflow-hidden" id="dash-stk">
                         <div class="dash-h"><h4><i class="fas fa-boxes-stacked mr-1" style="color:var(--brand)"></i> Stock${valor ? ' <span class="text-slate-400 font-semibold text-xs">· vale ' + eur2(valor) + '</span>' : ''}</h4><button type="button" onclick="dashGo('inventory')">Ver tudo</button></div>
                         <div class="stk-sum"><span style="color:#B42318">${cont[0]} a pedir</span><span style="color:#D97706">${cont[1]} a acabar</span><span style="color:#2F7D4F">${cont[2]} com stock</span></div>
-                        ${lista.map(({ i, n }) => `<button type="button" class="stk-row" onclick="dashGo('inventory', () => { const s = document.getElementById('inv-search'); if (s) { s.value = ${JSON.stringify(String(i.name)).replace(/"/g, '&quot;')}; s.dispatchEvent(new Event('input')); } })"><b>${escapeHtml(i.name)}</b><span class="flex items-center gap-2"><span class="q">${fmtQty(i.stock, i.unit)}</span><span class="stk-pill" style="background:${n.bg};color:${n.c}">${n.t}</span></span><span class="stk-bar"><i style="width:${Math.max(4, Math.min(100, (Number(i.stock) || 0) / (Number(i.minStock) * 2.5) * 100))}%;background:${n.c}"></i></span></button>`).join('')}
+                        ${lista.map(({ i, n }) => `<button type="button" class="stk-row" onclick="dashGo('inventory', () => { const s = document.getElementById('inv-search'); if (s) { s.value = ${jsq(i.name)}; s.dispatchEvent(new Event('input')); } })"><b>${escapeHtml(i.name)}</b><span class="flex items-center gap-2"><span class="q">${fmtQty(i.stock, i.unit)}</span><span class="stk-pill" style="background:${n.bg};color:${n.c}">${n.t}</span></span><span class="stk-bar"><i style="width:${Math.max(4, Math.min(100, (Number(i.stock) || 0) / (Number(i.minStock) * 2.5) * 100))}%;background:${n.c}"></i></span></button>`).join('')}
                         ${cont[0] && isPro() ? `<div class="px-4 py-3"><button type="button" onclick="dashGo('inventory', ordersGenerate)" class="w-full py-2.5 rounded-xl text-sm font-black text-white" style="background:var(--brand)">Gerar encomendas</button></div>` : ''}
                     </div>`;
                     const grids = el.querySelectorAll(':scope > .grid');
@@ -15746,7 +15760,7 @@ var qrcode = function() {
         function estFechar() { clearInterval(estTimer); estTimer = null; const s = document.getElementById('est-scr'); if (s) s.classList.remove('on'); if (location.hash.startsWith('#ecra')) history.replaceState(null, '', location.pathname + location.search); }
         function estTopo() {
             const som = estCfg('som') !== '0', imp = estCfg('imp') === '1';
-            const chips = estLista().concat(['Todos']).map(e => `<button type="button" class="chip ${e === estSel ? 'on' : ''}" onclick="estEscolher('${escapeHtml(e).replace(/'/g, "\\'")}')">${escapeHtml(e)}</button>`).join('');
+            const chips = estLista().concat(['Todos']).map(e => `<button type="button" class="chip ${e === estSel ? 'on' : ''}" onclick="estEscolher(${jsq(e)})">${escapeHtml(e)}</button>`).join('');
             document.querySelector('#est-scr .est-top').innerHTML = `<h2><i class="fas fa-fire-burner mr-2"></i>Ecrã de preparação</h2>${chips}
                 <label class="opt"><input type="checkbox" ${som ? 'checked' : ''} onchange="estCfg('som',this.checked?'1':'0')"> Som</label>
                 <label class="opt"><input type="checkbox" ${imp ? 'checked' : ''} onchange="estCfg('imp',this.checked?'1':'0')"> Imprimir sozinho</label>
@@ -16351,7 +16365,7 @@ var qrcode = function() {
         estTopo = function () {
             const som = estCfg('som') !== '0', imp = estCfg('imp') === '1';
             const n = e => estDados.filter(t => e === 'Todos' || t.estacao === e).length;
-            const chips = estLista().concat(['Todos']).map(e => `<button type="button" class="chip ${e === estSel ? 'on' : ''}" onclick="estEscolher('${escapeHtml(e).replace(/'/g, "\\'")}')">${escapeHtml(e)}${n(e) ? '<b>' + n(e) + '</b>' : ''}</button>`).join('');
+            const chips = estLista().concat(['Todos']).map(e => `<button type="button" class="chip ${e === estSel ? 'on' : ''}" onclick="estEscolher(${jsq(e)})">${escapeHtml(e)}${n(e) ? '<b>' + n(e) + '</b>' : ''}</button>`).join('');
             document.querySelector('#est-scr .est-top').innerHTML = `<div class="est-l1"><h2><i class="fas fa-fire-burner mr-2"></i>${escapeHtml(estSel === 'Todos' ? 'Todos os ecrãs' : estSel)}</h2>
                 <button type="button" class="ib ${som ? 'on' : ''}" aria-label="Som" title="Som" onclick="estCfg('som',${som ? "'0'" : "'1'"});estTopo()"><i class="fas ${som ? 'fa-bell' : 'fa-bell-slash'}"></i></button>
                 <button type="button" class="ib ${imp ? 'on' : ''}" aria-label="Imprimir sozinho" title="Imprimir sozinho" onclick="estCfg('imp',${imp ? "'0'" : "'1'"});estTopo()"><i class="fas fa-print"></i></button>
@@ -16968,10 +16982,21 @@ var qrcode = function() {
                         <div class="kp">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-n="${n}">${n}</button>`).join('')}<button type="button" data-n="x" style="font-size:1rem">Cancelar</button><button type="button" data-n="0">0</button><button type="button" data-n="b" aria-label="Apagar"><i class="fas fa-delete-left"></i></button></div>`;
                     md.querySelectorAll('[data-n]').forEach(b => b.onclick = () => carrega(b.dataset.n));
                 };
+                // bloqueio progressivo neste aparelho: 5 erros → 30 s; cada erro a seguir → 2 min, 10 min, 30 min (30/12/2026)
+                const BQ = 'ds_pin_bloq', lerBq = () => { try { return JSON.parse(localStorage.getItem(BQ) || '{}') || {}; } catch (_) { return {}; } };
+                const gravarBq = o => { try { o ? localStorage.setItem(BQ, JSON.stringify(o)) : localStorage.removeItem(BQ); } catch (_) {} };
+                const falta = () => Math.max(0, Math.ceil(((lerBq().ate || 0) - Date.now()) / 1000));
+                const txtEspera = s => 'Muitas tentativas. Espere ' + (s >= 60 ? Math.ceil(s / 60) + ' min' : s + ' s') + '.';
                 const carrega = async n => {
                     if (n === 'x') return fim(false); if (n === 'b') { pin = pin.slice(0, -1); return pintar(); }
+                    const f0 = falta(); if (f0) { pin = ''; return pintar(txtEspera(f0)); }
                     pin += n; pintar();
-                    if (pin.length >= 4) { if (await verifica(pin)) return fim(true); pin = ''; pintar('PIN errado.'); }
+                    if (pin.length >= 4) {
+                        if (await verifica(pin)) { gravarBq(null); return fim(true); }
+                        const b = lerBq(), nf = (b.n || 0) + 1, PASSOS = [30, 120, 600, 1800];
+                        gravarBq({ n: nf, ate: nf >= 5 ? Date.now() + PASSOS[Math.min(3, nf - 5)] * 1000 : 0 });
+                        pin = ''; const f1 = falta(); pintar(f1 ? txtEspera(f1) : 'PIN errado.');
+                    }
                 };
                 const tecla = e => { if (/^[0-9]$/.test(e.key)) carrega(e.key); else if (e.key === 'Backspace') carrega('b'); else if (e.key === 'Escape') carrega('x'); };
                 document.addEventListener('keydown', tecla); pintar(); md.classList.add('on');
@@ -18706,7 +18731,7 @@ var qrcode = function() {
             const blocos = [];
             if (al.length) blocos.push(card('Precisa de atenção', '', al.join('')));
             if (stkLista.length) blocos.push(card('Stock', `<button type="button" onclick="dashGo('inventory')">Ver tudo</button>`,
-                stkLista.map(({ i, n }) => `<button type="button" class="dh-lin" onclick="dashGo('inventory', () => { const s = document.getElementById('inv-search'); if (s) { s.value = ${JSON.stringify(String(i.name)).replace(/"/g, '&quot;')}; s.dispatchEvent(new Event('input')); } })"><span class="n">${escapeHtml(i.name)}</span><span class="q">${fmtQty(i.stock, i.unit)}</span><span class="dh-pill" style="background:${n.bg};color:${n.c}">${n.t}</span></button>`).join('') +
+                stkLista.map(({ i, n }) => `<button type="button" class="dh-lin" onclick="dashGo('inventory', () => { const s = document.getElementById('inv-search'); if (s) { s.value = ${jsq(i.name)}; s.dispatchEvent(new Event('input')); } })"><span class="n">${escapeHtml(i.name)}</span><span class="q">${fmtQty(i.stock, i.unit)}</span><span class="dh-pill" style="background:${n.bg};color:${n.c}">${n.t}</span></button>`).join('') +
                 `<p class="dh-nota">${cont[0]} para encomendar · ${cont[1]} a acabar · ${cont[2]} com stock. Só entram os produtos com stock mínimo definido.</p>`));
             if (topList.length) blocos.push(card('Mais vendidos · 30 dias', '', topList.map((x, i) => `<div class="dh-lin"><span class="n">${i + 1}. ${escapeHtml(x.nome)}</span><span class="q">${fmtQ(x.q)}</span></div>`).join('')));
             if (margins.length) blocos.push(card('Fichas mais rentáveis', '', margins.slice().sort((a, b) => b.m.lucro - a.m.lucro).slice(0, 5).map(x => `<button type="button" class="dh-lin" onclick="openRecipeViewModal('${x.r.id}')"><span class="n">${escapeHtml(x.r.name)}</span><span class="q">${eur2(x.m.lucro)}</span><span class="dh-pill ${x.m.pct >= 65 ? 'bg-emerald-100 text-emerald-700' : x.m.pct >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700'}">${Math.round(x.m.pct)}%</span></button>`).join('') + '<p class="dh-nota">Lucro por unidade, sem IVA e já com a taxa do cartão.</p>'));
@@ -19028,7 +19053,7 @@ var qrcode = function() {
                 const n = Math.min(k.carimbos, c.alvo), pr = k.carimbos >= c.alvo;
                 let s = ''; for (let i = 1; i <= c.alvo; i++) s += `<span class="${i <= n ? 'on' : ''}"></span>`; s += `<span class="pr ${pr ? 'on' : ''}"></span>`;
                 const tel = String(k.telefone || '');
-                return `<div class="fid-c ${pr ? 'premio' : ''}"><div class="t"><div class="nm"><b>${escapeHtml(k.nome)}</b><small>Código ${k.codigo} · ${k.carimbos}/${c.alvo}${k.premios ? ' · ' + k.premios + ' prémio' + (k.premios === 1 ? '' : 's') + ' usado' + (k.premios === 1 ? '' : 's') : ''}</small>${fidDescTxt(k) ? `<span class="fid-desc"><i class="fas fa-tag"></i>Cliente fixo: ${fidDescTxt(k)}</span>` : ''}</div><button type="button" class="fid-mais" onclick="fidMudar('${k.id}',1)" aria-label="Dar 1 carimbo">+1</button></div>
+                return `<div class="fid-c ${pr ? 'premio' : ''}"><div class="t"><div class="nm"><b>${escapeHtml(k.nome)}</b><small>Código ${escapeHtml(k.codigo)} · ${k.carimbos}/${c.alvo}${k.premios ? ' · ' + k.premios + ' prémio' + (k.premios === 1 ? '' : 's') + ' usado' + (k.premios === 1 ? '' : 's') : ''}</small>${fidDescTxt(k) ? `<span class="fid-desc"><i class="fas fa-tag"></i>Cliente fixo: ${fidDescTxt(k)}</span>` : ''}</div><button type="button" class="fid-mais" onclick="fidMudar('${k.id}',1)" aria-label="Dar 1 carimbo">+1</button></div>
                     <div class="fid-selos">${s}</div>
                     <div class="fid-acoes">${pr ? `<button type="button" class="usar" onclick="fidUsar('${k.id}')"><i class="fas fa-gift mr-1"></i>Usar prémio</button>` : ''}<button type="button" onclick="fidMudar('${k.id}',2)">+2</button><button type="button" onclick="fidMudar('${k.id}',-1)">−1</button><button type="button" onclick="fidWhats('${k.id}')"><i class="fab fa-whatsapp mr-1"></i>Enviar o cartão</button><button type="button" onclick="fidVerImagem('${k.id}')"><i class="fas fa-image mr-1"></i>Ver imagem</button><button type="button" onclick="fidCopiar(fidLinkCartao({id:'${k.id}'}))"><i class="fas fa-link mr-1"></i>Link</button></div></div>`;
             }).join('') || `<p class="text-sm text-slate-500 text-center py-6">${fidCartoes.length ? 'Nenhum cliente encontrado.' : 'Ainda sem clientes. Ponha o QR no balcão ou toque em Novo cartão.'}</p>`;
@@ -19081,7 +19106,7 @@ var qrcode = function() {
         function fidWhats(id) {
             const k = fidCartoes.find(x => x.id === id); if (!k || !k.telefone) return;
             let t = k.telefone.replace(/\D/g, ''); if (t.length === 9) t = '351' + t;
-            const msg = `Olá ${k.nome.split(' ')[0]}! Este é o seu cartão de fidelidade${currentEmpresa ? ' da ' + currentEmpresa : ''}: ${fidLinkCartao(k)}\nO seu código é ${k.codigo}. ${fidCfgDe(k).premio} a cada ${fidCfgDe(k).alvo} carimbos.`;
+            const msg = `Olá ${k.nome.split(' ')[0]}! Este é o seu cartão de fidelidade${currentEmpresa ? ' da ' + currentEmpresa : ''}: ${fidLinkCartao(k)}\nO seu código é ${escapeHtml(k.codigo)}. ${fidCfgDe(k).premio} a cada ${fidCfgDe(k).alvo} carimbos.`;
             window.open('https://api.whatsapp.com/send?phone=' + t + '&text=' + encodeURIComponent(msg), '_blank', 'noopener');
         }
         function fidCopiar(t) { if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => dsToast('Link copiado')); else dsPerguntar('Copie o link:', t); }
@@ -19222,7 +19247,7 @@ var qrcode = function() {
             const alvo = fidCfgDe(k).alvo, n = Math.min(k.carimbos, alvo), falta = Math.max(0, alvo - k.carimbos);
             return `Olá ${k.nome.split(' ')[0]}! ☕\nO seu cartão de fidelidade${currentEmpresa ? ' da ' + currentEmpresa : ''} tem *${n} de ${alvo} carimbos*.` +
                 (falta ? ` Faltam ${falta} para ${fidCfgDe(k).premio.charAt(0).toLowerCase() + fidCfgDe(k).premio.slice(1)}.` : ` ${fidCfgDe(k).premio} à sua espera!`) +
-                `\nCódigo para o balcão: *${k.codigo}*\n\n${fidLinkCartao(k)}`;
+                `\nCódigo para o balcão: *${escapeHtml(k.codigo)}*\n\n${fidLinkCartao(k)}`;
         }
         let fidImgCache = {};
         async function fidPreparar(k) {
@@ -19399,7 +19424,7 @@ var qrcode = function() {
         function cliFidHtml(id) {
             const c = cliList().find(x => x.id === id); if (!c || !fidOn()) return '';
             const k = fidDoCliente(c), alvo = fidCfgDe(k).alvo;
-            if (k) return `<div class="cli-fid"><div class="t"><span class="ic"><i class="fas fa-stamp"></i></span><span class="flex-1 min-w-0"><b>Cartão de fidelidade · ${Math.min(k.carimbos, alvo)}/${alvo}</b><small>Código ${k.codigo}${k.carimbos >= alvo ? ' · prémio por usar' : ' · faltam ' + (alvo - k.carimbos)}</small></span></div>
+            if (k) return `<div class="cli-fid"><div class="t"><span class="ic"><i class="fas fa-stamp"></i></span><span class="flex-1 min-w-0"><b>Cartão de fidelidade · ${Math.min(k.carimbos, alvo)}/${alvo}</b><small>Código ${escapeHtml(k.codigo)}${k.carimbos >= alvo ? ' · prémio por usar' : ' · faltam ' + (alvo - k.carimbos)}</small></span></div>
                 <div class="bts"><button type="button" class="p" onclick="cliFidMais('${id}')">+1 carimbo</button>${k.carimbos >= alvo ? `<button type="button" onclick="fidUsar('${k.id}').then(()=>cliForm('${id}'))"><i class="fas fa-gift mr-1"></i>Usar prémio</button>` : ''}<button type="button" onclick="fidWhats('${k.id}')"><i class="fab fa-whatsapp mr-1"></i>Enviar</button><button type="button" onclick="cliFidDesligar('${id}')">Desligar</button></div></div>`;
             const livres = fidCartoes.filter(x => !cliDoCartao(x));
             return `<div class="cli-fid"><div class="t"><span class="ic"><i class="fas fa-stamp"></i></span><span class="flex-1 min-w-0"><b>Sem cartão de fidelidade</b><small>Crie um com o nome e o telemóvel desta ficha, ou ligue a um que já exista.</small></span></div>
@@ -20256,7 +20281,7 @@ var qrcode = function() {
                 <div class="seg"><button type="button" data-t="">Sem desconto</button><button type="button" data-t="pct">Em %</button><button type="button" data-t="eur">Em €</button></div>
                 <div id="fd-campos"><label><span id="fd-un">Desconto</span><input id="fd-v" type="number" min="0.5" max="1000" step="0.5" inputmode="decimal" value="${k.desconto_valor || ''}"></label>
                 <label>Nota para o cliente <span class="text-slate-400 font-normal">(opcional)</span><input id="fd-n" type="text" maxlength="120" placeholder="Ex.: em cada pizza grande" value="${escapeHtml(k.desconto_nota || '')}"></label></div>
-                <p class="text-xs text-slate-500 mt-3">O cliente vê o desconto no cartão dele. Ao balcão, aplique-o na conta quando ele disser o código ${k.codigo}.</p>
+                <p class="text-xs text-slate-500 mt-3">O cliente vê o desconto no cartão dele. Ao balcão, aplique-o na conta quando ele disser o código ${escapeHtml(k.codigo)}.</p>
                 <button type="button" class="bp" id="fd-ok"><i class="fas fa-check mr-1.5"></i>Guardar</button>`);
             document.querySelectorAll('#fid-dsc .seg button').forEach(b => b.onclick = () => { tipo = b.dataset.t; pintar(); if (tipo) document.getElementById('fd-v').focus(); });
             pintar();
@@ -20396,7 +20421,7 @@ var qrcode = function() {
                         if (nm && p && fidProgs.length > 1 && !nm.querySelector('.fid-prog')) nm.querySelector('small') && nm.querySelector('small').insertAdjacentHTML('afterend', `<span class="fid-prog"><i class="fas ${FID_TIPOS[p.tipo][0]}"></i>${escapeHtml(p.nome)}</span>`);
                         if (p && p.tipo !== 'carimbos') {
                             el.classList.remove('premio');
-                            const sm = nm && nm.querySelector('small'); if (sm) sm.textContent = `Código ${k.codigo}${k.premios ? ' · usado ' + k.premios + (k.premios === 1 ? ' vez' : ' vezes') : ''}`;
+                            const sm = nm && nm.querySelector('small'); if (sm) sm.textContent = `Código ${escapeHtml(k.codigo)}${k.premios ? ' · usado ' + k.premios + (k.premios === 1 ? ' vez' : ' vezes') : ''}`;
                             const se = el.querySelector('.fid-selos'); if (se) se.outerHTML = `<div class="fid-vant"><i class="fas ${FID_TIPOS[p.tipo][0]}"></i>${escapeHtml(fidVantagem(p))}</div>`;
                             b.setAttribute('onclick', `fidUso('${k.id}')`); b.innerHTML = '<i class="fas fa-check"></i>'; b.title = 'Registar uso'; b.setAttribute('aria-label', 'Registar uso');
                             el.querySelectorAll('.fid-acoes button').forEach(x => { const oc = x.getAttribute('onclick') || ''; if (/fidMudar|fidUsar/.test(oc)) x.remove(); });
@@ -20563,7 +20588,7 @@ var qrcode = function() {
             const oM = fidMensagem;
             fidMensagem = function (k) {
                 const p = fidProgDe(k); if (!p || p.tipo === 'carimbos') return oM.apply(this, arguments);
-                return `Olá ${k.nome.split(' ')[0]}! ☕\nO seu ${p.nome}${currentEmpresa ? ' da ' + currentEmpresa : ''}: *${fidVantagem(p)}*.\nCódigo para o balcão: *${k.codigo}*\n\n${fidLinkCartao(k)}`;
+                return `Olá ${k.nome.split(' ')[0]}! ☕\nO seu ${p.nome}${currentEmpresa ? ' da ' + currentEmpresa : ''}: *${fidVantagem(p)}*.\nCódigo para o balcão: *${escapeHtml(k.codigo)}*\n\n${fidLinkCartao(k)}`;
             };
         })();
     </script>
@@ -20897,7 +20922,7 @@ var qrcode = function() {
             const pintar = q => {
                 q = normTxt(q || ''); const d = q.replace(/\D/g, '');
                 const l = fidCartoes.filter(k => !q || normTxt(k.nome).includes(q) || (d && (String(k.codigo) === d || fidTel9(k.telefone).includes(d)))).slice(0, 30);
-                document.getElementById('pfc-l').innerHTML = l.length ? l.map(k => { const p = fidProgDe(k); return `<button type="button" onclick="posFidAssociar('${k.id}')"><i class="fas ${p && p.tipo !== 'carimbos' ? 'fa-percent' : 'fa-stamp'}" style="color:var(--brand)"></i><span><b>${escapeHtml(k.nome)} · ${k.codigo}</b><small>${escapeHtml(p ? p.nome : 'Cartão')}${k.telefone ? ' · ' + escapeHtml(k.telefone) : ''}</small></span></button>`; }).join('') : '<p class="text-sm text-slate-500 mt-3">Nenhum cartão encontrado.</p>';
+                document.getElementById('pfc-l').innerHTML = l.length ? l.map(k => { const p = fidProgDe(k); return `<button type="button" onclick="posFidAssociar('${k.id}')"><i class="fas ${p && p.tipo !== 'carimbos' ? 'fa-percent' : 'fa-stamp'}" style="color:var(--brand)"></i><span><b>${escapeHtml(k.nome)} · ${escapeHtml(k.codigo)}</b><small>${escapeHtml(p ? p.nome : 'Cartão')}${k.telefone ? ' · ' + escapeHtml(k.telefone) : ''}</small></span></button>`; }).join('') : '<p class="text-sm text-slate-500 mt-3">Nenhum cartão encontrado.</p>';
             };
             dsModal('pos-fc', `<div class="flex items-start justify-between gap-3"><div><h3>Cartão de fidelidade</h3><p class="text-sm text-slate-500 mt-1">Procure pelo nome, telemóvel ou código do cartão.</p></div><button type="button" class="p-2 text-slate-400" onclick="dsModalFechar('pos-fc')" aria-label="Fechar"><i class="fas fa-xmark text-lg"></i></button></div>
                 <input id="pfc-q" class="w-full mt-3 rounded-xl border-slate-300" style="font-size:16px;padding:10px 12px;border:1px solid #E4DCCF" placeholder="Nome, telemóvel ou código" autocomplete="off"><div id="pfc-l"></div>`);
@@ -21380,7 +21405,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798640481';
+        const DS_BUILD = '1798640613';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -21779,7 +21804,7 @@ var qrcode = function() {
                 <div class="fc-pg"><i style="width:${d.length ? Math.round(feitos / d.length * 100) : 0}%"></i></div><p class="fc-nota" style="margin-top:0"><b>${feitos} de ${d.length}</b> enviadas</p>
 
                 <div style="margin-top:6px">${d.map(x => `<div class="fc-row ${fidCamp.enviados.has(x.tel) ? 'ok' : ''}"><span class="n"><b>${escapeHtml(x.nome)}</b><small>${x.tel.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3')}</small></span>
-                    <button type="button" onclick="fidCampEnviar('${x.tel}')">${fidCamp.enviados.has(x.tel) ? '✓ Enviada' : 'Enviar'}</button><button type="button" title="Deixar de enviar a este cliente (respondeu SAIR)" aria-label="Tirar da lista" style="background:#FEE2E2;color:#B91C1C;border:1.5px solid #FECACA;padding:8px 10px" onclick="fidCampTirar('${x.tel}')"><i class="fas fa-bell-slash mr-1"></i>Tirar</button></div>`).join('')}</div>
+                    <button type="button" onclick="fidCampEnviar(${jsq(x.tel)})">${fidCamp.enviados.has(x.tel) ? '✓ Enviada' : 'Enviar'}</button><button type="button" title="Deixar de enviar a este cliente (respondeu SAIR)" aria-label="Tirar da lista" style="background:#FEE2E2;color:#B91C1C;border:1.5px solid #FECACA;padding:8px 10px" onclick="fidCampTirar(${jsq(x.tel)})"><i class="fas fa-bell-slash mr-1"></i>Tirar</button></div>`).join('')}</div>
                 <p class="fc-nota">Alguém respondeu <b>SAIR</b>? Toque em <b style="color:#B91C1C"><i class="fas fa-bell-slash"></i> Tirar</b> ao lado do nome: deixa de receber mensagens.</p>
                 <div class="fc-bts"><button type="button" class="fc-s" onclick="fidCampPintar()">Voltar à mensagem</button></div>`);
         }
@@ -22348,7 +22373,7 @@ var qrcode = function() {
                     <div id="rl-def" class="rl-cfg-only"></div>
                     <div class="rl-cena ${c.fundo ? 'foto' : ''}" style="${c.fundo ? `--rlf:url('${escapeHtml(c.fundo)}')` : ''}">${rlPalcoHtml(c)}</div>
                     <button type="button" class="rl-girar" id="rl-girar" onclick="rlGirar()" style="background:${escapeHtml(rlBrand(c))};color:${rlTinta(rlBrand(c))}"><i class="fas fa-rotate-right"></i>Girar</button>
-                    <button type="button" class="rl-cli" onclick="rlEscolherCliente()"><i class="fas ${k ? 'fa-stamp' : 'fa-user-plus'}"></i><span>${k ? `${escapeHtml(k.nome)} · ${k.codigo}<small>O prémio fica registado no cartão deste cliente</small>` : `Para que cliente? <small>Opcional: escolha o cartão para registar o prémio</small>`}</span><b class="x">${k ? 'Trocar' : 'Escolher'}</b></button>
+                    <button type="button" class="rl-cli" onclick="rlEscolherCliente()"><i class="fas ${k ? 'fa-stamp' : 'fa-user-plus'}"></i><span>${k ? `${escapeHtml(k.nome)} · ${escapeHtml(k.codigo)}<small>O prémio fica registado no cartão deste cliente</small>` : `Para que cliente? <small>Opcional: escolha o cartão para registar o prémio</small>`}</span><b class="x">${k ? 'Trocar' : 'Escolher'}</b></button>
                     <div class="rl-acoes"><button type="button" id="rl-som" onclick="rlSomTrocar()">${rlSomOn() ? '<i class="fas fa-volume-high"></i>Som' : '<i class="fas fa-volume-xmark"></i>Sem som'}</button>${k ? `<button type="button" onclick="rlCli='';rlPintar()"><i class="fas fa-xmark"></i>Sem cliente</button>` : ''}<button type="button" onclick="rlEcra()"><i class="fas ${cheio ? 'fa-compress' : 'fa-expand'}"></i>${cheio ? 'Sair do ecrã do cliente' : 'Mostrar ao cliente'}</button></div>
                 </div>
                 <div class="rl-sec"><b>Últimos prémios</b>
@@ -22460,7 +22485,7 @@ var qrcode = function() {
             const pintar = q => {
                 q = normTxt(q || ''); const d = q.replace(/\D/g, '');
                 const l = fidCartoes.filter(k => !q || normTxt(k.nome).includes(q) || (d && (String(k.codigo) === d || String(k.telefone || '').replace(/\D/g, '').includes(d)))).slice(0, 30);
-                document.getElementById('rlc-l').innerHTML = l.length ? l.map(k => `<button type="button" onclick="rlCli='${k.id}';dsModalFechar('rl-c');rlPintar()"><i class="fas fa-stamp"></i><span><b>${escapeHtml(k.nome)} · ${k.codigo}</b><small>${escapeHtml((fidProgDe(k) || {}).nome || 'Cartão')}${k.telefone ? ' · ' + escapeHtml(k.telefone) : ''}</small></span></button>`).join('') : '<p class="text-sm text-slate-500 mt-3">Nenhum cartão encontrado.</p>';
+                document.getElementById('rlc-l').innerHTML = l.length ? l.map(k => `<button type="button" onclick="rlCli='${k.id}';dsModalFechar('rl-c');rlPintar()"><i class="fas fa-stamp"></i><span><b>${escapeHtml(k.nome)} · ${escapeHtml(k.codigo)}</b><small>${escapeHtml((fidProgDe(k) || {}).nome || 'Cartão')}${k.telefone ? ' · ' + escapeHtml(k.telefone) : ''}</small></span></button>`).join('') : '<p class="text-sm text-slate-500 mt-3">Nenhum cartão encontrado.</p>';
             };
             dsModal('rl-c', `<div class="flex items-start justify-between gap-3"><div><h3>Para que cliente?</h3><p class="text-sm text-slate-500 mt-1">Procure pelo nome, telemóvel ou código do cartão.</p></div><button type="button" class="p-2 text-slate-400" onclick="dsModalFechar('rl-c')" aria-label="Fechar"><i class="fas fa-xmark text-lg"></i></button></div>
                 <input id="rlc-q" class="w-full mt-3" style="font-size:16px;padding:10px 12px;border:1px solid #E4DCCF;border-radius:12px" placeholder="Nome, telemóvel ou código" autocomplete="off"><div id="rlc-l" class="fid-escolha"></div>`);
@@ -23169,7 +23194,7 @@ var qrcode = function() {
                 <label class="f">Função (opcional)<input id="eqp-f" maxlength="40" value="${escapeHtml(s.funcao || '')}" placeholder="Ex.: Barista, Chefe de sala"></label>
                 <label class="f">E-mail (opcional)<input id="eqp-e" type="email" inputmode="email" autocomplete="off" maxlength="120" value="${escapeHtml(s.email || '')}" placeholder="Ex.: ana@gmail.com"><small style="display:block;font-weight:500;color:#7A6A60;margin-top:4px">Liga esta pessoa à conta dela: o que fizer na Formação fica no seu nome. Para a convidar, use Formação → Convidar.</small></label>
                 <div class="tit">Área <span>(a escala conta cada área à parte)</span></div>
-                <div class="pz" id="eqp-areas">${areas.map(a => `<button type="button" class="${s.area === a ? 'on' : ''}" onclick="eqAreaEscolher(this,'${escapeHtml(a)}')">${escapeHtml(a)}</button>`).join('')}<button type="button" onclick="eqAreaNova(this)"><i class="fas fa-plus"></i> Outra</button></div>
+                <div class="pz" id="eqp-areas">${areas.map(a => `<button type="button" class="${s.area === a ? 'on' : ''}" onclick="eqAreaEscolher(this,${jsq(a)})">${escapeHtml(a)}</button>`).join('')}<button type="button" onclick="eqAreaNova(this)"><i class="fas fa-plus"></i> Outra</button></div>
                 <div class="tit">Cor</div><div class="cores" id="eqp-cores">${EQ_CORES.map(c => `<button type="button" style="background:${c}" class="${c === s.cor ? 'on' : ''}" onclick="window._eqCor='${c}';document.querySelectorAll('#eqp-cores button').forEach(b=>b.classList.toggle('on',b===this))" aria-label="Cor"></button>`).join('')}</div>
                 <div class="tit">Tips</div>
                 <div class="opc">
@@ -23188,7 +23213,7 @@ var qrcode = function() {
         function eqAreaEscolher(b, a) { const on = !b.classList.contains('on'); document.querySelectorAll('#eqp-areas button').forEach(x => x.classList.remove('on')); if (on) b.classList.add('on'); window._eqArea = on ? a : ''; }
         async function eqAreaNova(b) {
             const n = await dsPromptBox('Nova área', 'Ex.: Esplanada, Pastelaria', '', { ok: 'Juntar' }); const a = String(n || '').trim().slice(0, 24); if (!a) return;
-            b.insertAdjacentHTML('beforebegin', `<button type="button" onclick="eqAreaEscolher(this,'${escapeHtml(a).replace(/'/g, '&#39;')}')">${escapeHtml(a)}</button>`); eqAreaEscolher(b.previousElementSibling, a);
+            b.insertAdjacentHTML('beforebegin', `<button type="button" onclick="eqAreaEscolher(this,${jsq(a)})">${escapeHtml(a)}</button>`); eqAreaEscolher(b.previousElementSibling, a);
         }
         function eqPessoaGravar(id) {
             const e = eqDados(), nome = document.getElementById('eqp-n').value.trim().replace(/\s+/g, ' ');
@@ -23501,7 +23526,7 @@ var qrcode = function() {
                         <div class="flex items-center justify-between gap-3">
                             <div class="min-w-0"><p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(m.email)}</p>
                                 <p class="text-[11px] ${m.membro_id ? 'text-emerald-600' : 'text-amber-600'} font-semibold">${m.membro_id ? 'Ativo' : 'À espera do primeiro acesso'}</p></div>
-                            <button type="button" onclick="removeCollaborator('${m.id}', '${escapeHtml(m.email)}')" class="text-xs font-bold text-slate-400 hover:text-red-600 px-2 py-1"><i class="fas fa-user-minus mr-1"></i>Remover</button>
+                            <button type="button" onclick="removeCollaborator('${m.id}', ${jsq(m.email)})" class="text-xs font-bold text-slate-400 hover:text-red-600 px-2 py-1"><i class="fas fa-user-minus mr-1"></i>Remover</button>
                         </div>
                         <div class="cb-perm"><select onchange="colabMudar('${m.id}','tipo',this.value)" aria-label="Quem é">${Object.entries(TIPO_TXT).map(([v, l]) => `<option value="${v}" ${(m.tipo || 'funcionario') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
                             <select onchange="colabMudar('${m.id}','permissao',this.value)" aria-label="O que pode fazer">${Object.entries(PERM_TXT).map(([v, l]) => `<option value="${v}" ${(m.permissao || 'editar') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
@@ -23808,7 +23833,7 @@ var qrcode = function() {
                         const est = row.querySelector('p.text-amber-600'), rm = row.querySelector('button[onclick^="removeCollaborator"]');
                         if (!est || !rm || row.querySelector('.cb-reenv')) return;
                         const email = (/removeCollaborator\('[^']+',\s*'([^']+)'\)/.exec(rm.getAttribute('onclick')) || [])[1]; if (!email) return;
-                        est.insertAdjacentHTML('afterend', `<button type="button" class="cb-reenv" onclick="colabReenviar(this,'${email}')"><i class="fas fa-paper-plane mr-1"></i>Reenviar convite</button>`);
+                        est.insertAdjacentHTML('afterend', `<button type="button" class="cb-reenv" onclick="colabReenviar(this,${jsq(email)})"><i class="fas fa-paper-plane mr-1"></i>Reenviar convite</button>`);
                     });
                 } catch (_) {}
                 return r;
@@ -26063,7 +26088,7 @@ async function dsTrPreparar() {
             const box = document.querySelector('#fid-page .fid-link, #fid-modal .fid-link'); if (!box || document.getElementById('fx-hoje')) return;
             const l = fidCartoes.filter(k => { const e = fxAniv(k); return e && !e.usada; });
             if (!l.length) return;
-            box.insertAdjacentHTML('afterend', `<div class="fx-hoje" id="fx-hoje">🎂 <b>${l.length === 1 ? 'Faz anos' : l.length + ' clientes fazem anos'}</b> · oferta: ${escapeHtml(fidCfg.aniv_oferta || 'Um café grátis')}<div class="l">${l.slice(0, 12).map(k => `<button type="button" onclick="fidQ='${escapeHtml(k.codigo)}';fidPintar()">${escapeHtml(k.nome.split(' ')[0])} · ${escapeHtml(k.codigo)}</button>${k.marketing && k.telefone ? `<button type="button" onclick="fxWhatsAniv('${k.id}')"><i class="fab fa-whatsapp"></i> Parabéns</button>` : ''}`).join('')}</div></div>`);
+            box.insertAdjacentHTML('afterend', `<div class="fx-hoje" id="fx-hoje">🎂 <b>${l.length === 1 ? 'Faz anos' : l.length + ' clientes fazem anos'}</b> · oferta: ${escapeHtml(fidCfg.aniv_oferta || 'Um café grátis')}<div class="l">${l.slice(0, 12).map(k => `<button type="button" onclick="fidQ=${jsq(k.codigo)};fidPintar()">${escapeHtml(k.nome.split(' ')[0])} · ${escapeHtml(k.codigo)}</button>${k.marketing && k.telefone ? `<button type="button" onclick="fxWhatsAniv('${k.id}')"><i class="fab fa-whatsapp"></i> Parabéns</button>` : ''}`).join('')}</div></div>`);
         }
         // definições: NFC e aniversário
         function fxTok() { const a = new Uint8Array(16); crypto.getRandomValues(a); return [...a].map(x => x.toString(16).padStart(2, '0')).join(''); }
@@ -26350,7 +26375,7 @@ async function dsTrPreparar() {
         function fmPainelHtml(pessoas, cursos, staff, ed) {
             if (!fmResCarregado) return '';
             const liga = pessoas.slice().sort((a, b) => b.xpSem - a.xpSem || b.xp - a.xp);
-            const linhaP = (p, i) => `<button type="button" class="fmx-lg${p.eu ? ' eu' : ''}" onclick="fmPessoaVer('${escapeHtml(p.k)}')"><span class="ps">${i + 1}</span><span class="av" style="background:${fmCor(p.k)}">${escapeHtml(fmIni(p.nome))}</span><span class="nm"><b>${escapeHtml(p.nome)}${p.eu ? ' (eu)' : ''}</b><small>Nível ${p.nivel} · ${p.seq ? '🔥 ' + p.seq + (p.seq === 1 ? ' dia' : ' dias') + ' · ' : ''}${p.ult ? 'último ' + new Date(p.ult.criado_em).toLocaleDateString('pt-PT') : ''}</small></span>${fmSpark(p.res.slice(-8).map(r => r.nota))}<span class="xp">${p.xpSem} XP</span></button>`;
+            const linhaP = (p, i) => `<button type="button" class="fmx-lg${p.eu ? ' eu' : ''}" onclick="fmPessoaVer(${jsq(p.k)})"><span class="ps">${i + 1}</span><span class="av" style="background:${fmCor(p.k)}">${escapeHtml(fmIni(p.nome))}</span><span class="nm"><b>${escapeHtml(p.nome)}${p.eu ? ' (eu)' : ''}</b><small>Nível ${p.nivel} · ${p.seq ? '🔥 ' + p.seq + (p.seq === 1 ? ' dia' : ' dias') + ' · ' : ''}${p.ult ? 'último ' + new Date(p.ult.criado_em).toLocaleDateString('pt-PT') : ''}</small></span>${fmSpark(p.res.slice(-8).map(r => r.nota))}<span class="xp">${p.xpSem} XP</span></button>`;
             let h = (ed && currentRole === 'dono' && staff.length) ? fmEquipaHtml(staff) : '';
             h += `<div class="eq-card fmx-cd" style="margin-top:18px"><div class="eq-bar" style="margin:0"><b style="font-size:15px;font-weight:900">🏅 Liga da semana</b><span style="flex:1"></span><small style="color:#7A6A60">XP dos últimos 7 dias</small></div>
                 ${liga.length ? liga.slice(0, ed ? 50 : 10).map(linhaP).join('') : `<p class="fmx-nota">Ainda ninguém fez um curso. Cada pessoa entra com a sua conta e faz os cursos; o progresso aparece aqui.</p>`}</div>`;
@@ -28864,7 +28889,7 @@ async function dsTrPreparar() {
             }
             if (mostra('rende') && a.lote.length) blocos.push(`<p class="sec">Fichas que podem ser de lote inteiro</p><p class="sub">Se os ingredientes são de um bolo inteiro mas vende à fatia, diga quantas porções rende. A app não muda nada sozinha.</p>${a.lote.map(({ r, s: q }) => { const c = recipeCost(r);
                 return `<div class="cf-row"><b>${escapeHtml(r.name)}</b> · custo ${eur2(c.total)} · preço ${Number(r.pvp) > 0 ? eur2(r.pvp) : '—'}<br><span style="color:#7A6A60">Porque: ${escapeHtml(q.porque)}.</span>${q.n ? `<br>Com ${q.n} ${escapeHtml(q.un)}: ${eur2(c.total / q.n)} por ${escapeHtml(q.un.replace(/s$/, ''))}${Number(r.pvp) > 0 ? ' · margem ' + Math.round((1 - (c.total / q.n) / (r.pvp / (1 + (r.ivaVenda ?? ivaVenda()) / 100))) * 100) + '%' + (c.missing ? ' (custo incompleto)' : '') : ''}` : ''}
-                    <div class="ac">${q.n ? `<button type="button" class="p" onclick="cfRende('${r.id}',${q.n},'${escapeHtml(q.un).replace(/'/g, '')}')">Rende ${q.n} ${escapeHtml(q.un)}</button>` : ''}<button type="button" onclick="cfRendeOutro('${r.id}')">Outro número</button><button type="button" onclick="cfRendeOk('${r.id}')">É uma porção</button></div></div>`; }).join('')}`);
+                    <div class="ac">${q.n ? `<button type="button" class="p" onclick="cfRende('${r.id}',${q.n},${jsq(q.un)})">Rende ${q.n} ${escapeHtml(q.un)}</button>` : ''}<button type="button" onclick="cfRendeOutro('${r.id}')">Outro número</button><button type="button" onclick="cfRendeOk('${r.id}')">É uma porção</button></div></div>`; }).join('')}`);
             if (mostra('neg') && a.neg.length) blocos.push(`<p class="sec">Fichas com prejuízo</p>${a.neg.map(({ r }) => { const c = recipeCost(r), iv = (r.ivaVenda ?? ivaVenda()) / 100, sug = m => eur2(c.total / (1 - m) * (1 + iv));
                 return `<div class="cf-row"><b>${escapeHtml(r.name)}</b> · custo ${eur2(c.total)} sem IVA · vende a ${eur2(r.pvp)}<br>Preço mínimo para não perder: <b>${eur2(c.total * (1 + iv))}</b> · para 60%: ${sug(0.6)} · 70%: ${sug(0.7)} · 80%: ${sug(0.8)}<div class="ac"><button type="button" onclick="editRecipe('${r.id}');dsModalFechar('cf-modal')">Abrir a ficha</button></div></div>`; }).join('')}`);
             if (mostra('preco') && a.semPreco.length) blocos.push(`<p class="sec">Ingredientes sem preço</p><p class="sub">Não contam como zero: as fichas que os usam ficam com custo incompleto e fora das margens.</p>${a.semPreco.map(q => `<div class="cf-row"><b>${escapeHtml(q.it.name)}</b> · usado em ${q.fichas.length} ficha${q.fichas.length > 1 ? 's' : ''}: ${escapeHtml(q.fichas.slice(0, 4).join(', '))}${q.fichas.length > 4 ? '…' : ''}<div class="ac"><button type="button" onclick="dsModalFechar('cf-modal');switchTab('inventory');setTimeout(()=>editInventoryItem('${q.it.id}'),80)">Pôr preço</button></div></div>`).join('')}`);
@@ -33635,8 +33660,8 @@ html.dark .site-blk { background: #2A1B14; border-color: #44332A; } html.dark .s
      3 modelos (café/bar, restaurante, brunch/loja), prévia telemóvel/computador ao lado, secções ligar/desligar e ordenar,
      rascunho e publicação com confirmação. Dados em site_modelos (rascunho/publicado). Os sites feitos à medida (site_sites)
      e os links de reservas/cartão não mudam. O desenho do site é o mesmo da página pública: s/site.js. -->
-<script src="s/dominio.js?v=1798624152"></script>
-<script src="s/site.js?v=1798624152"></script>
+<script src="s/dominio.js?v=1798640613"></script>
+<script src="s/site.js?v=1798640613"></script>
 <style>
 #site-meu{background:#fff;border:1px solid var(--ds-linha,#E4DCCF);border-radius:16px;padding:20px;margin:0 0 16px}
 #site-meu h3{font:800 20px/1.15 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
@@ -33858,7 +33883,7 @@ textarea.se-i{min-height:84px;resize:vertical}
         const ult = x.pub ? 'Publicado ' + quando(x.pub.atualizado_em, x.pub.atualizado_por) : '';
         return `<div class="sm-linha" data-site="${E(x.slug)}"><div class="sm-tx"><b>${E(x.nome)}</b><a class="url" href="${E(x.url || '#')}" target="_blank" rel="noopener">${E(dom || 'sem endereço')}</a>
             <div class="sm-est">${tag}${dif ? '<span class="sm-tag ras">Rascunho por publicar</span>' : ''}<small>${E(ult)}</small></div></div>
-            <div class="sm-acoes">${podeEditar() || alheio() ? `<button type="button" class="sm-b p" onclick="dsSiteMedida('${E(x.slug)}')">Editar</button>` : ''}${x.url ? `<button type="button" class="sm-b" onclick="window.open('${E(x.url)}','_blank','noopener')">Ver site</button>` : ''}</div></div>`;
+            <div class="sm-acoes">${podeEditar() || alheio() ? `<button type="button" class="sm-b p" onclick="dsSiteMedida('${E(x.slug)}')">Editar</button>` : ''}${x.url ? `<button type="button" class="sm-b" onclick="window.open(${jsq(/^https?:/i.test(x.url || '') ? x.url : 'about:blank')},'_blank','noopener')">Ver site</button>` : ''}</div></div>`;
     }
     function pintarPainelSite() {
         const box = $('site-meu'); if (!box) return;
@@ -33875,7 +33900,7 @@ textarea.se-i{min-height:84px;resize:vertical}
             modelo = `<div class="sm-lista"><div class="sm-linha"><div class="sm-tx"><b>${E(L.rascunho.nome || empresaNome() || 'Site')} · site novo por modelo</b>${pub ? `<a class="url" href="https://${E(url)}" target="_blank" rel="noopener">${E(url)}</a>` : `<span class="url" style="color:#7A6A60">${E(url)}</span>`}
                 <div class="sm-est">${pub && ED.estadoServ && ED.estadoServ.motivo === 'escondido' ? '<span class="sm-tag ras">Publicado, mas escondido do público</span><button type="button" class="se-mini" onclick="dsSiteMostrar()">Mostrar ao público</button>' : pub && ED.estadoServ && ED.estadoServ.no_ar ? '<span class="sm-tag pub">Publicado e no ar</span>' : pub ? '<span class="sm-tag pub">Publicado</span>' : '<span class="sm-tag ras">Ainda não publicado</span>'}${pendente ? '<span class="sm-tag ras">Rascunho por publicar</span>' : ''}${tagDominio()}<small>Modelo ${E(S.MODELOS[L.rascunho.modelo] ? S.MODELOS[L.rascunho.modelo].nome : '')}${pub ? ' · publicado ' + E(hora(L.publicado_em)) : L.atualizado_em ? ' · rascunho ' + E(hora(L.atualizado_em)) : ''}</small></div></div>
                 ${L.rascunho && !(L.rascunho.legal && L.rascunho.legal.lre_ok) ? `<p class="sm-lre"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Livro de Reclamações: falta confirmar que a empresa está registada. <button type="button" class="se-mini" onclick="dsSiteAbrirLre()">Resolver</button></p>` : ''}
-                <div class="sm-acoes">${podeEditar() || alheio() ? '<button type="button" class="sm-b p" id="sm-editar" onclick="dsSiteAbrir()">Editar</button><button type="button" class="sm-b" id="sm-dominio" onclick="dsSiteDominio()">' + (ED.dominio ? 'Domínio' : 'Usar o meu domínio') + '</button>' : ''}${pub ? `<button type="button" class="sm-b" onclick="window.open('https://${E(url)}','_blank','noopener')">Ver site</button>` : ''}</div></div></div>`;
+                <div class="sm-acoes">${podeEditar() || alheio() ? '<button type="button" class="sm-b p" id="sm-editar" onclick="dsSiteAbrir()">Editar</button><button type="button" class="sm-b" id="sm-dominio" onclick="dsSiteDominio()">' + (ED.dominio ? 'Domínio' : 'Usar o meu domínio') + '</button>' : ''}${pub ? `<button type="button" class="sm-b" onclick="window.open(${jsq('https://' + url)},'_blank','noopener')">Ver site</button>` : ''}</div></div></div>`;
         }
         box.innerHTML = `<h3>${med.length || (L && L.rascunho) ? (med.length + (L && L.rascunho ? 1 : 0) > 1 ? 'Os seus sites' : 'O seu site') : 'O seu site'}</h3><p>${med.length || (L && L.rascunho) ? 'Edite textos, fotos e contactos aqui. Nada muda no site real até carregar em Publicar.' : 'Escolha um modelo. Depois muda as cores, as letras, o logótipo, os textos e as fotos, e vê logo como fica no telemóvel e no computador. O menu, o horário, as reservas e o cartão vêm do Balcão.'}</p>${gestor}${lista}${modelo}`;
     }
@@ -34467,7 +34492,7 @@ textarea.se-i{min-height:84px;resize:vertical}
         if (ehMedia(f)) {
             const m = v || {}, src = absM(m.src), vid = f.t === 'video';
             const prev = !src ? '' : vid ? (m.poster ? `background-image:url('${E(absM(m.poster))}');border-style:solid` : 'border-style:solid') : `background-image:url('${E(src)}');border-style:solid`;
-            return `<label class="se-l">${lab}</label><div class="se-foto"><div class="im" style="${prev}">${vid && src ? '<i class="fas fa-play" style="display:grid;place-items:center;height:100%;color:#fff;text-shadow:0 1px 3px #000"></i>' : ''}</div><div style="display:grid;gap:6px"><small style="color:#7A6A60;font-size:12px;word-break:break-all">${src ? E(String(m.src).split('/').pop().slice(0, 40)) : vid ? 'Sem vídeo (MP4 do telemóvel, até 50 MB)' : 'Sem foto'}</small><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="se-mini p" onclick="dsSiteMedia('${E(p)}','${f.t}')">${src ? 'Trocar' : vid ? 'Escolher vídeo' : 'Escolher foto'}</button>${src && vid ? `<button type="button" class="se-mini" onclick="window.open('${E(src)}','_blank','noopener')">Ver</button>` : ''}</div></div></div>`;
+            return `<label class="se-l">${lab}</label><div class="se-foto"><div class="im" style="${prev}">${vid && src ? '<i class="fas fa-play" style="display:grid;place-items:center;height:100%;color:#fff;text-shadow:0 1px 3px #000"></i>' : ''}</div><div style="display:grid;gap:6px"><small style="color:#7A6A60;font-size:12px;word-break:break-all">${src ? E(String(m.src).split('/').pop().slice(0, 40)) : vid ? 'Sem vídeo (MP4 do telemóvel, até 50 MB)' : 'Sem foto'}</small><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="se-mini p" onclick="dsSiteMedia(${jsq(p)},'${f.t}')">${src ? 'Trocar' : vid ? 'Escolher vídeo' : 'Escolher foto'}</button>${src && vid ? `<button type="button" class="se-mini" onclick="window.open(${jsq(/^https?:/i.test(src) ? src : 'about:blank')},'_blank','noopener')">Ver</button>` : ''}</div></div></div>`;
         }
         if (f.t === 'textarea') return `<label class="se-l" for="${id}">${lab}</label><textarea class="se-i" id="${id}" data-m="${E(p)}" maxlength="4000">${E(v == null ? '' : v)}</textarea>`;
         if (f.t === 'select') return `<label class="se-l" for="${id}">${lab}</label><select class="se-i" id="${id}" data-m="${E(p)}">${(f.opcoes || []).map(([k, n]) => `<option value="${E(k)}" ${String(v) === String(k) ? 'selected' : ''}>${E(n)}</option>`).join('')}</select>`;
@@ -34707,7 +34732,7 @@ img,video{max-width:100%;max-height:260px;border-radius:10px;display:block;objec
             <label class="se-l" for="se-dom-in">O seu domínio</label><input class="se-i" id="se-dom-in" placeholder="meucafe.pt" autocapitalize="off" spellcheck="false" inputmode="url">
             <button type="button" class="bp" style="margin-top:12px" onclick="dsSiteDominioPedir()">Continuar</button>${semDom}`;
         const R = DD().registos(d.dominio), det = res || d.detalhe || {}, [et, ec] = EST_DOM[d.estado] || EST_DOM.a_espera;
-        const linha = (r, i) => `<tr><td><b>${r.tipo}</b></td><td>${E(r.nome)}</td><td style="word-break:break-all">${E(r.valor)}</td><td><button type="button" class="se-mini" aria-label="Copiar ${E(r.valor)}" onclick="dsSiteCopiar(this,'${E(r.valor)}')">Copiar</button></td></tr>`;
+        const linha = (r, i) => `<tr><td><b>${r.tipo}</b></td><td>${E(r.nome)}</td><td style="word-break:break-all">${E(r.valor)}</td><td><button type="button" class="se-mini" aria-label="Copiar ${E(r.valor)}" onclick="dsSiteCopiar(this,${jsq(r.valor)})">Copiar</button></td></tr>`;
         const em = det.email || {};
         const emTxt = det.email ? `<div class="se-sub" style="margin-top:10px;padding-top:10px"><b>E-mail deste domínio</b><br>${em.mx && em.mx.length ? 'Encontrámos ' + em.mx.length + ' servidor' + (em.mx.length > 1 ? 'es' : '') + ' de e-mail (' + E(em.mx.slice(0, 2).join(', ')) + ')' : 'Não encontrámos e-mail neste domínio'}${em.spf ? ', SPF' : ''}${em.dmarc ? ', DMARC' : ''}. ${em.mx && em.mx.length ? 'Ficam iguais: os registos acima não lhes mexem.' : ''}${(em.avisos || []).map(a => `<br><span class="se-av">${E(a)}</span>`).join('')}</div>` : '';
         const resTxt = det.quando ? `<div style="margin-top:12px">${(det.ok || []).map(x => `<p class="se-ok" style="margin:4px 0">✓ ${E(x)}</p>`).join('')}${(det.falta || []).map(x => `<p class="se-av" style="margin:4px 0">• ${E(x)}</p>`).join('')}<p class="se-h">Verificado ${E(hora(det.quando))}.</p></div>` : '';
@@ -34951,7 +34976,7 @@ img,video{max-width:100%;max-height:260px;border-radius:10px;display:block;objec
                 ${url ? `<p class="sm">Para o site, Instagram e WhatsApp:</p><div class="rv-link"><input readonly id="rv-l1" value="${E(url + '&o=link')}" aria-label="Link de reservas"><button type="button" class="se-mini" onclick="dsRvCopiar('rv-l1')">Copiar</button></div>
                   <p class="sm">Para o botão "Reservar" do Google:</p><div class="rv-link"><input readonly id="rv-l2" value="${E(url + '&o=google')}" aria-label="Link para o Google"><button type="button" class="se-mini" onclick="dsRvCopiar('rv-l2')">Copiar</button></div>
                   <p class="sm">Botão para pôr noutro site (código):</p><div class="rv-link"><input readonly id="rv-l3" value="${E(`<a href="${url}&o=site" style="display:inline-block;padding:14px 24px;border-radius:999px;background:#983808;color:#fff;font-weight:700;text-decoration:none">Reservar mesa</a>`)}" aria-label="Código do botão"><button type="button" class="se-mini" onclick="dsRvCopiar('rv-l3')">Copiar</button></div>
-                  <div class="acoes"><button type="button" class="sm-b" onclick="window.open('${E(url)}&o=link','_blank','noopener')">Abrir a página</button><button type="button" class="sm-b" onclick="dsRvBalcao()">Ver em Balcão → Reservas</button></div>`
+                  <div class="acoes"><button type="button" class="sm-b" onclick="window.open(${jsq(url + '&o=link')},'_blank','noopener')">Abrir a página</button><button type="button" class="sm-b" onclick="dsRvBalcao()">Ver em Balcão → Reservas</button></div>`
                 : `<p class="sm">${pausa ? 'As reservas estão em pausa: o link existe, mas não aceita reservas.' : 'Ligue as reservas para criar o link.'}</p>`}
                 ${url && pausa ? '' : ''}</div>
               <div class="rv-c" id="rv-sitebt"><h4><i class="fas fa-globe"></i>No site</h4>

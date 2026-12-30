@@ -43,5 +43,7 @@ jobs:
       - run: node tests/livro.test.mjs
       - run: node tests/paginas.test.mjs
       - run: node tests/rapidez.test.mjs
+      - run: node tests/seguranca-xss.test.mjs
+      - run: node tests/seguranca-app.test.mjs
       - run: node tests/dominio.test.mjs
       - run: node tests/preco.test.mjs
