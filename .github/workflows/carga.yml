@@ -1,0 +1,26 @@
+name: Teste de carga (manual, só leituras públicas)
+# Corre à mão (Actions → "Teste de carga" → Run workflow) ou quando o script muda.
+# Não grava nada: abre a página de reservas, o site público e o ficheiro da app com 20, 50 e 100 pessoas.
+on:
+  workflow_dispatch:
+    inputs:
+      niveis:
+        description: 'Pessoas por nível, separadas por vírgula'
+        default: '20,50,100'
+  push:
+    branches: [main]
+    paths: ['scripts/carga.mjs']
+concurrency: { group: carga, cancel-in-progress: false }
+jobs:
+  carga:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: node scripts/carga.mjs "${{ github.event.inputs.niveis || '20,50,100' }}"
+      - uses: actions/upload-artifact@v4
+        with: { name: carga-resultado, path: carga-resultado.json }

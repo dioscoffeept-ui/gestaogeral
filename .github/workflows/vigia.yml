@@ -1,0 +1,19 @@
+name: Vigia (resposta > 1 s ou erros)
+# De hora a hora. Se falhar, o GitHub avisa por e-mail. Não grava nada.
+on:
+  schedule: [{ cron: '23 * * * *' }]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/vigia.mjs']
+jobs:
+  vigia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: node scripts/vigia.mjs
