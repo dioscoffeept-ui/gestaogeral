@@ -21405,7 +21405,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798640613';
+        const DS_BUILD = '1798649320';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -27177,13 +27177,10 @@ async function dsTrPreparar() {
             setTimeout(paVer, 3000);
             setInterval(paVer, 30000);
             window.addEventListener('pageshow', paVer); window.addEventListener('focus', paVer);
-            let paCanal = null;
-            setInterval(() => {
-                try {
-                    if (paCanal || !sb || !sb.channel || typeof currentRole === 'undefined' || currentRole !== 'dono' || !dataOwnerId) return;
-                    paCanal = sb.channel('pedidos-' + dataOwnerId).on('postgres_changes', { event: '*', schema: 'public', table: 'pedidos_acesso', filter: 'dono_id=eq.' + dataOwnerId }, () => paCarregar().then(() => { caixaPintarSino(); paAtualizarTudo(); })).subscribe();
-                } catch (_) {}
-            }, 5000);
+            // Escala (30/12/2026): sem canal em tempo real. O canal obrigava a base de dados a ler todo o registo de
+            // alterações sem parar (91% do tempo da base de dados) e gasta uma das 200 ligações do plano Free por aparelho.
+            // O dono vê os pedidos novos em até 15 s (e logo ao voltar à app), com duas leituras pequenas.
+            setInterval(() => { if (typeof currentRole !== 'undefined' && currentRole === 'dono') paVer(); }, 15000);
         })();
     </script>
     <script>
