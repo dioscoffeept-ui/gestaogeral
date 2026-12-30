@@ -72,6 +72,37 @@ const contraste = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q -
     const meio = await caixa(page, '#ds-nav2 > .ds-cap'), alvo = await caixa(page, '#ds-nav2 [data-k="ingredientes"]');
     await page.waitForTimeout(500);
     testar('telemóvel: cápsula desliza e chega ao novo ativo', (await alinhada(page, '#ds-nav2', '#ds-nav2 [data-k="ingredientes"]')) === true && meio && alvo && Math.abs(meio.x - alvo.x) > 1, { meio, alvo });
+    // fluidez e ligação: só transform, começa no toque, retoma de onde está, letras mudam de cor com a cápsula
+    await page.evaluate(() => dsIr('home')); await page.waitForTimeout(700);
+    const f = await page.evaluate(async () => {
+        const nav = document.getElementById('ds-nav2'), cap = nav.querySelector(':scope > .ds-cap'), inn = cap.querySelector('.ds-cap-in');
+        const pos = () => new DOMMatrixReadOnly(getComputedStyle(cap).transform).m41, posIn = () => new DOMMatrixReadOnly(getComputedStyle(inn).transform).m41;
+        const x0 = pos();
+        nav.querySelector('[data-k="vendas"]').click();                       // página muda já; cápsula parte no mesmo toque
+        await Promise.resolve();                                              // (o menu redesenha-se no toque; a cápsula volta logo a seguir)
+        const anim = cap.getAnimations().length > 0, props = cap.getAnimations().flatMap(a => a.effect.getKeyframes().flatMap(k => Object.keys(k).filter(p => !['offset', 'easing', 'composite', 'computedOffset'].includes(p))));
+        await new Promise(r => setTimeout(r, 170));
+        const meio = pos();
+        // a cópia anda (e estica) ao contrário: cada letra branca fica exatamente por cima da letra de baixo
+        const base = [...nav.querySelectorAll(':scope > button i')].map(x => x.getBoundingClientRect()), copia = [...inn.querySelectorAll('i')].map(x => x.getBoundingClientRect());
+        const ligado = base.length === copia.length && base.every((r, k) => Math.abs(r.left - copia[k].left) < 1.5 && Math.abs(r.top - copia[k].top) < 1.5 && Math.abs(r.width - copia[k].width) < 1.5);
+        const estica = new DOMMatrixReadOnly(getComputedStyle(cap).transform).a;
+        const mesmo = nav.querySelector(':scope > .ds-cap') === cap;          // o menu redesenhou-se e a cápsula é a mesma (não reinicia)
+        const branco = getComputedStyle(inn.firstElementChild).color;
+        const antesToque = pos();
+        nav.querySelector('[data-k="ingredientes"]').click();                // toque a meio: retoma de onde está
+        await Promise.resolve(); const logo = pos();
+        await new Promise(r => setTimeout(r, 700));
+        return { dif: base.map((r, k) => copia[k] ? [Math.round(r.left - copia[k].left), Math.round(r.top - copia[k].top), Math.round(r.width - copia[k].width)] : null), x0, meio, estica, antesToque, logo, anim, props: [...new Set(props)], ligado, mesmo, branco, fim: pos() };
+    });
+    testar('ligação: a cápsula parte no próprio toque', f.anim, f);
+    testar('fluidez: anima só a posição (transform, no compositor)', f.props.length === 1 && f.props[0] === 'transform', f.props);
+    testar('fluidez: a meio vai entre os dois botões (não salta)', f.meio > f.x0 + 5, f);
+    testar('ligação: a meio a cápsula estica na direção do movimento (como uma gota) e volta ao tamanho', f.estica > 1.02, f.estica);
+    testar('ligação: a mesma cápsula continua quando o menu se redesenha', f.mesmo, f);
+    testar('ligação: letras dentro da cápsula em branco e alinhadas com as de baixo (mudam de cor ao passar)', f.ligado && /255, 255, 255/.test(f.branco), f);
+    testar('fluidez: tocar a meio retoma de onde está (sem voltar atrás nem saltar)', Math.abs(f.logo - f.antesToque) < 12, f);
+    testar('fluidez: chega ao último botão tocado', (await alinhada(page, '#ds-nav2', '#ds-nav2 [data-k="ingredientes"]')) === true);
     await page.evaluate(() => { dsIr('fichas'); scrollTo(0, 260); }); await page.waitForTimeout(600);
     await page.screenshot({ path: `${CAPS}/vidro-telemovel.png` });
     await page.evaluate(() => document.documentElement.classList.add('dark')); await page.waitForTimeout(300);

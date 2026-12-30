@@ -21496,7 +21496,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798652009';
+        const DS_BUILD = '1798654154';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -35332,8 +35332,11 @@ input.ds-inv, input[aria-invalid="true"], select[aria-invalid="true"], textarea[
 :root { --vd-bg: rgba(255,255,255,.78); --vd-ln: rgba(35,31,32,.10); --vd-sombra: 0 14px 34px -16px rgba(35,31,32,.42), 0 2px 6px -2px rgba(35,31,32,.10); --vd-blur: blur(12px) saturate(1.5); }
 html.ds-vidro-leve { --vd-blur: blur(6px); }
 html.dark { --vd-bg: rgba(42,27,20,.80); --vd-ln: rgba(255,255,255,.10); --vd-sombra: 0 14px 34px -14px rgba(0,0,0,.7); }
-.ds-cap { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 0; pointer-events: none; opacity: 0; will-change: transform;
-    transition: transform .34s cubic-bezier(.3,.9,.3,1.04), width .34s cubic-bezier(.3,.9,.3,1.04), height .34s cubic-bezier(.3,.9,.3,1.04), opacity .18s ease; }
+.ds-cap { transform-origin: 0 0; position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; opacity: 0; will-change: transform; overflow: hidden; contain: layout paint; transition: opacity .18s ease; }
+.ds-cap-in { transform-origin: 0 0; position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: none; will-change: transform; z-index: 1; }
+.ds-cap-in, .ds-cap-in * { animation: none !important; transition: none !important; }
+.ds-cap-in > * { background: transparent !important; box-shadow: none !important; border-color: transparent !important; }
+
 /* --- telemóvel e tablet: barra de baixo flutuante */
 @media (max-width: 1023px) {
     body.ds-entrou #ds-nav2 { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); padding: 6px; gap: 2px; border-radius: 24px;
@@ -35343,11 +35346,14 @@ html.dark { --vd-bg: rgba(42,27,20,.80); --vd-ln: rgba(255,255,255,.10); --vd-so
 }
 #ds-nav2 > button { z-index: 1; background: transparent !important; color: #3E302A; min-height: 56px; border-radius: 18px; -webkit-tap-highlight-color: transparent; }
 #ds-nav2 > button.on { color: #fff; }
+#ds-nav2.ds-cap-ok > button.on i, #ds-lado.ds-cap-ok .it.on::before { animation: none !important; }
+#ds-nav2.ds-cap-ok > button.on { color: #3E302A; } html.dark #ds-nav2.ds-cap-ok > button.on { color: #E2D6CC; }
+#ds-nav2 .ds-cap-in, #ds-nav2 .ds-cap-in * { color: #fff !important; } #ds-nav2 .ds-cap-in .ds-n { color: #fff !important; background: #231F20 !important; }
 #ds-nav2 > button:not(.on):active { background: rgba(152,56,8,.08) !important; }
 html.dark #ds-nav2 > button { color: #E2D6CC; } html.dark #ds-nav2 > button.on { color: #fff; }
 #ds-nav2 > .ds-cap { border-radius: 18px; background: linear-gradient(180deg, #B24A1A 0%, #983808 62%, #87300F 100%);
     box-shadow: 0 8px 18px -8px rgba(152,56,8,.75), inset 0 1px 0 rgba(255,255,255,.30), inset 0 -1px 0 rgba(0,0,0,.12); }
-#ds-nav2 > .ds-cap::after { content: ''; position: absolute; inset: 1px 1px auto; height: 50%; border-radius: 17px 17px 0 0; background: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,0)); }
+#ds-nav2 > .ds-cap::after { z-index: 2; content: ''; position: absolute; inset: 1px 1px auto; height: 50%; border-radius: 17px 17px 0 0; background: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,0)); }
 #ds-nav2 .ds-n { z-index: 2; box-shadow: 0 0 0 2px var(--vd-bg); }
 /* --- computador: menu lateral em vidro discreto */
 @media (min-width: 1024px) {
@@ -35362,10 +35368,13 @@ html.dark #ds-nav2 > button { color: #E2D6CC; } html.dark #ds-nav2 > button.on {
 #ds-lado { position: fixed; }
 #ds-lado > .it, #ds-lado .mais .it, #ds-lado > .tg { z-index: 1; }
 #ds-lado .it.on { background: transparent !important; color: #983808; }
+#ds-lado.ds-cap-ok .it.on { color: inherit; } #ds-lado.ds-cap-ok .it.on i.ic { color: #7A6A60; }
+#ds-lado .ds-cap-in, #ds-lado .ds-cap-in * { color: #983808 !important; } #ds-lado .ds-cap-in .ds-n { color: #fff !important; }
+html.dark #ds-lado .ds-cap-in, html.dark #ds-lado .ds-cap-in * { color: #F0A07C !important; }
 #ds-lado .it.on::before { display: none !important; }
 #ds-lado .it:not(.on):hover { background: rgba(152,56,8,.06) !important; }
 #ds-lado > .ds-cap { border-radius: 12px; background: linear-gradient(180deg, rgba(152,56,8,.13), rgba(152,56,8,.09)); box-shadow: inset 0 0 0 1px rgba(152,56,8,.24), 0 6px 14px -10px rgba(152,56,8,.7); }
-#ds-lado > .ds-cap::before { content: ''; position: absolute; left: 6px; top: 9px; bottom: 9px; width: 3px; border-radius: 3px; background: #983808; }
+#ds-lado > .ds-cap::before { z-index: 2; content: ''; position: absolute; left: 6px; top: 9px; bottom: 9px; width: 3px; border-radius: 3px; background: #983808; }
 html.dark #ds-lado .it.on { color: #F0A07C; } html.dark #ds-lado > .ds-cap { background: rgba(224,121,79,.16); box-shadow: inset 0 0 0 1px rgba(224,121,79,.32); } html.dark #ds-lado > .ds-cap::before { background: #E0794F; }
 /* sem suporte de desfoque, ou "reduzir transparência": fundo sólido (continua legível) */
 @supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) { body.ds-entrou #ds-nav2, body.ds-entrou #ds-lado { background: #fff; } html.dark body.ds-entrou #ds-nav2, html.dark body.ds-entrou #ds-lado { background: #2A1B14; } }
@@ -35375,32 +35384,101 @@ html.dark #ds-lado .it.on { color: #F0A07C; } html.dark #ds-lado > .ds-cap { bac
 <script id="ds-vidro-js">
 (function () {
     try { if ((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)) document.documentElement.classList.add('ds-vidro-leve'); } catch (_) {}
-    // cápsula que desliza até ao item ativo; o clique muda logo de página, a cápsula só acompanha
-    function cap(nav, sel) {
-        if (!nav || !nav.offsetParent && getComputedStyle(nav).position !== 'fixed') return;
-        let c = nav.querySelector(':scope > .ds-cap'), nova = false;
-        if (!c) { c = document.createElement('span'); c.className = 'ds-cap'; c.setAttribute('aria-hidden', 'true'); nav.prepend(c); nova = true; }
-        const on = nav.querySelector(sel);
-        if (!on || !on.getClientRects().length) { c.style.opacity = '0'; return; }
-        const nr = nav.getBoundingClientRect(), r = on.getBoundingClientRect();
-        const t = `translate(${Math.round(r.left - nr.left - nav.clientLeft + nav.scrollLeft)}px,${Math.round(r.top - nr.top - nav.clientTop + nav.scrollTop)}px)`;
-        if (nova && nav._capT) { c.style.transition = 'none'; c.style.transform = nav._capT; c.style.width = nav._capW; c.style.height = nav._capH; c.style.opacity = '1'; void c.offsetWidth; c.style.transition = ''; }
-        else if (nova) { c.style.transition = 'none'; c.style.transform = t; void c.offsetWidth; c.style.transition = ''; }
-        c.style.transform = t; c.style.width = r.width + 'px'; c.style.height = r.height + 'px'; c.style.opacity = '1';
-        nav._capT = t; nav._capW = r.width + 'px'; nav._capH = r.height + 'px';
+    // Cápsula ligada (30/12/2026): a cápsula desliza só com transform (corre no compositor: fluida mesmo com a página nova a desenhar)
+    // e leva dentro uma cópia dos botões na cor ativa, que anda ao contrário: as letras mudam de cor à medida que a cápsula passa.
+    // Parte no toque (antes de a página nova se desenhar), retoma de onde estiver se tocar a meio, e sobrevive aos redesenhos do menu.
+    const RM = matchMedia('(prefers-reduced-motion: reduce)');
+    const DUR = 520;
+    const st = new Map();
+    function estado(nav) {
+        let e = st.get(nav);
+        if (!e) {
+            const cap = document.createElement('span'); cap.className = 'ds-cap'; cap.setAttribute('aria-hidden', 'true');
+            const inn = document.createElement('div'); inn.className = 'ds-cap-in'; cap.appendChild(inn);
+            e = { cap, inn, x: null, y: null, alvo: null, anim: [] }; st.set(nav, e);
+        }
+        if (e.cap.parentNode !== nav) nav.prepend(e.cap);
+        return e;
+    }
+    // onde a cápsula está agora no ecrã (a meio de uma animação também)
+    function agora(e) { const m = new DOMMatrixReadOnly(getComputedStyle(e.cap).transform); return { x: m.m41, y: m.m42 }; }
+    function copiar(nav, e) {
+        const cs = getComputedStyle(nav), inn = e.inn;
+        inn.style.width = nav.clientWidth + 'px'; inn.style.height = Math.max(nav.clientHeight, nav.scrollHeight) + 'px';
+        inn.style.padding = cs.padding; inn.style.display = cs.display; inn.style.flexDirection = cs.flexDirection;
+        inn.style.gridTemplateColumns = cs.gridTemplateColumns; inn.style.gap = cs.gap; inn.style.alignItems = cs.alignItems;
+        const frag = document.createDocumentFragment();
+        for (const ch of nav.children) { if (ch !== e.cap) frag.appendChild(espelho(ch)); }
+        inn.replaceChildren(frag);
+    }
+    // cópia "muda" de um botão: só desenho (spans com o estilo calculado do original), sem ser botão nem item do menu
+    const PROPS = ['display', 'flex-direction', 'align-items', 'justify-content', 'gap', 'padding', 'margin', 'min-height', 'height', 'width', 'box-sizing', 'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing', 'text-align', 'white-space', 'overflow', 'text-overflow', 'max-width', 'opacity', 'border-radius', 'position', 'top', 'right', 'bottom', 'left', 'min-width', 'text-transform'];
+    function espelho(o) {
+        if (o.nodeType !== 1) return o.cloneNode(false);
+        const tag = /^(BUTTON|A|LABEL|INPUT|SELECT)$/.test(o.tagName) ? 'span' : o.tagName.toLowerCase();
+        const c = document.createElement(tag), cs = getComputedStyle(o);
+        if (cs.display === 'none') { c.style.display = 'none'; return c; }
+        const keep = [...o.classList].filter(k => /^(fa|fas|far|fab|fa-.+|ds-n)$/.test(k)); if (keep.length) c.className = keep.join(' ');
+        c.setAttribute('style', PROPS.map(p => p + ':' + cs.getPropertyValue(p)).join(';'));
+        for (const n of o.childNodes) c.appendChild(espelho(n));
+        return c;
+    }
+    function mover(nav, sel, anima) {
+        if (!nav || !nav.getClientRects().length) return;
+        const e = estado(nav);
+        nav.classList.add('ds-cap-ok');
+        const on = (e.alvo && e.alvo.isConnected && e.alvo) || [...nav.querySelectorAll(sel)].find(x => !x.closest('.ds-cap'));
+        copiar(nav, e);
+        if (!on || !on.getClientRects().length) { e.cap.style.opacity = '0'; e.x = null; return; }
+        // medidas de layout (offset*), não do ecrã: um botão a encolher no toque não desalinha a cápsula
+        let x = 0, y = 0, el = on;
+        while (el && el !== nav) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; if (el && el !== nav && !nav.contains(el)) { const nr = nav.getBoundingClientRect(), r = on.getBoundingClientRect(); x = r.left - nr.left - nav.clientLeft + nav.scrollLeft; y = r.top - nr.top - nav.clientTop + nav.scrollTop; break; } }
+        x = Math.round(x); y = Math.round(y);
+        e.cap.style.width = on.offsetWidth + 'px'; e.cap.style.height = on.offsetHeight + 'px'; e.cap.style.opacity = '1';
+        if (e.x === x && e.y === y) return;
+        const T = (a, b) => `translate(${a}px,${b}px)`;
+        const de = e.x === null ? null : agora(e);
+        e.anim.forEach(a => a.cancel()); e.anim = [];
+        e.cap.style.transform = T(x, y); e.inn.style.transform = T(-x, -y);
+        if (de && anima !== false && !RM.matches && e.cap.animate && (Math.abs(de.x - x) > 1 || Math.abs(de.y - y) > 1)) {
+            // estica um pouco na direção do movimento (como uma gota) e volta ao tamanho ao chegar; a cópia de dentro faz o inverso
+            const w = on.offsetWidth, h = on.offsetHeight, dx = x - de.x, dy = y - de.y, hor = Math.abs(dx) >= Math.abs(dy);
+            const sx = hor ? 1.16 : 1.02, sy = hor ? .94 : 1.12;
+            const mx = de.x + dx * .62 - (dx < 0 && hor ? w * (sx - 1) : 0) - (hor ? 0 : w * (sx - 1) / 2), my = de.y + dy * .62 + (hor ? h * (1 - sy) / 2 : (dy < 0 ? -h * (sy - 1) : 0));
+            const C = (a, b, p, q) => `translate(${a}px,${b}px) scale(${p},${q})`, I = (a, b, p, q) => `scale(${1 / p},${1 / q}) translate(${-a}px,${-b}px)`;
+            const o = { duration: DUR, easing: 'linear' }, e1 = 'cubic-bezier(.45,.05,.55,1)', e2 = 'cubic-bezier(.25,1.35,.45,1)';
+            e.anim = [
+                e.cap.animate([{ transform: C(de.x, de.y, 1, 1), easing: e1 }, { offset: .4, transform: C(mx, my, sx, sy), easing: e2 }, { transform: C(x, y, 1, 1) }], o),
+                e.inn.animate([{ transform: I(de.x, de.y, 1, 1), easing: e1 }, { offset: .4, transform: I(mx, my, sx, sy), easing: e2 }, { transform: I(x, y, 1, 1) }], o)
+            ];
+        }
+        e.x = x; e.y = y;
     }
     let raf = 0;
     const encosta = () => { const h = document.querySelector('header'), l = document.getElementById('ds-lado'); if (h && l && innerWidth >= 1024) l.style.top = Math.max(0, Math.round(h.getBoundingClientRect().bottom)) + 'px'; };
-    const tudo = () => { raf = 0; encosta(); cap(document.getElementById('ds-nav2'), ':scope > button.on'); cap(document.getElementById('ds-lado'), '.it.on'); };
-    const pedir = () => { if (!raf) raf = requestAnimationFrame(tudo); };
+    const tudo = anima => { raf = 0; encosta(); mover(document.getElementById('ds-nav2'), ':scope > button.on', anima); mover(document.getElementById('ds-lado'), '.it.on', anima); };
+    const pedir = () => { if (!raf) raf = requestAnimationFrame(() => tudo()); };
+    const doCap = x => x && x.nodeType === 1 && (x.classList.contains('ds-cap') || !!x.closest('.ds-cap'));
     function ligar() {
         const n = document.getElementById('ds-nav2'), l = document.getElementById('ds-lado');
         if (!n || !l) return setTimeout(ligar, 300);
-        const mo = new MutationObserver(pedir);
+        // ao tocar: a cápsula parte logo para o botão tocado, antes de a página nova se desenhar
+        [n, l].forEach(nav => nav.addEventListener('click', ev => {
+            const b = ev.target.closest('[data-k]'); if (!b || !nav.contains(b) || /^__/.test(b.dataset.k)) return;
+            const e = estado(nav); e.alvo = b; mover(nav, nav === n ? ':scope > button.on' : '.it.on');
+            requestAnimationFrame(() => requestAnimationFrame(() => { e.alvo = null; }));
+        }, true));
+        // o menu redesenha-se (innerHTML): repõe a mesma cápsula já, sem cortar a animação, e atualiza a cópia
+        const mo = new MutationObserver(ms => {
+            const nosso = ms.every(m => doCap(m.target) || (m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every(x => x.nodeType === 1 && x.classList.contains('ds-cap'))));
+            if (nosso) return;
+            [n, l].forEach(nav => { const e = st.get(nav); if (e && e.cap.parentNode !== nav) nav.prepend(e.cap); });
+            pedir();
+        });
         [n, l].forEach(x => mo.observe(x, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }));
-        l.addEventListener('transitionend', pedir); addEventListener('resize', pedir);
-        if (window.ResizeObserver) { const ro = new ResizeObserver(pedir); ro.observe(l); const h = document.querySelector('header'); if (h) ro.observe(h); }
-        pedir();
+        l.addEventListener('transitionend', ev => { if (ev.target === l) pedir(); }); addEventListener('resize', pedir);
+        if (window.ResizeObserver) { const ro = new ResizeObserver(pedir); ro.observe(l); ro.observe(n); const h = document.querySelector('header'); if (h) ro.observe(h); }
+        tudo(false);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
 })();
