@@ -228,7 +228,7 @@ h2{font-size:clamp(30px,4.4vw,46px);margin-bottom:14px}
 .top .btn{min-height:42px;padding:0 18px;font-size:15px}
 .cat{margin-top:34px}.cat:first-child{margin-top:0}
 .cat h3{font-size:24px;margin-bottom:10px}
-.it{display:flex;gap:14px;padding:12px 0;border-bottom:1px dashed var(--ln)}
+.it{display:flex;gap:14px;padding:12px 0;border-bottom:1px dashed var(--ln);align-items:center}
 .it .n{font-weight:700}.it .d{color:var(--t2);font-size:15px;margin-top:2px}
 .it .p{margin-left:auto;font-weight:700;white-space:nowrap;color:var(--ac)}
 .it img{width:64px;height:64px;object-fit:cover;border-radius:12px;flex:none}
