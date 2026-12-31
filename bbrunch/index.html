@@ -71,7 +71,7 @@ h1 em,h2 em{font-style:italic;color:var(--turquesa)}
 .nav{position:sticky;top:0;z-index:40;background:rgba(251,246,236,.92);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .3s}
 .nav.solid{border-color:var(--risco)}
 /* depois do topo: fundo transparente e letra no azul do logótipo */
-.nav.solid{background:transparent;backdrop-filter:none;border-color:transparent;color:#1F5C9E}
+.nav.solid{background:rgba(251,246,236,.92);backdrop-filter:blur(10px);border-color:var(--risco);color:#1F5C9E}
 .nav.solid .marca,.nav.solid .links a{color:#1F5C9E}
 .nav.solid .links a:hover{color:#123E6E;text-decoration:underline;text-underline-offset:6px}
 .nav .w{display:flex;align-items:center;gap:24px;height:72px}
@@ -84,9 +84,9 @@ h1 em,h2 em{font-style:italic;color:var(--turquesa)}
 @media(max-width:860px){.nav .links{display:none}.nav .btn{margin-left:auto}}
 
 /* navegação por cima da foto do topo (fica sólida ao descer) */
-.nav.sobre{background:transparent;backdrop-filter:none;border-color:transparent;color:#fff}
-.nav.sobre .links a{color:rgba(255,255,255,.85)} .nav.sobre .links a:hover{color:#fff}
-.nav.sobre .marca{color:#fff}
+.nav.sobre{color:var(--azul)}
+.nav.sobre .links a{color:var(--azul)} .nav.sobre .links a:hover{color:#123E6E}
+.nav.sobre .marca{color:var(--azul)}
 .nav{transition:background .3s,color .3s,border-color .3s}
 
 /* ---------- topo: imagem limpa a toda a largura ---------- */
@@ -108,7 +108,8 @@ main>section:not(.capa){position:relative;z-index:1}
 .hero h1{font-size:clamp(52px,8.4vw,120px);margin:16px 0 22px;letter-spacing:-.03em}
 .hero p.l{font-size:clamp(17px,1.5vw,20px);color:var(--cinza);max-width:52ch;margin:0 0 30px}
 .hero .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.info-c{background:#fff;border-radius:var(--raio);padding:26px 26px 22px;box-shadow:0 24px 50px -34px rgba(30,42,43,.5)}
+.info-c{align-self:center;background:#fff;border-radius:var(--raio);padding:26px 26px 22px;box-shadow:0 24px 50px -34px rgba(30,42,43,.5)}
+@media(min-width:901px){.info-c{margin-bottom:clamp(60px,7vw,110px)}}
 .info-c dl{margin:0;display:grid;gap:14px}
 .info-c dt{font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--terra)}
 .info-c dd{margin:2px 0 0;font-size:16.5px}
@@ -128,7 +129,7 @@ main>section:not(.capa){position:relative;z-index:1}
 .duo figure{margin:0;border-radius:var(--raio);overflow:hidden;background:var(--risco)}
 .duo figure:first-child{aspect-ratio:3/4}
 .duo figure:last-child{aspect-ratio:3/4.4;margin-bottom:-40px}
-.duo img{width:100%;height:100%;object-fit:cover}
+.duo img{width:100%;height:100%;object-fit:cover;object-position:50% 78%;transform:scale(1.18);transform-origin:50% 80%}
 @media(max-width:900px){.duo figure:last-child{margin-bottom:0}}
 .factos{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:0}
 .factos li{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:16px 0;border-top:1px solid var(--risco)}
@@ -139,15 +140,20 @@ main>section:not(.capa){position:relative;z-index:1}
 
 /* da cozinha */
 .coz .topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 40px;margin-bottom:34px}
-.mosaico{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 max(5vw,18px);padding:4px max(5vw,18px) 14px;margin:0 calc(-1*max(5vw,18px));scrollbar-width:thin}
+.mosaico{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 max(5vw,18px);padding:4px max(5vw,18px) 14px;margin:0 calc(-1*max(5vw,18px));scrollbar-width:none}
+.mosaico::-webkit-scrollbar{display:none}
 .mosaico button{flex:none;height:clamp(260px,34vw,420px);aspect-ratio:3/4;padding:0;border:0;background:var(--papel2);border-radius:10px;overflow:hidden;cursor:zoom-in;scroll-snap-align:start}
 .mosaico button.larga{aspect-ratio:3/2}
 .mosaico img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
 .mosaico button:hover img{transform:scale(1.04)}
 .setas{display:flex;gap:8px}
+.coz .topo-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
 .setas button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--tinta);background:transparent;color:var(--tinta);font-size:18px;cursor:pointer}
 .setas button:hover{background:var(--tinta);color:var(--papel)}
 .mosaico figcaption{display:none}
+.mz{position:relative}
+.mz .mais{position:absolute;z-index:2;right:clamp(6px,1.5vw,18px);top:calc(50% - 5px);transform:translateY(-50%);width:clamp(48px,5vw,64px);height:clamp(48px,5vw,64px);padding:0;border:0;background:none;color:var(--papel);cursor:pointer;filter:drop-shadow(0 2px 8px rgba(20,28,28,.6));transition:transform .2s}
+.mz .mais:hover{transform:translateY(-50%) translateX(4px)}
 .carta-ig{margin-top:40px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 30px;padding:26px 0;border-top:1px solid var(--risco);border-bottom:1px solid var(--risco)}
 .carta-ig p{margin:0;font-family:'Fraunces',serif;font-size:clamp(20px,2vw,26px);max-width:34ch}
 .carta-ig .acts{display:flex;flex-wrap:wrap;gap:10px}
@@ -188,12 +194,13 @@ main>section:not(.capa){position:relative;z-index:1}
 .lb .x{top:16px;right:16px} .lb .a{left:16px;top:50%;transform:translateY(-50%)} .lb .s{right:16px;top:50%;transform:translateY(-50%)}
 
 /* reservar: cartão por cima, foto larga por baixo */
-.largura{position:relative;padding-top:clamp(40px,6vw,80px)}
-.largura .cartao{position:relative;z-index:2;background:var(--tinta);color:var(--papel);border-radius:var(--raio);padding:clamp(28px,4vw,46px);max-width:600px;box-shadow:0 30px 60px -30px rgba(20,28,28,.6)}
+.largura{position:relative;padding:clamp(40px,6vw,80px) 0}
+.largura .cartao{position:relative;z-index:2;background:var(--papel);color:var(--azul);border-radius:var(--raio);padding:clamp(28px,4vw,46px);max-width:600px;box-shadow:0 30px 60px -30px rgba(20,28,28,.6)}
 .largura .cartao h2{font-size:clamp(36px,4.6vw,60px);margin:0 0 14px}
-.largura .cartao h2 em{color:var(--mostarda)}
-.largura .cartao p{font-size:18px;margin:0 0 26px;color:rgba(251,246,236,.85)}
-.largura .imagem{position:relative;height:min(70vh,640px);margin-top:calc(-1 * clamp(60px,8vw,110px))}
+.largura .cartao h2 em{color:var(--azul)}
+.largura .cartao .btn.b{background:var(--azul);color:var(--papel)} .largura .cartao .btn.b:hover{background:#123E6E}
+.largura .cartao p{font-size:18px;margin:0 0 26px;color:var(--azul);opacity:.85}
+.largura .imagem{position:relative;height:min(70vh,640px);margin-top:0}
 .largura .imagem img,.largura .imagem video{width:100%;height:100%;object-fit:cover}
 
 /* onde estamos */
@@ -212,11 +219,11 @@ main>section:not(.capa){position:relative;z-index:1}
 .mapa iframe{border:0;width:100%;height:320px;display:block}
 
 /* rodapé */
-footer{background:var(--tinta);color:rgba(251,246,236,.78);padding:64px 0 calc(34px + env(safe-area-inset-bottom));font-size:15px}
+footer{background:var(--azul);color:rgba(251,246,236,.78);padding:64px 0 calc(34px + env(safe-area-inset-bottom));font-size:15px}
 footer .grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:34px}
 @media(max-width:760px){footer .grid{grid-template-columns:1fr}}
 footer .marca{display:flex;align-items:center;gap:14px;font-family:'Fraunces',serif;font-weight:700;font-size:26px;color:var(--papel);margin-bottom:12px}
-footer .marca img{width:56px;height:56px;border-radius:50%}
+footer .marca img{width:88px;height:88px;border-radius:50%}
 footer h4{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mostarda);margin:0 0 12px}
 footer p{margin:0 0 8px}
 footer a{color:var(--papel)}
@@ -282,7 +289,7 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(251,246,2
 <header class="nav sobre" id="nav">
   <div class="w">
     <a class="marca" href="#topo"><img src="img/logo.png" alt="" width="40" height="40">B Brunch</a>
-    <nav class="links" aria-label="Secções"><a href="#casa">A casa</a><a href="carta.html">Carta</a><a href="#avaliacoes">Avaliações</a><a href="#visitar">Onde estamos</a></nav>
+    <nav class="links" aria-label="Secções"><a href="#casa">A casa</a><a href="carta.html">Menu</a><a href="#avaliacoes">Avaliações</a><a href="#visitar">Onde estamos</a></nav>
     <button class="btn t" type="button" data-reservar>Reservar mesa</button>
   </div>
 </header>
@@ -304,7 +311,7 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(251,246,2
     </div>
     <div class="info-c">
       <dl>
-        <div><dt>Hoje</dt><dd id="tHoje"></dd></div>
+        <div><dt>Horário</dt><dd id="tHoje"></dd></div>
         <div><dt>Onde</dt><dd id="tOnde"></dd></div>
         <div id="tTelBox" hidden><dt>Telefone</dt><dd><a id="tTel"></a></dd></div>
       </dl>
@@ -328,10 +335,10 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(251,246,2
   <div class="w">
     <div class="topo rv">
       <div><span class="kick">Da cozinha</span><h2 id="cTitulo"></h2><div class="lead" id="cTexto"></div></div>
-      <div class="setas"><button type="button" id="mAnt" aria-label="Fotos anteriores">←</button><button type="button" id="mSeg" aria-label="Fotos seguintes">→</button></div>
+      <div class="topo-acts"><a class="btn t seta" href="carta.html">Ver a carta</a></div>
     </div>
-    <div class="mosaico" id="mosaico" tabindex="0" aria-label="Fotos dos pratos, deslize para o lado"></div>
-    <div class="carta-ig"><p id="cIgTxt"></p><div class="acts"><a class="btn t seta" href="carta.html">Ver a carta</a><a class="btn o" id="cIgBtn" rel="noopener">Instagram</a></div></div>
+    <div class="mz"><div class="mosaico" id="mosaico" tabindex="0" aria-label="Fotos dos pratos, deslize para o lado"></div><button type="button" class="mais" id="mSeg" aria-label="Fotos seguintes"><svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><path d="M8 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div class="carta-ig"><p id="cIgTxt"></p><div class="acts"><a class="btn o" id="cIgBtn" rel="noopener">Instagram</a></div></div>
   </div>
 </section>
 
@@ -347,14 +354,6 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(251,246,2
 </section>
 
 <section class="largura" id="esplanada">
-  <div class="w">
-    <div class="cartao rv">
-      <h2 id="lTitulo"></h2>
-      <p id="lTexto"></p>
-      <button class="btn b" type="button" data-reservar>Reservar a minha mesa</button>
-    </div>
-  </div>
-  <div class="imagem" id="lMedia"></div>
 </section>
 
 <section class="sec vis" id="visitar">
@@ -370,7 +369,6 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(251,246,2
         <button class="btn t" type="button" data-reservar>Reservar mesa</button>
         <a class="btn o" id="vMapa" rel="noopener">Abrir no mapa</a>
         <a class="btn o" id="vTel" hidden>Ligar</a>
-        <a class="btn o" id="vIg" rel="noopener">Instagram</a>
       </div>
       <div class="mapa" id="vMapaBox"><button class="btn o" type="button" id="vMostrar" style="margin:0">Mostrar o mapa aqui</button></div>
     </div>
@@ -457,12 +455,12 @@ const RES={token:'ayjhifvby3',grupo:6,diasMostrar:120};
 const F=(n,alt)=>({foto:{src:'fotos/'+n+'.jpg'},alt});
 const DEFAULTS={
  "topo":{"kick":"Bistrô · Bar · Specialty Coffee","titulo":"Lunch, Coffee *& Drinks*","texto":"Pratos cheios de cor, café de especialidade e drinks, com esplanada no centro de Cascais.","foto":{"src":"fotos/tres-bowls-esplanada.jpg"},"alt":"Três bowls numa mesa amarela da esplanada do B Brunch","video":null},
- "sobre":{"titulo":"Uma esplanada *na vila*","texto":"Bowls cheios de cor, ovos, waffles, açaí e café de especialidade, servidos ao sol da calçada de Cascais.\n\nTudo o que vê neste site saiu da nossa cozinha e foi fotografado na nossa esplanada.","foto":{"src":"fotos/esplanada.jpg"},"alt":"A esplanada do B Brunch com a mesa posta","foto2":{"src":"fotos/almoco-esplanada.jpg"},"alt2":"Almoço na esplanada do B Brunch"},
+ "sobre":{"titulo":"Uma esplanada *na vila*","texto":"Bowls cheios de cor, ovos, waffles, açaí e café de especialidade, servidos ao sol da calçada de Cascais.","foto":{"src":"fotos/esplanada.jpg"},"alt":"A esplanada do B Brunch com a mesa posta","foto2":{"src":"fotos/almoco-esplanada.jpg"},"alt2":"Almoço na esplanada do B Brunch"},
  "pilares":[{"titulo":"Bistrô","texto":"Lunch e brunch, doce ou salgado."},{"titulo":"Bar","texto":"Sumos, smoothies e drinks."},{"titulo":"Specialty Coffee","texto":"Café de especialidade, tirado com cuidado."}],
- "carta":{"titulo":"Da cozinha *para a mesa*","texto":"Fotos tiradas no B Brunch, sem filtros de estúdio.","nota":"Preços em euros, com IVA incluído. Informe-nos de alergias ao reservar.","vazia":"Ovos, tostas, waffles, Bali bowls, specialty coffee, matcha e drinks. Os pratos do dia saem primeiro no Instagram."},
+ "carta":{"titulo":"Da cozinha *para a mesa*","texto":"Comida pensada para qualquer hora do dia, ingredientes frescos e cozinhados com intenção.","nota":"Preços em euros, com IVA incluído. Informe-nos de alergias ao reservar.","vazia":"Acompanha os novos pratos através do nosso Instagram."},
  "pratos":[],
- "fotos":[F('mesa-bowls','Mesa com quatro bowls'),F('waffle-abacate','Waffle com abacate'),F('camarao-arroz-negro','Camarão com arroz negro e legumes'),F('acai','Bowl de açaí'),F('frango-batata-roxa','Frango com puré de batata roxa'),F('croissant-pistacio','Croissant com pistácio'),F('bowl-grao','Bowl com grão e húmus de beterraba'),F('tosta-atum','Tosta de atum'),F('chia-figo','Pudim de chia com figo'),F('bowl-camarao-ovo','Bowl de camarão e ovo'),F('smoothie-bowl-salmao','Prato de salmão com smoothie'),F('tagliatelle-atum','Tagliatelle com atum'),F('frango-legumes','Frango com legumes'),F('ovo-beterraba','Ovo escalfado com beterraba'),F('frango-milho','Frango com puré de milho'),F('frango-batata-roxa-2','Frango com batata roxa e brócolos'),F('matcha-ube','Bebida de matcha e ube')],
- "esplanada":{"titulo":"A mesa *está à espera*","texto":"Escolha o dia, a hora e quantas pessoas. A confirmação é imediata.","foto":{"src":"fotos/mesa-bowls.jpg"},"video":null},
+ "fotos":[F('acai','Bowl de açaí'),F('frango-batata-roxa','Frango com puré de batata roxa'),F('croissant-pistacio','Croissant com pistácio'),F('tosta-atum','Tosta de atum'),F('chia-figo','Pudim de chia com figo'),F('smoothie-bowl-salmao','Prato de salmão com smoothie'),F('ovo-beterraba','Ovo escalfado com beterraba'),F('frango-batata-roxa-2','Frango com batata roxa e brócolos')],
+ "esplanada":{"titulo":"A mesa *está à espera*","texto":"Escolha o dia, a hora e quantas pessoas. A confirmação é imediata.","foto":{"src":"fotos/chia-figo.jpg"},"video":null},
  "visitar":{"titulo":"Venha ter connosco","morada":"Rua Alexandre Herculano, 11\n2750-284 Cascais","telefone":"+351 937 180 622","email":"","instagram":"bbrunchcascais","mapa":"B Brunch Cascais, Rua Alexandre Herculano 11, 2750-284 Cascais","google_place":"ChIJ348RZk3FHg0Rr7kKQJ-4c4g","foto":{"src":"fotos/fachada.jpg"}},
  "avaliacoes":{"nota":"4,9","total":"26"},
  "avaliacoesLista":[{"autor": "Dimitrije Milenković", "estrelas": "5", "quando": "há uma semana", "texto": "Exatamente o tipo de lugar que precisávamos, um lugar para onde com certeza voltaremos. O serviço é excelente, o ambiente é muito agradável e a comida e as bebidas são deliciosas. Gostamos especialmente do latte de matcha com coco, da salada de camarão e da torrada de salmão."}, {"autor": "Natacha Figueiredo Sequeira", "estrelas": "5", "quando": "há um mês", "texto": "Espaço super agradável, com ambiente acolhedor, com uma decoração muito bonita! Estava tudo delicioso e bem apresentado. Foram todos muitos simpáticos e atenciosos. Sem dúvida um sítio a repetir e a recomendar!"}, {"autor": "Mônica Reis", "estrelas": "5", "quando": "há um mês", "texto": "Comida ótima e atendimento incrível. Experimentamos o waffle Mineiro com goiabada e o waffle com frutas vermelhas. Recomendo muito. Voltaremos com certeza."}, {"autor": "Geisa Santos", "estrelas": "5", "quando": "há 2 meses", "texto": "Conheci hoje o restaurante e me surpreendi positivamente com tudo. Comida saudável, fresca, deliciosa e cheia de sabor, num espaço que promete tornar-se uma referência para quem adora um bom brunch."}, {"autor": "Jelena Korać", "estrelas": "5", "quando": "há uma semana", "texto": "Comida e atendimento incríveis! Ótimo também para trabalhar no laptop 🥰 Matcha maravilhoso! 🍵"}, {"autor": "Esther Martin López", "estrelas": "5", "quando": "há 2 meses", "texto": "Uma visita a esta equipa fantástica é absolutamente essencial, com comida fantástica e um café absolutamente maravilhoso. Não visite Cascais sem ir ao B-BRUNCH."}, {"autor": "Marcos Rasberge", "estrelas": "5", "quando": "há 4 semanas", "texto": "Brunch muito bom, experimentei o waffle com pão de queijo e carne de porco desfiada, delicioso, recomendo 👍🏻"}, {"autor": "Nando Smarchall", "estrelas": "5", "quando": "há 2 meses", "texto": "Descobri um novo cantinho em Cascais que vale a pena conhecer! 🤍✨ Fui experimentar o B Brunch e gostei muito da experiência. A comida, o ambiente e o atendimento fizeram toda a diferença! É daqueles sítios onde apetece sentar, aproveitar o momento e desfrutar de uma boa refeição sem pressas. ☕️🍓🍽️"}, {"autor": "Juan Carlos", "estrelas": "5", "quando": "há um mês", "texto": "Funcionários simpáticos, sorridentes e que falam inglês fluentemente. Peça leite de aveia para o seu cortado (ou, neste caso, garoto). O café também estava ótimo."}, {"autor": "Bianca Frontin", "estrelas": "5", "quando": "há 2 meses", "texto": "Tomei um café delicioso e comi waffles de pão de queijo com doce de leite!! Maravilhoso!"}, {"autor": "Oliver Os", "estrelas": "5", "quando": "há um mês", "texto": "Tomei um ótimo café da manhã aqui. Café delicioso, pão de fermentação natural incrível e garçons muito simpáticos!"}, {"autor": "Catarina Fernandes Pinto", "estrelas": "5", "quando": "há 2 meses", "texto": "Suco e bagel deliciosos, e os funcionários foram super simpáticos conosco!"}, {"autor": "ed haslam", "estrelas": "5", "quando": "há um mês", "texto": "Uma ótima torrada com abacate e um cortado ainda melhor."}, {"autor": "Leticia Nascimento", "estrelas": "5", "quando": "há 2 meses", "texto": "Serviço simpático e comida fantástica, para recordar."}, {"autor": "Aurora Lyng", "estrelas": "5", "quando": "há um mês", "texto": "Brunch excelente!! E ótimo atendimento."}, {"autor": "Carla Gonçalves", "estrelas": "5", "quando": "há 4 semanas", "texto": "O capuccino é óptimo!!!!"}, {"autor": "Catarina Lourenço Bettencourt", "estrelas": "4", "quando": "há um mês", "texto": "Boas opções. Comida fresca. Bem localizado."}, {"autor": "Giovani Machado", "estrelas": "5", "quando": "há 2 meses", "texto": "Estava tudo impecável!"}, {"autor": "Felipe Sideris", "estrelas": "5", "quando": "há um mês", "texto": "Maravilhoso!!"}],
@@ -508,13 +506,11 @@ function init(C){
   iniciaLightbox(fotos);
   todos('#mosaico img').forEach(im=>{const marca=()=>{if(im.naturalWidth>im.naturalHeight*1.2)im.parentNode.classList.add('larga')};im.complete?marca():im.addEventListener('load',marca)});
   const mz=ao('#mosaico'),passo=d=>mz.scrollBy({left:d*mz.clientWidth*.8,behavior:calmo?'auto':'smooth'});
-  ao('#mAnt').addEventListener('click',()=>passo(-1));ao('#mSeg').addEventListener('click',()=>passo(1));
+  ao('#mSeg').addEventListener('click',()=>{if(mz.scrollLeft+mz.clientWidth>=mz.scrollWidth-4)mz.scrollTo({left:0,behavior:calmo?'auto':'smooth'});else passo(1)});
   mz.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();passo(1)}if(e.key==='ArrowLeft'){e.preventDefault();passo(-1)}});
   ao('#cIgTxt').textContent=C.carta.vazia;
   /* esplanada a toda a largura */
   const E=C.esplanada;
-  ao('#lMedia').innerHTML=vsrc(E.video)?videoHTML(E.video):(src(E.foto)?`<img src="${esc(src(E.foto))}" alt="" loading="lazy">`:'');
-  ao('#lTitulo').innerHTML=fmt(E.titulo); ao('#lTexto').innerHTML=fmt(E.texto);
   /* onde estamos e rodapé */
   const V=C.visitar, tel=(V.telefone||'').replace(/[^\d+]/g,''), ig=(V.instagram||'').replace(/^@/,'');
   ao('#vFoto').innerHTML=src(V.foto)?`<img src="${esc(peq(src(V.foto)))}" alt="A entrada do B Brunch Cascais" loading="lazy">`:''; ao('#vFoto').hidden=!src(V.foto);
@@ -524,7 +520,7 @@ function init(C){
   ao('#vMostrar').addEventListener('click',()=>{window.dsEvento&&dsEvento('mapa');ao('#vMapaBox').innerHTML=`<iframe title="Mapa do BBrunch Cascais" src="https://maps.google.com/maps?q=${q}&z=16&output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe>`});
   if(tel){ao('#vTel').hidden=false;ao('#vTel').href='tel:'+tel;ao('#rTel').hidden=false;ao('#rTel').innerHTML=`<a href="tel:${esc(tel)}">${esc(V.telefone)}</a>`}
   if(V.email){ao('#rEmail').hidden=false;ao('#rEmail').innerHTML=`<a href="mailto:${esc(V.email)}">${esc(V.email)}</a>`}
-  if(ig){ao('#vIg').href=ao('#rIg').href=ao('#cIgBtn').href=`https://www.instagram.com/${encodeURIComponent(ig)}/`;ao('#rIg').textContent='@'+ig;ao('#cIgBtn').textContent='@'+ig}else{ao('#vIg').hidden=true;ao('#cIg').hidden=true}
+  if(ig){ao('#rIg').href=ao('#cIgBtn').href=`https://www.instagram.com/${encodeURIComponent(ig)}/`;ao('#rIg').textContent='@'+ig;ao('#cIgBtn').textContent='@'+ig}else{ao('#cIgBtn').hidden=true}
   ao('#rPitch').textContent='Bistrô, bar e specialty coffee, com esplanada no centro de Cascais.';
   const L=C.legal; ao('#rEmpresa').innerHTML=[esc(L.empresa),L.nif?'NIF '+esc(L.nif):'',L.sede?'Sede: '+esc(L.sede):''].filter(Boolean).join('<br>');
   ao('#resSub').textContent=C.reservas.texto;
