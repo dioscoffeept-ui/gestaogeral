@@ -153,20 +153,29 @@ main>section:not(.capa){position:relative;z-index:1}
 .carta-ig .acts{display:flex;flex-wrap:wrap;gap:10px}
 
 /* avaliações do Google */
-.aval .topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 40px;margin-bottom:30px}
-.nota{display:flex;align-items:center;gap:18px;margin-top:10px}
-.nota .num{font-family:'Fraunces',serif;font-size:clamp(56px,7vw,84px);line-height:1}
-.estrelas{color:var(--mostarda);letter-spacing:2px;font-size:20px}
-.nota small{display:block;color:var(--cinza);font-size:14.5px}
-.g{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--cinza)}
-.revs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(280px,360px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-width:thin}
-.rev{scroll-snap-align:start;background:#fff;border-radius:var(--raio);padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 40px -30px rgba(30,42,43,.5)}
+.aval{overflow:hidden}
+.aval .topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px 40px;margin-bottom:34px}
+.aval h2 em{color:var(--turquesa)}
+.resumo{display:flex;align-items:center;gap:16px;background:#fff;border-radius:var(--raio);padding:14px 20px 14px 16px;box-shadow:0 18px 40px -30px rgba(30,42,43,.5)}
+.resumo .num{font-family:'Fraunces',serif;font-size:46px;line-height:1}
+.resumo small{display:block;color:var(--cinza);font-size:13.5px}
+.estrelas{color:#F4B400;letter-spacing:1px;font-size:18px}
+.gl{width:22px;height:22px;flex:none}
+/* duas filas de cartões a passar devagar, em sentidos opostos (como uma parede de avaliações) */
+.parede{display:grid;gap:16px}
+.fila{display:flex;gap:16px;width:max-content;animation:passa 90s linear infinite}
+.fila.inv{animation-direction:reverse;animation-duration:110s}
+.parede:hover .fila,.parede:focus-within .fila{animation-play-state:paused}
+@keyframes passa{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.parede{overflow-x:auto}.fila{width:auto}}
+.rev{width:min(340px,82vw);flex:none;background:#fff;border-radius:var(--raio);padding:20px 20px 18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 14px 34px -26px rgba(30,42,43,.55)}
 .rev header{display:flex;align-items:center;gap:12px}
-.rev header .ini{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--turquesa);color:#fff;font-weight:700;flex:none}
-.rev header b{display:block;font-size:15.5px}
-.rev header small{color:var(--cinza);font-size:13px}
-.rev p{margin:0;font-size:15.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
-.rev a{margin-top:auto;font-size:13.5px;color:var(--cinza)}
+.rev .ini{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.rev header div{flex:1;min-width:0}
+.rev header b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rev header small{color:var(--cinza);font-size:12.5px}
+.rev .estrelas{font-size:15px}
+.rev p{margin:0;font-size:15px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .aval .acts{display:flex;flex-wrap:wrap;gap:10px}
 .aval .vazio{background:#fff;border-radius:var(--raio);padding:clamp(26px,4vw,40px);display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}
 .aval .vazio p{margin:0;font-family:'Fraunces',serif;font-size:clamp(22px,2.4vw,30px);max-width:30ch}
@@ -329,12 +338,12 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(251,246,2
 <section class="sec aval" id="avaliacoes">
   <div class="w">
     <div class="topo rv">
-      <div><span class="kick">Avaliações</span><h2>O que dizem <em>no Google</em></h2><div class="nota" id="gNota" hidden></div></div>
-      <div class="acts"><a class="btn o" id="gVer" rel="noopener">Ver no Google</a><a class="btn c" id="gAvaliar" rel="noopener">Deixar avaliação</a></div>
+      <div><span class="kick">Avaliações Google</span><h2>Clientes que viraram <em>fãs</em></h2></div>
+      <div class="acts"><div class="resumo" id="gNota" hidden></div><a class="btn c" id="gAvaliar" rel="noopener">Avalie-nos no Google</a></div>
     </div>
-    <div class="revs" id="gRevs" hidden></div>
-    <div class="vazio" id="gVazio"><p>Já nos visitou? Conte como foi.</p><span class="g">Avaliações publicadas no Google</span></div>
   </div>
+  <div class="parede" id="gRevs" hidden aria-label="Avaliações de clientes no Google"></div>
+  <div class="w"><div class="vazio" id="gVazio"><p>Já nos visitou? Conte como foi.</p><a class="btn o" id="gVer" rel="noopener">Ver no Google</a></div></div>
 </section>
 
 <section class="largura" id="esplanada">
@@ -455,8 +464,8 @@ const DEFAULTS={
  "fotos":[F('mesa-bowls','Mesa com quatro bowls'),F('waffle-abacate','Waffle com abacate'),F('camarao-arroz-negro','Camarão com arroz negro e legumes'),F('acai','Bowl de açaí'),F('frango-batata-roxa','Frango com puré de batata roxa'),F('croissant-pistacio','Croissant com pistácio'),F('bowl-grao','Bowl com grão e húmus de beterraba'),F('tosta-atum','Tosta de atum'),F('chia-figo','Pudim de chia com figo'),F('bowl-camarao-ovo','Bowl de camarão e ovo'),F('smoothie-bowl-salmao','Prato de salmão com smoothie'),F('tagliatelle-atum','Tagliatelle com atum'),F('frango-legumes','Frango com legumes'),F('ovo-beterraba','Ovo escalfado com beterraba'),F('frango-milho','Frango com puré de milho'),F('frango-batata-roxa-2','Frango com batata roxa e brócolos'),F('matcha-ube','Bebida de matcha e ube')],
  "esplanada":{"titulo":"A mesa *está à espera*","texto":"Escolha o dia, a hora e quantas pessoas. A confirmação é imediata.","foto":{"src":"fotos/mesa-bowls.jpg"},"video":null},
  "visitar":{"titulo":"Venha ter connosco","morada":"Rua Alexandre Herculano, 11\n2750-284 Cascais","telefone":"+351 937 180 622","email":"","instagram":"bbrunchcascais","mapa":"B Brunch Cascais, Rua Alexandre Herculano 11, 2750-284 Cascais","google_place":"ChIJ348RZk3FHg0Rr7kKQJ-4c4g","foto":{"src":"fotos/fachada.jpg"}},
- "avaliacoes":{"nota":"","total":""},
- "avaliacoesLista":[],
+ "avaliacoes":{"nota":"4,9","total":"26"},
+ "avaliacoesLista":[{"autor": "Dimitrije Milenković", "estrelas": "5", "quando": "há uma semana", "texto": "Exatamente o tipo de lugar que precisávamos, um lugar para onde com certeza voltaremos. O serviço é excelente, o ambiente é muito agradável e a comida e as bebidas são deliciosas. Gostamos especialmente do latte de matcha com coco, da salada de camarão e da torrada de salmão."}, {"autor": "Natacha Figueiredo Sequeira", "estrelas": "5", "quando": "há um mês", "texto": "Espaço super agradável, com ambiente acolhedor, com uma decoração muito bonita! Estava tudo delicioso e bem apresentado. Foram todos muitos simpáticos e atenciosos. Sem dúvida um sítio a repetir e a recomendar!"}, {"autor": "Mônica Reis", "estrelas": "5", "quando": "há um mês", "texto": "Comida ótima e atendimento incrível. Experimentamos o waffle Mineiro com goiabada e o waffle com frutas vermelhas. Recomendo muito. Voltaremos com certeza."}, {"autor": "Geisa Santos", "estrelas": "5", "quando": "há 2 meses", "texto": "Conheci hoje o restaurante e me surpreendi positivamente com tudo. Comida saudável, fresca, deliciosa e cheia de sabor, num espaço que promete tornar-se uma referência para quem adora um bom brunch."}, {"autor": "Jelena Korać", "estrelas": "5", "quando": "há uma semana", "texto": "Comida e atendimento incríveis! Ótimo também para trabalhar no laptop 🥰 Matcha maravilhoso! 🍵"}, {"autor": "Esther Martin López", "estrelas": "5", "quando": "há 2 meses", "texto": "Uma visita a esta equipa fantástica é absolutamente essencial, com comida fantástica e um café absolutamente maravilhoso. Não visite Cascais sem ir ao B-BRUNCH."}, {"autor": "Marcos Rasberge", "estrelas": "5", "quando": "há 4 semanas", "texto": "Brunch muito bom, experimentei o waffle com pão de queijo e carne de porco desfiada, delicioso, recomendo 👍🏻"}, {"autor": "Nando Smarchall", "estrelas": "5", "quando": "há 2 meses", "texto": "Descobri um novo cantinho em Cascais que vale a pena conhecer! 🤍✨ Fui experimentar o B Brunch e gostei muito da experiência. A comida, o ambiente e o atendimento fizeram toda a diferença! É daqueles sítios onde apetece sentar, aproveitar o momento e desfrutar de uma boa refeição sem pressas. ☕️🍓🍽️"}, {"autor": "Juan Carlos", "estrelas": "5", "quando": "há um mês", "texto": "Funcionários simpáticos, sorridentes e que falam inglês fluentemente. Peça leite de aveia para o seu cortado (ou, neste caso, garoto). O café também estava ótimo."}, {"autor": "Bianca Frontin", "estrelas": "5", "quando": "há 2 meses", "texto": "Tomei um café delicioso e comi waffles de pão de queijo com doce de leite!! Maravilhoso!"}, {"autor": "Oliver Os", "estrelas": "5", "quando": "há um mês", "texto": "Tomei um ótimo café da manhã aqui. Café delicioso, pão de fermentação natural incrível e garçons muito simpáticos!"}, {"autor": "Catarina Fernandes Pinto", "estrelas": "5", "quando": "há 2 meses", "texto": "Suco e bagel deliciosos, e os funcionários foram super simpáticos conosco!"}, {"autor": "ed haslam", "estrelas": "5", "quando": "há um mês", "texto": "Uma ótima torrada com abacate e um cortado ainda melhor."}, {"autor": "Leticia Nascimento", "estrelas": "5", "quando": "há 2 meses", "texto": "Serviço simpático e comida fantástica, para recordar."}, {"autor": "Aurora Lyng", "estrelas": "5", "quando": "há um mês", "texto": "Brunch excelente!! E ótimo atendimento."}, {"autor": "Carla Gonçalves", "estrelas": "5", "quando": "há 4 semanas", "texto": "O capuccino é óptimo!!!!"}, {"autor": "Catarina Lourenço Bettencourt", "estrelas": "4", "quando": "há um mês", "texto": "Boas opções. Comida fresca. Bem localizado."}, {"autor": "Giovani Machado", "estrelas": "5", "quando": "há 2 meses", "texto": "Estava tudo impecável!"}, {"autor": "Felipe Sideris", "estrelas": "5", "quando": "há um mês", "texto": "Maravilhoso!!"}],
  "reservas":{"texto":"Até 6 pessoas, a mesa fica logo confirmada. Grupos maiores são confirmados pela nossa equipa."},
  "legal":{"empresa":"Calendario Virtuoso, Lda.","nif":"51938047","sede":"Rua Nova da Alfarrobeira, n.º 6, Loja 1, 2750-338 Cascais"}
 };
@@ -546,14 +555,20 @@ function iniciaLightbox(fotos){
 function iniciaAvaliacoes(pid,A){
   const sec=ao('#avaliacoes');A=A||{};
   const ver=pid?`https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(pid)}`:'',av=pid?`https://search.google.com/local/writereview?placeid=${encodeURIComponent(pid)}`:'';
-  ao('#gVer').href=ver;ao('#gAvaliar').href=av;ao('#gVer').hidden=!pid;ao('#gAvaliar').hidden=!pid;
-  const est=n=>{n=Math.max(0,Math.min(5,Math.round(+n||0)));return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n)};
+  ao('#gVer').href=ver;ao('#gAvaliar').href=av||ver;ao('#gAvaliar').hidden=!pid;
+  const est=n=>{n=Math.max(0,Math.min(5,Math.round(+String(n).replace(',','.')||0)));return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n)};
+  const G=`<svg class="gl" viewBox="0 0 48 48" aria-label="Google"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>`;
   const nota=String(A.nota||'').trim(),total=String(A.total||'').trim();
-  if(nota){ao('#gNota').hidden=false;ao('#gNota').innerHTML=`<span class="num">${esc(nota.replace('.',','))}</span><span><span class="estrelas" aria-label="${esc(nota)} em 5">${est(nota.replace(',','.'))}</span>${total?`<small>${esc(total)} avaliações no Google</small>`:''}</span>`}
+  if(nota){ao('#gNota').hidden=false;ao('#gNota').innerHTML=`${G}<span class="num">${esc(nota.replace('.',','))}</span><span><span class="estrelas" aria-label="${esc(nota)} em 5">${est(nota)}</span>${total?`<small>${esc(total)} avaliações no Google</small>`:''}</span>`}
   const rs=(A.lista||[]).filter(r=>r&&r.texto);
-  if(rs.length){ao('#gVazio').hidden=true;ao('#gRevs').hidden=false;
-    ao('#gRevs').innerHTML=rs.map(r=>`<article class="rev"><header><span class="ini" aria-hidden="true">${esc((r.autor||'?').trim().charAt(0).toUpperCase())}</span><div><b>${esc(r.autor||'Cliente Google')}</b><small><span class="estrelas" style="font-size:14px" aria-label="${esc(r.estrelas||5)} em 5">${est(r.estrelas||5)}</span>${r.quando?' · '+esc(r.quando):''}</small></div></header><p>${esc(r.texto)}</p><span class="g">Avaliação no Google</span></article>`).join('')}
-  if(!pid&&!rs.length)sec.hidden=true;
+  if(!rs.length){if(!pid)sec.hidden=true;return}
+  ao('#gVazio').hidden=true;ao('#gRevs').hidden=false;
+  const CORES=['#1F5C9E','#2E8A8F','#C0532F','#7B5EA7','#3B7D4F','#B8860B','#A23B72'];
+  const card=(r,i,eco)=>`<article class="rev"${eco?' aria-hidden="true"':''}><header><span class="ini" style="background:${CORES[i%CORES.length]}">${esc((r.autor||'?').trim().charAt(0).toUpperCase())}</span><div><b>${esc(r.autor||'Cliente Google')}</b><small>${esc(r.quando||'')}</small></div>${G}</header><span class="estrelas" aria-label="${esc(r.estrelas||5)} estrelas em 5">${est(r.estrelas||5)}</span><p>${esc(r.texto)}</p></article>`;
+  /* duas filas; cada uma repetida uma vez para o movimento não ter fim */
+  const a=rs.filter((_,i)=>i%2===0),b=rs.filter((_,i)=>i%2===1);
+  const fila=(lst,off,inv)=>lst.length?`<div class="fila${inv?' inv':''}">${lst.map((r,i)=>card(r,i+off)).join('')}${calmo?'':lst.map((r,i)=>card(r,i+off,1)).join('')}</div>`:'';
+  ao('#gRevs').innerHTML=fila(a,0,false)+fila(b,3,true);
 }
 
 function iniciaPagina(){
