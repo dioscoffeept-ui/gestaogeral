@@ -86,8 +86,13 @@ h1 em,h2 em{font-style:italic;color:var(--turquesa)}
 .nav{transition:background .3s,color .3s,border-color .3s}
 
 /* ---------- topo: imagem limpa a toda a largura ---------- */
-.capa{position:relative;height:100svh;min-height:520px;max-height:980px;margin-top:-72px;background:var(--tinta);overflow:hidden}
-.capa img,.capa video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.capa{position:sticky;top:0;z-index:0;height:100svh;min-height:520px;max-height:980px;margin-top:-72px;background:var(--tinta);overflow:hidden}
+.capa img,.capa video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 40%;will-change:transform}
+.capa .veu{position:absolute;inset:0;z-index:1;background:#141c1c;opacity:0;pointer-events:none}
+/* o resto da página sobe por cima da foto */
+main>section:not(.capa){position:relative;z-index:1}
+.hero,.coz,.aval,.vis,.largura{background:var(--papel)}
+.hero{border-radius:28px 28px 0 0;box-shadow:0 -30px 60px -30px rgba(20,28,28,.35)}
 .capa::before{content:"";position:absolute;inset:0 0 auto;height:170px;z-index:1;background:linear-gradient(180deg,rgba(20,28,28,.6),rgba(20,28,28,.2) 60%,transparent)}
 .capa .pausa{position:absolute;z-index:2;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(251,246,236,.9);color:var(--tinta);font-size:15px;cursor:pointer}
 .capa .desce{position:absolute;z-index:2;left:50%;bottom:22px;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(251,246,236,.9);color:var(--tinta);text-decoration:none;font-size:18px}
@@ -130,11 +135,14 @@ h1 em,h2 em{font-style:italic;color:var(--turquesa)}
 
 /* da cozinha */
 .coz .topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 40px;margin-bottom:34px}
-.mosaico{columns:4 240px;column-gap:12px}
-@media(max-width:700px){.mosaico{columns:2;column-gap:8px}.mosaico button{margin-bottom:8px}}
-.mosaico button{display:block;width:100%;margin:0 0 12px;padding:0;border:0;background:var(--papel2);border-radius:10px;overflow:hidden;cursor:zoom-in;break-inside:avoid}
-.mosaico img{width:100%;height:auto;transition:transform .5s ease,filter .3s}
-.mosaico button:hover img{transform:scale(1.03)}
+.mosaico{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 max(5vw,18px);padding:4px max(5vw,18px) 14px;margin:0 calc(-1*max(5vw,18px));scrollbar-width:thin}
+.mosaico button{flex:none;height:clamp(260px,34vw,420px);aspect-ratio:3/4;padding:0;border:0;background:var(--papel2);border-radius:10px;overflow:hidden;cursor:zoom-in;scroll-snap-align:start}
+.mosaico button.larga{aspect-ratio:3/2}
+.mosaico img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.mosaico button:hover img{transform:scale(1.04)}
+.setas{display:flex;gap:8px}
+.setas button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--tinta);background:transparent;color:var(--tinta);font-size:18px;cursor:pointer}
+.setas button:hover{background:var(--tinta);color:var(--papel)}
 .mosaico figcaption{display:none}
 .carta-ig{margin-top:40px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 30px;padding:26px 0;border-top:1px solid var(--risco);border-bottom:1px solid var(--risco)}
 .carta-ig p{margin:0;font-family:'Fraunces',serif;font-size:clamp(20px,2vw,26px);max-width:34ch}
@@ -150,7 +158,7 @@ h1 em,h2 em{font-style:italic;color:var(--turquesa)}
 .revs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(280px,360px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-width:thin}
 .rev{scroll-snap-align:start;background:#fff;border-radius:var(--raio);padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 40px -30px rgba(30,42,43,.5)}
 .rev header{display:flex;align-items:center;gap:12px}
-.rev header img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--papel2)}
+.rev header .ini{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--turquesa);color:#fff;font-weight:700;flex:none}
 .rev header b{display:block;font-size:15.5px}
 .rev header small{color:var(--cinza);font-size:13px}
 .rev p{margin:0;font-size:15.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
@@ -269,6 +277,7 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(251,246,2
 <main>
 <section class="capa" id="topo" aria-label="B Brunch Cascais">
   <div id="topoMedia"></div>
+  <div class="veu" id="veu"></div>
   <a class="desce" href="#entrada" aria-label="Descer">↓</a>
 </section>
 
@@ -306,9 +315,9 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(251,246,2
   <div class="w">
     <div class="topo rv">
       <div><span class="kick">Da cozinha</span><h2 id="cTitulo"></h2><div class="lead" id="cTexto"></div></div>
-      <button class="btn c" type="button" data-reservar>Reservar mesa</button>
+      <div class="setas"><button type="button" id="mAnt" aria-label="Fotos anteriores">←</button><button type="button" id="mSeg" aria-label="Fotos seguintes">→</button></div>
     </div>
-    <div class="mosaico" id="mosaico"></div>
+    <div class="mosaico" id="mosaico" tabindex="0" aria-label="Fotos dos pratos, deslize para o lado"></div>
     <div class="carta-ig"><p id="cIgTxt"></p><div class="acts"><a class="btn t seta" href="carta.html">Ver a carta</a><a class="btn o" id="cIgBtn" rel="noopener">Instagram</a></div></div>
   </div>
 </section>
@@ -442,6 +451,8 @@ const DEFAULTS={
  "fotos":[F('mesa-bowls','Mesa com quatro bowls'),F('waffle-abacate','Waffle com abacate'),F('camarao-arroz-negro','Camarão com arroz negro e legumes'),F('acai','Bowl de açaí'),F('frango-batata-roxa','Frango com puré de batata roxa'),F('croissant-pistacio','Croissant com pistácio'),F('bowl-grao','Bowl com grão e húmus de beterraba'),F('tosta-atum','Tosta de atum'),F('chia-figo','Pudim de chia com figo'),F('bowl-camarao-ovo','Bowl de camarão e ovo'),F('smoothie-bowl-salmao','Prato de salmão com smoothie'),F('tagliatelle-atum','Tagliatelle com atum'),F('frango-legumes','Frango com legumes'),F('ovo-beterraba','Ovo escalfado com beterraba'),F('frango-milho','Frango com puré de milho'),F('frango-batata-roxa-2','Frango com batata roxa e brócolos'),F('matcha-ube','Bebida de matcha e ube')],
  "esplanada":{"titulo":"A mesa *está à espera*","texto":"Escolha o dia, a hora e quantas pessoas. A confirmação é imediata.","foto":{"src":"fotos/mesa-bowls.jpg"},"video":null},
  "visitar":{"titulo":"Venha ter connosco","morada":"Rua Alexandre Herculano, 11\n2750-284 Cascais","telefone":"+351 937 180 622","email":"","instagram":"bbrunchcascais","mapa":"B Brunch Cascais, Rua Alexandre Herculano 11, 2750-284 Cascais","google_place":"ChIJ348RZk3FHg0Rr7kKQJ-4c4g","foto":{"src":"fotos/fachada.jpg"}},
+ "avaliacoes":{"nota":"","total":""},
+ "avaliacoesLista":[],
  "reservas":{"texto":"Até 6 pessoas, a mesa fica logo confirmada. Grupos maiores são confirmados pela nossa equipa."},
  "legal":{"empresa":"Calendario Virtuoso, Lda.","nif":"51938047","sede":"Rua Nova da Alfarrobeira, n.º 6, Loja 1, 2750-338 Cascais"}
 };
@@ -482,6 +493,10 @@ function init(C){
   const fotos=(C.fotos||[]).filter(f=>src(f.foto));
   ao('#mosaico').innerHTML=fotos.map((f,i)=>`<button type="button" data-i="${i}" aria-label="Ver em grande: ${esc(f.alt||'foto')}"><img src="${esc(peq(src(f.foto)))}" alt="${esc(f.alt||'')}" loading="lazy" decoding="async"></button>`).join('');
   iniciaLightbox(fotos);
+  todos('#mosaico img').forEach(im=>{const marca=()=>{if(im.naturalWidth>im.naturalHeight*1.2)im.parentNode.classList.add('larga')};im.complete?marca():im.addEventListener('load',marca)});
+  const mz=ao('#mosaico'),passo=d=>mz.scrollBy({left:d*mz.clientWidth*.8,behavior:calmo?'auto':'smooth'});
+  ao('#mAnt').addEventListener('click',()=>passo(-1));ao('#mSeg').addEventListener('click',()=>passo(1));
+  mz.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();passo(1)}if(e.key==='ArrowLeft'){e.preventDefault();passo(-1)}});
   ao('#cIgTxt').textContent=C.carta.vazia;
   /* esplanada a toda a largura */
   const E=C.esplanada;
@@ -502,7 +517,7 @@ function init(C){
   ao('#resSub').textContent=C.reservas.texto;
   CONTACTO=tel?V.telefone:'';
   if(tel){ao('#tTelBox').hidden=false;ao('#tTel').href='tel:'+tel;ao('#tTel').textContent=V.telefone}
-  iniciaAvaliacoes(V.google_place);
+  iniciaAvaliacoes(V.google_place,{...(C.avaliacoes||{}),lista:C.avaliacoesLista||[]});
   iniciaPagina(); iniciaReservas(); pintaHoje();
   addEventListener('bbrunch:horario',pintaHoje);
 }
@@ -523,26 +538,27 @@ function iniciaLightbox(fotos){
   lb.addEventListener('touchend',e=>{if(x0==null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)mostra(i+(d<0?1:-1));x0=null});
 }
 
-/* avaliações do Google: a função google-avaliacoes lê a nota e as últimas avaliações (cache de 12 h) */
-function iniciaAvaliacoes(pid){
-  const sec=ao('#avaliacoes');if(!pid){sec.hidden=true;return}
-  const ver=`https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(pid)}`,av=`https://search.google.com/local/writereview?placeid=${encodeURIComponent(pid)}`;
-  ao('#gVer').href=ver;ao('#gAvaliar').href=av;
-  const est=n=>'★★★★★'.slice(0,Math.round(n))+'☆☆☆☆☆'.slice(0,5-Math.round(n));
-  if(!ao_vivo)return;
-  fetch(CMS.url+'/functions/v1/google-avaliacoes',{method:'POST',headers:{'Content-Type':'application/json',apikey:CMS.key},body:JSON.stringify({site:CMS.site})})
-    .then(r=>r.json()).then(g=>{
-      if(!g||!g.ok)return;
-      if(g.url)ao('#gVer').href=g.url;
-      if(g.nota){ao('#gNota').hidden=false;ao('#gNota').innerHTML=`<span class="num">${esc(String(g.nota).replace('.',','))}</span><span><span class="estrelas" aria-label="${esc(g.nota)} em 5">${est(g.nota)}</span><small>${esc(g.total)} avaliações no Google</small></span>`}
-      const rs=(g.avaliacoes||[]).filter(r=>r.texto);
-      if(rs.length){ao('#gVazio').hidden=true;ao('#gRevs').hidden=false;
-        ao('#gRevs').innerHTML=rs.map(r=>`<article class="rev"><header>${r.foto?`<img src="${esc(r.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<div><b>${esc(r.autor)}</b><small><span class="estrelas" style="font-size:14px" aria-label="${esc(r.estrelas)} em 5">${est(r.estrelas)}</span> · ${esc(r.quando)}</small></div></header><p>${esc(r.texto)}</p>${r.url?`<a href="${esc(r.url)}" rel="noopener">Ver no Google</a>`:''}</article>`).join('')}
-    }).catch(()=>{});
+/* avaliações do Google: as que estão no Google, postas na gestão (Avaliações); sem ligação direta à API */
+function iniciaAvaliacoes(pid,A){
+  const sec=ao('#avaliacoes');A=A||{};
+  const ver=pid?`https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(pid)}`:'',av=pid?`https://search.google.com/local/writereview?placeid=${encodeURIComponent(pid)}`:'';
+  ao('#gVer').href=ver;ao('#gAvaliar').href=av;ao('#gVer').hidden=!pid;ao('#gAvaliar').hidden=!pid;
+  const est=n=>{n=Math.max(0,Math.min(5,Math.round(+n||0)));return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n)};
+  const nota=String(A.nota||'').trim(),total=String(A.total||'').trim();
+  if(nota){ao('#gNota').hidden=false;ao('#gNota').innerHTML=`<span class="num">${esc(nota.replace('.',','))}</span><span><span class="estrelas" aria-label="${esc(nota)} em 5">${est(nota.replace(',','.'))}</span>${total?`<small>${esc(total)} avaliações no Google</small>`:''}</span>`}
+  const rs=(A.lista||[]).filter(r=>r&&r.texto);
+  if(rs.length){ao('#gVazio').hidden=true;ao('#gRevs').hidden=false;
+    ao('#gRevs').innerHTML=rs.map(r=>`<article class="rev"><header><span class="ini" aria-hidden="true">${esc((r.autor||'?').trim().charAt(0).toUpperCase())}</span><div><b>${esc(r.autor||'Cliente Google')}</b><small><span class="estrelas" style="font-size:14px" aria-label="${esc(r.estrelas||5)} em 5">${est(r.estrelas||5)}</span>${r.quando?' · '+esc(r.quando):''}</small></div></header><p>${esc(r.texto)}</p><span class="g">Avaliação no Google</span></article>`).join('')}
+  if(!pid&&!rs.length)sec.hidden=true;
 }
 
 function iniciaPagina(){
-  const nav=ao('#nav'),capa=ao('.capa'),f=()=>{const sob=scrollY<(capa?capa.offsetHeight-80:0);nav.classList.toggle('sobre',sob);nav.classList.toggle('solid',!sob)};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f();
+  const nav=ao('#nav'),capa=ao('.capa'),veu=ao('#veu');let pedido=false;
+  /* ao descer: a página sobe por cima da foto, que fica parada, afasta-se um pouco e escurece */
+  const f=()=>{pedido=false;const h=capa?capa.offsetHeight:0,y=scrollY,sob=y<h-80;nav.classList.toggle('sobre',sob);nav.classList.toggle('solid',!sob);
+    if(!capa||calmo||y>h*1.2)return;const k=Math.min(y/h,1),m=ao('#topoMedia img,#topoMedia video');
+    if(m)m.style.transform=`translateY(${-k*8}%) scale(${1+k*.08})`;veu.style.opacity=(k*.55).toFixed(3)};
+  addEventListener('scroll',()=>{if(!pedido){pedido=true;requestAnimationFrame(f)}},{passive:true});addEventListener('resize',f);f();
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visto');io.unobserve(e.target)}}),{threshold:.1});
   todos('.rv').forEach(el=>io.observe(el));
 }
