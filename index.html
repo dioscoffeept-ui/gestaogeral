@@ -21496,7 +21496,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798657191';
+        const DS_BUILD = '1798751656';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -35715,5 +35715,371 @@ html.dark #auth-screen.ac .ac-erro{color:#F87171}html.dark #auth-screen.ac .ac-e
 })();
 </script>
 <!-- /ACESSO -->
+
+<style id="eq3-css">
+/* o botão antigo Rascunho/Final (só mudava a cor dos avisos) dá lugar ao estado novo; o valor guardado (estadoSemana) fica intacto */
+#eq-page .eq-semana .eq-estado{display:none!important}
+/* "Copiar semana anterior" passou a ser o botão "Repetir semana passada" no estado da semana */
+#eq-page .eq-bar button[onclick="eqCopiarSemana()"]{display:none}
+@media (max-width:700px){#eq-page .eq-pal .dica{display:none}}
+/* ======================================================= ESCALA EM 3 GESTOS (31/12/2026)
+   1) Repetir semana passada  2) tocar/arrastar na grelha  3) rever e publicar.  Mesmo modelo de dados + equipa.publicacoes. */
+#tab-equipa .eq3-estado { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--eq-linha); border-radius: 14px; background: var(--eq-card); }
+#tab-equipa .eq3-estado .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 800; }
+#tab-equipa .eq3-estado .pill.rasc { background: #FEF3C7; color: #92400E; }
+#tab-equipa .eq3-estado .pill.pub { background: #DCFCE7; color: #166534; }
+#tab-equipa .eq3-estado .pill.alt { background: #FFEDD5; color: #9A3412; }
+#tab-equipa .eq3-estado .txt { font-size: 13px; color: var(--eq-txt2); flex: 1; min-width: 160px; }
+#tab-equipa .eq3-estado .eq-b { min-height: 44px; }
+#tab-equipa .eq3-total { font-size: 13px; font-weight: 800; color: var(--eq-txt); }
+#tab-equipa .eq-t thead th.eq3-dia { cursor: pointer; }
+#tab-equipa .eq-t thead th.eq3-dia:hover, #tab-equipa .eq-t thead th.eq3-dia:focus-visible { background: var(--eq-suave); outline: none; }
+#tab-equipa.eq-pincel #eq-corpo td.c > button, #tab-equipa.eq-pincel .eq3-dc { touch-action: none; }
+#tab-equipa #eq-corpo td.c.eq3-pinta { box-shadow: inset 0 0 0 2px var(--eq-cafe); }
+#tab-equipa .eq3-vistas { display: inline-flex; gap: 4px; padding: 3px; border-radius: 12px; background: #EFE8DF; }
+html.dark #tab-equipa .eq3-vistas { background: #2A1B14; }
+#tab-equipa .eq3-vistas button { min-height: 38px; padding: 6px 12px; border-radius: 9px; font-weight: 800; font-size: 13px; color: var(--eq-txt2); }
+#tab-equipa .eq3-vistas button.on { background: var(--eq-card); color: var(--eq-txt); box-shadow: 0 1px 2px rgba(35,31,32,.12); }
+/* vista por dia (telemóvel) */
+#tab-equipa .eq3-chips { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 12px; }
+#tab-equipa .eq3-chips button { min-height: 52px; border-radius: 12px; border: 1.5px solid var(--eq-linha); background: var(--eq-card); font-weight: 800; font-size: 12.5px; color: var(--eq-txt2); line-height: 1.15; }
+#tab-equipa .eq3-chips button small { display: block; font-weight: 600; font-size: 11px; color: var(--eq-txt3); }
+#tab-equipa .eq3-chips button.on { border-color: var(--eq-cafe); background: var(--eq-suave); color: var(--eq-cafe); }
+#tab-equipa .eq3-chips button.hj small { color: var(--eq-cafe); }
+#tab-equipa .eq3-dias { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin-top: 10px; gap: 12px; overscroll-behavior-x: contain; }
+#tab-equipa .eq3-dias::-webkit-scrollbar { display: none; }
+#tab-equipa .eq3-dia { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; background: var(--eq-card); border: 1px solid var(--eq-linha); border-radius: 16px; padding: 6px 0; }
+#tab-equipa .eq3-dia h4 { padding: 8px 14px 4px; font-size: 15px; font-weight: 800; color: var(--eq-txt); }
+#tab-equipa .eq3-dia h4 small { font-weight: 600; color: var(--eq-txt3); font-size: 12.5px; margin-left: 6px; }
+#tab-equipa .eq3-area { padding: 10px 14px 2px; font-size: 11.5px; font-weight: 800; color: var(--eq-txt3); text-transform: uppercase; letter-spacing: .04em; }
+#tab-equipa .eq3-l { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto; align-items: center; gap: 10px; padding: 6px 14px; border-top: 1px solid var(--eq-linha); }
+#tab-equipa .eq3-l:first-of-type { border-top: 0; }
+#tab-equipa .eq3-l .nm { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 700; font-size: 14px; color: var(--eq-txt); }
+#tab-equipa .eq3-l .nm span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tab-equipa .eq3-l .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+#tab-equipa .eq3-dc { min-height: 48px; width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; border-radius: 12px; border: 1.5px dashed var(--eq-linha); font-size: 13px; font-weight: 700; color: var(--eq-txt2); background: var(--eq-fundo); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#tab-equipa .eq3-dc.trab { border-style: solid; border-color: rgba(152,56,8,.35); background: var(--eq-suave); color: var(--eq-txt); }
+#tab-equipa .eq3-dc.folga { border-style: solid; background: #F3F4F6; color: #4B5563; }
+html.dark #tab-equipa .eq3-dc.folga { background: #2A1B14; color: #C9BBAF; }
+#tab-equipa .eq3-dc.falta { border-style: solid; border-color: #FCA5A5; background: #FEF2F2; color: #B91C1C; }
+#tab-equipa .eq3-l .h { font-size: 12.5px; font-weight: 800; color: var(--eq-txt2); min-width: 44px; text-align: right; }
+#tab-equipa .eq3-conta { padding: 8px 14px 6px; font-size: 12.5px; color: var(--eq-txt3); }
+/* resumo antes de publicar */
+.eq3-res { display: grid; gap: 6px; margin-top: 12px; max-height: 38vh; overflow: auto; }
+.eq3-res .r { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid #E4DCCF; border-radius: 12px; font-size: 13.5px; }
+.eq3-res .r b { font-weight: 800; } .eq3-res .r small { color: #7A6A60; font-weight: 600; }
+.eq3-av { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #FEF3C7; color: #7C2D12; font-size: 13px; font-weight: 600; }
+.eq3-av ul { margin: 4px 0 0 18px; list-style: disc; } .eq3-av.ok { background: #DCFCE7; color: #166534; }
+.eq3-sheet .op { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin-top: 8px; padding: 10px 12px; border: 1.5px solid #E4DCCF; border-radius: 14px; font-weight: 800; font-size: 14px; text-align: left; color: #231F20; background: #fff; }
+.eq3-sheet .op i { color: var(--brand, #983808); width: 18px; text-align: center; }
+.eq3-sheet .op small { display: block; font-weight: 500; color: #7A6A60; font-size: 12px; }
+.eq3-sheet .op:hover { border-color: #983808; }
+.eq3-sheet .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.eq3-sheet .chips button { min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #E4DCCF; font-weight: 800; font-size: 13.5px; background: #fff; }
+.eq3-sheet .chips button.on { border-color: #983808; background: #FBEDE6; color: #983808; }
+@media (prefers-reduced-motion: reduce) { #tab-equipa .eq3-dias { scroll-behavior: auto; } }
+</style>
+<script id="eq3-js">
+(function () {
+    if (typeof eqPintarEscala !== 'function' || typeof eqDados !== 'function') return;
+    const esc = s => escapeHtml(String(s == null ? '' : s));
+    const copia = o => o == null ? null : JSON.parse(JSON.stringify(o));
+    const segKey = () => eqKey(eqSeg || eqSegunda(new Date()));
+    const telemovel = () => matchMedia('(max-width: 700px)').matches;
+    const API = () => window.eqArrastoApi || {};
+    let vistaDia = null, diaIdx = null;
+    try { const v = localStorage.getItem('ds_eq_vista'); if (v) vistaDia = v === 'dia'; } catch (_) {}
+    const usaDia = () => vistaDia == null ? telemovel() : vistaDia;
+
+    // ---------------------------------------------------------------- estado da semana (rascunho / publicada)
+    // equipa.publicacoes = { 'AAAA-MM-DD' (segunda): { em, por, dados: { dia: { pessoa: célula } } } | { rascunho: true } }
+    // Semanas sem entrada e com escala = "antigas" (publicadas antes deste estado existir): a equipa vê-as como estão.
+    function pubs(criar) { const e = eqDados(); if (!e.publicacoes || typeof e.publicacoes !== 'object' || Array.isArray(e.publicacoes)) { if (!criar) return {}; e.publicacoes = {}; } return e.publicacoes; }
+    function fotoSemana(seg) {
+        const e = eqDados(), ids = new Set(e.staff.map(s => s.id)), out = {};
+        eqSemanaKeys(eqData(seg)).forEach(k => { const d = e.escala[k]; if (!d) return; const o = {}; Object.keys(d).forEach(id => { if (ids.has(id)) o[id] = copia(d[id]); }); if (Object.keys(o).length) out[k] = o; });
+        return out;
+    }
+    const temDados = seg => Object.keys(fotoSemana(seg)).length > 0;
+    const igual = (a, b) => JSON.stringify(ordenar(a)) === JSON.stringify(ordenar(b));
+    function ordenar(o) { if (Array.isArray(o)) return o.map(ordenar); if (o && typeof o === 'object') { const r = {}; Object.keys(o).sort().forEach(k => r[k] = ordenar(o[k])); return r; } return o; }
+    function estado(seg) {
+        const p = pubs(false)[seg];
+        if (p && p.dados) return igual(fotoSemana(seg), p.dados) ? { k: 'pub', p } : { k: 'alt', p };
+        if (p && p.rascunho) return { k: 'rasc', p };
+        return temDados(seg) ? { k: 'antiga' } : { k: 'vazia' };
+    }
+    window.eqEstadoSemana = estado;
+    // semanas com escala quando a app abriu = antigas; uma semana que passa de vazia a preenchida aqui fica rascunho
+    let conhecidas = null;
+    function semanasComDados() { const e = eqDados(), s = new Set(); Object.keys(e.escala || {}).forEach(k => { if (e.escala[k] && Object.keys(e.escala[k]).length) s.add(eqKey(eqSegunda(eqData(k)))); }); return s; }
+    const oGuardar = eqGuardar;
+    eqGuardar = function () {
+        try {
+            if (eqPodeEditar() && conhecidas) {
+                const agora = semanasComDados(), P = pubs(false);
+                agora.forEach(seg => { if (!conhecidas.has(seg) && !P[seg]) pubs(true)[seg] = { rascunho: true }; });
+                conhecidas = agora;
+            }
+        } catch (err) { console.warn(err); }
+        return oGuardar.apply(this, arguments);
+    };
+    function quando(iso) { try { const d = new Date(iso); return d.toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', '') + ', ' + d.toTimeString().slice(0, 5); } catch (_) { return ''; } }
+
+    // ---------------------------------------------------------------- tocar: alterna vazio → turnos → folga → vazio
+    function ciclo() { const T = eqDados().turnos.map(t => t.id); const l = [null].concat(T.map(t => ({ t: [t] }))); if (T.length > 1) l.push({ t: T.slice() }); l.push({ folga: true }); return l; }
+    const chaveCel = c => !c ? 'vazio' : c.folga ? (c.ferias ? 'x' : 'folga') : (c.ini || c.fim || c.fd || (c.ft || []).length) ? 'x' : 't:' + (c.t || []).slice().sort().join('+');
+    function simples(c) { const k = chaveCel(c); return k !== 'x' && ciclo().some(v => chaveCel(v) === k); }
+    function proximo(c) { const l = ciclo(), k = chaveCel(c), i = l.findIndex(v => chaveCel(v) === k); return copia(l[(i + 1) % l.length]); }
+    function porCel(k, sid, v) { const e = eqDados(); if (v) (e.escala[k] = e.escala[k] || {})[sid] = v; else if (e.escala[k]) { delete e.escala[k][sid]; if (!Object.keys(e.escala[k]).length) delete e.escala[k]; } }
+    function alternar(k, sid) {
+        const c = eqCel(k, sid);
+        if (!simples(c)) return eqCelula(k, sid);          // com horário próprio, faltas ou férias: abre os detalhes
+        porCel(k, sid, proximo(c)); eqGuardar(); eqPintar();
+    }
+    window.eqAlternar = alternar;
+
+    // ---------------------------------------------------------------- pintar arrastando (com um turno escolhido na barra)
+    let P = null;
+    const celEm = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest ? el.closest('#eq-corpo td.c > button[data-k], #eq-corpo .eq3-dc[data-k]') : null; };
+    function valorPincel(pal, c) {
+        if (pal === 'folga') return { folga: true };
+        if (!eqTurno(pal)) return undefined;
+        if (c && !c.folga && !c.fd) { const t = (c.t || []).filter(eqTurno); return t.includes(pal) ? c : Object.assign(copia(c), { t: t.concat(pal) }); }
+        return { t: [pal] };
+    }
+    document.addEventListener('pointerdown', ev => {
+        P = null; if (ev.button > 0 || !eqPodeEditar() || typeof eqVista === 'undefined' || eqVista !== 'escala') return;
+        const pal = (API().estado && API().estado().pincel) || null; if (!pal) return;
+        const b = ev.target.closest && ev.target.closest('#eq-corpo td.c > button[data-k], #eq-corpo .eq3-dc[data-k]'); if (!b) return;
+        P = { pal, de: b, vistas: new Set([b.dataset.k + '|' + b.dataset.s]), lista: [[b.dataset.k, b.dataset.s]], ativo: false };
+    }, true);
+    document.addEventListener('pointermove', ev => {
+        if (!P) return;
+        const b = celEm(ev.clientX, ev.clientY); if (!b) return;
+        const id = b.dataset.k + '|' + b.dataset.s; if (P.vistas.has(id)) return;
+        P.ativo = true; P.vistas.add(id); P.lista.push([b.dataset.k, b.dataset.s]);
+        [P.de, b].forEach(x => { const td = x.closest('td'); if (td) td.classList.add('eq3-pinta'); else x.style.boxShadow = 'inset 0 0 0 2px #983808'; });
+        if (ev.cancelable) ev.preventDefault();
+    }, { passive: false });
+    document.addEventListener('pointerup', () => {
+        if (!P) return; const p = P; P = null;
+        if (!p.ativo) return;                               // um toque só: fica para o clique de sempre
+        window._eqSemClique = Date.now();
+        const antes = p.lista.map(([k, sid]) => [k, sid, copia(eqCel(k, sid))]);
+        let n = 0; p.lista.forEach(([k, sid]) => { const c = eqCel(k, sid), v = valorPincel(p.pal, c); if (v && v !== c) { porCel(k, sid, v); n++; } });
+        eqGuardar(); eqPintar();
+        const nome = p.pal === 'folga' ? 'Folga' : eqTurnoNome(p.pal);
+        desfazer(`${nome} em ${n} ${n === 1 ? 'dia' : 'dias'}.`, antes);
+    });
+    function desfazer(msg, antes) {
+        dsToast(msg);
+        const t = document.getElementById('ds-toast2'); if (!t) return;
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'desf-b'; b.textContent = 'Desfazer';
+        b.onclick = () => { t.classList.remove('on', 'desf'); antes.forEach(([k, sid, v]) => porCel(k, sid, v)); eqGuardar(); eqPintar(); };
+        t.appendChild(b); t.classList.add('desf'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on', 'desf'), 7000);
+    }
+
+    // ---------------------------------------------------------------- clique, toque longo e duplo clique nas células
+    let LP = null;
+    document.addEventListener('pointerdown', ev => {
+        LP = null; const b = ev.target.closest && ev.target.closest('#eq-corpo td.c > button[data-k], #eq-corpo .eq3-dc[data-k]'); if (!b || ev.button > 0) return;
+        LP = { b, x: ev.clientX, y: ev.clientY, t: Date.now() };
+    }, true);
+    document.addEventListener('pointermove', ev => { if (LP && Math.hypot(ev.clientX - LP.x, ev.clientY - LP.y) > 10) LP = null; }, true);
+    document.addEventListener('pointerup', ev => {
+        const l = LP; LP = null; if (!l || !eqPodeEditar()) return;
+        const fim = ev.target.closest && ev.target.closest('#eq-corpo td.c > button[data-k], #eq-corpo .eq3-dc[data-k]');
+        if (fim === l.b && Date.now() - l.t > 480) { window._eqSemClique = Date.now(); setTimeout(() => eqCelula(l.b.dataset.k, l.b.dataset.s), 0); }   // segurar = detalhes
+    }, true);
+    document.addEventListener('click', ev => {
+        const b = ev.target.closest && ev.target.closest('#eq-corpo td.c > button[data-k], #eq-corpo .eq3-dc[data-k]'); if (!b) return;
+        if (window._eqSemClique && Date.now() - window._eqSemClique < 400) { ev.stopPropagation(); ev.preventDefault(); return; }
+        const pal = API().estado && API().estado().pincel;
+        if (!eqPodeEditar()) { ev.stopPropagation(); ev.preventDefault(); return; }
+        if (pal) { if (b.classList.contains('eq3-dc')) { ev.stopPropagation(); ev.preventDefault(); API().aplicarPaleta(pal, b.dataset.k, b.dataset.s, true); } return; }
+        ev.stopPropagation(); ev.preventDefault();
+        if (ev.detail >= 2) return;                         // o duplo clique trata dos detalhes
+        alternar(b.dataset.k, b.dataset.s);
+    }, true);
+    document.addEventListener('dblclick', ev => {
+        const b = ev.target.closest && ev.target.closest('#eq-corpo td.c > button[data-k], #eq-corpo .eq3-dc[data-k]'); if (!b || !eqPodeEditar()) return;
+        ev.preventDefault();
+        // o 1.º clique já alternou: volta ao que estava e abre os detalhes
+        if (window._eq3Ult && window._eq3Ult.k === b.dataset.k && window._eq3Ult.s === b.dataset.s) { porCel(b.dataset.k, b.dataset.s, window._eq3Ult.v); eqGuardar(); eqPintar(); }
+        eqCelula(b.dataset.k, b.dataset.s);
+    });
+    const oAlt = alternar;
+    alternar = function (k, sid) { window._eq3Ult = { k, s: sid, v: copia(eqCel(k, sid)) }; return oAlt(k, sid); };
+    document.addEventListener('contextmenu', ev => { const b = ev.target.closest && ev.target.closest('#eq-corpo td.c > button[data-k], #eq-corpo .eq3-dc[data-k]'); if (b && eqPodeEditar() && ev.pointerType !== 'touch' && !(matchMedia('(hover: none)').matches)) { ev.preventDefault(); eqCelula(b.dataset.k, b.dataset.s); } });
+
+    // ---------------------------------------------------------------- atalhos: dia, pessoa, semana
+    function eqDiaMenu(i) {
+        const ks = eqSemanaKeys(eqSeg), k = ks[i];
+        dsModal('eq3-dia', `<div class="eq-m eq3-sheet"><div class="flex items-start justify-between gap-3"><div><h3>${EQ_DIAS_L[i]}, ${eqData(k).getDate()} ${eqMes(eqData(k))}</h3><p class="sub">Copiar este dia de toda a equipa para outros dias.</p></div><button type="button" class="p-2 text-slate-400" onclick="dsModalFechar('eq3-dia')" aria-label="Fechar"><i class="fas fa-xmark text-lg"></i></button></div>
+            <div class="chips" id="eq3-dd">${EQ_DIAS.map((d, j) => j === i ? '' : `<button type="button" data-j="${j}" onclick="this.classList.toggle('on')">${d}</button>`).join('')}</div>
+            <button type="button" class="op" onclick="eq3CopiarDia(${i})"><i class="fas fa-clone"></i><span>Copiar ${EQ_DIAS[i]} para os dias escolhidos<small>Turnos, horários e folgas. As faltas não passam.</small></span></button>
+            <button type="button" class="op" onclick="eq3LimparDia(${i})"><i class="fas fa-eraser"></i><span>Limpar ${EQ_DIAS[i]}<small>Tira tudo deste dia (pode desfazer).</small></span></button></div>`);
+    }
+    window.eq3CopiarDia = i => {
+        const alvos = [...document.querySelectorAll('#eq3-dd button.on')].map(b => +b.dataset.j); if (!alvos.length) return dsToast('Escolha pelo menos um dia.', true);
+        const e = eqDados(), ks = eqSemanaKeys(eqSeg), src = ks[i], antes = [];
+        e.staff.forEach(s => alvos.forEach(j => { antes.push([ks[j], s.id, copia(eqCel(ks[j], s.id))]); const c = eqCel(src, s.id); let v = c && !c.ferias ? copia(c) : null; if (v) { delete v.ft; delete v.fd; delete v.fm; if (!v.folga && !(v.t || []).length && !(v.ini && v.fim)) v = null; } porCel(ks[j], s.id, v); }));
+        eqGuardar(); dsModalFechar('eq3-dia'); eqPintar(); desfazer(`${EQ_DIAS[i]} copiado para ${alvos.map(j => EQ_DIAS[j]).join(', ')}.`, antes);
+    };
+    window.eq3LimparDia = i => {
+        const e = eqDados(), k = eqSemanaKeys(eqSeg)[i], antes = e.staff.map(s => [k, s.id, copia(eqCel(k, s.id))]);
+        e.staff.forEach(s => porCel(k, s.id, null)); eqGuardar(); dsModalFechar('eq3-dia'); eqPintar(); desfazer(`${EQ_DIAS[i]} limpo.`, antes);
+    };
+    function eqPessoaMenu(sid) {
+        const e = eqDados(), s = eqPessoaDe(sid); if (!s) return;
+        const outros = e.staff.filter(x => x.id !== sid);
+        dsModal('eq3-p', `<div class="eq-m eq3-sheet"><div class="flex items-start justify-between gap-3"><div><h3>${esc(s.nome)}</h3><p class="sub">${esc(s.funcao || eqArea(s) || 'Semana de ' + eqSemanaTxt(eqSeg))}</p></div><button type="button" class="p-2 text-slate-400" onclick="dsModalFechar('eq3-p')" aria-label="Fechar"><i class="fas fa-xmark text-lg"></i></button></div>
+            ${e.turnos.map(t => `<button type="button" class="op" onclick="eq3Modelo('${sid}','${t.id}',5)"><i class="fas fa-calendar-check"></i><span>${esc(t.nome)} de segunda a sexta<small>${t.ini}–${t.fim} nos dias vazios; fim de semana fica como está.</small></span></button>`).join('')}
+            ${e.turnos.map(t => `<button type="button" class="op" onclick="eq3Modelo('${sid}','${t.id}',7)"><i class="fas fa-calendar-week"></i><span>${esc(t.nome)} na semana toda<small>Nos dias vazios.</small></span></button>`).join('')}
+            ${outros.length ? `<div class="tit" style="margin-top:14px">Copiar a semana de ${esc(s.nome)} para</div><div class="chips" id="eq3-pp">${outros.map(x => `<button type="button" data-s="${x.id}" onclick="this.classList.toggle('on')">${esc(x.nome)}</button>`).join('')}</div>
+            <button type="button" class="op" onclick="eq3CopiarPessoa('${sid}')"><i class="fas fa-user-group"></i><span>Copiar para as pessoas escolhidas<small>A semana delas fica igual (pode desfazer).</small></span></button>` : ''}
+            <button type="button" class="op" onclick="eq3LimparPessoa('${sid}')"><i class="fas fa-eraser"></i><span>Limpar a semana de ${esc(s.nome)}</span></button>
+            <button type="button" class="op" onclick="dsModalFechar('eq3-p');eqPessoa('${sid}')"><i class="fas fa-user-pen"></i><span>Editar pessoa<small>Nome, área, horário próprio, padrão e tips.</small></span></button></div>`);
+    }
+    window.eq3Modelo = (sid, tid, n) => {
+        const ks = eqSemanaKeys(eqSeg).slice(0, n), antes = ks.map(k => [k, sid, copia(eqCel(k, sid))]); let m = 0;
+        ks.forEach(k => { if (!eqCel(k, sid)) { porCel(k, sid, { t: [tid] }); m++; } });
+        eqGuardar(); dsModalFechar('eq3-p'); eqPintar(); desfazer(m ? `${eqTurnoNome(tid)} em ${m} ${m === 1 ? 'dia' : 'dias'} de ${(eqPessoaDe(sid) || {}).nome}.` : 'Os dias já estavam marcados.', antes);
+    };
+    window.eq3CopiarPessoa = sid => {
+        const alvos = [...document.querySelectorAll('#eq3-pp button.on')].map(b => b.dataset.s); if (!alvos.length) return dsToast('Escolha pelo menos uma pessoa.', true);
+        const ks = eqSemanaKeys(eqSeg), antes = [];
+        alvos.forEach(a => ks.forEach(k => { antes.push([k, a, copia(eqCel(k, a))]); const c = eqCel(k, sid); let v = c && !c.ferias ? copia(c) : null; if (v) { delete v.ft; delete v.fd; delete v.fm; if (!v.folga && !(v.t || []).length && !(v.ini && v.fim)) v = null; } porCel(k, a, v); }));
+        eqGuardar(); dsModalFechar('eq3-p'); eqPintar(); desfazer(`Semana copiada para ${alvos.length} ${alvos.length === 1 ? 'pessoa' : 'pessoas'}.`, antes);
+    };
+    window.eq3LimparPessoa = sid => {
+        const ks = eqSemanaKeys(eqSeg), antes = ks.map(k => [k, sid, copia(eqCel(k, sid))]);
+        ks.forEach(k => porCel(k, sid, null)); eqGuardar(); dsModalFechar('eq3-p'); eqPintar(); desfazer('Semana limpa.', antes);
+    };
+    window.eq3DiaMenu = eqDiaMenu; window.eq3PessoaMenu = eqPessoaMenu;
+
+    // ---------------------------------------------------------------- 1.º gesto: repetir a semana passada
+    window.eq3Repetir = async function () {
+        const e = eqDados(), ks = eqSemanaKeys(eqSeg), ant = eqSemanaKeys(eqMais(eqSeg, -7));
+        if (!ant.some(k => e.escala[k] && Object.keys(e.escala[k]).length)) return dsToast('A semana passada está vazia.', true);
+        const cheia = ks.some(k => e.escala[k] && Object.keys(e.escala[k]).length);
+        if (cheia && !(await dsConfirm('Substituir esta semana pela passada?', 'Fica como rascunho: a equipa só vê depois de publicar. Pode desfazer.', { ok: 'Substituir' }))) return;
+        const antes = []; e.staff.forEach(s => ks.forEach(k => antes.push([k, s.id, copia(eqCel(k, s.id))])));
+        ks.forEach((k, i) => { e.staff.forEach(s => { const c = eqCel(ant[i], s.id); let v = c && !c.ferias ? copia(c) : null; if (v) { delete v.ft; delete v.fd; delete v.fm; if (!v.folga && !(v.t || []).length && !(v.ini && v.fim)) v = null; } porCel(k, s.id, v); }); });
+        const P0 = pubs(false)[segKey()]; if (!P0) pubs(true)[segKey()] = { rascunho: true };
+        eqGuardar(); eqPintar(); desfazer('Semana passada repetida, como rascunho. Ajuste só o que mudou.', antes);
+    };
+
+    // ---------------------------------------------------------------- 3.º gesto: rever e publicar
+    function resumo(seg) {
+        const e = eqDados(), ks = eqSemanaKeys(eqData(seg)), pessoas = [], semNinguem = [], sobre = [];
+        e.staff.forEach(s => { let h = 0, d = 0; ks.forEach(k => { const c = eqCel(k, s.id); if (eqTrab(c)) { d++; h += eqHorasCel(c, s); } }); pessoas.push({ s, h, d }); });
+        const areas = eqAreas();
+        ks.forEach((k, i) => areas.forEach(a => { const l = e.staff.filter(s => eqArea(s) === a); if (l.length && !l.some(s => eqTrab(eqCel(k, s.id)))) semNinguem.push(`${EQ_DIAS[i]}${areas.length > 1 || a ? ' · ' + (a || 'Sem área') : ''}`); }));
+        e.staff.forEach(s => ks.forEach((k, i) => { const c = eqCel(k, s.id); const t = eqTurnosEf(c); if (t.length < 2 || (c && c.ini && c.fim)) return;
+            for (let x = 0; x < t.length; x++) for (let y = x + 1; y < t.length; y++) { const a = eqTurnoH(s, t[x]), b = eqTurnoH(s, t[y]); const ma = eqMin(a.ini), mb = eqMin(a.fim), mc = eqMin(b.ini), md = eqMin(b.fim); if ([ma, mb, mc, md].some(v => v == null)) continue; if (ma < md && mc < mb) sobre.push(`${s.nome}, ${EQ_DIAS[i]}: ${eqTurnoNome(t[x])} e ${eqTurnoNome(t[y])} cruzam-se`); } }));
+        return { pessoas, semNinguem, sobre, total: pessoas.reduce((a, p) => a + p.h, 0) };
+    }
+    window.eq3Resumo = resumo;
+    window.eq3Rever = function () {
+        const seg = segKey(), r = resumo(seg), st = estado(seg);
+        const av = [];
+        if (r.semNinguem.length) av.push(`<li>Dias sem ninguém: ${esc(r.semNinguem.join(', '))}</li>`);
+        if (r.sobre.length) av.push(...r.sobre.map(x => `<li>${esc(x)}</li>`));
+        const vazios = r.pessoas.filter(p => !p.d).map(p => p.s.nome); if (vazios.length) av.push(`<li>Sem nenhum dia marcado: ${esc(vazios.join(', '))}</li>`);
+        dsModal('eq3-pub', `<div class="eq-m"><div class="flex items-start justify-between gap-3"><div><h3>Rever a semana</h3><p class="sub">${eqSemanaTxt(eqSeg)} · ${eqHtxt(r.total)} no total</p></div><button type="button" class="p-2 text-slate-400" onclick="dsModalFechar('eq3-pub')" aria-label="Fechar"><i class="fas fa-xmark text-lg"></i></button></div>
+            <div class="eq3-res">${r.pessoas.map(p => `<div class="r"><span><b>${esc(p.s.nome)}</b>${eqArea(p.s) ? ` <small>· ${esc(eqArea(p.s))}</small>` : ''}</span><small>${p.d} ${p.d === 1 ? 'dia' : 'dias'}</small><b>${eqHtxt(p.h)}</b></div>`).join('')}</div>
+            ${av.length ? `<div class="eq3-av"><b>Para ver antes de publicar</b> (só aviso, pode publicar assim):<ul>${av.join('')}</ul></div>` : '<div class="eq3-av ok"><b>Tudo coberto:</b> todos os dias têm alguém e não há turnos a cruzar.</div>'}
+            <label class="ck"><input type="checkbox" id="eq3-wa">Enviar também por WhatsApp</label>
+            <div class="acoes"><button type="button" onclick="dsModalFechar('eq3-pub')">Guardar rascunho</button><button type="button" class="p" onclick="eq3Publicar()">${st.k === 'pub' ? 'Publicar de novo' : 'Publicar para a equipa'}</button></div></div>`);
+    };
+    window.eq3Publicar = async function () {
+        const seg = segKey(); let por = '';
+        try { const u = sb && sb.auth && (await sb.auth.getUser()); por = (u && u.data && u.data.user && u.data.user.email) || ''; } catch (_) {}
+        pubs(true)[seg] = { em: new Date().toISOString(), por: por || (typeof currentEmpresa !== 'undefined' ? currentEmpresa : '') || '', dados: fotoSemana(seg) };
+        eqGuardar();
+        const wa = document.getElementById('eq3-wa'), enviar = wa && wa.checked;
+        dsModalFechar('eq3-pub'); eqPintar(); dsToast('Escala publicada para a equipa.');
+        if (enviar) eqEnviarEscala();
+    };
+
+    // ---------------------------------------------------------------- a equipa vê a versão publicada
+    const oEsc = eqPintarEscala;
+    eqPintarEscala = function () {
+        const seg = segKey(), st = estado(seg), ed = eqPodeEditar();
+        if (!ed && (st.k === 'alt' || st.k === 'rasc')) {
+            const e = eqDados(), ks = eqSemanaKeys(eqSeg), guardado = {}; ks.forEach(k => { guardado[k] = e.escala[k]; });
+            try { ks.forEach(k => { if (st.k === 'alt' && st.p.dados[k]) e.escala[k] = copia(st.p.dados[k]); else delete e.escala[k]; }); return oEsc.apply(this, arguments); }
+            finally { ks.forEach(k => { if (guardado[k]) e.escala[k] = guardado[k]; else delete e.escala[k]; }); }
+        }
+        return oEsc.apply(this, arguments);
+    };
+    const oEsc2 = eqPintarEscala;
+    eqPintarEscala = function () {
+        const r = oEsc2.apply(this, arguments);
+        try { enfeitar(); } catch (err) { console.warn(err); }
+        return r;
+    };
+    function enfeitar() {
+        const el = document.getElementById('eq-corpo'), e = eqDados(); if (!el) return;
+        const seg = segKey(), st = estado(seg), ed = eqPodeEditar();
+        if (ed) conhecidas = semanasComDados();          // o que já tinha escala quando a pessoa viu: fica como estava
+        // barra de estado com o passo seguinte
+        let pill, txt, botao = '';
+        if (st.k === 'pub') { pill = '<span class="pill pub"><i class="fas fa-circle-check"></i>Publicada</span>'; txt = `Publicada a ${quando(st.p.em)}${st.p.por ? ' por ' + esc(st.p.por) : ''}.`; }
+        else if (st.k === 'alt') { pill = '<span class="pill alt"><i class="fas fa-pen"></i>Alterações por publicar</span>'; txt = ed ? `A equipa ainda vê a versão de ${quando(st.p.em)}.` : `Publicada a ${quando(st.p.em)}.`; }
+        else if (st.k === 'rasc') { pill = '<span class="pill rasc"><i class="fas fa-pen-ruler"></i>Rascunho</span>'; txt = ed ? 'A equipa ainda não vê esta semana.' : 'A escala desta semana ainda não foi publicada.'; }
+        else if (st.k === 'antiga') { pill = '<span class="pill pub"><i class="fas fa-circle-check"></i>Publicada</span>'; txt = 'A equipa vê esta semana como está.'; }
+        else { pill = '<span class="pill rasc"><i class="fas fa-calendar"></i>Vazia</span>'; txt = ed ? 'Comece por repetir a semana passada ou pinte os dias.' : 'A escala desta semana ainda não foi publicada.'; }
+        const ant = eqSemanaKeys(eqMais(eqSeg, -7)).some(k => e.escala[k] && Object.keys(e.escala[k]).length);
+        if (ed && e.staff.length) {
+            if (st.k === 'vazia' && ant) botao = '<button type="button" class="eq-b p" onclick="eq3Repetir()"><i class="fas fa-rotate-right"></i>Repetir semana passada</button>';
+            else if (st.k !== 'vazia') botao = `<button type="button" class="eq-b p" onclick="eq3Rever()"><i class="fas fa-paper-plane"></i>${st.k === 'pub' || st.k === 'antiga' ? 'Rever e publicar' : 'Rever e publicar'}</button>` + (ant ? '<button type="button" class="eq-b" onclick="eq3Repetir()"><i class="fas fa-rotate-right"></i>Repetir semana passada</button>' : '');
+        }
+        const r = resumo(seg);
+        const vis = e.staff.length ? `<span class="eq3-vistas" role="group" aria-label="Vista"><button type="button" class="${usaDia() ? '' : 'on'}" onclick="eq3Vista(false)">Semana</button><button type="button" class="${usaDia() ? 'on' : ''}" onclick="eq3Vista(true)">Por dia</button></span>` : '';
+        el.insertAdjacentHTML('afterbegin', `<div class="eq3-estado" id="eq3-estado">${pill}<span class="txt">${txt}${e.staff.length ? ` <span class="eq3-total">· ${eqHtxt(r.total)} na semana</span>` : ''}</span>${vis}${botao}</div>`);
+        // a sugestão antiga de copiar a semana passa a ser o botão principal
+        el.querySelectorAll('.eq-sug').forEach(s => { if (/semana anterior|vazia/i.test(s.textContent)) s.remove(); });
+        if (!e.staff.length) return;
+        // cabeçalhos de dia e nomes: atalhos
+        if (ed) {
+            el.querySelectorAll('table.eq-t thead th').forEach((th, i) => { if (i >= 1 && i <= 7) { th.classList.add('eq3-dia'); th.tabIndex = 0; th.setAttribute('role', 'button'); th.setAttribute('aria-label', `Atalhos de ${EQ_DIAS_L[i - 1]}`); th.onclick = () => eqDiaMenu(i - 1); th.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); eqDiaMenu(i - 1); } }; } });
+            el.querySelectorAll('table.eq-t tbody td.nm > button').forEach(b => { const m = /eqPessoa\('([^']+)'\)/.exec(b.getAttribute('onclick') || ''); if (m) { b.removeAttribute('onclick'); b.onclick = () => eqPessoaMenu(m[1]); } });
+            el.querySelectorAll('td.c > button[data-k]').forEach(b => { const c = eqCel(b.dataset.k, b.dataset.s); b.title = simples(c) ? 'Tocar: muda o turno · Segurar ou duplo clique: detalhes' : 'Tocar: detalhes deste dia'; });
+        }
+        // vista por dia (telemóvel)
+        if (usaDia()) pintarDias(el);
+    }
+    window.eq3Vista = v => { vistaDia = !!v; try { localStorage.setItem('ds_eq_vista', v ? 'dia' : 'semana'); } catch (_) {} eqPintar(); };
+    function pintarDias(el) {
+        const e = eqDados(), ks = eqSemanaKeys(eqSeg), hoje = eqKey(new Date()), ed = eqPodeEditar();
+        const card = el.querySelector('.eq-card'); if (!card) return;
+        if (diaIdx == null || diaIdx < 0 || diaIdx > 6) { const j = ks.indexOf(hoje); diaIdx = j >= 0 ? j : 0; }
+        const areas = eqAreas(), varias = areas.length > 1 || (areas[0] || '') !== '';
+        const cont = k => e.staff.filter(s => eqTrab(eqCel(k, s.id))).length;
+        const chips = `<div class="eq3-chips" role="tablist">${ks.map((k, i) => `<button type="button" role="tab" aria-selected="${i === diaIdx}" class="${i === diaIdx ? 'on' : ''} ${k === hoje ? 'hj' : ''}" data-i="${i}" onclick="eq3IrDia(${i})">${EQ_DIAS[i]}<small>${eqData(k).getDate()} · ${cont(k)}</small></button>`).join('')}</div>`;
+        const dia = (k, i) => {
+            const linhas = areas.map(a => { const l = e.staff.filter(s => eqArea(s) === a); if (!l.length) return '';
+                return (varias ? `<div class="eq3-area">${esc(a || 'Sem área')}</div>` : '') + l.map(s => { const c = eqCel(k, s.id), cls = !c ? '' : c.folga ? 'folga' : c.fd ? 'falta' : eqTrab(c) ? 'trab' : '';
+                    return `<div class="eq3-l"><span class="nm"><span class="dot" style="background:${s.cor || '#983808'}"></span><span>${esc(s.nome)}</span></span><button type="button" class="eq3-dc ${cls}" data-k="${k}" data-s="${s.id}" aria-label="${esc(s.nome)}, ${EQ_DIAS_L[i]}: ${esc(!c ? 'vazio' : c.folga ? (c.ferias ? 'férias' : 'folga') : eqTurnosEf(c).map(eqTurnoNome).join(' e ') || 'horário')}"${ed ? '' : ' disabled'}>${eqCelHtml(c, s)}</button><span class="h">${eqTrab(c) ? eqHtxt(eqHorasCel(c, s)) : ''}</span></div>`; }).join(''); }).join('');
+            return `<section class="eq3-dia" aria-label="${EQ_DIAS_L[i]}"><h4>${EQ_DIAS_L[i]}<small>${eqData(k).getDate()} ${eqMes(eqData(k))} · ${cont(k)} a trabalhar</small></h4>${linhas}${ed ? '<p class="eq3-conta">Tocar muda o turno · segurar abre os detalhes · deslize para o lado para mudar de dia.</p>' : ''}</section>`;
+        };
+        card.outerHTML = chips + `<div class="eq3-dias" id="eq3-dias">${ks.map(dia).join('')}</div>`;
+        const box = document.getElementById('eq3-dias');
+        requestAnimationFrame(() => { box.scrollLeft = diaIdx * (box.clientWidth + 12); });
+        let raf = 0;
+        box.addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const i = Math.round(box.scrollLeft / (box.clientWidth + 12)); if (i !== diaIdx && i >= 0 && i < 7) { diaIdx = i; document.querySelectorAll('.eq3-chips button').forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', j === i); }); } }); }, { passive: true });
+    }
+    window.eq3IrDia = i => { diaIdx = i; const box = document.getElementById('eq3-dias'); if (!box) return; box.scrollTo({ left: i * (box.clientWidth + 12), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); document.querySelectorAll('.eq3-chips button').forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', j === i); }); };
+    // teclado: Enter muda o turno, Shift+Enter abre os detalhes
+    document.addEventListener('keydown', ev => {
+        if (ev.key !== 'Enter' || !ev.shiftKey) return;
+        const b = ev.target.closest && ev.target.closest('#eq-corpo td.c > button[data-k], #eq-corpo .eq3-dc[data-k]'); if (!b || !eqPodeEditar()) return;
+        ev.preventDefault(); eqCelula(b.dataset.k, b.dataset.s);
+    }, true);
+})();
+</script>
 </body>
 </html>

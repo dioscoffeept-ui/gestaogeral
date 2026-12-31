@@ -63,9 +63,12 @@ const modalAberto = (page, id) => page.evaluate(id => { const m = document.getEl
     testar('cada dia da escala sabe a pessoa e a data (21 células)', ini.dk === 21, ini.dk);
     testar('bordas para esticar só nos dias de trabalho (5 dias × 2; o dia com falta não)', ini.pegas === 10, ini.pegas);
 
-    // clique simples continua a abrir o dia
+    // escala em 3 gestos (31/12/2026): tocar muda o turno; duplo clique (ou segurar no telemóvel) abre o dia
     await page.click(btn('2026-12-21', 'p_ana')); await page.waitForTimeout(200);
-    testar('tocar num dia (sem arrastar) abre a janela do dia', await page.evaluate(() => document.getElementById('eq-cel').classList.contains('on')));
+    testar('tocar num dia simples muda o turno (Almoço → Jantar), sem janela', JSON.stringify(await cel(page, '2026-12-21', 'p_ana')) === '{"t":["jan"]}' && !(await page.evaluate(() => { const m = document.getElementById('eq-cel'); return !!m && m.classList.contains('on'); })));
+    await page.evaluate(() => { appState.equipa.escala['2026-12-21'].p_ana = { t: ['alm'] }; eqPintar(); }); await page.waitForTimeout(100);
+    await page.dblclick(btn('2026-12-21', 'p_ana')); await page.waitForTimeout(250);
+    testar('duplo clique abre a janela do dia (e não muda o turno)', await page.evaluate(() => { const m = document.getElementById('eq-cel'); return !!m && m.classList.contains('on'); }) && JSON.stringify(await cel(page, '2026-12-21', 'p_ana')) === '{"t":["alm"]}');
     await page.evaluate(() => dsModalFechar('eq-cel')); await page.waitForTimeout(150);
 
     // mover para um dia vazio
@@ -143,7 +146,7 @@ const modalAberto = (page, id) => page.evaluate(id => { const m = document.getEl
 
 // ===================================================================== ESCALA (telemóvel, com o dedo)
 {
-    const page = await abrir(390, 844);
+    const page = await abrir(390, 844); await page.evaluate(() => eq3Vista(false)); await page.waitForTimeout(150);   // estes testes são da vista Semana (a vista Por dia tem testes próprios)
     const toque = (sel, dx, dy, espera) => page.evaluate(async ([sel, dx, dy, espera]) => {
         const b = document.querySelector(sel); b.scrollIntoView({ block: 'center', inline: 'center' });
         await new Promise(r => setTimeout(r, 50));

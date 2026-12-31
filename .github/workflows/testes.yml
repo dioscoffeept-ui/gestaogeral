@@ -30,6 +30,7 @@ jobs:
       - run: node tests/usabilidade.test.mjs
       - run: node tests/importar-vendas.test.mjs
       - run: node tests/escala-tips.test.mjs
+      - run: node tests/escala-3-gestos.test.mjs
       - run: node tests/tips-grelha.test.mjs
       - run: node tests/navegacao.test.mjs
       - run: node tests/vendas-resumo.test.mjs
