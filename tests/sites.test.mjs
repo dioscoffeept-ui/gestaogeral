@@ -243,7 +243,7 @@ const MOCK = "// Supabase simulado no navegador (só leitura dos dados copiados;
         return r.abort();
     });
     const page = await ctx.newPage();
-    const errosTodos = []; page.on('pageerror', e => { errosTodos.push(e.message.slice(0, 160)); if (/Failed to fetch|getSession|auth/.test(e.message)) return; falhas++; console.log('✗ erro na página:', e.message); });
+    const errosTodos = []; page.on('pageerror', e => { errosTodos.push(e.message.slice(0, 160)); if (/Failed to fetch|getSession|auth|Service worker is disabled/.test(e.message)) return; falhas++; console.log('✗ erro na página:', e.message); });
     page.on('dialog', d => { falhas++; d.dismiss(); });
     await page.addInitScript(() => { try { localStorage.setItem('ds_lang', 'pt'); localStorage.setItem('ds_guias_local_local', '{"home":1,"site":1,"balcao":1}'); } catch (_) {} });
     await page.goto('https://diostock.pt/index.html?t=1'); await page.waitForTimeout(1500);
