@@ -43,13 +43,13 @@ h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-weight:700;letter-spacing:-.0
 [hidden]{display:none!important}
 
 /* navegação (igual ao site) */
-.nav{position:sticky;top:0;z-index:40;background:rgba(251,246,236,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--risco)}
+.nav{position:sticky;top:0;z-index:40;background:transparent;color:#1F5C9E}
 .nav .w{display:flex;align-items:center;gap:24px;height:72px;width:min(1240px,100% - 2*max(5vw,18px))}
-.nav .marca{display:flex;align-items:center;gap:11px;text-decoration:none;font-family:'Fraunces',serif;font-weight:700;font-size:21px}
+.nav .marca{display:flex;align-items:center;gap:11px;text-decoration:none;font-family:'Fraunces',serif;font-weight:700;font-size:21px;color:#1F5C9E}
 .nav .marca img{width:40px;height:40px;border-radius:50%}
 .nav .links{display:flex;gap:28px;margin-left:auto}
-.nav .links a{text-decoration:none;font-weight:500;font-size:15.5px;color:var(--cinza)}
-.nav .links a:hover,.nav .links a[aria-current]{color:var(--tinta)}
+.nav .links a{text-decoration:none;font-weight:500;font-size:15.5px;color:#1F5C9E}
+.nav .links a:hover,.nav .links a[aria-current]{color:#123E6E}
 .nav .links a[aria-current]{text-decoration:underline;text-underline-offset:8px;text-decoration-color:var(--terra);text-decoration-thickness:2px}
 .nav .btn{padding:12px 20px}
 @media(max-width:860px){.nav .links{display:none}.nav .btn{margin-left:auto}}
@@ -205,10 +205,11 @@ function pinta(C){
   if(src(M.capa))ao('#capaImg').src=src(M.capa); if(src(M.foto_drinks))ao('#drinksImg').src=src(M.foto_drinks);
   const pr=(C.pratos||[]).filter(p=>p.nome);
   const grupos=[];pr.forEach(p=>{const parte=p.parte||'cozinha',cat=p.categoria||'Carta';let g=grupos.find(x=>x.cat===cat&&x.parte===parte);if(!g)grupos.push(g={cat,parte,itens:[]});g.itens.push(p)});
-  let n=0;
-  const secao=g=>{const num=g.parte==='cozinha'?`<span class="n">${++n}—</span>`:'';
+  const secao=g=>{const num=`<span class="n">${ordem.indexOf(g)+1}—</span>`;
     return `<section class="sec" id="${slug(g.cat)}"><h2>${num}${esc(g.cat)}.</h2>${SUB[g.cat]?`<p class="sub">${esc(SUB[g.cat])}</p>`:''}<ul>${g.itens.map(p=>`<li><div class="l1"><b>${esc(p.nome)}</b>${p.destaque?`<span class="tag">${esc(p.destaque)}</span>`:''}${p.preco?`<span class="pr">${esc(String(p.preco).replace('.',','))}${/€/.test(p.preco)?'':'€'}</span>`:''}</div>${p.descricao?`<p class="d">${esc(p.descricao)}</p>`:''}</li>`).join('')}</ul></section>`};
   const coz=grupos.filter(g=>g.parte==='cozinha'),bar=grupos.filter(g=>g.parte==='bar'),dr=grupos.filter(g=>g.parte==='drinks');
+  /* numeração seguida em todas as secções, pela ordem em que aparecem: comida, café e bar, drinks */
+  const ordem=[...coz,...bar,...dr];
   ao('#colCozinha').innerHTML=coz.map(secao).join('');
   ao('#colBar').innerHTML=bar.map(secao).join('');
   const meio=Math.ceil(dr.length/2);

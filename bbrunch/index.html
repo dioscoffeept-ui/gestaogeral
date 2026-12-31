@@ -70,6 +70,10 @@ h1 em,h2 em{font-style:italic;color:var(--turquesa)}
 /* ---------- navegação ---------- */
 .nav{position:sticky;top:0;z-index:40;background:rgba(251,246,236,.92);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .3s}
 .nav.solid{border-color:var(--risco)}
+/* depois do topo: fundo transparente e letra no azul do logótipo */
+.nav.solid{background:transparent;backdrop-filter:none;border-color:transparent;color:#1F5C9E}
+.nav.solid .marca,.nav.solid .links a{color:#1F5C9E}
+.nav.solid .links a:hover{color:#123E6E;text-decoration:underline;text-underline-offset:6px}
 .nav .w{display:flex;align-items:center;gap:24px;height:72px}
 .nav .marca{display:flex;align-items:center;gap:11px;text-decoration:none;font-family:'Fraunces',serif;font-weight:700;font-size:21px;letter-spacing:-.01em}
 .nav .marca img{width:40px;height:40px;border-radius:50%}
