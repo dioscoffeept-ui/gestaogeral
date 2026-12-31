@@ -13,8 +13,8 @@
 <meta property="og:title" content="BBrunch Cascais · Reserve a sua mesa">
 <meta property="og:description" content="Bistrô, bar e specialty coffee com esplanada no centro de Cascais. Reserve online.">
 <meta property="og:url" content="https://bbrunchcascais.pt/">
-<meta property="og:image" content="https://diostock.pt/bbrunch/og.jpg?v=4">
-<meta property="og:image:secure_url" content="https://diostock.pt/bbrunch/og.jpg?v=4">
+<meta property="og:image" content="https://diostock.pt/bbrunch/og.jpg?v=5">
+<meta property="og:image:secure_url" content="https://diostock.pt/bbrunch/og.jpg?v=5">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,12 +22,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BBrunch Cascais · Reserve a sua mesa">
 <meta name="twitter:description" content="Bistrô, bar e specialty coffee com esplanada no centro de Cascais. Reserve online.">
-<meta name="twitter:image" content="https://diostock.pt/bbrunch/og.jpg?v=4">
+<meta name="twitter:image" content="https://diostock.pt/bbrunch/og.jpg?v=5">
 <meta name="theme-color" content="#FBF6EC">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="preload" as="image" href="fotos/mesa-bowls-m.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"BBrunch Cascais","url":"https://bbrunchcascais.pt/","image":["https://diostock.pt/bbrunch/fotos/mesa-bowls.jpg","https://diostock.pt/bbrunch/fotos/esplanada.jpg"],"logo":"https://diostock.pt/bbrunch/img/logo.png","servesCuisine":["Brunch","Bowls","Café"],"acceptsReservations":"https://bbrunchcascais.pt/#reservar","address":{"@type":"PostalAddress","streetAddress":"Rua Nova da Alfarrobeira, 6, Loja 1","postalCode":"2750-338","addressLocality":"Cascais","addressCountry":"PT"},"sameAs":["https://www.instagram.com/bbrunchcascais/"]}</script>
+<link rel="preload" as="image" href="fotos/tres-bowls-esplanada.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"BBrunch Cascais","url":"https://bbrunchcascais.pt/","image":["https://diostock.pt/bbrunch/fotos/mesa-bowls.jpg","https://diostock.pt/bbrunch/fotos/esplanada.jpg"],"logo":"https://diostock.pt/bbrunch/img/logo.png","servesCuisine":["Brunch","Bowls","Café"],"acceptsReservations":"https://bbrunchcascais.pt/#reservar","telephone":"+351937180622","hasMenu":"https://bbrunchcascais.pt/carta.html","address":{"@type":"PostalAddress","streetAddress":"Rua Alexandre Herculano, 11","postalCode":"2750-284","addressLocality":"Cascais","addressCountry":"PT"},"sameAs":["https://www.instagram.com/bbrunchcascais/"]}</script>
 <style>
 @font-face{font-family:'Fraunces';font-weight:700;font-display:swap;src:url(fontes/fraunces-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'DM Sans';font-weight:400;font-display:swap;src:url(fontes/dm-sans-latin-400-normal.woff2) format('woff2')}
@@ -79,28 +79,31 @@ h1 em,h2 em{font-style:italic;color:var(--turquesa)}
 .nav .btn{padding:12px 20px;font-size:15px}
 @media(max-width:860px){.nav .links{display:none}.nav .btn{margin-left:auto}}
 
-/* ---------- topo: texto + parede de fotos reais ---------- */
-.hero{padding:clamp(28px,5vw,64px) 0 clamp(50px,7vw,90px)}
-.hero .w{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(30px,5vw,70px);align-items:center}
+/* navegação por cima da foto do topo (fica sólida ao descer) */
+.nav.sobre{background:transparent;backdrop-filter:none;border-color:transparent;color:#fff}
+.nav.sobre .links a{color:rgba(255,255,255,.85)} .nav.sobre .links a:hover{color:#fff}
+.nav.sobre .marca{color:#fff}
+.nav{transition:background .3s,color .3s,border-color .3s}
+
+/* ---------- topo: imagem limpa a toda a largura ---------- */
+.capa{position:relative;height:100svh;min-height:520px;max-height:980px;margin-top:-72px;background:var(--tinta);overflow:hidden}
+.capa img,.capa video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.capa::before{content:"";position:absolute;inset:0 0 auto;height:170px;z-index:1;background:linear-gradient(180deg,rgba(20,28,28,.6),rgba(20,28,28,.2) 60%,transparent)}
+.capa .pausa{position:absolute;z-index:2;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(251,246,236,.9);color:var(--tinta);font-size:15px;cursor:pointer}
+.capa .desce{position:absolute;z-index:2;left:50%;bottom:22px;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(251,246,236,.9);color:var(--tinta);text-decoration:none;font-size:18px}
+
+/* entrada: nome grande, texto e informação */
+.hero{padding:clamp(50px,7vw,96px) 0 clamp(40px,6vw,80px)}
+.hero .w{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(30px,5vw,80px);align-items:end}
 @media(max-width:900px){.hero .w{grid-template-columns:1fr}}
-.hero h1{font-size:clamp(44px,6.6vw,92px);margin:16px 0 20px}
-.hero p.l{font-size:clamp(17px,1.5vw,20px);color:var(--cinza);max-width:44ch;margin:0 0 30px}
+.hero h1{font-size:clamp(52px,8.4vw,120px);margin:16px 0 22px;letter-spacing:-.03em}
+.hero p.l{font-size:clamp(17px,1.5vw,20px);color:var(--cinza);max-width:52ch;margin:0 0 30px}
 .hero .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.hero .info{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:34px;padding-top:22px;border-top:1px solid var(--risco);font-size:14.5px;color:var(--cinza)}
-.hero .info b{color:var(--tinta);font-weight:700}
-.parede{position:relative;height:min(78vh,720px);display:grid;grid-template-columns:repeat(3,1fr);gap:12px;overflow:hidden;border-radius:var(--raio);
-  -webkit-mask-image:linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent)}
-.coluna{display:flex;flex-direction:column;gap:12px;animation:sobe 60s linear infinite}
-.coluna:nth-child(2){animation-duration:75s;animation-direction:reverse}
-.coluna:nth-child(3){animation-duration:66s}
-.parede:hover .coluna{animation-play-state:paused}
-.coluna img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:var(--papel2)}
-@keyframes sobe{to{transform:translateY(-50%)}}
-@media(max-width:900px){.parede{height:62vh;grid-template-columns:repeat(2,1fr)}.coluna:nth-child(3){display:none}}
-.video-topo{position:relative;height:min(78vh,720px);border-radius:var(--raio);overflow:hidden;background:var(--papel2)}
-.video-topo video{width:100%;height:100%;object-fit:cover}
-.video-topo button{position:absolute;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(251,246,236,.9);color:var(--tinta);font-size:15px;cursor:pointer}
-@media(max-width:900px){.video-topo{height:70vh}}
+.info-c{background:#fff;border-radius:var(--raio);padding:26px 26px 22px;box-shadow:0 24px 50px -34px rgba(30,42,43,.5)}
+.info-c dl{margin:0;display:grid;gap:14px}
+.info-c dt{font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--terra)}
+.info-c dd{margin:2px 0 0;font-size:16.5px}
+.info-c a{text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- secções ---------- */
 .sec{padding:clamp(70px,9vw,120px) 0}
@@ -133,19 +136,28 @@ h1 em,h2 em{font-style:italic;color:var(--turquesa)}
 .mosaico img{width:100%;height:auto;transition:transform .5s ease,filter .3s}
 .mosaico button:hover img{transform:scale(1.03)}
 .mosaico figcaption{display:none}
-.carta-lista{margin-top:60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 48px}
-.carta-lista h3{grid-column:1/-1;font-size:26px;margin:28px 0 6px;padding-bottom:10px;border-bottom:2px solid var(--tinta)}
-.item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--risco)}
-.item .tx{flex:1}
-.item .l1{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-.item b{font-size:17.5px}
-.item .pr{font-weight:700;white-space:nowrap}
-.item p{margin:2px 0 0;color:var(--cinza);font-size:15px;line-height:1.5}
-.item .tag{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:700;color:var(--terra);text-transform:uppercase;letter-spacing:.08em}
-.item img{width:64px;height:64px;object-fit:cover;border-radius:8px}
-.carta-nota{margin-top:18px;color:var(--cinza);font-size:14.5px}
 .carta-ig{margin-top:40px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 30px;padding:26px 0;border-top:1px solid var(--risco);border-bottom:1px solid var(--risco)}
 .carta-ig p{margin:0;font-family:'Fraunces',serif;font-size:clamp(20px,2vw,26px);max-width:34ch}
+.carta-ig .acts{display:flex;flex-wrap:wrap;gap:10px}
+
+/* avaliações do Google */
+.aval .topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 40px;margin-bottom:30px}
+.nota{display:flex;align-items:center;gap:18px;margin-top:10px}
+.nota .num{font-family:'Fraunces',serif;font-size:clamp(56px,7vw,84px);line-height:1}
+.estrelas{color:var(--mostarda);letter-spacing:2px;font-size:20px}
+.nota small{display:block;color:var(--cinza);font-size:14.5px}
+.g{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--cinza)}
+.revs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(280px,360px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-width:thin}
+.rev{scroll-snap-align:start;background:#fff;border-radius:var(--raio);padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 40px -30px rgba(30,42,43,.5)}
+.rev header{display:flex;align-items:center;gap:12px}
+.rev header img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--papel2)}
+.rev header b{display:block;font-size:15.5px}
+.rev header small{color:var(--cinza);font-size:13px}
+.rev p{margin:0;font-size:15.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.rev a{margin-top:auto;font-size:13.5px;color:var(--cinza)}
+.aval .acts{display:flex;flex-wrap:wrap;gap:10px}
+.aval .vazio{background:#fff;border-radius:var(--raio);padding:clamp(26px,4vw,40px);display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}
+.aval .vazio p{margin:0;font-family:'Fraunces',serif;font-size:clamp(22px,2.4vw,30px);max-width:30ch}
 
 /* ver foto em grande */
 .lb{position:fixed;inset:0;z-index:90;background:rgba(20,28,28,.92);display:none;place-items:center;padding:20px}
@@ -246,25 +258,35 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(251,246,2
 </head>
 <body>
 
-<header class="nav" id="nav">
+<header class="nav sobre" id="nav">
   <div class="w">
     <a class="marca" href="#topo"><img src="img/logo.png" alt="" width="40" height="40">B Brunch</a>
-    <nav class="links" aria-label="Secções"><a href="#casa">A casa</a><a href="#cozinha">Da cozinha</a><a href="#visitar">Onde estamos</a></nav>
+    <nav class="links" aria-label="Secções"><a href="#casa">A casa</a><a href="carta.html">Carta</a><a href="#avaliacoes">Avaliações</a><a href="#visitar">Onde estamos</a></nav>
     <button class="btn t" type="button" data-reservar>Reservar mesa</button>
   </div>
 </header>
 
 <main>
-<section class="hero" id="topo">
+<section class="capa" id="topo" aria-label="B Brunch Cascais">
+  <div id="topoMedia"></div>
+  <a class="desce" href="#entrada" aria-label="Descer">↓</a>
+</section>
+
+<section class="hero" id="entrada">
   <div class="w">
     <div>
       <span class="kick" id="tKick"></span>
       <h1 id="tTitulo"></h1>
       <p class="l" id="tTexto"></p>
-      <div class="acts"><button class="btn t" type="button" data-reservar>Reservar mesa</button><a class="btn o seta" href="#cozinha">Ver os pratos</a></div>
-      <div class="info"><span><b>Hoje</b> <span id="tHoje"></span></span><span><b>Onde</b> <span id="tOnde"></span></span></div>
+      <div class="acts"><button class="btn t" type="button" data-reservar>Reservar mesa</button><a class="btn o seta" href="carta.html">Ver a carta</a></div>
     </div>
-    <div id="topoMedia"></div>
+    <div class="info-c">
+      <dl>
+        <div><dt>Hoje</dt><dd id="tHoje"></dd></div>
+        <div><dt>Onde</dt><dd id="tOnde"></dd></div>
+        <div id="tTelBox" hidden><dt>Telefone</dt><dd><a id="tTel"></a></dd></div>
+      </dl>
+    </div>
   </div>
 </section>
 
@@ -287,9 +309,18 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(251,246,2
       <button class="btn c" type="button" data-reservar>Reservar mesa</button>
     </div>
     <div class="mosaico" id="mosaico"></div>
-    <div class="carta-lista" id="cLista" hidden></div>
-    <p class="carta-nota" id="cNota" hidden></p>
-    <div class="carta-ig" id="cIg"><p id="cIgTxt"></p><a class="btn o seta" id="cIgBtn" rel="noopener">Instagram</a></div>
+    <div class="carta-ig"><p id="cIgTxt"></p><div class="acts"><a class="btn t seta" href="carta.html">Ver a carta</a><a class="btn o" id="cIgBtn" rel="noopener">Instagram</a></div></div>
+  </div>
+</section>
+
+<section class="sec aval" id="avaliacoes">
+  <div class="w">
+    <div class="topo rv">
+      <div><span class="kick">Avaliações</span><h2>O que dizem <em>no Google</em></h2><div class="nota" id="gNota" hidden></div></div>
+      <div class="acts"><a class="btn o" id="gVer" rel="noopener">Ver no Google</a><a class="btn c" id="gAvaliar" rel="noopener">Deixar avaliação</a></div>
+    </div>
+    <div class="revs" id="gRevs" hidden></div>
+    <div class="vazio" id="gVazio"><p>Já nos visitou? Conte como foi.</p><span class="g">Avaliações publicadas no Google</span></div>
   </div>
 </section>
 
@@ -403,15 +434,14 @@ const CMS={url:'https://brisrzuvvxkkzhmhsgro.supabase.co',key:'sb_publishable_Xq
 const RES={token:'ayjhifvby3',grupo:6,diasMostrar:120};
 const F=(n,alt)=>({foto:{src:'fotos/'+n+'.jpg'},alt});
 const DEFAULTS={
- "topo":{"kick":"Bistrô · Bar · Specialty Coffee","titulo":"Lunch, Coffee *& Drinks*","texto":"Pratos cheios de cor, café de especialidade e drinks, com esplanada no centro de Cascais.","video":null},
- "fotosTopo":[F('mesa-bowls','Mesa com quatro bowls vista de cima'),F('waffle-abacate','Waffle com abacate, ovo e bacon'),F('acai','Bowl de açaí com fruta e sementes'),F('croissant-pistacio','Croissant com creme de pistácio'),F('bowl-grao','Bowl com grão crocante e húmus de beterraba'),F('chia-figo','Pudim de chia com figo e manga'),F('bowl-camarao-ovo','Bowl de camarão com ovo estrelado'),F('tagliatelle-atum','Tagliatelle com atum'),F('frango-legumes','Frango com legumes assados'),F('ovo-beterraba','Ovo escalfado com beterraba'),F('frango-milho','Frango grelhado com puré de milho'),F('frango-batata-roxa','Frango com puré de batata roxa')],
+ "topo":{"kick":"Bistrô · Bar · Specialty Coffee","titulo":"Lunch, Coffee *& Drinks*","texto":"Pratos cheios de cor, café de especialidade e drinks, com esplanada no centro de Cascais.","foto":{"src":"fotos/tres-bowls-esplanada.jpg"},"alt":"Três bowls numa mesa amarela da esplanada do B Brunch","video":null},
  "sobre":{"titulo":"Uma esplanada *na vila*","texto":"Bowls cheios de cor, ovos, waffles, açaí e café de especialidade, servidos ao sol da calçada de Cascais.\n\nTudo o que vê neste site saiu da nossa cozinha e foi fotografado na nossa esplanada.","foto":{"src":"fotos/esplanada.jpg"},"alt":"A esplanada do B Brunch com a mesa posta","foto2":{"src":"fotos/almoco-esplanada.jpg"},"alt2":"Almoço na esplanada do B Brunch"},
  "pilares":[{"titulo":"Bistrô","texto":"Lunch e brunch, doce ou salgado."},{"titulo":"Bar","texto":"Sumos, smoothies e drinks."},{"titulo":"Specialty Coffee","texto":"Café de especialidade, tirado com cuidado."}],
- "carta":{"titulo":"Da cozinha *para a mesa*","texto":"Fotos tiradas no B Brunch, sem filtros de estúdio.","nota":"Preços em euros, com IVA incluído. Informe-nos de alergias ao reservar.","vazia":"A carta completa e os pratos do dia estão no nosso Instagram."},
+ "carta":{"titulo":"Da cozinha *para a mesa*","texto":"Fotos tiradas no B Brunch, sem filtros de estúdio.","nota":"Preços em euros, com IVA incluído. Informe-nos de alergias ao reservar.","vazia":"Ovos, tostas, waffles, Bali bowls, specialty coffee, matcha e drinks. Os pratos do dia saem primeiro no Instagram."},
  "pratos":[],
  "fotos":[F('mesa-bowls','Mesa com quatro bowls'),F('waffle-abacate','Waffle com abacate'),F('camarao-arroz-negro','Camarão com arroz negro e legumes'),F('acai','Bowl de açaí'),F('frango-batata-roxa','Frango com puré de batata roxa'),F('croissant-pistacio','Croissant com pistácio'),F('bowl-grao','Bowl com grão e húmus de beterraba'),F('tosta-atum','Tosta de atum'),F('chia-figo','Pudim de chia com figo'),F('bowl-camarao-ovo','Bowl de camarão e ovo'),F('smoothie-bowl-salmao','Prato de salmão com smoothie'),F('tagliatelle-atum','Tagliatelle com atum'),F('frango-legumes','Frango com legumes'),F('ovo-beterraba','Ovo escalfado com beterraba'),F('frango-milho','Frango com puré de milho'),F('frango-batata-roxa-2','Frango com batata roxa e brócolos'),F('matcha-ube','Bebida de matcha e ube')],
- "esplanada":{"titulo":"A mesa *está à espera*","texto":"Escolha o dia, a hora e quantas pessoas. A confirmação é imediata.","foto":{"src":"fotos/tres-bowls-esplanada.jpg"},"video":null},
- "visitar":{"titulo":"Venha ter connosco","morada":"Rua Nova da Alfarrobeira, n.º 6, Loja 1\n2750-338 Cascais","telefone":"","email":"","instagram":"bbrunchcascais","mapa":"Rua Nova da Alfarrobeira 6, 2750-338 Cascais","foto":{"src":"fotos/fachada.jpg"}},
+ "esplanada":{"titulo":"A mesa *está à espera*","texto":"Escolha o dia, a hora e quantas pessoas. A confirmação é imediata.","foto":{"src":"fotos/mesa-bowls.jpg"},"video":null},
+ "visitar":{"titulo":"Venha ter connosco","morada":"Rua Alexandre Herculano, 11\n2750-284 Cascais","telefone":"+351 937 180 622","email":"","instagram":"bbrunchcascais","mapa":"B Brunch Cascais, Rua Alexandre Herculano 11, 2750-284 Cascais","google_place":"ChIJ348RZk3FHg0Rr7kKQJ-4c4g","foto":{"src":"fotos/fachada.jpg"}},
  "reservas":{"texto":"Até 6 pessoas, a mesa fica logo confirmada. Grupos maiores são confirmados pela nossa equipa."},
  "legal":{"empresa":"Calendario Virtuoso, Lda.","nif":"51938047","sede":"Rua Nova da Alfarrobeira, n.º 6, Loja 1, 2750-338 Cascais"}
 };
@@ -441,20 +471,8 @@ function init(C){
   /* topo */
   ao('#tKick').textContent=C.topo.kick; ao('#tTitulo').innerHTML=fmt(C.topo.titulo); ao('#tTexto').innerHTML=fmt(C.topo.texto);
   ao('#tOnde').textContent=(C.visitar.morada||'').split('\n')[0];
-  if(vsrc(C.topo.video)){
-    ao('#topoMedia').innerHTML=`<div class="video-topo">${videoHTML(C.topo.video)}<button type="button" id="vPausa" aria-label="Pausar vídeo">❚❚</button></div>`;
-    const v=ao('#topoMedia video'),b=ao('#vPausa');
-    b.addEventListener('click',()=>{if(v.paused){v.play();b.textContent='❚❚';b.setAttribute('aria-label','Pausar vídeo')}else{v.pause();b.textContent='▶';b.setAttribute('aria-label','Ver vídeo')}});
-  }else{
-    const fs=(C.fotosTopo||[]).filter(f=>src(f.foto));
-    if(fs.length){
-      const cols=[[],[],[]];fs.forEach((f,i)=>cols[i%3].push(f));
-      const tile=f=>`<img src="${esc(peq(src(f.foto)))}" alt="${esc(f.alt||'')}" loading="lazy" decoding="async">`;
-      /* cada coluna repete-se para o movimento não ter fim */
-      ao('#topoMedia').innerHTML=`<div class="parede" aria-label="Fotos do BBrunch">${cols.map(c=>`<div class="coluna">${c.map(tile).join('')}${c.map(f=>tile({...f,alt:''})).join('')}</div>`).join('')}</div>`;
-      ao('.parede img').loading='eager';
-    }
-  }
+  ao('#topoMedia').innerHTML=vsrc(C.topo.video)?videoHTML(C.topo.video)+'<button class="pausa" type="button" id="vPausa" aria-label="Pausar vídeo">❚❚</button>':(src(C.topo.foto)?`<img src="${esc(src(C.topo.foto))}" alt="${esc(C.topo.alt||'')}" fetchpriority="high">`:'');
+  const vp=ao('#vPausa');if(vp){const v=ao('#topoMedia video');vp.addEventListener('click',()=>{if(v.paused){v.play();vp.textContent='❚❚';vp.setAttribute('aria-label','Pausar vídeo')}else{v.pause();vp.textContent='▶';vp.setAttribute('aria-label','Ver vídeo')}})}
   /* a casa */
   ao('#sTitulo').innerHTML=fmt(C.sobre.titulo); ao('#sTexto').innerHTML=paras(C.sobre.texto);
   ao('#sFotos').innerHTML=[[C.sobre.foto,C.sobre.alt],[C.sobre.foto2,C.sobre.alt2]].filter(x=>src(x[0])).map(([f,a])=>`<figure><img src="${esc(peq(src(f)))}" alt="${esc(a||'')}" loading="lazy"></figure>`).join('');
@@ -464,13 +482,7 @@ function init(C){
   const fotos=(C.fotos||[]).filter(f=>src(f.foto));
   ao('#mosaico').innerHTML=fotos.map((f,i)=>`<button type="button" data-i="${i}" aria-label="Ver em grande: ${esc(f.alt||'foto')}"><img src="${esc(peq(src(f.foto)))}" alt="${esc(f.alt||'')}" loading="lazy" decoding="async"></button>`).join('');
   iniciaLightbox(fotos);
-  const pratos=(C.pratos||[]).filter(p=>p.nome);
-  if(pratos.length){
-    const cats=[...new Set(pratos.map(p=>p.categoria||'Carta'))];
-    ao('#cLista').hidden=false; ao('#cNota').hidden=!C.carta.nota; ao('#cNota').innerHTML=fmt(C.carta.nota);
-    ao('#cLista').innerHTML=cats.map(c=>`<h3>${esc(c)}</h3>`+pratos.filter(p=>(p.categoria||'Carta')===c).map(p=>`<div class="item">${src(p.foto)?`<img src="${esc(peq(src(p.foto)))}" alt="" loading="lazy">`:''}<div class="tx"><div class="l1"><b>${esc(p.nome)}${p.destaque?`<span class="tag">${esc(p.destaque)}</span>`:''}</b>${p.preco?`<span class="pr">${esc(String(p.preco).replace('.',','))}${/€/.test(p.preco)?'':' €'}</span>`:''}</div>${p.descricao?`<p>${fmt(p.descricao)}</p>`:''}</div></div>`).join('')).join('');
-  }
-  ao('#cIgTxt').textContent=pratos.length?'Os pratos do dia e as novidades saem primeiro no Instagram.':C.carta.vazia;
+  ao('#cIgTxt').textContent=C.carta.vazia;
   /* esplanada a toda a largura */
   const E=C.esplanada;
   ao('#lMedia').innerHTML=vsrc(E.video)?videoHTML(E.video):(src(E.foto)?`<img src="${esc(src(E.foto))}" alt="" loading="lazy">`:'');
@@ -489,6 +501,8 @@ function init(C){
   const L=C.legal; ao('#rEmpresa').innerHTML=[esc(L.empresa),L.nif?'NIF '+esc(L.nif):'',L.sede?'Sede: '+esc(L.sede):''].filter(Boolean).join('<br>');
   ao('#resSub').textContent=C.reservas.texto;
   CONTACTO=tel?V.telefone:'';
+  if(tel){ao('#tTelBox').hidden=false;ao('#tTel').href='tel:'+tel;ao('#tTel').textContent=V.telefone}
+  iniciaAvaliacoes(V.google_place);
   iniciaPagina(); iniciaReservas(); pintaHoje();
   addEventListener('bbrunch:horario',pintaHoje);
 }
@@ -509,8 +523,26 @@ function iniciaLightbox(fotos){
   lb.addEventListener('touchend',e=>{if(x0==null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)mostra(i+(d<0?1:-1));x0=null});
 }
 
+/* avaliações do Google: a função google-avaliacoes lê a nota e as últimas avaliações (cache de 12 h) */
+function iniciaAvaliacoes(pid){
+  const sec=ao('#avaliacoes');if(!pid){sec.hidden=true;return}
+  const ver=`https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(pid)}`,av=`https://search.google.com/local/writereview?placeid=${encodeURIComponent(pid)}`;
+  ao('#gVer').href=ver;ao('#gAvaliar').href=av;
+  const est=n=>'★★★★★'.slice(0,Math.round(n))+'☆☆☆☆☆'.slice(0,5-Math.round(n));
+  if(!ao_vivo)return;
+  fetch(CMS.url+'/functions/v1/google-avaliacoes',{method:'POST',headers:{'Content-Type':'application/json',apikey:CMS.key},body:JSON.stringify({site:CMS.site})})
+    .then(r=>r.json()).then(g=>{
+      if(!g||!g.ok)return;
+      if(g.url)ao('#gVer').href=g.url;
+      if(g.nota){ao('#gNota').hidden=false;ao('#gNota').innerHTML=`<span class="num">${esc(String(g.nota).replace('.',','))}</span><span><span class="estrelas" aria-label="${esc(g.nota)} em 5">${est(g.nota)}</span><small>${esc(g.total)} avaliações no Google</small></span>`}
+      const rs=(g.avaliacoes||[]).filter(r=>r.texto);
+      if(rs.length){ao('#gVazio').hidden=true;ao('#gRevs').hidden=false;
+        ao('#gRevs').innerHTML=rs.map(r=>`<article class="rev"><header>${r.foto?`<img src="${esc(r.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<div><b>${esc(r.autor)}</b><small><span class="estrelas" style="font-size:14px" aria-label="${esc(r.estrelas)} em 5">${est(r.estrelas)}</span> · ${esc(r.quando)}</small></div></header><p>${esc(r.texto)}</p>${r.url?`<a href="${esc(r.url)}" rel="noopener">Ver no Google</a>`:''}</article>`).join('')}
+    }).catch(()=>{});
+}
+
 function iniciaPagina(){
-  const nav=ao('#nav'),f=()=>nav.classList.toggle('solid',scrollY>10);addEventListener('scroll',f,{passive:true});f();
+  const nav=ao('#nav'),capa=ao('.capa'),f=()=>{const sob=scrollY<(capa?capa.offsetHeight-80:0);nav.classList.toggle('sobre',sob);nav.classList.toggle('solid',!sob)};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f();
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visto');io.unobserve(e.target)}}),{threshold:.1});
   todos('.rv').forEach(el=>io.observe(el));
 }
