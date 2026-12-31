@@ -232,7 +232,8 @@ const MOCK = "// Supabase simulado no navegador (só leitura dos dados copiados;
 // ------------------------------------------------------------------ 2c. prévia ao vivo do site real + reservas que entram no Balcão
 {
     // a app corre em https://diostock.pt e o site do cliente em https://site-teste.pt (servidos a partir do repositório)
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+    // sem service worker: no Chromium do CI os pedidos dele não passam pelo route e iam ao diostock.pt real (versão diferente → a app recarregava a meio do teste)
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, serviceWorkers: 'block' });
     const tipo = f => tipos[path.extname(f)] || 'application/octet-stream';
     await ctx.route('**/*', r => {
         const u = r.request().url(); let m;
