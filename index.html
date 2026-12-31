@@ -21496,7 +21496,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798751656';
+        const DS_BUILD = '1798756752';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -32323,15 +32323,15 @@ html.dark .eq-tx-periodo button { border-color: #44332A; }
             b.dataset.k = m[1]; b.dataset.s = m[2];
         });
         if (!eqPodeEditar()) { if (tab) tab.classList.remove('eq-pincel'); pincel = null; return; }
-        if (pincel && !(pincel === 'folga' || eqTurno(pincel))) pincel = null;
+        if (pincel && !(pincel === 'folga' || pincel === 'ferias' || eqTurno(pincel))) pincel = null;
         el.querySelectorAll('td.c > button[data-k]').forEach(b => {
             const c = eqCel(b.dataset.k, b.dataset.s);
             if (eqTrab(c)) b.insertAdjacentHTML('beforeend', '<span class="eq-al l" data-lado="ini" aria-hidden="true"></span><span class="eq-al r" data-lado="fim" aria-hidden="true"></span>');
         });
         const card = el.querySelector('.eq-card'); if (!card) return;
-        card.insertAdjacentHTML('beforebegin', `<div class="eq-pal" id="eq-pal"><b>Arrastar:</b>${e.turnos.map(t => `<button type="button" class="pc ${pincel === t.id ? 'on' : ''}" data-pal="${esc(t.id)}" aria-pressed="${pincel === t.id}"><i class="fas fa-grip-vertical"></i>${esc(t.nome)}<small>${esc(t.ini)}–${esc(t.fim)}</small></button>`).join('')}<button type="button" class="pc ${pincel === 'folga' ? 'on' : ''}" data-pal="folga" aria-pressed="${pincel === 'folga'}"><i class="fas fa-grip-vertical"></i>Folga</button>
+        card.insertAdjacentHTML('beforebegin', `<div class="eq-pal" id="eq-pal"><b>Arrastar:</b>${e.turnos.map(t => `<button type="button" class="pc ${pincel === t.id ? 'on' : ''}" data-pal="${esc(t.id)}" aria-pressed="${pincel === t.id}"><i class="fas fa-grip-vertical"></i>${esc(t.nome)}<small>${esc(t.ini)}–${esc(t.fim)}</small></button>`).join('')}<button type="button" class="pc ${pincel === 'folga' ? 'on' : ''}" data-pal="folga" aria-pressed="${pincel === 'folga'}"><i class="fas fa-grip-vertical"></i>Folga</button><button type="button" class="pc ${pincel === 'ferias' ? 'on' : ''}" data-pal="ferias" aria-pressed="${pincel === 'ferias'}"><i class="fas fa-grip-vertical"></i>Férias</button>
             <span class="modo" role="group" aria-label="Ao arrastar um dia"><button type="button" class="${modoCopiar ? '' : 'on'}" onclick="eqArrastoModo(false)">Mover</button><button type="button" class="${modoCopiar ? 'on' : ''}" onclick="eqArrastoModo(true)">Copiar</button></span>
-            <span class="dica">${pincel ? `<b>A pintar com ${esc(pincel === 'folga' ? 'Folga' : eqTurnoNome(pincel))}:</b> toque nos dias. Toque outra vez no turno para parar.` : (matchMedia('(hover: none)').matches ? `<b>Segure um dia</b> e arraste para outro dia ou pessoa. Puxe as <b>bordas</b> para mudar as horas. Toque num turno e depois nos dias.` : `<b>Arraste</b> um dia para outro dia ou outra pessoa (Ctrl para copiar). Puxe as <b>bordas</b> de um dia para mudar as horas. Toque num turno e depois nos dias para os preencher.`)}</span></div>`);
+            <span class="dica">${pincel ? `<b>A pintar com ${esc(pincel === 'folga' ? 'Folga' : pincel === 'ferias' ? 'Férias' : eqTurnoNome(pincel))}:</b> toque nos dias. Toque outra vez no turno para parar.` : (matchMedia('(hover: none)').matches ? `<b>Segure um dia</b> e arraste para outro dia ou pessoa. Puxe as <b>bordas</b> para mudar as horas. Toque num turno e depois nos dias.` : `<b>Arraste</b> um dia para outro dia ou outra pessoa (Ctrl para copiar). Puxe as <b>bordas</b> de um dia para mudar as horas. Toque num turno e depois nos dias para os preencher.`)}</span></div>`);
         if (tab) tab.classList.toggle('eq-pincel', !!pincel);
     }
     window.eqArrastoModo = v => { modoCopiar = !!v; try { localStorage.setItem('ds_eq_arrasto', v ? 'copiar' : 'mover'); } catch (_) {} eqPintar(); };
@@ -32340,6 +32340,7 @@ html.dark .eq-tx-periodo button { border-color: #44332A; }
     function aplicarPaleta(pal, k, sid, comToast) {
         const c = eqCel(k, sid), foto = fotoCelulas([[k, sid]]); let v, msg;
         if (pal === 'folga') { if (c && c.folga && !c.ferias) return false; v = { folga: true }; msg = `${nomeP(sid)}: folga na ${diaL(k)}.`; }
+        else if (pal === 'ferias') { if (c && c.ferias) return false; v = { folga: true, ferias: true }; msg = `${nomeP(sid)}: férias na ${diaL(k)}.`; }
         else {
             const t = eqTurno(pal); if (!t) return false;
             if (c && !c.folga && !c.fd && (c.t || []).includes(pal)) { if (comToast) dsToast(`${nomeP(sid)} já está no ${t.nome} na ${diaL(k)}.`); return false; }
@@ -32402,7 +32403,7 @@ html.dark .eq-tx-periodo button { border-color: #44332A; }
         document.querySelectorAll('#eq-corpo td.eq-orig, #eq-corpo td.eq-estica').forEach(t => t.classList.remove('eq-orig', 'eq-estica'));
         limparAlvos();
         if (!d.ativo) {
-            if (d.tipo === 'pal' && !cancel) { pincel = pincel === d.id ? null : d.id; eqPintar(); if (pincel) dsToast(`Toque nos dias para pôr ${pincel === 'folga' ? 'Folga' : eqTurnoNome(pincel)}.`); }
+            if (d.tipo === 'pal' && !cancel) { pincel = pincel === d.id ? null : d.id; eqPintar(); if (pincel) dsToast(`Toque nos dias para pôr ${pincel === 'folga' ? 'Folga' : pincel === 'ferias' ? 'Férias' : eqTurnoNome(pincel)}.`); }
             return;
         }
         window._eqSemClique = Date.now();
@@ -32431,8 +32432,9 @@ html.dark .eq-tx-periodo button { border-color: #44332A; }
             comecar(); return;
         }
         if (pc) { D = { tipo: 'pal', el: pc, id: pc.dataset.pal, x: ev.clientX, y: ev.clientY, toque }; return; }
-        if (btn && !pincel && eqCel(btn.dataset.k, btn.dataset.s)) {
-            D = { tipo: 'cel', btn, k: btn.dataset.k, sid: btn.dataset.s, x: ev.clientX, y: ev.clientY, toque };
+        if (btn && eqCel(btn.dataset.k, btn.dataset.s)) {
+            // com um turno escolhido na barra, arrastar logo pinta; segurar e depois arrastar leva o dia para outro sítio (não duplica)
+            D = { tipo: 'cel', btn, k: btn.dataset.k, sid: btn.dataset.s, x: ev.clientX, y: ev.clientY, toque, t0: Date.now(), comPincel: !!pincel };
             if (toque) D.tm = setTimeout(comecar, 380);
         }
     }, true);
@@ -32441,6 +32443,7 @@ html.dark .eq-tx-periodo button { border-color: #44332A; }
         const dx = ev.clientX - D.x, dy = ev.clientY - D.y, longe = Math.hypot(dx, dy);
         if (!D.ativo) {
             if (D.tipo === 'cel' && D.toque) { if (longe > 10) { clearTimeout(D.tm); D = null; } return; }   // dedo a deslizar: é scroll
+            if (D.tipo === 'cel' && D.comPincel && longe > 6 && Date.now() - D.t0 < 350) { D = null; return; }   // arrasto rápido com o pincel: pinta
             if (longe > 6) { D.x = ev.clientX; D.y = ev.clientY; comecar(); } else return;
         }
         if (D.tipo === 'esticar') { esticarMostrar(ev.clientX); return; }
@@ -35722,6 +35725,29 @@ html.dark #auth-screen.ac .ac-erro{color:#F87171}html.dark #auth-screen.ac .ac-e
 /* "Copiar semana anterior" passou a ser o botão "Repetir semana passada" no estado da semana */
 #eq-page .eq-bar button[onclick="eqCopiarSemana()"]{display:none}
 @media (max-width:700px){#eq-page .eq-pal .dica{display:none}}
+.eq3-ctx{position:fixed;z-index:9000;min-width:220px;max-width:280px;background:#fff;border:1.5px solid #E4DCCF;border-radius:14px;box-shadow:0 10px 28px rgba(35,31,32,.16);padding:6px;font:500 14px 'Schibsted Grotesk',system-ui,sans-serif;color:#231F20}
+.eq3-ctx .cab{display:flex;justify-content:space-between;gap:8px;padding:6px 8px 8px;border-bottom:1px solid #E4DCCF;margin-bottom:4px}
+.eq3-ctx .cab span{color:#7A6A60;font-size:13px}
+.eq3-ctx button{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:8px 10px;border:0;background:none;border-radius:10px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.eq3-ctx button:hover,.eq3-ctx button:focus-visible{background:#FBEDE6;outline:none}
+.eq3-ctx button i{width:16px;text-align:center;color:#983808}
+.eq3-ctx button small{margin-left:auto;color:#7A6A60;font-size:12px}
+.eq3-ctx button.d,.eq3-ctx button.d i{color:#B91C1C}
+.eq3-ctx button.mais{border-top:1px solid #E4DCCF;border-radius:0 0 10px 10px;margin-top:4px;color:#5B4A40}
+.eq3-ctx button.p{justify-content:center;background:#983808;color:#fff;font-weight:700;margin-top:6px}
+.eq3-ctx button.volta{color:#5B4A40;font-size:13px;min-height:32px}
+.eq3-ctx .nota{margin:4px 10px;color:#5B4A40;font-size:13px}
+.eq3-ctx .horas{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 6px}
+.eq3-ctx .horas label{display:grid;gap:4px;font-size:12px;color:#5B4A40}
+.eq3-ctx .horas input{font:600 16px 'Schibsted Grotesk',sans-serif;padding:8px;border:1.5px solid #E4DCCF;border-radius:10px;min-width:0}
+.eq3-ctx .dias{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px}
+.eq3-ctx .dias button{flex-direction:column;gap:0;border:1.5px solid #E4DCCF;justify-content:center;text-align:center}
+.eq3-ctx .dias button small{margin:0}
+.eq3-ctx.folha{left:8px!important;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));top:auto!important;max-width:none;min-width:0;max-height:70vh;overflow:auto;border-radius:18px;padding:8px}
+.eq3-ctx.folha button{min-height:46px}
+html.dark .eq3-ctx{background:#2A1B14;border-color:#44332A;color:#F2ECE4}
+html.dark .eq3-ctx button:hover,html.dark .eq3-ctx button:focus-visible{background:#3a261c}
+html.dark .eq3-ctx button i{color:#E0794F}
 /* ======================================================= ESCALA EM 3 GESTOS (31/12/2026)
    1) Repetir semana passada  2) tocar/arrastar na grelha  3) rever e publicar.  Mesmo modelo de dados + equipa.publicacoes. */
 #tab-equipa .eq3-estado { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--eq-linha); border-radius: 14px; background: var(--eq-card); }
@@ -35834,7 +35860,7 @@ html.dark #tab-equipa .eq3-dc.folga { background: #2A1B14; color: #C9BBAF; }
     function porCel(k, sid, v) { const e = eqDados(); if (v) (e.escala[k] = e.escala[k] || {})[sid] = v; else if (e.escala[k]) { delete e.escala[k][sid]; if (!Object.keys(e.escala[k]).length) delete e.escala[k]; } }
     function alternar(k, sid) {
         const c = eqCel(k, sid);
-        if (!simples(c)) return eqCelula(k, sid);          // com horário próprio, faltas ou férias: abre os detalhes
+        if (!simples(c)) return window.eq3Menu(k, sid);    // com horário próprio, faltas ou férias: abre o menu pequeno
         porCel(k, sid, proximo(c)); eqGuardar(); eqPintar();
     }
     window.eqAlternar = alternar;
@@ -35844,6 +35870,7 @@ html.dark #tab-equipa .eq3-dc.folga { background: #2A1B14; color: #C9BBAF; }
     const celEm = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest ? el.closest('#eq-corpo td.c > button[data-k], #eq-corpo .eq3-dc[data-k]') : null; };
     function valorPincel(pal, c) {
         if (pal === 'folga') return { folga: true };
+        if (pal === 'ferias') return { folga: true, ferias: true };
         if (!eqTurno(pal)) return undefined;
         if (c && !c.folga && !c.fd) { const t = (c.t || []).filter(eqTurno); return t.includes(pal) ? c : Object.assign(copia(c), { t: t.concat(pal) }); }
         return { t: [pal] };
@@ -35852,10 +35879,11 @@ html.dark #tab-equipa .eq3-dc.folga { background: #2A1B14; color: #C9BBAF; }
         P = null; if (ev.button > 0 || !eqPodeEditar() || typeof eqVista === 'undefined' || eqVista !== 'escala') return;
         const pal = (API().estado && API().estado().pincel) || null; if (!pal) return;
         const b = ev.target.closest && ev.target.closest('#eq-corpo td.c > button[data-k], #eq-corpo .eq3-dc[data-k]'); if (!b) return;
-        P = { pal, de: b, vistas: new Set([b.dataset.k + '|' + b.dataset.s]), lista: [[b.dataset.k, b.dataset.s]], ativo: false };
+        P = { pal, de: b, vistas: new Set([b.dataset.k + '|' + b.dataset.s]), lista: [[b.dataset.k, b.dataset.s]], ativo: false, t0: Date.now(), cheia: !!eqCel(b.dataset.k, b.dataset.s) && !!b.closest('td') };
     }, true);
     document.addEventListener('pointermove', ev => {
         if (!P) return;
+        if (!P.ativo && P.cheia && Date.now() - P.t0 >= 350) { P = null; return; }   // segurou num dia com turno: é para o mudar de sítio
         const b = celEm(ev.clientX, ev.clientY); if (!b) return;
         const id = b.dataset.k + '|' + b.dataset.s; if (P.vistas.has(id)) return;
         P.ativo = true; P.vistas.add(id); P.lista.push([b.dataset.k, b.dataset.s]);
@@ -35869,7 +35897,7 @@ html.dark #tab-equipa .eq3-dc.folga { background: #2A1B14; color: #C9BBAF; }
         const antes = p.lista.map(([k, sid]) => [k, sid, copia(eqCel(k, sid))]);
         let n = 0; p.lista.forEach(([k, sid]) => { const c = eqCel(k, sid), v = valorPincel(p.pal, c); if (v && v !== c) { porCel(k, sid, v); n++; } });
         eqGuardar(); eqPintar();
-        const nome = p.pal === 'folga' ? 'Folga' : eqTurnoNome(p.pal);
+        const nome = p.pal === 'folga' ? 'Folga' : p.pal === 'ferias' ? 'Férias' : eqTurnoNome(p.pal);
         desfazer(`${nome} em ${n} ${n === 1 ? 'dia' : 'dias'}.`, antes);
     });
     function desfazer(msg, antes) {
@@ -35890,7 +35918,7 @@ html.dark #tab-equipa .eq3-dc.folga { background: #2A1B14; color: #C9BBAF; }
     document.addEventListener('pointerup', ev => {
         const l = LP; LP = null; if (!l || !eqPodeEditar()) return;
         const fim = ev.target.closest && ev.target.closest('#eq-corpo td.c > button[data-k], #eq-corpo .eq3-dc[data-k]');
-        if (fim === l.b && Date.now() - l.t > 480) { window._eqSemClique = Date.now(); setTimeout(() => eqCelula(l.b.dataset.k, l.b.dataset.s), 0); }   // segurar = detalhes
+        if (fim === l.b && Date.now() - l.t > 480) { window._eqSemClique = Date.now(); setTimeout(() => window.eq3Menu(l.b.dataset.k, l.b.dataset.s, ev.clientX, ev.clientY), 0); }   // segurar sem mexer = menu pequeno
     }, true);
     document.addEventListener('click', ev => {
         const b = ev.target.closest && ev.target.closest('#eq-corpo td.c > button[data-k], #eq-corpo .eq3-dc[data-k]'); if (!b) return;
@@ -35907,11 +35935,11 @@ html.dark #tab-equipa .eq3-dc.folga { background: #2A1B14; color: #C9BBAF; }
         ev.preventDefault();
         // o 1.º clique já alternou: volta ao que estava e abre os detalhes
         if (window._eq3Ult && window._eq3Ult.k === b.dataset.k && window._eq3Ult.s === b.dataset.s) { porCel(b.dataset.k, b.dataset.s, window._eq3Ult.v); eqGuardar(); eqPintar(); }
-        eqCelula(b.dataset.k, b.dataset.s);
+        window.eq3Menu(b.dataset.k, b.dataset.s, ev.clientX, ev.clientY);
     });
     const oAlt = alternar;
     alternar = function (k, sid) { window._eq3Ult = { k, s: sid, v: copia(eqCel(k, sid)) }; return oAlt(k, sid); };
-    document.addEventListener('contextmenu', ev => { const b = ev.target.closest && ev.target.closest('#eq-corpo td.c > button[data-k], #eq-corpo .eq3-dc[data-k]'); if (b && eqPodeEditar() && ev.pointerType !== 'touch' && !(matchMedia('(hover: none)').matches)) { ev.preventDefault(); eqCelula(b.dataset.k, b.dataset.s); } });
+    document.addEventListener('contextmenu', ev => { const b = ev.target.closest && ev.target.closest('#eq-corpo td.c > button[data-k], #eq-corpo .eq3-dc[data-k]'); if (b && eqPodeEditar() && ev.pointerType !== 'touch' && !(matchMedia('(hover: none)').matches)) { ev.preventDefault(); ev.stopPropagation(); window.eq3Menu(b.dataset.k, b.dataset.s, ev.clientX, ev.clientY); } }, true);
 
     // ---------------------------------------------------------------- atalhos: dia, pessoa, semana
     function eqDiaMenu(i) {
@@ -36077,8 +36105,93 @@ html.dark #tab-equipa .eq3-dc.folga { background: #2A1B14; color: #C9BBAF; }
     document.addEventListener('keydown', ev => {
         if (ev.key !== 'Enter' || !ev.shiftKey) return;
         const b = ev.target.closest && ev.target.closest('#eq-corpo td.c > button[data-k], #eq-corpo .eq3-dc[data-k]'); if (!b || !eqPodeEditar()) return;
-        ev.preventDefault(); eqCelula(b.dataset.k, b.dataset.s);
+        ev.preventDefault(); const r = b.getBoundingClientRect(); window.eq3Menu(b.dataset.k, b.dataset.s, r.left + r.width / 2, r.bottom);
     }, true);
+
+    // ---------------------------------------------------------------- menu pequeno do dia (botão direito, segurar, duplo clique)
+    function fecharMenu() { const m = document.getElementById('eq3-ctx'); if (m) m.remove(); document.removeEventListener('pointerdown', foraMenu, true); }
+    function foraMenu(ev) { const m = document.getElementById('eq3-ctx'); if (m && !m.contains(ev.target)) fecharMenu(); }
+    function mudar(k, sid, v, msg) { const antes = [[k, sid, copia(eqCel(k, sid))]]; porCel(k, sid, v); eqGuardar(); eqPintar(); fecharMenu(); desfazer(msg, antes); }
+    const diaNome = k => { const d = eqData(k); return EQ_DIAS_L[(d.getDay() + 6) % 7] + ', ' + d.getDate(); };
+    window.eq3Menu = function (k, sid, x, y) {
+        if (!eqPodeEditar()) return;
+        fecharMenu();
+        if (x == null) { const cb = document.querySelector(`#eq-corpo [data-k="${k}"][data-s="${sid}"]`); if (cb) { const r = cb.getBoundingClientRect(); x = r.left + r.width / 2; y = r.bottom; } }
+        const e = eqDados(), s = eqPessoaDe(sid), c = eqCel(k, sid), trab = c && !c.folga && (c.t || []).length;
+        const T = (c && c.t || []).filter(eqTurno);
+        const m = document.createElement('div'); m.id = 'eq3-ctx'; m.className = 'eq3-ctx'; m.dataset.t = Date.now(); m.setAttribute('role', 'menu');
+        const op = (a, ic, txt, extra) => `<button type="button" role="menuitem" data-a="${a}"${extra || ''}><i class="fas ${ic}"></i>${txt}</button>`;
+        const inicio = () => {
+            let h = `<div class="cab"><b>${esc(s ? s.nome : '')}</b><span>${esc(diaNome(k))}</span></div>`;
+            if (!trab) h += e.turnos.map(t => op('turno', 'fa-clock', esc(t.nome) + ` <small>${esc(t.ini)}–${esc(t.fim)}</small>`, ` data-t="${esc(t.id)}"`)).join('');
+            if (trab) h += op('hora', 'fa-clock', 'Alterar horário') + op('falta', 'fa-user-xmark', (c.ft || []).length || c.fd ? 'Falta (mudar)' : 'Dar falta');
+            if (c) h += op('pessoa', 'fa-right-left', 'Trocar pessoa') + op('dia', 'fa-calendar-day', 'Mudar de dia');
+            if (!c || !c.folga || c.ferias) h += op('folga', 'fa-mug-hot', 'Folga');
+            if (!c || !c.ferias) h += op('ferias', 'fa-umbrella-beach', 'Férias');
+            if (c) h += op('apagar', 'fa-trash-can', 'Excluir', ' class="d"');
+            h += op('avancado', 'fa-sliders', 'Configurações avançadas', ' class="mais"');
+            return h;
+        };
+        const voltar = '<button type="button" class="volta" data-a="voltar"><i class="fas fa-arrow-left"></i>Voltar</button>';
+        m.innerHTML = inicio();
+        document.body.appendChild(m);
+        const pos = () => {
+            const tel = innerWidth < 600 || x == null || matchMedia('(hover: none)').matches;
+            m.classList.toggle('folha', tel);
+            if (tel) { m.style.left = m.style.top = ''; return; }
+            const w = m.offsetWidth, h = m.offsetHeight;
+            m.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + 'px';
+            m.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
+        };
+        pos();
+        setTimeout(() => { document.addEventListener('pointerdown', foraMenu, true); const b = m.querySelector('button'); if (b) b.focus({ preventScroll: true }); }, 0);
+        m.addEventListener('keydown', ev => {
+            if (ev.key === 'Escape') { ev.preventDefault(); fecharMenu(); return; }
+            if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); const l = [...m.querySelectorAll('button')], i = l.indexOf(document.activeElement); const n = l[(i + (ev.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length]; if (n) n.focus(); }
+        });
+        m.addEventListener('click', ev => {
+            const b = ev.target.closest('button'); if (!b) return; ev.stopPropagation();
+            const a = b.dataset.a, nome = s ? s.nome : '';
+            if (a === 'voltar') { m.innerHTML = inicio(); pos(); return; }
+            if (a === 'turno') { const t = eqTurno(b.dataset.t); return mudar(k, sid, { t: [b.dataset.t] }, `${nome} no ${t ? t.nome : 'turno'} na ${diaNome(k)}.`); }
+            if (a === 'folga') return mudar(k, sid, { folga: true }, `${nome}: folga na ${diaNome(k)}.`);
+            if (a === 'ferias') return mudar(k, sid, { folga: true, ferias: true }, `${nome}: férias na ${diaNome(k)}.`);
+            if (a === 'apagar') return mudar(k, sid, null, `${nome}: dia limpo (${diaNome(k)}).`);
+            if (a === 'avancado') { fecharMenu(); return eqCelula(k, sid); }
+            if (a === 'hora') {
+                const ini = c.ini || (eqTurno(T[0]) || {}).ini || '', fim = c.fim || (eqTurno(T[T.length - 1]) || {}).fim || '';
+                m.innerHTML = `${voltar}<div class="horas"><label>Entra<input type="time" id="eq3-ctx-ini" value="${esc(ini)}"></label><label>Sai<input type="time" id="eq3-ctx-fim" value="${esc(fim)}"></label></div><button type="button" class="p" data-a="hora-ok">Guardar horário</button>`;
+                pos(); setTimeout(() => { const i = document.getElementById('eq3-ctx-ini'); if (i) i.focus(); }, 0); return;
+            }
+            if (a === 'hora-ok') {
+                const i = document.getElementById('eq3-ctx-ini').value, f = document.getElementById('eq3-ctx-fim').value;
+                if (!i || !f) return dsToast('Indique a hora de entrada e de saída.', true);
+                const v = copia(c); v.ini = i; v.fim = f; return mudar(k, sid, v, `${nome}: ${i}–${f} na ${diaNome(k)}.`);
+            }
+            if (a === 'falta') {
+                const ft = c.ft || [];
+                m.innerHTML = voltar + T.map(t => op('falta-t', ft.includes(t) ? 'fa-square-check' : 'fa-square', 'Faltou ao ' + esc(eqTurnoNome(t)), ` data-t="${esc(t)}"`)).join('') +
+                    (T.length > 1 ? op('falta-dia', c.fd ? 'fa-square-check' : 'fa-square', 'Faltou ao dia todo') : '') +
+                    ((ft.length || c.fd) ? op('falta-nao', 'fa-rotate-left', 'Tirar a falta') : '');
+                pos(); return;
+            }
+            if (a === 'falta-t') { const v = copia(c), t = b.dataset.t, ft = (v.ft || []).filter(x => x !== t); if (!(c.ft || []).includes(t)) ft.push(t); if (ft.length) v.ft = ft; else delete v.ft; delete v.fd; return mudar(k, sid, v, `${nome}: ${ft.includes(t) ? 'falta' : 'sem falta'} no ${eqTurnoNome(t)}.`); }
+            if (a === 'falta-dia') { const v = copia(c); if (c.fd) delete v.fd; else { v.fd = true; delete v.ft; } return mudar(k, sid, v, `${nome}: ${c.fd ? 'sem falta' : 'faltou ao dia todo'} (${diaNome(k)}).`); }
+            if (a === 'falta-nao') { const v = copia(c); delete v.ft; delete v.fd; delete v.fm; return mudar(k, sid, v, `${nome}: falta tirada.`); }
+            if (a === 'pessoa') {
+                m.innerHTML = voltar + '<p class="nota">Troca este dia com:</p>' + e.staff.filter(p => p.id !== sid).map(p => { const o = eqCel(k, p.id); return op('pessoa-ok', 'fa-user', esc(p.nome) + ` <small>${o ? (o.folga ? (o.ferias ? 'Férias' : 'Folga') : esc((o.t || []).map(eqTurnoNome).join(' + '))) : 'livre'}</small>`, ` data-s="${esc(p.id)}"`); }).join('');
+                pos(); return;
+            }
+            if (a === 'pessoa-ok') { fecharMenu(); return API().moverCelula([k, sid], [k, b.dataset.s], false); }
+            if (a === 'dia') {
+                m.innerHTML = voltar + '<p class="nota">Passar este dia para:</p><div class="dias">' + eqSemanaKeys(eqSeg).map((d, j) => d === k ? '' : `<button type="button" data-a="dia-ok" data-k="${d}">${EQ_DIAS[j]} <small>${eqCel(d, sid) ? 'troca' : 'livre'}</small></button>`).join('') + '</div>';
+                pos(); return;
+            }
+            if (a === 'dia-ok') { fecharMenu(); return API().moverCelula([k, sid], [b.dataset.k, sid], false); }
+        });
+    };
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && document.getElementById('eq3-ctx')) fecharMenu(); });
+    addEventListener('scroll', () => { const m = document.getElementById('eq3-ctx'); if (m && !m.classList.contains('folha') && Date.now() - (+m.dataset.t || 0) > 400) fecharMenu(); }, { passive: true });
 })();
 </script>
 </body>

@@ -215,8 +215,45 @@ const contagem = {};
     // detalhes continuam: célula com horário próprio abre a janela ao tocar
     await page.evaluate(() => { appState.equipa.escala['2027-01-04'].p4 = { t: ['alm'], ini: '10:00', fim: '15:00' }; eqPintar(); });
     await page.click(btn('2027-01-04', 'p4')); await page.waitForTimeout(200);
-    testar('dia com horário próprio: tocar abre os detalhes (não perde a hora)', await page.evaluate(() => { const m = document.getElementById('eq-cel'); return !!m && m.classList.contains('on'); }));
-    await page.evaluate(() => dsModalFechar('eq-cel'));
+    testar('dia com horário próprio: tocar abre o menu pequeno (não perde a hora)', await page.evaluate(() => !!document.getElementById('eq3-ctx')) && JSON.stringify(await cel(page, '2027-01-04', 'p4')) === '{"t":["alm"],"ini":"10:00","fim":"15:00"}');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(100);
+
+    // ---------- menu pequeno com o botão direito
+    const menu = async (k, s) => { await page.click(btn(k, s), { button: 'right' }); await page.waitForTimeout(120); return page.evaluate(() => { const m = document.getElementById('eq3-ctx'); return m ? [...m.querySelectorAll('button')].map(b => b.textContent.trim()) : null; }); };
+    const itens = await menu('2027-01-05', 'p5');
+    testar('botão direito: menu pequeno com Alterar horário, Dar falta, Trocar pessoa, Férias, Excluir e Configurações avançadas', !!itens && ['Alterar horário', 'Dar falta', 'Trocar pessoa', 'Férias', 'Excluir', 'Configurações avançadas'].every(t => itens.includes(t)) && !(await page.evaluate(() => document.getElementById('eq-cel')?.classList.contains('on'))), itens);
+    testar('o menu é pequeno (não é a janela grande)', await page.evaluate(() => { const r = document.getElementById('eq3-ctx').getBoundingClientRect(); return r.width <= 290 && r.height < 520; }));
+    await page.click('#eq3-ctx button[data-a="hora"]'); await page.fill('#eq3-ctx-ini', '12:00'); await page.fill('#eq3-ctx-fim', '20:00'); await page.click('#eq3-ctx button[data-a="hora-ok"]'); await page.waitForTimeout(120);
+    testar('Alterar horário grava a hora de entrada e saída desse dia', (await cel(page, '2027-01-05', 'p5')).ini === '12:00' && (await cel(page, '2027-01-05', 'p5')).fim === '20:00');
+    await menu('2027-01-06', 'p5'); await page.click('#eq3-ctx button[data-a="falta"]'); await page.click('#eq3-ctx button[data-a="falta-t"][data-t="jan"]'); await page.waitForTimeout(120);
+    testar('Dar falta marca a falta só no Jantar', JSON.stringify((await cel(page, '2027-01-06', 'p5')).ft) === '["jan"]');
+    const p6antes = await cel(page, '2027-01-04', 'p6'), p5antes = await cel(page, '2027-01-04', 'p5');
+    await menu('2027-01-04', 'p5'); await page.click('#eq3-ctx button[data-a="pessoa"]'); await page.click('#eq3-ctx button[data-a="pessoa-ok"][data-s="p0"]'); await page.waitForTimeout(120);
+    testar('Trocar pessoa troca o dia com outra pessoa (sem duplicar)', JSON.stringify(await cel(page, '2027-01-04', 'p0')) === JSON.stringify(p5antes) && JSON.stringify(await cel(page, '2027-01-04', 'p6')) === JSON.stringify(p6antes) && JSON.stringify(await cel(page, '2027-01-04', 'p5')) !== JSON.stringify(p5antes));
+    await menu('2027-01-08', 'p7'); await page.click('#eq3-ctx button[data-a="ferias"]'); await page.waitForTimeout(120);
+    testar('Férias pelo menu', JSON.stringify(await cel(page, '2027-01-08', 'p7')) === '{"folga":true,"ferias":true}');
+    await menu('2027-01-09', 'p7'); await page.click('#eq3-ctx button[data-a="apagar"]'); await page.waitForTimeout(120);
+    testar('Excluir limpa o dia, com Desfazer', (await cel(page, '2027-01-09', 'p7')) === null && /Desfazer/.test(await toast(page)));
+    await menu('2027-01-09', 'p8'); await page.click('#eq3-ctx button[data-a="avancado"]'); await page.waitForTimeout(200);
+    testar('Configurações avançadas abre a janela completa', await page.evaluate(() => document.getElementById('eq-cel')?.classList.contains('on') && !document.getElementById('eq3-ctx')));
+    await page.evaluate(() => dsModalFechar('eq-cel')); await page.waitForTimeout(120);
+
+    // ---------- Férias na barra e segurar para mudar de sítio (sem duplicar), mesmo com um turno escolhido
+    await page.click('#eq-pal .pc[data-pal="ferias"]'); await page.waitForTimeout(80);
+    await page.click(btn('2027-01-10', 'p9')); await page.waitForTimeout(120);
+    testar('Férias na barra de turnos: pinta férias', JSON.stringify(await cel(page, '2027-01-10', 'p9')) === '{"folga":true,"ferias":true}');
+    await page.evaluate(() => { const e = appState.equipa; e.escala['2027-01-05'].p10 = { t: ['alm'] }; delete e.escala['2027-01-07'].p10; eqPintar(); });
+    await page.locator(btn('2027-01-05', 'p10')).scrollIntoViewIfNeeded();
+    const a1 = await page.locator(btn('2027-01-05', 'p10')).boundingBox(), a2 = await page.locator(btn('2027-01-07', 'p10')).boundingBox();
+    await page.mouse.move(a1.x + a1.width / 2, a1.y + a1.height / 2); await page.mouse.down(); await page.waitForTimeout(500);
+    await page.mouse.move(a2.x + a2.width / 2, a2.y + a2.height / 2, { steps: 10 }); await page.mouse.up(); await page.waitForTimeout(200);
+    testar('com um turno escolhido, segurar e arrastar muda o dia de sítio (não duplica)', (await cel(page, '2027-01-05', 'p10')) === null && JSON.stringify(await cel(page, '2027-01-07', 'p10')) === '{"t":["alm"]}', [await cel(page, '2027-01-05', 'p10'), await cel(page, '2027-01-07', 'p10')]);
+    await page.click('#eq-pal .pc[data-pal="ferias"]'); await page.waitForTimeout(80);
+    await page.locator(btn('2027-01-07', 'p10')).scrollIntoViewIfNeeded();
+    const b1 = await page.locator(btn('2027-01-05', 'p10')).boundingBox(), b2 = await page.locator(btn('2027-01-07', 'p10')).boundingBox();
+    await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2); await page.mouse.down(); await page.waitForTimeout(500);
+    await page.mouse.move(b1.x + b1.width / 2, b1.y + b1.height / 2, { steps: 10 }); await page.mouse.up(); await page.waitForTimeout(200);
+    testar('sem turno escolhido, segurar e arrastar também muda de sítio', JSON.stringify(await cel(page, '2027-01-05', 'p10')) === '{"t":["alm"]}' && (await cel(page, '2027-01-07', 'p10')) === null, [await cel(page, '2027-01-05', 'p10'), await cel(page, '2027-01-07', 'p10'), await page.evaluate(() => eqArrastoApi.estado())]);
     // avisos: dia sem ninguém + turnos a cruzar → só informam
     await page.evaluate(() => { const e = appState.equipa; e.turnos[1].ini = '15:00'; Object.keys(e.escala['2027-01-07']).forEach(id => { if (/^p(9|10|11)$/.test(id)) e.escala['2027-01-07'][id] = { folga: true }; }); e.escala['2027-01-05'].p5 = { t: ['alm', 'jan'] }; eqPintar(); });
     await page.click('#eq3-estado .eq-b.p'); await page.waitForTimeout(200);
@@ -248,8 +285,12 @@ const contagem = {};
     const bb = await page.locator(`.eq3-dc[data-k="${k}"][data-s="p1"]`).boundingBox();
     await page.evaluate(async ([x, y]) => { const el = document.elementFromPoint(x, y); const ev = t => el.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 3, isPrimary: true, clientX: x, clientY: y })); ev('pointerdown'); await new Promise(r => setTimeout(r, 600)); ev('pointerup'); }, [bb.x + bb.width / 2, bb.y + bb.height / 2]);
     await page.waitForTimeout(250);
-    testar('telemóvel: segurar abre os detalhes do dia', await page.evaluate(() => { const m = document.getElementById('eq-cel'); return !!m && m.classList.contains('on'); }));
-    await page.evaluate(() => dsModalFechar('eq-cel')); await page.waitForTimeout(150);
+    testar('telemóvel: segurar abre o menu pequeno em baixo (com Mudar de dia)', await page.evaluate(() => { const m = document.getElementById('eq3-ctx'); return !!m && m.classList.contains('folha') && !!m.querySelector('[data-a="dia"]'); }));
+    if (CAPS) await page.screenshot({ path: path.join(CAPS, 'escala-menu-telemovel.png') });
+    const kAntes = await cel(page, k, 'p1');
+    await page.click('#eq3-ctx button[data-a="dia"]'); await page.click('#eq3-ctx button[data-a="dia-ok"] >> nth=0'); await page.waitForTimeout(200);
+    testar('telemóvel: Mudar de dia leva o turno para outro dia (troca, não duplica)', JSON.stringify(await cel(page, k, 'p1')) !== JSON.stringify(kAntes) || kAntes === null);
+    await page.click('#ds-toast2 .desf-b').catch(() => {}); await page.waitForTimeout(150);
     await page.click('.eq3-chips button >> nth=4'); await page.waitForTimeout(500);
     testar('tocar num dia lá em cima vai para esse dia (Sex)', await page.evaluate(() => { const b = document.getElementById('eq3-dias'); return Math.round(b.scrollLeft / (b.clientWidth + 12)) === 4; }));
     if (CAPS) { await page.evaluate(() => scrollTo(0, 0)); await page.screenshot({ path: path.join(CAPS, 'escala-dia-telemovel.png'), fullPage: false }); }

@@ -59,7 +59,7 @@ const modalAberto = (page, id) => page.evaluate(id => { const m = document.getEl
 {
     const page = await abrir(1280, 900);
     const ini = await page.evaluate(() => ({ pal: [...document.querySelectorAll('#eq-pal .pc')].map(b => b.textContent.trim()), dk: document.querySelectorAll('#eq-corpo td.c > button[data-k]').length, pegas: document.querySelectorAll('#eq-corpo .eq-al').length }));
-    testar('barra de turnos para arrastar (Almoço, Jantar, Folga)', ini.pal.length === 3 && /Almoço/.test(ini.pal[0]) && /Folga/.test(ini.pal[2]), ini.pal);
+    testar('barra de turnos para arrastar (Almoço, Jantar, Folga, Férias)', ini.pal.length === 4 && /Almoço/.test(ini.pal[0]) && /Folga/.test(ini.pal[2]) && /Férias/.test(ini.pal[3]), ini.pal);
     testar('cada dia da escala sabe a pessoa e a data (21 células)', ini.dk === 21, ini.dk);
     testar('bordas para esticar só nos dias de trabalho (5 dias × 2; o dia com falta não)', ini.pegas === 10, ini.pegas);
 
@@ -68,8 +68,8 @@ const modalAberto = (page, id) => page.evaluate(id => { const m = document.getEl
     testar('tocar num dia simples muda o turno (Almoço → Jantar), sem janela', JSON.stringify(await cel(page, '2026-12-21', 'p_ana')) === '{"t":["jan"]}' && !(await page.evaluate(() => { const m = document.getElementById('eq-cel'); return !!m && m.classList.contains('on'); })));
     await page.evaluate(() => { appState.equipa.escala['2026-12-21'].p_ana = { t: ['alm'] }; eqPintar(); }); await page.waitForTimeout(100);
     await page.dblclick(btn('2026-12-21', 'p_ana')); await page.waitForTimeout(250);
-    testar('duplo clique abre a janela do dia (e não muda o turno)', await page.evaluate(() => { const m = document.getElementById('eq-cel'); return !!m && m.classList.contains('on'); }) && JSON.stringify(await cel(page, '2026-12-21', 'p_ana')) === '{"t":["alm"]}');
-    await page.evaluate(() => dsModalFechar('eq-cel')); await page.waitForTimeout(150);
+    testar('duplo clique abre o menu pequeno do dia (e não muda o turno)', await page.evaluate(() => !!document.getElementById('eq3-ctx')) && JSON.stringify(await cel(page, '2026-12-21', 'p_ana')) === '{"t":["alm"]}');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(100);
 
     // mover para um dia vazio
     await arrastar(page, btn('2026-12-21', 'p_ana'), btn('2026-12-24', 'p_ana'));

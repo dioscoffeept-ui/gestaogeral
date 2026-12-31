@@ -242,7 +242,7 @@ const MOCK = "// Supabase simulado no navegador (só leitura dos dados copiados;
         return r.abort();
     });
     const page = await ctx.newPage();
-    page.on('pageerror', e => { if (/Failed to fetch|getSession|auth/.test(e.message)) return; falhas++; console.log('✗ erro na página:', e.message); });
+    const errosTodos = []; page.on('pageerror', e => { errosTodos.push(e.message.slice(0, 160)); if (/Failed to fetch|getSession|auth/.test(e.message)) return; falhas++; console.log('✗ erro na página:', e.message); });
     page.on('dialog', d => { falhas++; d.dismiss(); });
     await page.addInitScript(() => { try { localStorage.setItem('ds_lang', 'pt'); localStorage.setItem('ds_guias_local_local', '{"home":1,"site":1,"balcao":1}'); } catch (_) {} });
     await page.goto('https://diostock.pt/index.html?t=1'); await page.waitForTimeout(1500);
@@ -259,7 +259,7 @@ const MOCK = "// Supabase simulado no navegador (só leitura dos dados copiados;
     await page.click('.sm-linha[data-site="teste"] .sm-b.p'); await page.waitForTimeout(2500);
     const fr = () => page.frame({ url: /site-teste\.pt\/\?ds_previa=1/ });
     for (let i = 0; i < 20 && !(fr() && await page.evaluate(() => dsSiteEditor.ED.vivoVisto === true)); i++) await page.waitForTimeout(400);   // o CI às vezes demora mais a abrir a prévia
-    testar('a prévia é o site real (no endereço do site) dentro do editor', !!fr() && await page.evaluate(() => dsSiteEditor.ED.vivoVisto === true), { frames: page.frames().map(f => f.url().slice(0, 80)), vivo: await page.evaluate(() => dsSiteEditor.ED.vivoVisto), ifr: await page.evaluate(() => [...document.querySelectorAll('iframe')].map(i => (i.src || '').slice(0, 80) + '|' + i.offsetWidth)) });
+    testar('a prévia é o site real (no endereço do site) dentro do editor', !!fr() && await page.evaluate(() => dsSiteEditor.ED.vivoVisto === true), { frames: page.frames().map(f => f.url().slice(0, 80)), vivo: await page.evaluate(() => dsSiteEditor.ED.vivoVisto), ifr: await page.evaluate(() => [...document.querySelectorAll('iframe')].map(i => (i.src || '').slice(0, 80) + '|' + i.offsetWidth)), erros: errosTodos, toast: await page.evaluate(() => (document.getElementById('ds-toast2') || {}).textContent || ''), ua: await page.evaluate(() => navigator.userAgent.slice(-40)) });
     testar('a prévia mostra que é rascunho, não publicado', await fr().evaluate(() => !!document.getElementById('ds-previa-selo')));
     await page.evaluate(() => dsSiteGrupo('m-topo', 1)); await page.waitForTimeout(200);
     await page.fill('#se-m-topo-titulo', 'Título do rascunho'); await page.waitForTimeout(2500);
