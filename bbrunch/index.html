@@ -3,243 +3,201 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>BBrunch Cascais · Brunch no centro de Cascais</title>
-<meta name="description" content="BBrunch Cascais, o brunch da família Beach Pizza no centro de Cascais. Reserve a sua mesa online, com confirmação imediata.">
+<title>BBrunch Cascais · Brunch, bowls e café no centro de Cascais</title>
+<meta name="description" content="BBrunch Cascais: bowls, waffles, açaí e café na esplanada, no centro de Cascais. Da família Beach Pizza. Reserve a sua mesa online.">
 <link rel="canonical" href="https://bbrunchcascais.pt/">
 <!-- PRÉ-VISUALIZAÇÃO (REGRA FIXA): banner grande 1200×630 + summary_large_image. Ver PRE-VISUALIZACAO.md -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BBrunch Cascais">
 <meta property="og:locale" content="pt_PT">
 <meta property="og:title" content="BBrunch Cascais · Reserve a sua mesa">
-<meta property="og:description" content="O brunch da família Beach Pizza no centro de Cascais. Reserve online, a confirmação é imediata.">
+<meta property="og:description" content="Bowls, waffles, açaí e café na esplanada, no centro de Cascais. Reserve online.">
 <meta property="og:url" content="https://bbrunchcascais.pt/">
-<meta property="og:image" content="https://diostock.pt/bbrunch/og.jpg?v=1">
-<meta property="og:image:secure_url" content="https://diostock.pt/bbrunch/og.jpg?v=1">
+<meta property="og:image" content="https://diostock.pt/bbrunch/og.jpg?v=2">
+<meta property="og:image:secure_url" content="https://diostock.pt/bbrunch/og.jpg?v=2">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="BBrunch Cascais">
+<meta property="og:image:alt" content="Bowls do BBrunch Cascais na esplanada">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BBrunch Cascais · Reserve a sua mesa">
-<meta name="twitter:description" content="O brunch da família Beach Pizza no centro de Cascais. Reserve online, a confirmação é imediata.">
-<meta name="twitter:image" content="https://diostock.pt/bbrunch/og.jpg?v=1">
-<meta name="theme-color" content="#1F5C9E">
+<meta name="twitter:description" content="Bowls, waffles, açaí e café na esplanada, no centro de Cascais. Reserve online.">
+<meta name="twitter:image" content="https://diostock.pt/bbrunch/og.jpg?v=2">
+<meta name="theme-color" content="#FBF6EC">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"BBrunch Cascais","url":"https://bbrunchcascais.pt/","image":"https://diostock.pt/bbrunch/og.jpg","logo":"https://diostock.pt/bbrunch/img/logo.png","servesCuisine":["Brunch","Pequeno-almoço"],"acceptsReservations":"https://bbrunchcascais.pt/#reservar","address":{"@type":"PostalAddress","streetAddress":"Rua Nova da Alfarrobeira, 6, Loja 1","postalCode":"2750-338","addressLocality":"Cascais","addressCountry":"PT"},"sameAs":["https://www.instagram.com/bbrunchcascais/"]}</script>
+<link rel="preload" as="image" href="fotos/mesa-bowls-m.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"BBrunch Cascais","url":"https://bbrunchcascais.pt/","image":["https://diostock.pt/bbrunch/fotos/mesa-bowls.jpg","https://diostock.pt/bbrunch/fotos/esplanada.jpg"],"logo":"https://diostock.pt/bbrunch/img/logo.png","servesCuisine":["Brunch","Bowls","Café"],"acceptsReservations":"https://bbrunchcascais.pt/#reservar","address":{"@type":"PostalAddress","streetAddress":"Rua Nova da Alfarrobeira, 6, Loja 1","postalCode":"2750-338","addressLocality":"Cascais","addressCountry":"PT"},"sameAs":["https://www.instagram.com/bbrunchcascais/"]}</script>
 <style>
 @font-face{font-family:'Fraunces';font-weight:700;font-display:swap;src:url(fontes/fraunces-latin-700-normal.woff2) format('woff2')}
-@font-face{font-family:'Fraunces';font-weight:800;font-display:swap;src:url(fontes/fraunces-latin-800-normal.woff2) format('woff2')}
 @font-face{font-family:'DM Sans';font-weight:400;font-display:swap;src:url(fontes/dm-sans-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'DM Sans';font-weight:500;font-display:swap;src:url(fontes/dm-sans-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'DM Sans';font-weight:700;font-display:swap;src:url(fontes/dm-sans-latin-700-normal.woff2) format('woff2')}
-@font-face{font-family:'Kaushan Script';font-weight:400;font-display:swap;src:url(fontes/kaushan-script-latin-400-normal.woff2) format('woff2')}
 /* ============================================================
-   BBrunch Cascais · mar e tropical
-   azul do logótipo (oceano) + creme (areia) + coral, manga e folha de palmeira
+   BBrunch Cascais · fotografia real primeiro
+   cores tiradas das fotos: pratos turquesa, mesas mostarda, calçada creme, azul do logótipo
    ============================================================ */
 :root{
   color-scheme:light;
-  --mar:#1F5C9E; --mar-esc:#123E6E; --mar-fundo:#0D2F55; --agua:#3FA7B5; --espuma:#DDF1EE;
-  --areia:#F7EBC8; --areia-cl:#FFF8E8; --creme:#F3E3B3;
-  --coral:#F2765A; --coral-esc:#D9573C; --manga:#F5B841; --folha:#2E8B6E; --folha-esc:#1C5E4A;
-  --ferrugem:#A4502E; --texto:#173150; --suave:#4D6580; --linha:#E9DDB8;
-  --raio:22px; --sombra:0 18px 50px -18px rgba(13,47,85,.45);
+  --papel:#FBF6EC; --papel2:#F3EBDA; --tinta:#1E2A2B; --cinza:#5F6B6A; --risco:#E4D9C3;
+  --turquesa:#2E8A8F; --turquesa-esc:#1F6266; --mostarda:#E2A32A; --terra:#C0532F; --azul:#1F5C9E;
+  /* nomes usados pela janela de reserva */
+  --areia-cl:var(--papel); --mar-esc:var(--tinta); --mar:var(--turquesa-esc); --suave:var(--cinza); --linha:var(--risco);
+  --espuma:#E3F0EE; --coral:var(--terra); --coral-esc:#A1431F; --texto:var(--tinta); --agua:var(--turquesa); --folha:var(--turquesa); --ferrugem:var(--terra); --mar-fundo:var(--tinta);
+  --raio:14px;
 }
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 html,body{overflow-x:clip}
-body{margin:0;background:var(--areia-cl);color:var(--texto);font:17px/1.65 'DM Sans',system-ui,sans-serif;overflow-x:hidden}
-img{max-width:100%;display:block}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--papel);color:var(--tinta);font:17px/1.65 'DM Sans',system-ui,sans-serif}
+img,video{max-width:100%;display:block}
 a{color:inherit}
-h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-weight:800;line-height:1.05;letter-spacing:-.015em;margin:0}
-h1 em{display:inline-block}
-h1 em,h2 em{font-family:'Kaushan Script',cursive;font-style:normal;font-weight:400;letter-spacing:0;color:var(--manga)}
-.w{width:min(1180px,100% - 2*max(5vw,18px));margin:0 auto}
-.kick{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--coral-esc)}
-.kick::before{content:"";width:28px;height:2px;background:currentColor;border-radius:2px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:999px;padding:15px 26px;font:700 16px/1 'DM Sans',sans-serif;text-decoration:none;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}
-.btn:hover{transform:translateY(-2px)}
-.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--manga);outline-offset:3px}
-.btn.c{background:var(--coral);color:#fff;box-shadow:0 12px 28px -10px rgba(217,87,60,.7)}
-.btn.c:hover{background:var(--coral-esc)}
-.btn.v{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.55);backdrop-filter:blur(6px)}
-.btn.m{background:var(--mar);color:#fff}
-.btn.o{background:transparent;color:var(--mar);border:1.5px solid var(--mar)}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-weight:700;line-height:1.04;letter-spacing:-.02em;margin:0}
+h1 em,h2 em{font-style:italic;color:var(--turquesa)}
+.w{width:min(1240px,100% - 2*max(5vw,18px));margin:0 auto}
+.kick{font-weight:700;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--terra)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:999px;padding:15px 26px;font:700 16px/1 'DM Sans',sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--mostarda);outline-offset:3px}
+.btn.c{background:var(--tinta);color:var(--papel)} .btn.c:hover{background:var(--turquesa-esc)}
+.btn.t{background:var(--terra);color:#fff} .btn.t:hover{background:#A1431F}
+.btn.o{background:transparent;color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--tinta)} .btn.o:hover{background:var(--tinta);color:var(--papel)}
+.btn.b{background:var(--papel);color:var(--tinta)} .btn.b:hover{background:#fff}
+.seta::after{content:"→";transition:transform .2s} .seta:hover::after{transform:translateX(4px)}
 [hidden]{display:none!important}
 
 /* ---------- navegação ---------- */
-.nav{position:fixed;inset:0 0 auto;z-index:40;transition:background .3s,box-shadow .3s,padding .3s;padding:14px 0}
-.nav .w{display:flex;align-items:center;gap:22px}
-.nav .marca{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;font-family:'Fraunces',serif;font-weight:800;font-size:21px}
-.nav .marca img{width:48px;height:48px;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:width .3s,height .3s}
-.nav .links{display:flex;gap:26px;margin-left:auto}
-.nav .links a{color:#fff;text-decoration:none;font-weight:500;font-size:15.5px;opacity:.92}
-.nav .links a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--manga)}
-.nav .btn{padding:11px 20px;font-size:15px}
-.nav.solid{background:rgba(255,248,232,.94);backdrop-filter:blur(10px);box-shadow:0 6px 24px -12px rgba(13,47,85,.35);padding:8px 0}
-.nav.solid .marca,.nav.solid .links a{color:var(--mar-esc)}
-.nav.solid .marca img{width:40px;height:40px}
-@media(max-width:860px){.nav .links{display:none}.nav .btn{margin-left:auto}.nav .marca span{display:none}}
+.nav{position:sticky;top:0;z-index:40;background:rgba(251,246,236,.92);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.solid{border-color:var(--risco)}
+.nav .w{display:flex;align-items:center;gap:24px;height:72px}
+.nav .marca{display:flex;align-items:center;gap:11px;text-decoration:none;font-family:'Fraunces',serif;font-weight:700;font-size:21px;letter-spacing:-.01em}
+.nav .marca img{width:40px;height:40px;border-radius:50%}
+.nav .links{display:flex;gap:28px;margin-left:auto}
+.nav .links a{text-decoration:none;font-weight:500;font-size:15.5px;color:var(--cinza)}
+.nav .links a:hover{color:var(--tinta)}
+.nav .btn{padding:12px 20px;font-size:15px}
+@media(max-width:860px){.nav .links{display:none}.nav .btn{margin-left:auto}}
 
-/* ---------- topo ---------- */
-.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:linear-gradient(170deg,#2B78BF 0%,#1F5C9E 38%,#3FA7B5 74%,#F5B841 120%)}
-.fundos{position:absolute;inset:0}
-.fd{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease,transform 7s ease;transform:scale(1.06)}
-.fd.on{opacity:1;transform:scale(1)}
-.fd img{width:100%;height:100%;object-fit:cover}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,47,85,.55) 0%,rgba(13,47,85,.05) 35%,rgba(13,47,85,.25) 60%,rgba(13,47,85,.82) 100%);pointer-events:none}
-.hero.sem-fotos::after{background:linear-gradient(180deg,rgba(13,47,85,.2),rgba(13,47,85,0) 40%,rgba(13,47,85,.35))}
-/* ilustração (aparece enquanto não há fotos) */
-.ilu{position:absolute;inset:0;pointer-events:none}
-.ilu .sol{position:absolute;right:9%;top:12%;width:min(30vw,260px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 40%,#FFE49A,#F5B841 55%,#F2765A);box-shadow:0 0 120px 40px rgba(245,184,65,.35);animation:flutua 9s ease-in-out infinite}
-.ilu .palma{position:absolute;aspect-ratio:1;height:auto;width:min(40vw,460px);color:var(--folha-esc);opacity:.92;filter:drop-shadow(0 10px 20px rgba(0,0,0,.2))}
-.ilu .palma.e{left:-8%;top:-6%;transform:rotate(-12deg);animation:balanca 7s ease-in-out infinite;transform-origin:10% 10%}
-.ilu .palma.d{right:-10%;top:-10%;transform:scaleX(-1) rotate(-6deg);color:var(--folha);animation:balanca2 8s ease-in-out infinite;transform-origin:90% 10%}
-@keyframes flutua{50%{transform:translateY(-14px)}}
-@keyframes balanca{50%{transform:rotate(-7deg)}}
-@keyframes balanca2{50%{transform:scaleX(-1) rotate(-11deg)}}
-.hero .ondas{position:absolute;left:0;right:0;bottom:-2px;width:100%;height:auto;z-index:2}
-.hero .ondas path{animation:onda 10s ease-in-out infinite}
-.hero .ondas path:nth-child(2){animation-duration:13s;animation-direction:reverse}
-@keyframes onda{50%{transform:translateX(-40px)}}
-.hero .cx{position:relative;z-index:3;padding:140px 0 clamp(120px,16vw,190px)}
-.hero .kick{color:var(--manga)}
-.hero h1{font-size:clamp(46px,8vw,104px);max-width:11ch;margin:14px 0 18px;text-shadow:0 6px 30px rgba(13,47,85,.35)}
-.hero p{font-size:clamp(17px,1.6vw,20px);max-width:52ch;margin:0 0 30px;color:rgba(255,255,255,.94)}
-.hero .acts{display:flex;flex-wrap:wrap;gap:12px}
-.hero .selo{position:absolute;z-index:3;right:max(5vw,18px);bottom:clamp(120px,15vw,180px);width:clamp(110px,13vw,170px);aspect-ratio:1;border-radius:50%;animation:gira 30s linear infinite}
-.hero .selo img{width:100%;border-radius:50%;box-shadow:0 18px 40px -10px rgba(0,0,0,.5);animation:gira 30s linear infinite reverse}
-@keyframes gira{to{transform:rotate(360deg)}}
-@media(max-width:700px){.hero .selo{display:none}}
-.cset{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:clamp(80px,10vw,120px);display:flex;gap:8px}
-.cset button{width:9px;height:9px;border-radius:9px;border:0;background:rgba(255,255,255,.55);padding:0;cursor:pointer;transition:width .3s,background .3s}
-.cset button.on{width:28px;background:#fff}
-
-/* ---------- faixa ---------- */
-.faixa{background:var(--areia-cl);overflow:hidden;padding:6px 0 26px}
-.faixa .trilho{display:flex;width:max-content;animation:corre 38s linear infinite}
-.faixa span{font-family:'Fraunces',serif;font-weight:800;font-size:clamp(26px,3.4vw,44px);color:var(--mar);padding:0 22px;white-space:nowrap;display:inline-flex;align-items:center;gap:44px}
-.faixa span::after{content:"";width:22px;height:22px;background:var(--coral);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.6 6.9L22 9.3l-5.8 4.6L18.2 21 12 17l-6.2 4 2-7.1L2 9.3l7.4-.4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.6 6.9L22 9.3l-5.8 4.6L18.2 21 12 17l-6.2 4 2-7.1L2 9.3l7.4-.4z'/%3E%3C/svg%3E") center/contain no-repeat}
-.faixa span:nth-child(3n+2){color:var(--folha)}
-.faixa span:nth-child(3n+3){color:var(--coral-esc)}
-@keyframes corre{to{transform:translateX(-50%)}}
+/* ---------- topo: texto + parede de fotos reais ---------- */
+.hero{padding:clamp(28px,5vw,64px) 0 clamp(50px,7vw,90px)}
+.hero .w{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(30px,5vw,70px);align-items:center}
+@media(max-width:900px){.hero .w{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(44px,6.6vw,92px);margin:16px 0 20px}
+.hero p.l{font-size:clamp(17px,1.5vw,20px);color:var(--cinza);max-width:44ch;margin:0 0 30px}
+.hero .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.hero .info{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:34px;padding-top:22px;border-top:1px solid var(--risco);font-size:14.5px;color:var(--cinza)}
+.hero .info b{color:var(--tinta);font-weight:700}
+.parede{position:relative;height:min(78vh,720px);display:grid;grid-template-columns:repeat(3,1fr);gap:12px;overflow:hidden;border-radius:var(--raio);
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent)}
+.coluna{display:flex;flex-direction:column;gap:12px;animation:sobe 60s linear infinite}
+.coluna:nth-child(2){animation-duration:75s;animation-direction:reverse}
+.coluna:nth-child(3){animation-duration:66s}
+.parede:hover .coluna{animation-play-state:paused}
+.coluna img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:var(--papel2)}
+@keyframes sobe{to{transform:translateY(-50%)}}
+@media(max-width:900px){.parede{height:62vh;grid-template-columns:repeat(2,1fr)}.coluna:nth-child(3){display:none}}
+.video-topo{position:relative;height:min(78vh,720px);border-radius:var(--raio);overflow:hidden;background:var(--papel2)}
+.video-topo video{width:100%;height:100%;object-fit:cover}
+.video-topo button{position:absolute;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(251,246,236,.9);color:var(--tinta);font-size:15px;cursor:pointer}
+@media(max-width:900px){.video-topo{height:70vh}}
 
 /* ---------- secções ---------- */
-.sec{padding:clamp(70px,9vw,120px) 0;position:relative;overflow-x:clip}
-.sec h2{font-size:clamp(36px,5vw,64px);margin:12px 0 18px;color:var(--mar-esc)}
-.sec h2 em{color:var(--coral)}
-.lead{font-size:clamp(17px,1.4vw,19px);color:var(--suave);max-width:58ch}
+.sec{padding:clamp(70px,9vw,120px) 0}
+.sec h2{font-size:clamp(36px,4.8vw,62px);margin:14px 0 18px}
+.lead{font-size:clamp(17px,1.35vw,19px);color:var(--cinza);max-width:56ch}
 .lead p{margin:0 0 14px}
 
-/* sobre */
-.sobre .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(36px,6vw,90px);align-items:center}
-@media(max-width:860px){.sobre .grid{grid-template-columns:1fr}}
-.moldura{position:relative;aspect-ratio:4/5;border-radius:220px 220px var(--raio) var(--raio);overflow:hidden;box-shadow:var(--sombra);background:linear-gradient(160deg,var(--agua),var(--mar))}
-.moldura img{width:100%;height:100%;object-fit:cover}
-.moldura .vazio{position:absolute;inset:0;display:grid;place-items:center}
-.moldura .vazio img{width:58%;height:auto;border-radius:50%;box-shadow:0 20px 40px -10px rgba(0,0,0,.4)}
-.sobre .deco{position:absolute;width:150px;right:-30px;bottom:-34px;color:var(--folha);transform:rotate(18deg);z-index:2}
-.sobre .wrapf{position:relative}
-.sobre .bolha{position:absolute;left:-22px;top:34px;z-index:2;background:var(--manga);color:var(--mar-fundo);font-family:'Kaushan Script',cursive;font-size:22px;padding:14px 20px;border-radius:999px;transform:rotate(-6deg);box-shadow:0 10px 24px -10px rgba(0,0,0,.4)}
-.pilares{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
-@media(max-width:620px){.pilares{grid-template-columns:1fr}}
-.pilar{background:#fff;border:1px solid var(--linha);border-radius:18px;padding:18px 18px 16px}
-.pilar .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin-bottom:10px;color:#fff}
-.pilar:nth-child(1) .ic{background:var(--coral)} .pilar:nth-child(2) .ic{background:var(--agua)} .pilar:nth-child(3) .ic{background:var(--folha)}
-.pilar h3{font-size:19px;color:var(--mar-esc);margin:0 0 4px}
-.pilar p{margin:0;font-size:15px;color:var(--suave);line-height:1.5}
+/* a casa */
+.casa{background:var(--papel2)}
+.casa .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(34px,5vw,80px);align-items:center}
+@media(max-width:900px){.casa .grid{grid-template-columns:1fr}}
+.duo{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;align-items:end}
+.duo figure{margin:0;border-radius:var(--raio);overflow:hidden;background:var(--risco)}
+.duo figure:first-child{aspect-ratio:3/4}
+.duo figure:last-child{aspect-ratio:3/4.4;margin-bottom:-40px}
+.duo img{width:100%;height:100%;object-fit:cover}
+@media(max-width:900px){.duo figure:last-child{margin-bottom:0}}
+.factos{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:0}
+.factos li{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:16px 0;border-top:1px solid var(--risco)}
+.factos li:last-child{border-bottom:1px solid var(--risco)}
+.factos b{font-family:'Fraunces',serif;font-size:19px;font-weight:700}
+.factos span{color:var(--cinza);font-size:15.5px}
+@media(max-width:520px){.factos li{grid-template-columns:1fr;gap:2px}}
 
-/* carta */
-.carta{background:var(--mar-fundo);color:#fff;overflow:hidden}
-.carta h2{color:#fff}
-.carta h2 em{color:var(--manga)}
-.carta .lead{color:rgba(255,255,255,.82)}
-.carta .kick{color:var(--manga)}
-.carta .topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 40px;margin-bottom:34px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
-.tabs button{border:1.5px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:999px;padding:10px 18px;font:700 15px 'DM Sans',sans-serif;cursor:pointer}
-.tabs button.on{background:var(--manga);border-color:var(--manga);color:var(--mar-fundo)}
-.pratos{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
-.prato{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:var(--raio);overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,background .25s}
-.prato:hover{transform:translateY(-4px);background:rgba(255,255,255,.1)}
-.prato .ft{aspect-ratio:4/3;background:linear-gradient(140deg,var(--agua),var(--mar))}
-.prato .ft img{width:100%;height:100%;object-fit:cover}
-.prato .tx{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
-.prato .l1{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.prato h3{font-size:21px}
-.prato .pr{font-weight:700;color:var(--manga);white-space:nowrap}
-.prato p{margin:0;color:rgba(255,255,255,.74);font-size:15px;line-height:1.5}
-.prato .tag{align-self:flex-start;background:var(--coral);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;letter-spacing:.04em}
-.carta-vazia{border:1.5px dashed rgba(255,255,255,.3);border-radius:var(--raio);padding:clamp(26px,4vw,44px);display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:space-between}
-.carta-vazia p{margin:0;max-width:52ch;color:rgba(255,255,255,.85);font-size:18px}
-.carta .nota{margin-top:22px;color:rgba(255,255,255,.6);font-size:14.5px}
-.carta .palmas{position:absolute;right:-60px;top:-40px;width:340px;color:rgba(63,167,181,.18);transform:rotate(20deg);pointer-events:none}
+/* da cozinha */
+.coz .topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 40px;margin-bottom:34px}
+.mosaico{columns:4 240px;column-gap:12px}
+@media(max-width:700px){.mosaico{columns:2;column-gap:8px}.mosaico button{margin-bottom:8px}}
+.mosaico button{display:block;width:100%;margin:0 0 12px;padding:0;border:0;background:var(--papel2);border-radius:10px;overflow:hidden;cursor:zoom-in;break-inside:avoid}
+.mosaico img{width:100%;height:auto;transition:transform .5s ease,filter .3s}
+.mosaico button:hover img{transform:scale(1.03)}
+.mosaico figcaption{display:none}
+.carta-lista{margin-top:60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 48px}
+.carta-lista h3{grid-column:1/-1;font-size:26px;margin:28px 0 6px;padding-bottom:10px;border-bottom:2px solid var(--tinta)}
+.item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--risco)}
+.item .tx{flex:1}
+.item .l1{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.item b{font-size:17.5px}
+.item .pr{font-weight:700;white-space:nowrap}
+.item p{margin:2px 0 0;color:var(--cinza);font-size:15px;line-height:1.5}
+.item .tag{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:700;color:var(--terra);text-transform:uppercase;letter-spacing:.08em}
+.item img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.carta-nota{margin-top:18px;color:var(--cinza);font-size:14.5px}
+.carta-ig{margin-top:40px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 30px;padding:26px 0;border-top:1px solid var(--risco);border-bottom:1px solid var(--risco)}
+.carta-ig p{margin:0;font-family:'Fraunces',serif;font-size:clamp(20px,2vw,26px);max-width:34ch}
 
-/* galeria */
-.gal .fita{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(240px,30vw,380px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px max(5vw,18px) 18px;scrollbar-width:none}
-.gal .fita::-webkit-scrollbar{display:none}
-.gal figure{margin:0;scroll-snap-align:center;border-radius:var(--raio);overflow:hidden;aspect-ratio:4/5;box-shadow:var(--sombra);background:var(--creme)}
-.gal figure:nth-child(even){transform:translateY(26px)}
-.gal figure img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
-.gal figure:hover img{transform:scale(1.05)}
-.gal .topo{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:26px}
-.setas{display:flex;gap:8px}
-.setas button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--mar);background:transparent;color:var(--mar);font-size:20px;cursor:pointer}
-.setas button:hover{background:var(--mar);color:#fff}
+/* ver foto em grande */
+.lb{position:fixed;inset:0;z-index:90;background:rgba(20,28,28,.92);display:none;place-items:center;padding:20px}
+.lb.on{display:grid}
+.lb img{max-height:88vh;max-width:min(92vw,1100px);width:auto;border-radius:10px}
+.lb button{position:absolute;width:48px;height:48px;border-radius:50%;border:0;background:rgba(251,246,236,.92);color:var(--tinta);font-size:18px;cursor:pointer}
+.lb .x{top:16px;right:16px} .lb .a{left:16px;top:50%;transform:translateY(-50%)} .lb .s{right:16px;top:50%;transform:translateY(-50%)}
 
-/* visitar */
-.vis{background:linear-gradient(180deg,var(--espuma),var(--areia-cl))}
-.vis .grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,70px);align-items:stretch}
-@media(max-width:860px){.vis .grid{grid-template-columns:1fr}}
-.cartao{background:#fff;border-radius:var(--raio);padding:clamp(24px,3vw,36px);box-shadow:var(--sombra)}
-.cartao h3{font-size:22px;color:var(--mar-esc);margin:0 0 8px}
-.cartao address{font-style:normal;font-size:18px;white-space:pre-line;margin-bottom:22px}
-.horario{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:8px}
-.horario li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--linha);padding-bottom:8px;font-size:15.5px}
-.horario b{color:var(--mar-esc)}
-.horario span{color:var(--suave);text-align:right}
-.cartao .acts{display:flex;flex-wrap:wrap;gap:10px}
-.mapa{border-radius:var(--raio);overflow:hidden;min-height:340px;box-shadow:var(--sombra);position:relative;background:var(--agua)}
-.mapa iframe{border:0;width:100%;height:100%;min-height:340px;display:block}
-.mapa-capa{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:24px;text-align:center}
-.mapa-capa svg{position:absolute;inset:0;width:100%;height:100%}
-.mapa-capa .btn,.mapa-capa small{position:relative}
-.mapa-capa small{color:var(--mar-esc);font-size:12.5px;background:rgba(255,248,232,.85);padding:4px 10px;border-radius:999px}
+/* esplanada a toda a largura */
+.largura{position:relative;min-height:min(86vh,760px);display:flex;align-items:flex-end;color:#fff;overflow:hidden}
+.largura img,.largura video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.largura::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,28,28,0) 25%,rgba(20,28,28,.8)),linear-gradient(90deg,rgba(20,28,28,.45),rgba(20,28,28,0) 60%)}
+.largura .w{position:relative;z-index:2;padding:0 0 clamp(40px,6vw,80px)}
+.largura h2{font-size:clamp(38px,5.4vw,72px);max-width:15ch;margin:0 0 22px}
+.largura h2 em{color:var(--mostarda)}
+.largura p{font-size:19px;max-width:44ch;margin:0 0 26px;color:rgba(255,255,255,.9)}
 
-/* chamada final */
-.cta{background:var(--coral);color:#fff;text-align:center;overflow:hidden}
-.cta h2{color:#fff;margin-left:auto;margin-right:auto;max-width:16ch}
-.cta h2 em{color:var(--mar-fundo)}
-.cta p{max-width:50ch;margin:0 auto 28px;font-size:19px;color:rgba(255,255,255,.92)}
-.cta .btn.m{background:var(--mar-fundo)}
-.cta .sol2{position:absolute;width:420px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(245,184,65,.65),rgba(245,184,65,0) 70%);left:-120px;bottom:-200px;pointer-events:none}
-.cta .palma3{position:absolute;right:-50px;bottom:-60px;width:280px;color:rgba(28,94,74,.35);pointer-events:none}
-
-.divisor{display:block;width:100%;height:60px}
+/* onde estamos */
+.vis .grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:clamp(30px,5vw,80px);align-items:center}
+@media(max-width:900px){.vis .grid{grid-template-columns:1fr}}
+.vis figure{margin:0;border-radius:var(--raio);overflow:hidden;aspect-ratio:4/5;background:var(--papel2)}
+.vis figure img{width:100%;height:100%;object-fit:cover}
+.vis address{font-style:normal;font-size:20px;white-space:pre-line;margin:6px 0 26px;font-family:'Fraunces',serif;line-height:1.35}
+.vis h3{font-family:'DM Sans',sans-serif;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--terra);margin:0 0 10px}
+.horario{list-style:none;padding:0;margin:0 0 28px;display:grid}
+.horario li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--risco);padding:11px 0;font-size:16px}
+.horario li:last-child{border-bottom:1px solid var(--risco)}
+.horario span{color:var(--cinza);text-align:right}
+.vis .acts{display:flex;flex-wrap:wrap;gap:10px}
+.mapa{margin-top:14px;border-radius:var(--raio);overflow:hidden}
+.mapa iframe{border:0;width:100%;height:320px;display:block}
 
 /* rodapé */
-footer{background:var(--mar-fundo);color:rgba(255,255,255,.82);padding:60px 0 calc(34px + env(safe-area-inset-bottom));font-size:15px}
-footer .grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:34px}
+footer{background:var(--tinta);color:rgba(251,246,236,.78);padding:64px 0 calc(34px + env(safe-area-inset-bottom));font-size:15px}
+footer .grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:34px}
 @media(max-width:760px){footer .grid{grid-template-columns:1fr}}
-footer .marca{display:flex;align-items:center;gap:14px;font-family:'Fraunces',serif;font-weight:800;font-size:24px;color:#fff;margin-bottom:12px}
-footer .marca img{width:64px;height:64px;border-radius:50%}
-footer h4{font-family:'DM Sans',sans-serif;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--manga);margin:0 0 12px}
+footer .marca{display:flex;align-items:center;gap:14px;font-family:'Fraunces',serif;font-weight:700;font-size:26px;color:var(--papel);margin-bottom:12px}
+footer .marca img{width:56px;height:56px;border-radius:50%}
+footer h4{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mostarda);margin:0 0 12px}
 footer p{margin:0 0 8px}
-footer a{color:#fff}
-.lre{display:inline-flex;align-items:center;gap:10px;background:#fff;color:var(--mar-fundo)!important;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:12px;margin-top:6px}
-footer .fim{margin-top:40px;padding-top:20px;border-top:1px solid rgba(255,255,255,.14);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;font-size:13.5px;color:rgba(255,255,255,.6)}
+footer a{color:var(--papel)}
+.lre{display:inline-flex;align-items:center;gap:10px;background:var(--papel);color:var(--tinta)!important;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px;margin-top:6px}
+footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(251,246,236,.14);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;font-size:13.5px;color:rgba(251,246,236,.55)}
 
-/* aparecer ao rolar */
-.rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
 .rv.visto{opacity:1;transform:none}
 
 /* ---------- reserva ---------- */
-.res{position:fixed;inset:0;z-index:80;display:none;overflow-y:auto;background:rgba(13,47,85,.6);backdrop-filter:blur(6px);padding:calc(64px + env(safe-area-inset-top)) 14px 30px}
+.res{position:fixed;inset:0;z-index:80;display:none;overflow-y:auto;background:rgba(20,28,28,.6);backdrop-filter:blur(6px);padding:calc(64px + env(safe-area-inset-top)) 14px 30px}
 .res.on{display:block}
 .palco{min-height:100%;display:grid;place-items:center}
-.ficha{position:relative;width:min(560px,100%);background:var(--areia-cl);border-radius:28px;padding:30px clamp(18px,4vw,34px) 28px;box-shadow:0 40px 80px -20px rgba(0,0,0,.5);transform:translateY(30px) scale(.98);opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .3s}
+.ficha{position:relative;width:min(560px,100%);background:var(--areia-cl);border-radius:20px;padding:30px clamp(18px,4vw,34px) 28px;box-shadow:0 40px 80px -20px rgba(0,0,0,.5);transform:translateY(30px) scale(.98);opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .3s}
 .res.abre .ficha{transform:none;opacity:1}
 .fechar{position:absolute;right:14px;top:14px;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:var(--mar-esc);font-size:17px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.1)}
 .logo-r{width:84px;height:84px;margin:-74px auto 8px;position:relative}
@@ -288,133 +246,95 @@ footer .fim{margin-top:40px;padding-top:20px;border-top:1px solid rgba(255,255,2
 </head>
 <body>
 
-<!-- folha de palmeira (reutilizada) -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="palma" viewBox="0 0 400 400"><g fill="currentColor">
-    <path d="M10 10 C120 40 230 120 330 300 C250 170 140 90 10 10z"/>
-    <path d="M70 40 C60 90 70 120 95 150 C95 115 88 80 70 40z"/><path d="M120 62 C108 120 120 160 150 190 C150 150 142 110 120 62z"/>
-    <path d="M170 92 C160 150 175 195 205 225 C205 180 195 140 170 92z"/><path d="M220 130 C212 185 228 230 258 258 C258 215 246 175 220 130z"/>
-    <path d="M262 175 C258 220 270 260 296 285 C296 245 286 210 262 175z"/>
-    <path d="M70 40 C110 34 140 40 165 58 C130 60 100 54 70 40z"/><path d="M120 62 C165 60 200 72 225 95 C185 95 150 84 120 62z"/>
-    <path d="M170 92 C215 95 250 112 275 140 C235 137 200 120 170 92z"/><path d="M220 130 C262 138 292 160 312 190 C275 182 245 162 220 130z"/>
-    <path d="M262 175 C295 188 318 212 332 242 C302 230 278 208 262 175z"/>
-  </g></symbol>
-</svg>
-
 <header class="nav" id="nav">
   <div class="w">
-    <a class="marca" href="#topo"><img src="img/logo.png" alt="" width="48" height="48"><span>BBrunch</span></a>
-    <nav class="links" aria-label="Secções"><a href="#sobre">O BBrunch</a><a href="#carta">Carta</a><a href="#galeria" id="navGal">Galeria</a><a href="#visitar">Onde estamos</a></nav>
-    <button class="btn c" type="button" data-reservar>Reservar</button>
+    <a class="marca" href="#topo"><img src="img/logo.png" alt="" width="40" height="40">BBrunch</a>
+    <nav class="links" aria-label="Secções"><a href="#casa">A casa</a><a href="#cozinha">Da cozinha</a><a href="#visitar">Onde estamos</a></nav>
+    <button class="btn t" type="button" data-reservar>Reservar mesa</button>
   </div>
 </header>
 
 <main>
-<section class="hero sem-fotos" id="topo">
-  <div class="fundos" id="fundos"></div>
-  <div class="ilu" id="ilu" aria-hidden="true">
-    <div class="sol"></div>
-    <svg class="palma e" viewBox="0 0 400 400"><use href="#palma"/></svg>
-    <svg class="palma d" viewBox="0 0 400 400"><use href="#palma"/></svg>
+<section class="hero" id="topo">
+  <div class="w">
+    <div>
+      <span class="kick" id="tKick"></span>
+      <h1 id="tTitulo"></h1>
+      <p class="l" id="tTexto"></p>
+      <div class="acts"><button class="btn t" type="button" data-reservar>Reservar mesa</button><a class="btn o seta" href="#cozinha">Ver os pratos</a></div>
+      <div class="info"><span><b>Onde</b> <span id="tOnde"></span></span><span><b>Hoje</b> <span id="tHoje"></span></span></div>
+    </div>
+    <div id="topoMedia"></div>
   </div>
-  <div class="w cx">
-    <span class="kick" id="tKick"></span>
-    <h1 id="tTitulo"></h1>
-    <p id="tTexto"></p>
-    <div class="acts"><button class="btn c" type="button" data-reservar>Reservar mesa</button><a class="btn v" href="#carta">Ver a carta</a></div>
-  </div>
-  <div class="selo" aria-hidden="true"><img src="img/logo.png" alt=""></div>
-  <div class="cset" id="pontos"></div>
-  <svg class="ondas" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M-60 70 C160 20 380 120 620 70 S1080 10 1300 60 S1500 90 1500 90 V150 H-60z" fill="#3FA7B5" opacity=".55"/>
-    <path d="M-60 95 C200 55 420 140 700 98 S1160 50 1500 100 V150 H-60z" fill="#DDF1EE" opacity=".7"/>
-    <path d="M-60 118 C240 90 480 150 760 120 S1220 92 1500 122 V150 H-60z" fill="#FFF8E8"/>
-  </svg>
 </section>
 
-<div class="faixa" aria-hidden="true"><div class="trilho" id="faixa"></div></div>
-
-<section class="sec sobre" id="sobre">
+<section class="sec casa" id="casa">
   <div class="w grid">
+    <div class="duo rv" id="sFotos"></div>
     <div class="rv">
-      <span class="kick">O BBrunch</span>
+      <span class="kick">A casa</span>
       <h2 id="sTitulo"></h2>
       <div class="lead" id="sTexto"></div>
-      <div class="pilares" id="pilares"></div>
-    </div>
-    <div class="wrapf rv">
-      <span class="bolha" id="sBolha"></span>
-      <div class="moldura" id="sFoto"></div>
-      <svg class="deco" viewBox="0 0 400 400" aria-hidden="true"><use href="#palma"/></svg>
+      <ul class="factos" id="pilares"></ul>
     </div>
   </div>
 </section>
 
-<svg class="divisor" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true" style="background:var(--areia-cl)"><path d="M0 30 C240 0 480 60 720 30 S1200 0 1440 30 V60 H0z" fill="#0D2F55"/></svg>
-<section class="sec carta" id="carta">
-  <svg class="palmas" viewBox="0 0 400 400" aria-hidden="true"><use href="#palma"/></svg>
+<section class="sec coz" id="cozinha">
   <div class="w">
     <div class="topo rv">
-      <div><span class="kick">A carta</span><h2 id="cTitulo"></h2><div class="lead" id="cTexto"></div></div>
+      <div><span class="kick">Da cozinha</span><h2 id="cTitulo"></h2><div class="lead" id="cTexto"></div></div>
       <button class="btn c" type="button" data-reservar>Reservar mesa</button>
     </div>
-    <div class="tabs" id="cTabs" role="tablist" aria-label="Categorias da carta"></div>
-    <div class="pratos" id="cPratos"></div>
-    <div class="carta-vazia" id="cVazia" hidden>
-      <p id="cVaziaTxt"></p>
-      <a class="btn c" id="cVaziaIg" href="https://www.instagram.com/bbrunchcascais/" rel="noopener">Ver no Instagram</a>
-    </div>
-    <p class="nota" id="cNota"></p>
+    <div class="mosaico" id="mosaico"></div>
+    <div class="carta-lista" id="cLista" hidden></div>
+    <p class="carta-nota" id="cNota" hidden></p>
+    <div class="carta-ig" id="cIg"><p id="cIgTxt"></p><a class="btn o seta" id="cIgBtn" rel="noopener">Instagram</a></div>
   </div>
 </section>
-<svg class="divisor" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true" style="background:#0D2F55"><path d="M0 30 C200 60 520 0 760 32 S1220 60 1440 26 V60 H0z" fill="#FFF8E8"/></svg>
 
-<section class="sec gal" id="galeria" hidden>
-  <div class="w topo rv">
-    <div><span class="kick">Galeria</span><h2 id="gTitulo"></h2></div>
-    <div class="setas"><button type="button" id="gp" aria-label="Fotos anteriores">←</button><button type="button" id="gn" aria-label="Fotos seguintes">→</button></div>
+<section class="largura" id="esplanada">
+  <div id="lMedia"></div>
+  <div class="w">
+    <h2 id="lTitulo"></h2>
+    <p id="lTexto"></p>
+    <button class="btn b" type="button" data-reservar>Reservar a minha mesa</button>
   </div>
-  <div class="fita" id="fita" tabindex="0" aria-label="Fotos do BBrunch"></div>
 </section>
 
 <section class="sec vis" id="visitar">
   <div class="w grid">
-    <div class="cartao rv">
+    <figure class="rv" id="vFoto"></figure>
+    <div class="rv">
       <span class="kick">Onde estamos</span>
-      <h2 id="vTitulo" style="font-size:clamp(32px,4vw,48px)"></h2>
+      <h2 id="vTitulo"></h2>
       <address id="vMorada"></address>
       <h3>Horário</h3>
       <ul class="horario" id="horario"></ul>
       <div class="acts">
-        <button class="btn c" type="button" data-reservar>Reservar mesa</button>
+        <button class="btn t" type="button" data-reservar>Reservar mesa</button>
         <a class="btn o" id="vMapa" rel="noopener">Abrir no mapa</a>
         <a class="btn o" id="vTel" hidden>Ligar</a>
         <a class="btn o" id="vIg" rel="noopener">Instagram</a>
       </div>
+      <div class="mapa" id="vMapaBox"><button class="btn o" type="button" id="vMostrar" style="margin:0">Mostrar o mapa aqui</button></div>
     </div>
-    <div class="mapa rv" id="vMapaBox">
-      <div class="mapa-capa"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="#DDF1EE"/><path d="M0 210 C80 190 140 240 220 215 S360 180 400 200 V300 H0z" fill="#3FA7B5" opacity=".55"/><path d="M0 240 C90 225 160 265 240 245 S360 225 400 238 V300 H0z" fill="#1F5C9E" opacity=".55"/><path d="M40 40 L360 70 M60 120 L380 100 M120 10 L150 200 M260 0 L240 190" stroke="#fff" stroke-width="10" stroke-linecap="round"/><g transform="translate(200 118)"><path d="M0 34 C-14 16 -22 6 -22 -6 A22 22 0 0 1 22 -6 C22 6 14 16 0 34z" fill="#F2765A"/><circle cy="-6" r="8" fill="#fff"/></g></svg>
-        <button class="btn m" type="button" id="vMostrar">Mostrar o mapa</button><small>O mapa é do Google Maps e só carrega se carregar no botão.</small></div>
-    </div>
-  </div>
-</section>
-
-<section class="sec cta">
-  <div class="sol2" aria-hidden="true"></div>
-  <svg class="palma3" viewBox="0 0 400 400" aria-hidden="true"><use href="#palma"/></svg>
-  <div class="w rv" style="position:relative">
-    <h2 id="fTitulo"></h2>
-    <p id="fTexto"></p>
-    <button class="btn m" type="button" data-reservar>Reservar a minha mesa</button>
   </div>
 </section>
 </main>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Foto em grande">
+  <img id="lbImg" alt="">
+  <button class="x" type="button" id="lbX" aria-label="Fechar">✕</button>
+  <button class="a" type="button" id="lbA" aria-label="Foto anterior">←</button>
+  <button class="s" type="button" id="lbS" aria-label="Foto seguinte">→</button>
+</div>
 
 <footer>
   <div class="w">
     <div class="grid">
       <div>
-        <div class="marca"><img src="img/logo.png" alt="" width="64" height="64">BBrunch Cascais</div>
+        <div class="marca"><img src="img/logo.png" alt="" width="56" height="56">BBrunch Cascais</div>
         <p id="rPitch"></p>
         <p>Da família do <a href="https://beachpizzacascais.pt/" rel="noopener">Beach Pizza Cascais</a>.</p>
       </div>
@@ -474,25 +394,22 @@ footer .fim{margin-top:40px;padding-top:20px;border-top:1px solid rgba(255,255,2
   </div>
 </div>
 
+
 <script>
 const CMS={url:'https://brisrzuvvxkkzhmhsgro.supabase.co',key:'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs',site:'bbrunch'};
 /* reservas: conta Dio'Stock "BBrunch". O horário muda-se na app (Balcão → Reservas → Horário do site) e o site lê-o ao abrir. */
 const RES={token:'ayjhifvby3',grupo:6,diasMostrar:120};
+const F=(n,alt)=>({foto:{src:'fotos/'+n+'.jpg'},alt});
 const DEFAULTS={
- "topo":{"kick":"Brunch · Cascais","titulo":"Brunch com *sabor a verão*","texto":"O brunch da família Beach Pizza, no centro de Cascais e a poucos passos do mar. Mesa posta, café a sério e tempo para conversar."},
- "fotosTopo":[],
- "faixa":["Brunch","Café","Cascais","Sabor a verão","Família Beach Pizza","Mesa para partilhar"],
- "sobre":{"titulo":"Da família do *Beach Pizza*","texto":"Da mesma família do Beach Pizza nasceu o BBrunch, o brunch da casa em Cascais. Se o Beach Pizza é o fim de tarde na esplanada, o BBrunch é a manhã que se estica até à hora de almoço.\n\nPratos para partilhar, café, sumos e aquele ritmo de férias que Cascais tem o ano inteiro.","bolha":"bom dia, Cascais!","foto":null},
- "pilares":[
-   {"titulo":"Sem pressa","texto":"O brunch é para durar. Sente-se, peça mais um café, fique."},
-   {"titulo":"Perto do mar","texto":"No centro de Cascais, a dois passos da praia e da baía."},
-   {"titulo":"Para partilhar","texto":"Pratos para pôr no meio da mesa, com amigos ou em família."}],
- "carta":{"titulo":"O que há *na mesa*","texto":"Doce ou salgado, para um ou para a mesa inteira.","nota":"Preços em euros, com IVA incluído. Informe-nos de alergias ao reservar.","vazia":"A carta completa, as novidades e os pratos do dia estão no nosso Instagram."},
+ "topo":{"kick":"Brunch · Cascais","titulo":"Bowls, waffles e café *ao sol*","texto":"No centro de Cascais, com mesa na esplanada e pratos cheios de cor. Da mesma família do Beach Pizza.","video":null},
+ "fotosTopo":[F('mesa-bowls','Mesa com quatro bowls vista de cima'),F('waffle-abacate','Waffle com abacate, ovo e bacon'),F('acai','Bowl de açaí com fruta e sementes'),F('croissant-pistacio','Croissant com creme de pistácio'),F('bowl-grao','Bowl com grão crocante e húmus de beterraba'),F('chia-figo','Pudim de chia com figo e manga'),F('bowl-camarao-ovo','Bowl de camarão com ovo estrelado'),F('tagliatelle-atum','Tagliatelle com atum'),F('frango-legumes','Frango com legumes assados'),F('ovo-beterraba','Ovo escalfado com beterraba'),F('frango-milho','Frango grelhado com puré de milho'),F('frango-batata-roxa','Frango com puré de batata roxa')],
+ "sobre":{"titulo":"Uma esplanada na *vila*","texto":"O BBrunch é da mesma família do Beach Pizza. Aqui a mesa enche-se de manhã: bowls com cor, ovos, waffles, açaí e café, ao sol da calçada de Cascais.\n\nTudo o que vê neste site saiu da nossa cozinha e foi fotografado na nossa esplanada.","foto":{"src":"fotos/esplanada.jpg"},"alt":"A esplanada do BBrunch com a mesa posta","foto2":{"src":"fotos/almoco-esplanada.jpg"},"alt2":"Almoço na esplanada do BBrunch"},
+ "pilares":[{"titulo":"Esplanada","texto":"Mesas na calçada, no centro da vila."},{"titulo":"Bowls e ovos","texto":"Doce ou salgado, para um ou para partilhar."},{"titulo":"Família","texto":"A casa irmã do Beach Pizza Cascais."}],
+ "carta":{"titulo":"Pratos que *chegam assim* à mesa","texto":"Fotos tiradas no BBrunch, sem filtros de estúdio.","nota":"Preços em euros, com IVA incluído. Informe-nos de alergias ao reservar.","vazia":"A carta completa e os pratos do dia estão no nosso Instagram."},
  "pratos":[],
- "galeria":{"titulo":"Manhãs no *BBrunch*"},
- "fotos":[],
- "visitar":{"titulo":"Venha ter connosco","morada":"Rua Nova da Alfarrobeira, n.º 6, Loja 1\n2750-338 Cascais","telefone":"","email":"","instagram":"bbrunchcascais","mapa":"Rua Nova da Alfarrobeira 6, 2750-338 Cascais"},
- "fim":{"titulo":"A sua mesa *está à espera*","texto":"Escolha o dia, a hora e quantas pessoas. A confirmação é imediata."},
+ "fotos":[F('mesa-bowls','Mesa com quatro bowls'),F('waffle-abacate','Waffle com abacate'),F('camarao-arroz-negro','Camarão com arroz negro e legumes'),F('acai','Bowl de açaí'),F('frango-batata-roxa','Frango com puré de batata roxa'),F('croissant-pistacio','Croissant com pistácio'),F('bowl-grao','Bowl com grão e húmus de beterraba'),F('tosta-atum','Tosta de atum'),F('chia-figo','Pudim de chia com figo'),F('bowl-camarao-ovo','Bowl de camarão e ovo'),F('smoothie-bowl-salmao','Prato de salmão com smoothie'),F('tagliatelle-atum','Tagliatelle com atum'),F('frango-legumes','Frango com legumes'),F('ovo-beterraba','Ovo escalfado com beterraba'),F('frango-milho','Frango com puré de milho'),F('frango-batata-roxa-2','Frango com batata roxa e brócolos'),F('matcha-ube','Bebida de matcha e ube')],
+ "esplanada":{"titulo":"A mesa *está à espera*","texto":"Escolha o dia, a hora e quantas pessoas. A confirmação é imediata.","foto":{"src":"fotos/tres-bowls-esplanada.jpg"},"video":null},
+ "visitar":{"titulo":"Venha ter connosco","morada":"Rua Nova da Alfarrobeira, n.º 6, Loja 1\n2750-338 Cascais","telefone":"","email":"","instagram":"bbrunchcascais","mapa":"Rua Nova da Alfarrobeira 6, 2750-338 Cascais","foto":{"src":"fotos/fachada.jpg"}},
  "reservas":{"texto":"Até 6 pessoas, a mesa fica logo confirmada. Grupos maiores são confirmados pela nossa equipa."},
  "legal":{"empresa":"Calendario Virtuoso, Lda.","nif":"51938047","sede":"Rua Nova da Alfarrobeira, n.º 6, Loja 1, 2750-338 Cascais"}
 };
@@ -508,84 +425,91 @@ const ao=(s,r=document)=>r.querySelector(s),todos=(s,r=document)=>[...r.querySel
 const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ao_vivo=/(^|\.)(diostock\.pt|bbrunchcascais\.pt)$/.test(location.hostname);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* *itálico* vira destaque manuscrito, **negrito**, Enter = quebra */
+/* *itálico* fica em destaque, **negrito**, Enter = quebra */
 const fmt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/\n/g,'<br>');
 const paras=s=>String(s||'').split(/\n\s*\n/).filter(x=>x.trim()).map(p=>`<p>${fmt(p.trim())}</p>`).join('');
 const src=f=>f&&(typeof f==='string'?f:f.src);
-const ICONES=[
- '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10h13v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3"/></svg>',
- '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><circle cx="12" cy="7" r="3"/></svg>',
- '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2"/></svg>'];
+/* fotos do próprio site têm versão pequena (-m); as que vêm da gestão usam-se como estão */
+const peq=s=>/^(fotos|https:\/\/diostock\.pt\/bbrunch\/fotos)\/[^/]+\.jpg$/.test(s||'')?s.replace(/\.jpg$/,'-m.jpg'):s;
+const vsrc=v=>v&&(typeof v==='string'?v:v.src), vposter=v=>v&&typeof v==='object'?v.poster:'';
+function videoHTML(v,cls){return `<video ${cls?`class="${cls}"`:''} src="${esc(vsrc(v))}" ${vposter(v)?`poster="${esc(vposter(v))}"`:''} muted loop playsinline ${calmo?'':'autoplay'} preload="metadata"></video>`}
 
 function init(C){
   ao('#ano').textContent=new Date().getFullYear();
   /* topo */
   ao('#tKick').textContent=C.topo.kick; ao('#tTitulo').innerHTML=fmt(C.topo.titulo); ao('#tTexto').innerHTML=fmt(C.topo.texto);
-  const fotos=(C.fotosTopo||[]).filter(f=>src(f.foto));
-  if(fotos.length){
-    ao('.hero').classList.remove('sem-fotos'); ao('#ilu').hidden=true;
-    ao('#fundos').innerHTML=fotos.map((f,i)=>`<div class="fd${i?'':' on'}"><img src="${esc(src(f.foto))}" alt="${esc(f.alt||'')}" ${i?'loading="lazy"':'fetchpriority="high"'}></div>`).join('');
-    if(fotos.length>1){
-      ao('#pontos').innerHTML=fotos.map((_,i)=>`<button type="button" class="${i?'':'on'}" aria-label="Foto ${i+1}"></button>`).join('');
-      const fds=todos('#fundos .fd'),pts=todos('#pontos button');let at=0,tempo=null;
-      const vai=i=>{at=(i+fds.length)%fds.length;fds.forEach((e,k)=>e.classList.toggle('on',k===at));pts.forEach((e,k)=>e.classList.toggle('on',k===at))};
-      const auto=()=>{clearInterval(tempo);if(!calmo)tempo=setInterval(()=>vai(at+1),5500)};
-      pts.forEach((b,k)=>b.addEventListener('click',()=>{vai(k);auto()}));
-      const hero=ao('.hero');let x0=null;
-      hero.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
-      hero.addEventListener('touchend',e=>{if(x0==null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50){vai(at+(d<0?1:-1));auto()}x0=null});
-      document.addEventListener('visibilitychange',()=>document.hidden?clearInterval(tempo):auto()); auto();
+  ao('#tOnde').textContent=(C.visitar.morada||'').split('\n')[0];
+  if(vsrc(C.topo.video)){
+    ao('#topoMedia').innerHTML=`<div class="video-topo">${videoHTML(C.topo.video)}<button type="button" id="vPausa" aria-label="Pausar vídeo">❚❚</button></div>`;
+    const v=ao('#topoMedia video'),b=ao('#vPausa');
+    b.addEventListener('click',()=>{if(v.paused){v.play();b.textContent='❚❚';b.setAttribute('aria-label','Pausar vídeo')}else{v.pause();b.textContent='▶';b.setAttribute('aria-label','Ver vídeo')}});
+  }else{
+    const fs=(C.fotosTopo||[]).filter(f=>src(f.foto));
+    if(fs.length){
+      const cols=[[],[],[]];fs.forEach((f,i)=>cols[i%3].push(f));
+      const tile=f=>`<img src="${esc(peq(src(f.foto)))}" alt="${esc(f.alt||'')}" loading="lazy" decoding="async">`;
+      /* cada coluna repete-se para o movimento não ter fim */
+      ao('#topoMedia').innerHTML=`<div class="parede" aria-label="Fotos do BBrunch">${cols.map(c=>`<div class="coluna">${c.map(tile).join('')}${c.map(f=>tile({...f,alt:''})).join('')}</div>`).join('')}</div>`;
+      ao('.parede img').loading='eager';
     }
   }
-  /* faixa */
-  const fx=(C.faixa||[]).map(t=>`<span>${esc(t)}</span>`).join(''); ao('#faixa').innerHTML=fx+fx;
-  /* sobre */
+  /* a casa */
   ao('#sTitulo').innerHTML=fmt(C.sobre.titulo); ao('#sTexto').innerHTML=paras(C.sobre.texto);
-  ao('#sBolha').textContent=C.sobre.bolha||''; ao('#sBolha').hidden=!C.sobre.bolha;
-  ao('#sFoto').innerHTML=src(C.sobre.foto)?`<img src="${esc(src(C.sobre.foto))}" alt="${esc(C.sobre.alt||'O BBrunch Cascais')}" loading="lazy">`:'<div class="vazio"><img src="img/logo.png" alt="Logótipo do BBrunch Cascais"></div>';
-  ao('#pilares').innerHTML=(C.pilares||[]).map((p,i)=>`<div class="pilar"><div class="ic">${ICONES[i%3]}</div><h3>${esc(p.titulo)}</h3><p>${fmt(p.texto)}</p></div>`).join('');
-  /* carta */
-  ao('#cTitulo').innerHTML=fmt(C.carta.titulo); ao('#cTexto').innerHTML=paras(C.carta.texto); ao('#cNota').innerHTML=fmt(C.carta.nota);
+  ao('#sFotos').innerHTML=[[C.sobre.foto,C.sobre.alt],[C.sobre.foto2,C.sobre.alt2]].filter(x=>src(x[0])).map(([f,a])=>`<figure><img src="${esc(peq(src(f)))}" alt="${esc(a||'')}" loading="lazy"></figure>`).join('');
+  ao('#pilares').innerHTML=(C.pilares||[]).map(p=>`<li><b>${esc(p.titulo)}</b><span>${fmt(p.texto)}</span></li>`).join('');
+  /* da cozinha: mosaico de fotos */
+  ao('#cTitulo').innerHTML=fmt(C.carta.titulo); ao('#cTexto').innerHTML=paras(C.carta.texto);
+  const fotos=(C.fotos||[]).filter(f=>src(f.foto));
+  ao('#mosaico').innerHTML=fotos.map((f,i)=>`<button type="button" data-i="${i}" aria-label="Ver em grande: ${esc(f.alt||'foto')}"><img src="${esc(peq(src(f.foto)))}" alt="${esc(f.alt||'')}" loading="lazy" decoding="async"></button>`).join('');
+  iniciaLightbox(fotos);
   const pratos=(C.pratos||[]).filter(p=>p.nome);
-  if(!pratos.length){ao('#cVazia').hidden=false;ao('#cVaziaTxt').textContent=C.carta.vazia;ao('#cTabs').hidden=true;ao('#cNota').hidden=true}
-  else{
+  if(pratos.length){
     const cats=[...new Set(pratos.map(p=>p.categoria||'Carta'))];
-    const pinta=c=>{ao('#cPratos').innerHTML=pratos.filter(p=>(p.categoria||'Carta')===c).map(p=>`<article class="prato">${src(p.foto)?`<div class="ft"><img src="${esc(src(p.foto))}" alt="${esc(p.nome)}" loading="lazy"></div>`:''}<div class="tx">${p.destaque?`<span class="tag">${esc(p.destaque)}</span>`:''}<div class="l1"><h3>${esc(p.nome)}</h3>${p.preco?`<span class="pr">${esc(String(p.preco).replace('.',','))}${/€/.test(p.preco)?'':' €'}</span>`:''}</div>${p.descricao?`<p>${fmt(p.descricao)}</p>`:''}</div></article>`).join('');
-      todos('#cTabs button').forEach(b=>{const on=b.dataset.c===c;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))})};
-    ao('#cTabs').innerHTML=cats.length>1?cats.map(c=>`<button type="button" role="tab" data-c="${esc(c)}">${esc(c)}</button>`).join(''):'';
-    ao('#cTabs').hidden=cats.length<2;
-    todos('#cTabs button').forEach(b=>b.addEventListener('click',()=>pinta(b.dataset.c))); pinta(cats[0]);
+    ao('#cLista').hidden=false; ao('#cNota').hidden=!C.carta.nota; ao('#cNota').innerHTML=fmt(C.carta.nota);
+    ao('#cLista').innerHTML=cats.map(c=>`<h3>${esc(c)}</h3>`+pratos.filter(p=>(p.categoria||'Carta')===c).map(p=>`<div class="item">${src(p.foto)?`<img src="${esc(peq(src(p.foto)))}" alt="" loading="lazy">`:''}<div class="tx"><div class="l1"><b>${esc(p.nome)}${p.destaque?`<span class="tag">${esc(p.destaque)}</span>`:''}</b>${p.preco?`<span class="pr">${esc(String(p.preco).replace('.',','))}${/€/.test(p.preco)?'':' €'}</span>`:''}</div>${p.descricao?`<p>${fmt(p.descricao)}</p>`:''}</div></div>`).join('')).join('');
   }
-  /* galeria */
-  const gal=(C.fotos||[]).filter(f=>src(f.foto));
-  if(gal.length){ao('#galeria').hidden=false;ao('#gTitulo').innerHTML=fmt(C.galeria.titulo);
-    ao('#fita').innerHTML=gal.map(f=>`<figure><img src="${esc(src(f.foto))}" alt="${esc(f.alt||'Foto do BBrunch Cascais')}" loading="lazy"></figure>`).join('');
-    const fita=ao('#fita'),passo=d=>fita.scrollBy({left:d*(fita.firstElementChild.offsetWidth+16),behavior:calmo?'auto':'smooth'});
-    ao('#gp').addEventListener('click',()=>passo(-1));ao('#gn').addEventListener('click',()=>passo(1));
-  } else ao('#navGal').hidden=true;
-  /* visitar e rodapé */
+  ao('#cIgTxt').textContent=pratos.length?'Os pratos do dia e as novidades saem primeiro no Instagram.':C.carta.vazia;
+  /* esplanada a toda a largura */
+  const E=C.esplanada;
+  ao('#lMedia').innerHTML=vsrc(E.video)?videoHTML(E.video):(src(E.foto)?`<img src="${esc(src(E.foto))}" alt="" loading="lazy">`:'');
+  ao('#lTitulo').innerHTML=fmt(E.titulo); ao('#lTexto').innerHTML=fmt(E.texto);
+  /* onde estamos e rodapé */
   const V=C.visitar, tel=(V.telefone||'').replace(/[^\d+]/g,''), ig=(V.instagram||'').replace(/^@/,'');
+  ao('#vFoto').innerHTML=src(V.foto)?`<img src="${esc(peq(src(V.foto)))}" alt="A entrada do BBrunch Cascais" loading="lazy">`:''; ao('#vFoto').hidden=!src(V.foto);
   ao('#vTitulo').innerHTML=fmt(V.titulo); ao('#vMorada').textContent=V.morada; ao('#rMorada').textContent=V.morada;
   const q=encodeURIComponent('BBrunch, '+(V.mapa||V.morada.replace(/\n/g,', ')));
   ao('#vMapa').href='https://www.google.com/maps/search/?api=1&query='+q;
   ao('#vMostrar').addEventListener('click',()=>{window.dsEvento&&dsEvento('mapa');ao('#vMapaBox').innerHTML=`<iframe title="Mapa do BBrunch Cascais" src="https://maps.google.com/maps?q=${q}&z=16&output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe>`});
   if(tel){ao('#vTel').hidden=false;ao('#vTel').href='tel:'+tel;ao('#rTel').hidden=false;ao('#rTel').innerHTML=`<a href="tel:${esc(tel)}">${esc(V.telefone)}</a>`}
   if(V.email){ao('#rEmail').hidden=false;ao('#rEmail').innerHTML=`<a href="mailto:${esc(V.email)}">${esc(V.email)}</a>`}
-  if(ig){ao('#vIg').href=ao('#rIg').href=ao('#cVaziaIg').href=`https://www.instagram.com/${encodeURIComponent(ig)}/`;ao('#rIg').textContent='@'+ig}else{ao('#vIg').hidden=true}
-  ao('#rPitch').textContent='Brunch no centro de Cascais.';
+  if(ig){ao('#vIg').href=ao('#rIg').href=ao('#cIgBtn').href=`https://www.instagram.com/${encodeURIComponent(ig)}/`;ao('#rIg').textContent='@'+ig;ao('#cIgBtn').textContent='@'+ig}else{ao('#vIg').hidden=true;ao('#cIg').hidden=true}
+  ao('#rPitch').textContent='Brunch, bowls e café na esplanada, no centro de Cascais.';
   const L=C.legal; ao('#rEmpresa').innerHTML=[esc(L.empresa),L.nif?'NIF '+esc(L.nif):'',L.sede?'Sede: '+esc(L.sede):''].filter(Boolean).join('<br>');
-  /* fim */
-  ao('#fTitulo').innerHTML=fmt(C.fim.titulo); ao('#fTexto').innerHTML=fmt(C.fim.texto);
   ao('#resSub').textContent=C.reservas.texto;
   CONTACTO=tel?V.telefone:'';
-  iniciaPagina(); iniciaReservas();
+  iniciaPagina(); iniciaReservas(); pintaHoje();
+  addEventListener('bbrunch:horario',pintaHoje);
 }
 let CONTACTO='';
 
+function pintaHoje(){const x=H(new Date().getDay());ao('#tHoje').textContent=x.aberto?`${hTxt(x.abre)} às ${hTxt(x.fecha)}`:'fechado'}
+
+function iniciaLightbox(fotos){
+  const lb=ao('#lb'),img=ao('#lbImg');let i=0,volta=null;
+  const mostra=k=>{i=(k+fotos.length)%fotos.length;img.src=src(fotos[i].foto);img.alt=fotos[i].alt||''};
+  const abre=k=>{volta=document.activeElement;mostra(k);lb.classList.add('on');document.body.style.overflow='hidden';ao('#lbX').focus()};
+  const fecha=()=>{lb.classList.remove('on');document.body.style.overflow='';if(volta)volta.focus()};
+  todos('#mosaico button').forEach(b=>b.addEventListener('click',()=>abre(+b.dataset.i)));
+  ao('#lbX').addEventListener('click',fecha);ao('#lbA').addEventListener('click',()=>mostra(i-1));ao('#lbS').addEventListener('click',()=>mostra(i+1));
+  lb.addEventListener('click',e=>{if(e.target===lb)fecha()});
+  addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')fecha();if(e.key==='ArrowLeft')mostra(i-1);if(e.key==='ArrowRight')mostra(i+1)});
+  let x0=null;lb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+  lb.addEventListener('touchend',e=>{if(x0==null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)mostra(i+(d<0?1:-1));x0=null});
+}
+
 function iniciaPagina(){
-  const nav=ao('#nav'),navSolid=()=>nav.classList.toggle('solid',scrollY>60);
-  addEventListener('scroll',navSolid,{passive:true});navSolid();
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visto');io.unobserve(e.target)}}),{threshold:.12});
+  const nav=ao('#nav'),f=()=>nav.classList.toggle('solid',scrollY>10);addEventListener('scroll',f,{passive:true});f();
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visto');io.unobserve(e.target)}}),{threshold:.1});
   todos('.rv').forEach(el=>io.observe(el));
 }
 
@@ -604,7 +528,7 @@ function iniciaReservas(){
   pintaHorario();
   if(ao_vivo)fetch(CMS.url+'/rest/v1/rpc/reserva_site_info',{method:'POST',headers:{'Content-Type':'application/json',apikey:CMS.key},body:JSON.stringify({p_token:RES.token})})
     .then(r=>r.json()).then(j=>{const d=j&&j.horario&&j.horario.dias;if(!d)return;const n={};for(let i=0;i<7;i++){const x=d[i]||{};n[i]=[!!x.aberto,x.abre||'09:00',x.fecha||'16:00',x.cozinha||'15:00']}
-      HOR.passo=j.horario.passo||30;HOR.dias=n;pintaHorario()}).catch(()=>{});
+      HOR.passo=j.horario.passo||30;HOR.dias=n;pintaHorario();dispatchEvent(new Event('bbrunch:horario'))}).catch(()=>{});
 
   const res=ao('#res'),ficha=ao('#ficha'),form=ao('#form');
   let pessoas=2,dia=null,hora=null,aEnviar=false,ultimoFoco=null,mesVis=null;
@@ -676,6 +600,7 @@ function iniciaReservas(){
     ficha.classList.add('feito');res.scrollTop=0;form.reset();hora=null;
   });
 }
+
 </script>
 <script>
 /* Contagens anónimas (sem cookies, sem IP, sem identificar visitantes), no mesmo padrão dos outros sites — Supabase registar_evento.
