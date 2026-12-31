@@ -13,8 +13,8 @@
 <meta property="og:title" content="BBrunch Cascais · Reserve a sua mesa">
 <meta property="og:description" content="Bistrô, bar e specialty coffee com esplanada no centro de Cascais. Reserve online.">
 <meta property="og:url" content="https://bbrunchcascais.pt/">
-<meta property="og:image" content="https://diostock.pt/bbrunch/og.jpg?v=3">
-<meta property="og:image:secure_url" content="https://diostock.pt/bbrunch/og.jpg?v=3">
+<meta property="og:image" content="https://diostock.pt/bbrunch/og.jpg?v=4">
+<meta property="og:image:secure_url" content="https://diostock.pt/bbrunch/og.jpg?v=4">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,188 +22,176 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BBrunch Cascais · Reserve a sua mesa">
 <meta name="twitter:description" content="Bistrô, bar e specialty coffee com esplanada no centro de Cascais. Reserve online.">
-<meta name="twitter:image" content="https://diostock.pt/bbrunch/og.jpg?v=3">
-<meta name="theme-color" content="#1B2740">
+<meta name="twitter:image" content="https://diostock.pt/bbrunch/og.jpg?v=4">
+<meta name="theme-color" content="#FBF6EC">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" as="image" href="fotos/mesa-bowls-m.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"BBrunch Cascais","url":"https://bbrunchcascais.pt/","image":["https://diostock.pt/bbrunch/fotos/mesa-bowls.jpg","https://diostock.pt/bbrunch/fotos/esplanada.jpg"],"logo":"https://diostock.pt/bbrunch/img/logo.png","servesCuisine":["Brunch","Bowls","Café"],"acceptsReservations":"https://bbrunchcascais.pt/#reservar","address":{"@type":"PostalAddress","streetAddress":"Rua Nova da Alfarrobeira, 6, Loja 1","postalCode":"2750-338","addressLocality":"Cascais","addressCountry":"PT"},"sameAs":["https://www.instagram.com/bbrunchcascais/"]}</script>
 <style>
-@font-face{font-family:'Cormorant Garamond';font-weight:500;font-display:swap;src:url(fontes/cormorant-garamond-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:'Cormorant Garamond';font-weight:600;font-display:swap;src:url(fontes/cormorant-garamond-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:'Cormorant Garamond';font-weight:500;font-style:italic;font-display:swap;src:url(fontes/cormorant-garamond-latin-500-italic.woff2) format('woff2')}
+@font-face{font-family:'Fraunces';font-weight:700;font-display:swap;src:url(fontes/fraunces-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'DM Sans';font-weight:400;font-display:swap;src:url(fontes/dm-sans-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'DM Sans';font-weight:500;font-display:swap;src:url(fontes/dm-sans-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'DM Sans';font-weight:700;font-display:swap;src:url(fontes/dm-sans-latin-700-normal.woff2) format('woff2')}
 /* ============================================================
-   B Brunch Cascais · Bistrô, Bar, Specialty Coffee
-   paleta do Instagram: azul-marinho do logótipo, creme, menta dos pratos, mostarda das mesas
-   fotos com cantos retos e moldura creme, como fotografias impressas
+   BBrunch Cascais · fotografia real primeiro
+   cores tiradas das fotos: pratos turquesa, mesas mostarda, calçada creme, azul do logótipo
    ============================================================ */
 :root{
   color-scheme:light;
-  --marinho:#1B2740; --marinho2:#24345A; --creme:#F7EEDC; --creme2:#EFE2C6; --tinta:#1B2740; --cinza:#596173; --risco:#E1D3B4;
-  --menta:#9DD0C2; --verde:#3B7D70; --mostarda:#D9A03A; --mostarda2:#C38A26;
+  --papel:#FBF6EC; --papel2:#F3EBDA; --tinta:#1E2A2B; --cinza:#5F6B6A; --risco:#E4D9C3;
+  --turquesa:#2E8A8F; --turquesa-esc:#1F6266; --mostarda:#E2A32A; --terra:#C0532F; --azul:#1F5C9E;
   /* nomes usados pela janela de reserva */
-  --papel:var(--creme); --areia-cl:var(--creme); --mar-esc:var(--marinho); --mar:var(--marinho); --suave:var(--cinza); --linha:var(--risco);
-  --espuma:#E6F2EE; --coral:var(--marinho); --coral-esc:var(--marinho2); --texto:var(--tinta); --agua:var(--verde); --folha:var(--verde); --ferrugem:#9A4B22; --mar-fundo:var(--marinho);
-  --raio:0px;
+  --areia-cl:var(--papel); --mar-esc:var(--tinta); --mar:var(--turquesa-esc); --suave:var(--cinza); --linha:var(--risco);
+  --espuma:#E3F0EE; --coral:var(--terra); --coral-esc:#A1431F; --texto:var(--tinta); --agua:var(--turquesa); --folha:var(--turquesa); --ferrugem:var(--terra); --mar-fundo:var(--tinta);
+  --raio:14px;
 }
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 html,body{overflow-x:clip}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--creme);color:var(--tinta);font:17px/1.65 'DM Sans',system-ui,sans-serif}
+body{margin:0;background:var(--papel);color:var(--tinta);font:17px/1.65 'DM Sans',system-ui,sans-serif}
 img,video{max-width:100%;display:block}
 a{color:inherit}
-h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:1;letter-spacing:.01em;margin:0}
-h1 em,h2 em{font-style:italic;font-weight:500;text-transform:none;letter-spacing:0}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-weight:700;line-height:1.04;letter-spacing:-.02em;margin:0}
+h1 em,h2 em{font-style:italic;color:var(--turquesa)}
 .w{width:min(1240px,100% - 2*max(5vw,18px));margin:0 auto}
-.kick{font-weight:700;font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--verde)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:2px;padding:16px 28px;font:700 14.5px/1 'DM Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.kick{font-weight:700;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--terra)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:999px;padding:15px 26px;font:700 16px/1 'DM Sans',sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,transform .2s}
 .btn:active{transform:scale(.98)}
 .btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--mostarda);outline-offset:3px}
-.btn.t{background:var(--mostarda);color:var(--marinho)} .btn.t:hover{background:var(--mostarda2)}
-.btn.c{background:var(--marinho);color:var(--creme)} .btn.c:hover{background:var(--marinho2)}
-.btn.o{background:transparent;color:var(--tinta);box-shadow:inset 0 0 0 1.5px currentColor} .btn.o:hover{background:var(--marinho);color:var(--creme);box-shadow:none}
-.btn.oc{background:transparent;color:var(--creme);box-shadow:inset 0 0 0 1.5px rgba(247,238,220,.6)} .btn.oc:hover{background:var(--creme);color:var(--marinho)}
+.btn.c{background:var(--tinta);color:var(--papel)} .btn.c:hover{background:var(--turquesa-esc)}
+.btn.t{background:var(--terra);color:#fff} .btn.t:hover{background:#A1431F}
+.btn.o{background:transparent;color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--tinta)} .btn.o:hover{background:var(--tinta);color:var(--papel)}
+.btn.b{background:var(--papel);color:var(--tinta)} .btn.b:hover{background:#fff}
 .seta::after{content:"→";transition:transform .2s} .seta:hover::after{transform:translateX(4px)}
 [hidden]{display:none!important}
-/* moldura creme de fotografia impressa */
-.foto{background:var(--creme);padding:6px;box-shadow:0 18px 40px -18px rgba(10,16,30,.55)}
-.foto img{width:100%;height:100%;object-fit:cover}
 
 /* ---------- navegação ---------- */
-.nav{position:sticky;top:0;z-index:40;background:var(--marinho);color:var(--creme);transition:box-shadow .3s}
-.nav.solid{box-shadow:0 8px 24px -16px rgba(0,0,0,.6)}
+.nav{position:sticky;top:0;z-index:40;background:rgba(251,246,236,.92);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.solid{border-color:var(--risco)}
 .nav .w{display:flex;align-items:center;gap:24px;height:72px}
-.nav .marca{display:flex;align-items:center;gap:12px;text-decoration:none;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:23px;letter-spacing:.14em;text-transform:uppercase}
-.nav .marca img{width:42px;height:42px;border-radius:50%}
-.nav .links{display:flex;gap:30px;margin-left:auto}
-.nav .links a{text-decoration:none;font-weight:500;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:rgba(247,238,220,.75)}
-.nav .links a:hover{color:var(--creme)}
-.nav .btn{padding:13px 20px;font-size:13px}
-@media(max-width:860px){.nav .links{display:none}.nav .btn{margin-left:auto}.nav .marca span{display:none}}
+.nav .marca{display:flex;align-items:center;gap:11px;text-decoration:none;font-family:'Fraunces',serif;font-weight:700;font-size:21px;letter-spacing:-.01em}
+.nav .marca img{width:40px;height:40px;border-radius:50%}
+.nav .links{display:flex;gap:28px;margin-left:auto}
+.nav .links a{text-decoration:none;font-weight:500;font-size:15.5px;color:var(--cinza)}
+.nav .links a:hover{color:var(--tinta)}
+.nav .btn{padding:12px 20px;font-size:15px}
+@media(max-width:860px){.nav .links{display:none}.nav .btn{margin-left:auto}}
 
-/* ---------- topo: fundo marinho com luz quente, fotos em moldura ---------- */
-.hero{position:relative;overflow:hidden;color:var(--creme);padding:clamp(36px,5vw,70px) 0 clamp(56px,7vw,96px);
-  background:radial-gradient(ellipse 60% 70% at 85% 15%,rgba(217,160,58,.32),transparent 60%),radial-gradient(ellipse 50% 60% at 5% 100%,rgba(157,208,194,.22),transparent 60%),linear-gradient(160deg,#22325A,#1B2740 55%,#141D31)}
-.hero .w{position:relative;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(30px,5vw,70px);align-items:center}
+/* ---------- topo: texto + parede de fotos reais ---------- */
+.hero{padding:clamp(28px,5vw,64px) 0 clamp(50px,7vw,90px)}
+.hero .w{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(30px,5vw,70px);align-items:center}
 @media(max-width:900px){.hero .w{grid-template-columns:1fr}}
-.hero .kick{color:var(--menta)}
-.hero h1{font-size:clamp(50px,7vw,100px);text-transform:uppercase;margin:18px 0 22px}
-.hero h1 em{color:var(--mostarda);display:block;font-size:.82em}
-.hero p.l{font-size:clamp(17px,1.5vw,19px);color:rgba(247,238,220,.82);max-width:42ch;margin:0 0 32px}
+.hero h1{font-size:clamp(44px,6.6vw,92px);margin:16px 0 20px}
+.hero p.l{font-size:clamp(17px,1.5vw,20px);color:var(--cinza);max-width:44ch;margin:0 0 30px}
 .hero .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.hero .info{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:36px;padding-top:22px;border-top:1px solid rgba(247,238,220,.18);font-size:14.5px;color:rgba(247,238,220,.75)}
-.hero .info b{color:var(--creme);font-weight:700;margin-right:6px}
-.parede{position:relative;height:min(80vh,740px);display:grid;grid-template-columns:repeat(3,1fr);gap:16px;overflow:hidden;
-  -webkit-mask-image:linear-gradient(180deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(180deg,transparent,#000 9%,#000 91%,transparent)}
-.coluna{display:flex;flex-direction:column;gap:16px;padding:10px 4px;animation:sobe 70s linear infinite}
-.coluna:nth-child(2){animation-duration:85s;animation-direction:reverse}
-.coluna:nth-child(3){animation-duration:76s}
+.hero .info{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:34px;padding-top:22px;border-top:1px solid var(--risco);font-size:14.5px;color:var(--cinza)}
+.hero .info b{color:var(--tinta);font-weight:700}
+.parede{position:relative;height:min(78vh,720px);display:grid;grid-template-columns:repeat(3,1fr);gap:12px;overflow:hidden;border-radius:var(--raio);
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent)}
+.coluna{display:flex;flex-direction:column;gap:12px;animation:sobe 60s linear infinite}
+.coluna:nth-child(2){animation-duration:75s;animation-direction:reverse}
+.coluna:nth-child(3){animation-duration:66s}
 .parede:hover .coluna{animation-play-state:paused}
-.coluna .foto{aspect-ratio:4/5}
-.coluna .foto:nth-child(3n+1){transform:rotate(-1.2deg)} .coluna .foto:nth-child(3n+2){transform:rotate(.9deg)}
+.coluna img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:var(--papel2)}
 @keyframes sobe{to{transform:translateY(-50%)}}
-@media(max-width:900px){.parede{height:64vh;grid-template-columns:repeat(2,1fr);gap:12px}.coluna:nth-child(3){display:none}}
-.video-topo{position:relative;height:min(80vh,740px)}
-.video-topo .foto{height:100%}
+@media(max-width:900px){.parede{height:62vh;grid-template-columns:repeat(2,1fr)}.coluna:nth-child(3){display:none}}
+.video-topo{position:relative;height:min(78vh,720px);border-radius:var(--raio);overflow:hidden;background:var(--papel2)}
 .video-topo video{width:100%;height:100%;object-fit:cover}
-.video-topo button{position:absolute;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(247,238,220,.92);color:var(--marinho);font-size:15px;cursor:pointer}
-@media(max-width:900px){.video-topo{height:72vh}}
-
-/* faixa com os três pilares */
-.pilares-faixa{background:var(--mostarda);color:var(--marinho)}
-.pilares-faixa ul{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.pilares-faixa li{padding:26px 22px;text-align:center;border-left:1px solid rgba(27,39,64,.2)}
-.pilares-faixa li:first-child{border-left:0}
-.pilares-faixa b{display:block;font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
-.pilares-faixa span{font-size:14.5px}
-@media(max-width:700px){.pilares-faixa ul{grid-template-columns:1fr}.pilares-faixa li{border-left:0;border-top:1px solid rgba(27,39,64,.2);padding:16px}.pilares-faixa li:first-child{border-top:0}}
+.video-topo button{position:absolute;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(251,246,236,.9);color:var(--tinta);font-size:15px;cursor:pointer}
+@media(max-width:900px){.video-topo{height:70vh}}
 
 /* ---------- secções ---------- */
 .sec{padding:clamp(70px,9vw,120px) 0}
-.sec h2{font-size:clamp(40px,5.2vw,68px);margin:14px 0 18px}
-.sec h2 em{color:var(--verde)}
-.lead{font-size:clamp(17px,1.35vw,19px);color:var(--cinza);max-width:54ch}
+.sec h2{font-size:clamp(36px,4.8vw,62px);margin:14px 0 18px}
+.lead{font-size:clamp(17px,1.35vw,19px);color:var(--cinza);max-width:56ch}
 .lead p{margin:0 0 14px}
 
 /* a casa */
-.casa .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(34px,5vw,80px);align-items:center}
+.casa{background:var(--papel2)}
+.casa .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(34px,5vw,80px);align-items:center}
 @media(max-width:900px){.casa .grid{grid-template-columns:1fr}}
-.duo{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:end}
-.duo .foto{margin:0;aspect-ratio:3/4;background:#fff}
-.duo .foto:last-child{aspect-ratio:3/4.3;margin-bottom:-44px;transform:rotate(1.5deg)}
-@media(max-width:900px){.duo .foto:last-child{margin-bottom:0}}
+.duo{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;align-items:end}
+.duo figure{margin:0;border-radius:var(--raio);overflow:hidden;background:var(--risco)}
+.duo figure:first-child{aspect-ratio:3/4}
+.duo figure:last-child{aspect-ratio:3/4.4;margin-bottom:-40px}
+.duo img{width:100%;height:100%;object-fit:cover}
+@media(max-width:900px){.duo figure:last-child{margin-bottom:0}}
+.factos{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:0}
+.factos li{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:16px 0;border-top:1px solid var(--risco)}
+.factos li:last-child{border-bottom:1px solid var(--risco)}
+.factos b{font-family:'Fraunces',serif;font-size:19px;font-weight:700}
+.factos span{color:var(--cinza);font-size:15.5px}
+@media(max-width:520px){.factos li{grid-template-columns:1fr;gap:2px}}
 
 /* da cozinha */
-.coz{background:var(--creme2)}
-.coz .topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 40px;margin-bottom:38px}
-.mosaico{columns:4 240px;column-gap:14px}
-@media(max-width:700px){.mosaico{columns:2;column-gap:10px}.mosaico button{margin-bottom:10px!important}}
-.mosaico button{display:block;width:100%;margin:0 0 14px;padding:5px;border:0;background:#fff;cursor:zoom-in;break-inside:avoid;box-shadow:0 10px 24px -16px rgba(27,39,64,.5);transition:transform .3s}
-.mosaico img{width:100%;height:auto}
-.mosaico button:hover{transform:translateY(-3px)}
+.coz .topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 40px;margin-bottom:34px}
+.mosaico{columns:4 240px;column-gap:12px}
+@media(max-width:700px){.mosaico{columns:2;column-gap:8px}.mosaico button{margin-bottom:8px}}
+.mosaico button{display:block;width:100%;margin:0 0 12px;padding:0;border:0;background:var(--papel2);border-radius:10px;overflow:hidden;cursor:zoom-in;break-inside:avoid}
+.mosaico img{width:100%;height:auto;transition:transform .5s ease,filter .3s}
+.mosaico button:hover img{transform:scale(1.03)}
+.mosaico figcaption{display:none}
 .carta-lista{margin-top:60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 48px}
-.carta-lista h3{grid-column:1/-1;font-size:30px;letter-spacing:.08em;text-transform:uppercase;margin:28px 0 6px;padding-bottom:10px;border-bottom:1.5px solid var(--marinho)}
+.carta-lista h3{grid-column:1/-1;font-size:26px;margin:28px 0 6px;padding-bottom:10px;border-bottom:2px solid var(--tinta)}
 .item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--risco)}
 .item .tx{flex:1}
 .item .l1{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .item b{font-size:17.5px}
 .item .pr{font-weight:700;white-space:nowrap}
 .item p{margin:2px 0 0;color:var(--cinza);font-size:15px;line-height:1.5}
-.item .tag{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:700;color:var(--verde);text-transform:uppercase;letter-spacing:.08em}
-.item img{width:64px;height:64px;object-fit:cover}
+.item .tag{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:700;color:var(--terra);text-transform:uppercase;letter-spacing:.08em}
+.item img{width:64px;height:64px;object-fit:cover;border-radius:8px}
 .carta-nota{margin-top:18px;color:var(--cinza);font-size:14.5px}
-.carta-ig{margin-top:44px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 30px;padding:26px 0;border-top:1px solid var(--risco);border-bottom:1px solid var(--risco)}
-.carta-ig p{margin:0;font-family:'Cormorant Garamond',serif;font-size:clamp(22px,2.2vw,28px);max-width:34ch}
+.carta-ig{margin-top:40px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 30px;padding:26px 0;border-top:1px solid var(--risco);border-bottom:1px solid var(--risco)}
+.carta-ig p{margin:0;font-family:'Fraunces',serif;font-size:clamp(20px,2vw,26px);max-width:34ch}
 
 /* ver foto em grande */
-.lb{position:fixed;inset:0;z-index:90;background:rgba(14,20,34,.94);display:none;place-items:center;padding:20px}
+.lb{position:fixed;inset:0;z-index:90;background:rgba(20,28,28,.92);display:none;place-items:center;padding:20px}
 .lb.on{display:grid}
-.lb img{max-height:88vh;max-width:min(92vw,1100px);width:auto;border:6px solid var(--creme)}
-.lb button{position:absolute;width:48px;height:48px;border-radius:50%;border:0;background:rgba(247,238,220,.92);color:var(--marinho);font-size:18px;cursor:pointer}
+.lb img{max-height:88vh;max-width:min(92vw,1100px);width:auto;border-radius:10px}
+.lb button{position:absolute;width:48px;height:48px;border-radius:50%;border:0;background:rgba(251,246,236,.92);color:var(--tinta);font-size:18px;cursor:pointer}
 .lb .x{top:16px;right:16px} .lb .a{left:16px;top:50%;transform:translateY(-50%)} .lb .s{right:16px;top:50%;transform:translateY(-50%)}
 
 /* reservar: cartão por cima, foto larga por baixo */
-.largura{position:relative;background:var(--creme2);padding-top:clamp(50px,7vw,90px)}
-.largura .cartao{position:relative;z-index:2;background:var(--marinho);color:var(--creme);padding:clamp(28px,4vw,48px);max-width:620px;box-shadow:0 30px 60px -30px rgba(10,16,30,.7)}
-.largura .cartao h2{font-size:clamp(38px,4.6vw,60px);margin:0 0 14px}
+.largura{position:relative;padding-top:clamp(40px,6vw,80px)}
+.largura .cartao{position:relative;z-index:2;background:var(--tinta);color:var(--papel);border-radius:var(--raio);padding:clamp(28px,4vw,46px);max-width:600px;box-shadow:0 30px 60px -30px rgba(20,28,28,.6)}
+.largura .cartao h2{font-size:clamp(36px,4.6vw,60px);margin:0 0 14px}
 .largura .cartao h2 em{color:var(--mostarda)}
-.largura .cartao p{font-size:18px;margin:0 0 26px;color:rgba(247,238,220,.85)}
+.largura .cartao p{font-size:18px;margin:0 0 26px;color:rgba(251,246,236,.85)}
 .largura .imagem{position:relative;height:min(70vh,640px);margin-top:calc(-1 * clamp(60px,8vw,110px))}
 .largura .imagem img,.largura .imagem video{width:100%;height:100%;object-fit:cover}
 
 /* onde estamos */
-.vis .grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(30px,5vw,80px);align-items:center}
+.vis .grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:clamp(30px,5vw,80px);align-items:center}
 @media(max-width:900px){.vis .grid{grid-template-columns:1fr}}
-.vis .foto{margin:0;aspect-ratio:4/5;background:#fff}
-.vis address{font-style:normal;font-size:24px;white-space:pre-line;margin:6px 0 26px;font-family:'Cormorant Garamond',serif;line-height:1.3}
-.vis h3{font-family:'DM Sans',sans-serif;font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--verde);margin:0 0 10px}
+.vis figure{margin:0;border-radius:var(--raio);overflow:hidden;aspect-ratio:4/5;background:var(--papel2)}
+.vis figure img{width:100%;height:100%;object-fit:cover}
+.vis address{font-style:normal;font-size:20px;white-space:pre-line;margin:6px 0 26px;font-family:'Fraunces',serif;line-height:1.35}
+.vis h3{font-family:'DM Sans',sans-serif;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--terra);margin:0 0 10px}
 .horario{list-style:none;padding:0;margin:0 0 28px;display:grid}
 .horario li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--risco);padding:11px 0;font-size:16px}
 .horario li:last-child{border-bottom:1px solid var(--risco)}
 .horario span{color:var(--cinza);text-align:right}
 .vis .acts{display:flex;flex-wrap:wrap;gap:10px}
-.mapa{margin-top:14px;overflow:hidden}
+.mapa{margin-top:14px;border-radius:var(--raio);overflow:hidden}
 .mapa iframe{border:0;width:100%;height:320px;display:block}
 
 /* rodapé */
-footer{background:var(--marinho);color:rgba(247,238,220,.75);padding:64px 0 calc(34px + env(safe-area-inset-bottom));font-size:15px}
+footer{background:var(--tinta);color:rgba(251,246,236,.78);padding:64px 0 calc(34px + env(safe-area-inset-bottom));font-size:15px}
 footer .grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:34px}
 @media(max-width:760px){footer .grid{grid-template-columns:1fr}}
-footer .marca{display:flex;align-items:center;gap:14px;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:26px;letter-spacing:.12em;text-transform:uppercase;color:var(--creme);margin-bottom:12px}
+footer .marca{display:flex;align-items:center;gap:14px;font-family:'Fraunces',serif;font-weight:700;font-size:26px;color:var(--papel);margin-bottom:12px}
 footer .marca img{width:56px;height:56px;border-radius:50%}
-footer h4{font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mostarda);margin:0 0 12px}
+footer h4{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mostarda);margin:0 0 12px}
 footer p{margin:0 0 8px}
-footer a{color:var(--creme)}
-.lre{display:inline-flex;align-items:center;gap:10px;background:var(--creme);color:var(--marinho)!important;text-decoration:none;font-weight:700;padding:10px 16px;margin-top:6px}
-footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(247,238,220,.14);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;font-size:13.5px;color:rgba(247,238,220,.55)}
+footer a{color:var(--papel)}
+.lre{display:inline-flex;align-items:center;gap:10px;background:var(--papel);color:var(--tinta)!important;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px;margin-top:6px}
+footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(251,246,236,.14);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;font-size:13.5px;color:rgba(251,246,236,.55)}
 
 .rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
 .rv.visto{opacity:1;transform:none}
-
 
 /* ---------- reserva ---------- */
 .res{position:fixed;inset:0;z-index:80;display:none;overflow-y:auto;background:rgba(20,28,28,.6);backdrop-filter:blur(6px);padding:calc(64px + env(safe-area-inset-top)) 14px 30px}
@@ -221,7 +209,7 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(247,238,2
 .ficha label{display:block;font-weight:700;font-size:14px;color:var(--mar-esc);margin:16px 0 8px}
 .pess{display:flex;align-items:center;gap:16px}
 .pess button{width:46px;height:46px;border-radius:14px;border:1.5px solid var(--linha);background:#fff;color:var(--mar);font-size:24px;font-weight:700;cursor:pointer}
-.pess output{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:34px;min-width:36px;text-align:center}
+.pess output{font-family:'Fraunces',serif;font-weight:800;font-size:30px;min-width:36px;text-align:center}
 .cal{background:#fff;border:1px solid var(--linha);border-radius:18px;padding:12px}
 .cal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .cal-top button{width:38px;height:38px;border-radius:50%;border:0;background:var(--espuma);color:var(--mar);font-size:17px;cursor:pointer}
@@ -252,7 +240,7 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(247,238,2
 .ficha.feito form{display:none}
 .ficha.feito .conf{display:block}
 .det{background:#fff;border-radius:16px;padding:16px;margin:16px 0;display:grid;gap:4px}
-.det b{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--mar)}
+.det b{font-family:'Fraunces',serif;font-size:22px;color:var(--mar)}
 .demo{margin-top:14px;font-size:13px;color:var(--ferrugem);background:#FBE6DC;border-radius:12px;padding:10px}
 </style>
 </head>
@@ -260,7 +248,7 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(247,238,2
 
 <header class="nav" id="nav">
   <div class="w">
-    <a class="marca" href="#topo"><img src="img/logo.png" alt="" width="42" height="42"><span>B Brunch</span></a>
+    <a class="marca" href="#topo"><img src="img/logo.png" alt="" width="40" height="40">B Brunch</a>
     <nav class="links" aria-label="Secções"><a href="#casa">A casa</a><a href="#cozinha">Da cozinha</a><a href="#visitar">Onde estamos</a></nav>
     <button class="btn t" type="button" data-reservar>Reservar mesa</button>
   </div>
@@ -273,14 +261,12 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(247,238,2
       <span class="kick" id="tKick"></span>
       <h1 id="tTitulo"></h1>
       <p class="l" id="tTexto"></p>
-      <div class="acts"><button class="btn t" type="button" data-reservar>Reservar mesa</button><a class="btn oc seta" href="#cozinha">Ver os pratos</a></div>
-      <div class="info"><span><b>Hoje</b><span id="tHoje"></span></span><span><b>Onde</b><span id="tOnde"></span></span></div>
+      <div class="acts"><button class="btn t" type="button" data-reservar>Reservar mesa</button><a class="btn o seta" href="#cozinha">Ver os pratos</a></div>
+      <div class="info"><span><b>Hoje</b> <span id="tHoje"></span></span><span><b>Onde</b> <span id="tOnde"></span></span></div>
     </div>
     <div id="topoMedia"></div>
   </div>
 </section>
-
-<section class="pilares-faixa" aria-label="O que é o B Brunch"><ul class="w" id="pilares"></ul></section>
 
 <section class="sec casa" id="casa">
   <div class="w grid">
@@ -289,6 +275,7 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(247,238,2
       <span class="kick">A casa</span>
       <h2 id="sTitulo"></h2>
       <div class="lead" id="sTexto"></div>
+      <ul class="factos" id="pilares"></ul>
     </div>
   </div>
 </section>
@@ -309,10 +296,9 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(247,238,2
 <section class="largura" id="esplanada">
   <div class="w">
     <div class="cartao rv">
-      <span class="kick" style="color:var(--menta)">Book a table</span>
-      <h2 id="lTitulo" style="margin-top:12px"></h2>
+      <h2 id="lTitulo"></h2>
       <p id="lTexto"></p>
-      <button class="btn t" type="button" data-reservar>Reservar a minha mesa</button>
+      <button class="btn b" type="button" data-reservar>Reservar a minha mesa</button>
     </div>
   </div>
   <div class="imagem" id="lMedia"></div>
@@ -320,7 +306,7 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(247,238,2
 
 <section class="sec vis" id="visitar">
   <div class="w grid">
-    <figure class="foto rv" id="vFoto"></figure>
+    <figure class="rv" id="vFoto"></figure>
     <div class="rv">
       <span class="kick">Onde estamos</span>
       <h2 id="vTitulo"></h2>
@@ -350,7 +336,7 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(247,238,2
   <div class="w">
     <div class="grid">
       <div>
-        <div class="marca"><img src="img/logo.png" alt="" width="56" height="56">B Brunch</div>
+        <div class="marca"><img src="img/logo.png" alt="" width="56" height="56">B Brunch Cascais</div>
         <p id="rPitch"></p>
         <p>Filha do <a href="https://beachpizzacascais.pt/" rel="noopener">Beach Pizza Cascais</a>.</p>
       </div>
@@ -456,14 +442,14 @@ function init(C){
   ao('#tKick').textContent=C.topo.kick; ao('#tTitulo').innerHTML=fmt(C.topo.titulo); ao('#tTexto').innerHTML=fmt(C.topo.texto);
   ao('#tOnde').textContent=(C.visitar.morada||'').split('\n')[0];
   if(vsrc(C.topo.video)){
-    ao('#topoMedia').innerHTML=`<div class="video-topo"><div class="foto">${videoHTML(C.topo.video)}</div><button type="button" id="vPausa" aria-label="Pausar vídeo">❚❚</button></div>`;
+    ao('#topoMedia').innerHTML=`<div class="video-topo">${videoHTML(C.topo.video)}<button type="button" id="vPausa" aria-label="Pausar vídeo">❚❚</button></div>`;
     const v=ao('#topoMedia video'),b=ao('#vPausa');
     b.addEventListener('click',()=>{if(v.paused){v.play();b.textContent='❚❚';b.setAttribute('aria-label','Pausar vídeo')}else{v.pause();b.textContent='▶';b.setAttribute('aria-label','Ver vídeo')}});
   }else{
     const fs=(C.fotosTopo||[]).filter(f=>src(f.foto));
     if(fs.length){
       const cols=[[],[],[]];fs.forEach((f,i)=>cols[i%3].push(f));
-      const tile=f=>`<div class="foto"><img src="${esc(peq(src(f.foto)))}" alt="${esc(f.alt||'')}" loading="lazy" decoding="async"></div>`;
+      const tile=f=>`<img src="${esc(peq(src(f.foto)))}" alt="${esc(f.alt||'')}" loading="lazy" decoding="async">`;
       /* cada coluna repete-se para o movimento não ter fim */
       ao('#topoMedia').innerHTML=`<div class="parede" aria-label="Fotos do BBrunch">${cols.map(c=>`<div class="coluna">${c.map(tile).join('')}${c.map(f=>tile({...f,alt:''})).join('')}</div>`).join('')}</div>`;
       ao('.parede img').loading='eager';
@@ -471,8 +457,8 @@ function init(C){
   }
   /* a casa */
   ao('#sTitulo').innerHTML=fmt(C.sobre.titulo); ao('#sTexto').innerHTML=paras(C.sobre.texto);
-  ao('#sFotos').innerHTML=[[C.sobre.foto,C.sobre.alt],[C.sobre.foto2,C.sobre.alt2]].filter(x=>src(x[0])).map(([f,a])=>`<figure class="foto"><img src="${esc(peq(src(f)))}" alt="${esc(a||'')}" loading="lazy"></figure>`).join('');
-  ao('#pilares').innerHTML=(C.pilares||[]).map(p=>`<li><b>${esc(p.titulo)}</b><span>${fmt(p.texto)}</span></li>`).join('');ao('.pilares-faixa').hidden=!(C.pilares||[]).length;
+  ao('#sFotos').innerHTML=[[C.sobre.foto,C.sobre.alt],[C.sobre.foto2,C.sobre.alt2]].filter(x=>src(x[0])).map(([f,a])=>`<figure><img src="${esc(peq(src(f)))}" alt="${esc(a||'')}" loading="lazy"></figure>`).join('');
+  ao('#pilares').innerHTML=(C.pilares||[]).map(p=>`<li><b>${esc(p.titulo)}</b><span>${fmt(p.texto)}</span></li>`).join('');
   /* da cozinha: mosaico de fotos */
   ao('#cTitulo').innerHTML=fmt(C.carta.titulo); ao('#cTexto').innerHTML=paras(C.carta.texto);
   const fotos=(C.fotos||[]).filter(f=>src(f.foto));
