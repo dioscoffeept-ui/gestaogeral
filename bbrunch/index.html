@@ -122,7 +122,7 @@ main>section:not(.capa){position:relative;z-index:1}
 .hero{position:relative;overflow:visible;isolation:isolate}
 .hero .w{position:relative;z-index:1}
 .mural{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit}
-.mural img,.mural video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.mural img,.mural video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform:scale(1.15);transform-origin:50% 50%}
 .mural::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(251,246,236,.86) 0%,rgba(251,246,236,.72) 38%,rgba(251,246,236,.25) 62%,rgba(251,246,236,.05) 100%)}
 @media(max-width:900px){.mural::after{background:linear-gradient(180deg,rgba(251,246,236,.84) 0%,rgba(251,246,236,.74) 60%,rgba(251,246,236,.35) 100%)}}
 
@@ -221,6 +221,9 @@ main>section:not(.capa){position:relative;z-index:1}
 .vis .grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:clamp(30px,5vw,80px);align-items:center}
 @media(max-width:900px){.vis .grid{grid-template-columns:1fr}}
 .vis figure{margin:0;border-radius:var(--raio);overflow:hidden;aspect-ratio:4/5;background:var(--papel2)}
+.vis figure.vid{aspect-ratio:9/16;max-width:400px;width:100%;justify-self:center;position:relative;background:#000}
+.vis figure.vid video{width:100%;height:100%;object-fit:cover;display:block}
+.vis figure .som{position:absolute;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(251,246,236,.92);font-size:17px;cursor:pointer}
 .vis figure img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform:scale(1.3);transform-origin:50% 50%}
 .vis address{font-style:normal;font-size:20px;white-space:pre-line;margin:6px 0 26px;font-family:'Fraunces',serif;line-height:1.35}
 .vis h3{font-family:'DM Sans',sans-serif;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--turquesa);margin:0 0 10px}
@@ -474,7 +477,7 @@ const DEFAULTS={
  "pratos":[],
  "fotos":[F('acai','Bowl de açaí'),F('frango-batata-roxa','Frango com puré de batata roxa'),F('croissant-pistacio','Croissant com pistácio'),F('tosta-atum','Tosta de atum'),F('chia-figo','Pudim de chia com figo'),F('smoothie-bowl-salmao','Prato de salmão com smoothie'),F('ovo-beterraba','Ovo escalfado com beterraba'),F('frango-batata-roxa-2','Frango com batata roxa e brócolos')],
  "esplanada":{"titulo":"A mesa *está à espera*","texto":"Escolha o dia, a hora e quantas pessoas. A confirmação é imediata.","foto":{"src":"fotos/chia-figo.jpg"},"video":null},
- "visitar":{"titulo":"Venha ter connosco","morada":"Rua Alexandre Herculano, 11\n2750-284 Cascais","telefone":"+351 937 180 622","email":"","instagram":"bbrunchcascais","mapa":"B Brunch Cascais, Rua Alexandre Herculano 11, 2750-284 Cascais","google_place":"ChIJ348RZk3FHg0Rr7kKQJ-4c4g","foto":{"src":"fotos/fachada.jpg"}},
+ "visitar":{"titulo":"Venha ter connosco","morada":"Rua Alexandre Herculano, 11\n2750-284 Cascais","telefone":"+351 937 180 622","email":"","instagram":"bbrunchcascais","mapa":"B Brunch Cascais, Rua Alexandre Herculano 11, 2750-284 Cascais","google_place":"ChIJ348RZk3FHg0Rr7kKQJ-4c4g","foto":null,"video":{"src":"fotos/se-fosse-eu.mp4","poster":"fotos/se-fosse-eu.jpg"}},
  "avaliacoes":{"nota":"4,9","total":"26"},
  "avaliacoesLista":[{"autor": "Dimitrije Milenković", "estrelas": "5", "quando": "há uma semana", "texto": "Exatamente o tipo de lugar que precisávamos, um lugar para onde com certeza voltaremos. O serviço é excelente, o ambiente é muito agradável e a comida e as bebidas são deliciosas. Gostamos especialmente do latte de matcha com coco, da salada de camarão e da torrada de salmão."}, {"autor": "Natacha Figueiredo Sequeira", "estrelas": "5", "quando": "há um mês", "texto": "Espaço super agradável, com ambiente acolhedor, com uma decoração muito bonita! Estava tudo delicioso e bem apresentado. Foram todos muitos simpáticos e atenciosos. Sem dúvida um sítio a repetir e a recomendar!"}, {"autor": "Mônica Reis", "estrelas": "5", "quando": "há um mês", "texto": "Comida ótima e atendimento incrível. Experimentamos o waffle Mineiro com goiabada e o waffle com frutas vermelhas. Recomendo muito. Voltaremos com certeza."}, {"autor": "Geisa Santos", "estrelas": "5", "quando": "há 2 meses", "texto": "Conheci hoje o restaurante e me surpreendi positivamente com tudo. Comida saudável, fresca, deliciosa e cheia de sabor, num espaço que promete tornar-se uma referência para quem adora um bom brunch."}, {"autor": "Jelena Korać", "estrelas": "5", "quando": "há uma semana", "texto": "Comida e atendimento incríveis! Ótimo também para trabalhar no laptop 🥰 Matcha maravilhoso! 🍵"}, {"autor": "Esther Martin López", "estrelas": "5", "quando": "há 2 meses", "texto": "Uma visita a esta equipa fantástica é absolutamente essencial, com comida fantástica e um café absolutamente maravilhoso. Não visite Cascais sem ir ao B-BRUNCH."}, {"autor": "Marcos Rasberge", "estrelas": "5", "quando": "há 4 semanas", "texto": "Brunch muito bom, experimentei o waffle com pão de queijo e carne de porco desfiada, delicioso, recomendo 👍🏻"}, {"autor": "Nando Smarchall", "estrelas": "5", "quando": "há 2 meses", "texto": "Descobri um novo cantinho em Cascais que vale a pena conhecer! 🤍✨ Fui experimentar o B Brunch e gostei muito da experiência. A comida, o ambiente e o atendimento fizeram toda a diferença! É daqueles sítios onde apetece sentar, aproveitar o momento e desfrutar de uma boa refeição sem pressas. ☕️🍓🍽️"}, {"autor": "Juan Carlos", "estrelas": "5", "quando": "há um mês", "texto": "Funcionários simpáticos, sorridentes e que falam inglês fluentemente. Peça leite de aveia para o seu cortado (ou, neste caso, garoto). O café também estava ótimo."}, {"autor": "Bianca Frontin", "estrelas": "5", "quando": "há 2 meses", "texto": "Tomei um café delicioso e comi waffles de pão de queijo com doce de leite!! Maravilhoso!"}, {"autor": "Oliver Os", "estrelas": "5", "quando": "há um mês", "texto": "Tomei um ótimo café da manhã aqui. Café delicioso, pão de fermentação natural incrível e garçons muito simpáticos!"}, {"autor": "Catarina Fernandes Pinto", "estrelas": "5", "quando": "há 2 meses", "texto": "Suco e bagel deliciosos, e os funcionários foram super simpáticos conosco!"}, {"autor": "ed haslam", "estrelas": "5", "quando": "há um mês", "texto": "Uma ótima torrada com abacate e um cortado ainda melhor."}, {"autor": "Leticia Nascimento", "estrelas": "5", "quando": "há 2 meses", "texto": "Serviço simpático e comida fantástica, para recordar."}, {"autor": "Aurora Lyng", "estrelas": "5", "quando": "há um mês", "texto": "Brunch excelente!! E ótimo atendimento."}, {"autor": "Carla Gonçalves", "estrelas": "5", "quando": "há 4 semanas", "texto": "O capuccino é óptimo!!!!"}, {"autor": "Catarina Lourenço Bettencourt", "estrelas": "4", "quando": "há um mês", "texto": "Boas opções. Comida fresca. Bem localizado."}, {"autor": "Giovani Machado", "estrelas": "5", "quando": "há 2 meses", "texto": "Estava tudo impecável!"}, {"autor": "Felipe Sideris", "estrelas": "5", "quando": "há um mês", "texto": "Maravilhoso!!"}],
  "reservas":{"texto":"Até 6 pessoas, a mesa fica logo confirmada. Grupos maiores são confirmados pela nossa equipa."},
@@ -505,7 +508,7 @@ function init(C){
   ao('#ano').textContent=new Date().getFullYear();
   /* topo */
   {const m=ao('#mural'),T=C.topo,f=src(T.fundo),fv=typeof T.fundoVideo==='string'?T.fundoVideo:src(T.fundoVideo);
-   if(f||fv){const peqv=u=>innerWidth<700?u.replace(/\.mp4$/,'-m.mp4'):u,peqf=u=>innerWidth<700?peq(u):u;
+   if(f||fv){const peqv=u=>u,peqf=u=>u;
      m.innerHTML=(fv&&!calmo)?`<video src="${esc(peqv(fv))}" poster="${esc(peqf(f||''))}" muted loop playsinline autoplay preload="metadata"></video>`:`<img src="${esc(peqf(f))}" alt="" loading="lazy">`;
      const v=m.querySelector('video');if(v){v.muted=true;v.play().catch(()=>{})}}else m.remove()}
   ao('#tKick').textContent=C.topo.kick; {const tt=String(C.topo.titulo||'').replace(/\*/g,'').match(/^(.*?,)\s*(.*?)\s*(&.*)$/);ao('#tTitulo').innerHTML=tt?`<span class="t1">${esc(tt[1])}</span> <span class="t2">${esc(tt[2])}</span> <em class="t3">${esc(tt[3])}</em>`:fmt(C.topo.titulo)} ao('#tTexto').innerHTML=fmt(C.topo.texto);
@@ -539,7 +542,12 @@ function init(C){
   const E=C.esplanada;
   /* onde estamos e rodapé */
   const V=C.visitar, tel=(V.telefone||'').replace(/[^\d+]/g,''), ig=(V.instagram||'').replace(/^@/,'');
-  ao('#vFoto').innerHTML=src(V.foto)?`<img src="${esc(peq(src(V.foto)))}" alt="A entrada do B Brunch Cascais" loading="lazy">`:''; ao('#vFoto').hidden=!src(V.foto);
+  {const vf=ao('#vFoto');
+   if(vsrc(V.video)){vf.classList.add('vid');vf.innerHTML=videoHTML(V.video)+'<button class="som" type="button" aria-label="Ligar o som">🔇</button>';
+     const v=vf.querySelector('video'),b=vf.querySelector('.som');v.muted=true;if(!calmo)v.play().catch(()=>{});
+     b.addEventListener('click',()=>{v.muted=!v.muted;if(!v.muted){v.currentTime=0;v.play().catch(()=>{})}b.textContent=v.muted?'🔇':'🔊';b.setAttribute('aria-label',v.muted?'Ligar o som':'Desligar o som')})}
+   else vf.innerHTML=src(V.foto)?`<img src="${esc(peq(src(V.foto)))}" alt="A entrada do B Brunch Cascais" loading="lazy">`:'';
+   vf.hidden=!vsrc(V.video)&&!src(V.foto)}
   ao('#vTitulo').innerHTML=fmt(V.titulo); ao('#vMorada').textContent=V.morada; ao('#rMorada').textContent=V.morada;
   const q=encodeURIComponent('BBrunch, '+(V.mapa||V.morada.replace(/\n/g,', ')));
   ao('#vMapa').href='https://www.google.com/maps/search/?api=1&query='+q;
