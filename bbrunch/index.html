@@ -104,6 +104,8 @@ main>section:not(.capa){position:relative;z-index:1}
 .capa .pausa{position:absolute;z-index:2;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,232,188,.9);color:var(--tinta);font-size:15px;cursor:pointer}
 .capa .desce{position:absolute;z-index:2;left:50%;bottom:22px;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,232,188,.9);color:var(--tinta);text-decoration:none;font-size:18px}
 
+.capa .welcome{position:absolute;z-index:2;left:clamp(14px,3vw,48px);bottom:clamp(70px,10vh,120px);writing-mode:vertical-rl;transform:rotate(180deg);font:700 clamp(54px,8.5vw,128px)/1 'Domine',Georgia,serif;letter-spacing:.02em;color:var(--papel);text-shadow:0 2px 24px rgba(24,40,66,.45);pointer-events:none;user-select:none}
+
 /* entrada: nome grande, texto e informação */
 .hero{padding:clamp(50px,7vw,96px) 0 clamp(40px,6vw,80px)}
 .hero .w{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(30px,5vw,80px);align-items:end}
@@ -316,6 +318,7 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(255,232,1
 <main>
 <section class="capa" id="topo" aria-label="B Brunch Cascais">
   <div id="topoMedia"></div>
+  <span class="welcome" aria-hidden="true">Welcome</span>
   <div class="veu" id="veu"></div>
   <a class="desce" href="#entrada" aria-label="Descer">↓</a>
 </section>
