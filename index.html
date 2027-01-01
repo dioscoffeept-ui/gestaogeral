@@ -4324,7 +4324,7 @@ html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2E
         const SUPABASE_KEY = 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs';
         const CLOUD_TABLE = 'diostock_dados';
         // Fase 4: contagens anónimas e erros de JavaScript (sem dados pessoais nem conteúdo da conta) — ver /gestor/ › Métricas e erros
-        const DS_VERSAO = '2027.01.01';   // mostrada no menu da conta e nas novidades; muda a cada atualização
+        const DS_VERSAO = '2027.01.01b';   // mostrada no menu da conta e nas novidades; muda a cada atualização
         function dsRpcAnon(fn, body) { try { fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify(body) }).catch(() => {}); } catch (_) {} }
         function dsEvento(ev) { dsRpcAnon('registar_evento', { p_site: 'app', p_pagina: '/', p_evento: ev }); }
         (function () {
@@ -21541,8 +21541,8 @@ var qrcode = function() {
 
     <script>
         // ---------- versão desta app (o aviso "Atualização pronta" e o que muda estão no bloco "ATUALIZAÇÕES POR PATCH", no fim)
-        const DS_BUILD = '1798797973';
-        const DS_NOVIDADES = ["Atualizar já não pede para entrar outra vez: fica com a sessão e volta ao mesmo ecrã.", "A atualização só se aplica quando aceita ou quando a app está parada, nunca a meio de uma ficha, escala, tips ou reserva.", "Tips com os gestos da escala: menu pequeno, segurar e arrastar para mudar de sítio."];
+        const DS_BUILD = '1798800749';
+        const DS_NOVIDADES = ["Equipa → Horário: cada pessoa marca entrada, pausa e saída no telemóvel ou no aparelho do restaurante (PIN, QR ou etiqueta NFC).", "O horário compara com a escala: atrasos, horas reais e horas previstas, e descarrega em Excel.", "Só se regista entrada, pausa e saída; da localização guarda-se apenas se estava no restaurante."];
         const DS_CRITICA = '';
         const DS_INTERRUPTORES = {};
     </script>
@@ -32529,6 +32529,7 @@ html.dark .eq-tx-periodo button { border-color: #44332A; }
     }
     const serial = k => { const [y, m, d] = k.split('-').map(Number); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 864e5); };
     const H = v => ({ v, s: 1 }), E = v => ({ v: r2(v || 0), s: 2 }), EB = v => ({ v: r2(v || 0), s: 3 }), DT = k => ({ v: serial(k), s: 4 });
+    window.dsXlsx = { livro, baixar, serial };   // também usado pelo Excel do horário
     function baixar(blob, nome) {
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click();
         setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
@@ -36809,6 +36810,579 @@ html.dark .eq3-ctx .tg-vals input { background: #1F130E; color: #F2ECE4; border-
 
     setTimeout(verificar, 4000);
     setInterval(verificar, 10 * 60e3);
+})();
+</script>
+<style id="ph-css">
+/* Controlo horário (01/01/2027): entrada, saída e pausa. Regista só isso; da localização só "dentro/fora". */
+#eq-page .ph-eu { display: grid; gap: 12px; }
+#eq-page .ph-card { padding: 16px; display: grid; gap: 12px; }
+#eq-page .ph-eu > .eq-card { margin-top: 0; }
+#eq-page .ph-est { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+#eq-page .ph-est .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font: 800 13px 'Schibsted Grotesk', sans-serif; background: #F6F3F0; color: #5B4A40; }
+#eq-page .ph-est .pill.in { background: #DCFCE7; color: #15803D; }
+#eq-page .ph-est .pill.pausa { background: #FEF3C7; color: #B45309; }
+#eq-page .ph-acoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+#eq-page .ph-acoes button { min-height: 64px; border-radius: 16px; border: 1.5px solid #E4DCCF; background: #fff; font: 800 17px 'Schibsted Grotesk', sans-serif; color: #231F20; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; }
+#eq-page .ph-acoes button.p { background: #983808; border-color: #983808; color: #fff; }
+#eq-page .ph-acoes button:disabled { opacity: .45; cursor: default; }
+#eq-page .ph-acoes button:focus-visible { outline: 3px solid #E0794F; outline-offset: 2px; }
+#eq-page .ph-priv { font-size: 12.5px; color: #7A6A60; }
+#eq-page .ph-alerta { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: #FEF3C7; color: #7C2D12; font-size: 14px; }
+#eq-page .ph-alerta.erro { background: #FEE2E2; color: #991B1B; }
+#eq-page .ph-alerta.ok { background: #DCFCE7; color: #14532D; }
+#eq-page .ph-alerta b { display: block; }
+#eq-page .ph-alerta .eq-b { margin-top: 8px; }
+#eq-page .ph-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#eq-page .ph-hoje { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+#eq-page .ph-hoje .p { padding: 10px 12px; border: 1.5px solid #E4DCCF; border-radius: 14px; background: #fff; font-size: 13px; color: #5B4A40; }
+#eq-page .ph-hoje .p b { display: block; font-size: 15px; color: #231F20; }
+#eq-page .ph-hoje .p.in { border-color: #86EFAC; }
+#eq-page .ph-hoje .p.atraso { border-color: #FCD34D; }
+#eq-page .ph-hoje .p.esq { border-color: #FCA5A5; }
+#eq-page table.ph-t td.d button { width: 100%; min-height: 48px; border: 0; background: none; border-radius: 10px; font: 600 12.5px 'Schibsted Grotesk', sans-serif; color: #231F20; cursor: pointer; padding: 4px 2px; line-height: 1.25; }
+#eq-page table.ph-t td.d button:hover { background: #FBEDE6; }
+#eq-page table.ph-t td.d .h { font-weight: 800; font-size: 13.5px; }
+#eq-page table.ph-t td.d .pl { color: #7A6A60; font-size: 11.5px; }
+#eq-page table.ph-t td.d .at { display: inline-block; margin-top: 2px; padding: 1px 6px; border-radius: 999px; background: #FEF3C7; color: #B45309; font-size: 11px; font-weight: 800; }
+#eq-page table.ph-t td.d .au { display: inline-block; margin-top: 2px; padding: 1px 6px; border-radius: 999px; background: #FEE2E2; color: #B91C1C; font-size: 11px; font-weight: 800; }
+#eq-page table.ph-t td.d .ab { color: #15803D; font-weight: 800; }
+#eq-page table.ph-t td.tot { text-align: right; font-weight: 800; white-space: nowrap; }
+#eq-page table.ph-t td.tot small { display: block; color: #7A6A60; font-weight: 600; }
+.ph-m h3 { font: 800 20px 'Bricolage Grotesque', sans-serif; margin: 0 0 4px; }
+.ph-m .sub { color: #5B4A40; font-size: 14px; margin: 0 0 12px; }
+.ph-m .lst { display: grid; gap: 6px; margin: 8px 0; }
+.ph-m .reg { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1.5px solid #E4DCCF; border-radius: 12px; font-size: 14px; }
+.ph-m .reg.velho { opacity: .55; text-decoration: line-through; }
+.ph-m .reg .h { font-weight: 800; min-width: 48px; }
+.ph-m .reg small { color: #7A6A60; display: block; }
+.ph-m .reg .acc { margin-left: auto; display: flex; gap: 6px; }
+.ph-m label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; color: #5B4A40; margin: 8px 0; }
+.ph-m input, .ph-m select, .ph-m textarea { font: 500 16px 'Schibsted Grotesk', sans-serif; padding: 10px 12px; border: 1.5px solid #E4DCCF; border-radius: 12px; min-width: 0; background: #fff; color: #231F20; }
+.ph-m .chk { display: flex; gap: 10px; align-items: center; font-weight: 600; }
+.ph-m .chk input { width: 20px; height: 20px; accent-color: #983808; }
+.ph-m .sec { border-top: 1px solid #E4DCCF; padding-top: 12px; margin-top: 14px; }
+.ph-m .sec h4 { font: 800 15px 'Schibsted Grotesk', sans-serif; margin: 0 0 4px; }
+.ph-m .sec p { font-size: 13px; color: #5B4A40; margin: 0 0 8px; }
+.ph-m .acoes { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
+.ph-m .link { word-break: break-all; font-size: 12.5px; background: #F6F3F0; padding: 8px 10px; border-radius: 10px; }
+.ph-m .pins { display: grid; gap: 6px; }
+.ph-m .pins div { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.ph-m .pins div span { flex: 1; }
+#ph-qr { position: fixed; inset: 0; z-index: 9800; background: #983808; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center; }
+#ph-qr .caixa { background: #fff; padding: 16px; border-radius: 22px; width: min(78vw, 380px); }
+#ph-qr .caixa svg { width: 100%; height: auto; display: block; }
+#ph-qr .cod { font: 800 44px 'Bricolage Grotesque', sans-serif; letter-spacing: .12em; }
+#ph-qr p { margin: 0; font-size: 15px; opacity: .9; }
+#ph-qr button { background: #fff; color: #983808; border: 0; border-radius: 12px; padding: 10px 18px; font: 800 15px 'Schibsted Grotesk', sans-serif; }
+#ph-kiosk { position: fixed; inset: 0; z-index: 9700; background: #F6F3F0; overflow: auto; padding: 20px; }
+#ph-kiosk .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 980px; margin: 0 auto 14px; }
+#ph-kiosk h2 { font: 800 26px 'Bricolage Grotesque', sans-serif; margin: 0; }
+#ph-kiosk .relogio { font: 800 22px 'Schibsted Grotesk', sans-serif; color: #983808; }
+#ph-kiosk .nomes { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; max-width: 980px; margin: 0 auto; }
+#ph-kiosk .nomes button { min-height: 88px; border-radius: 18px; border: 1.5px solid #E4DCCF; background: #fff; font: 800 18px 'Schibsted Grotesk', sans-serif; color: #231F20; cursor: pointer; }
+#ph-kiosk .nomes button small { display: block; font-size: 12.5px; font-weight: 600; color: #7A6A60; margin-top: 4px; }
+#ph-kiosk .nomes button.in small { color: #15803D; }
+#ph-kiosk .pad { max-width: 360px; margin: 0 auto; background: #fff; border-radius: 22px; padding: 18px; border: 1.5px solid #E4DCCF; }
+#ph-kiosk .pad .dig { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+#ph-kiosk .pad .dig button { min-height: 60px; border-radius: 14px; border: 1.5px solid #E4DCCF; background: #F6F3F0; font: 800 22px 'Schibsted Grotesk', sans-serif; cursor: pointer; }
+#ph-kiosk .pad .pin { text-align: center; font: 800 30px 'Schibsted Grotesk', sans-serif; letter-spacing: .4em; min-height: 40px; }
+#ph-kiosk .pad .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#ph-kiosk .pad .acts button { min-height: 56px; border-radius: 14px; border: 1.5px solid #E4DCCF; background: #fff; font: 800 16px 'Schibsted Grotesk', sans-serif; cursor: pointer; }
+#ph-kiosk .pad .acts button.p { background: #983808; color: #fff; border-color: #983808; }
+#ph-kiosk .msg { max-width: 560px; margin: 14px auto; text-align: center; font: 700 17px 'Schibsted Grotesk', sans-serif; }
+#ph-kiosk .msg.ok { color: #15803D; } #ph-kiosk .msg.erro { color: #B91C1C; }
+@media (max-width: 600px) { #eq-page .ph-acoes button { min-height: 58px; font-size: 16px; } #ph-kiosk { padding: 12px; } }
+html.dark #eq-page .ph-acoes button, html.dark #eq-page .ph-hoje .p, html.dark #ph-kiosk .nomes button, html.dark #ph-kiosk .pad { background: #2A1B14; border-color: #44332A; color: #F2ECE4; }
+html.dark #eq-page .ph-acoes button.p { background: #983808; color: #fff; }
+html.dark #ph-kiosk { background: #1F130E; color: #F2ECE4; }
+html.dark .ph-m input, html.dark .ph-m select, html.dark .ph-m textarea { background: #1F130E; color: #F2ECE4; border-color: #44332A; }
+@media (prefers-reduced-motion: reduce) { #ph-qr, #ph-kiosk { transition: none !important; animation: none !important; } }
+</style>
+<script id="ph-js">
+// ======================================================= CONTROLO HORÁRIO (01/01/2027)
+// Equipa → Horário. Cada pessoa marca entrada, pausa, volta e saída (no próprio telemóvel, ou no aparelho do restaurante
+// com PIN / cartão NFC). A hora é a do servidor. O servidor confirma que está no restaurante (localização só nesse momento,
+// QR que muda a cada minuto, etiqueta NFC ou rede da casa) e guarda só "dentro/fora" e a distância arredondada.
+// Correções só pelo responsável ou gerente, com motivo e histórico. Compara com a escala e descarrega Excel.
+(function () {
+    if (typeof eqPintar !== 'function') return;
+    const esc = s => escapeHtml(String(s == null ? '' : s));
+    const TIPO = { entrada: 'Entrada', saida: 'Saída', pausa: 'Pausa', volta: 'Volta da pausa' };
+    const COMO = { nfc: 'etiqueta NFC', qr: 'QR do restaurante', rede: 'rede do restaurante', local: 'localização' };
+    const QUEM = { app: 'no telemóvel da pessoa', pin: 'com PIN', cartao: 'com cartão', auto: 'automática', correcao: 'correção' };
+    const hh = d => { const x = new Date(d); return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); };
+    const kDe = d => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+    const hTxt = min => { min = Math.round(min || 0); const h = Math.floor(min / 60), m = min % 60; return h + ' h' + (m ? ' ' + String(m).padStart(2, '0') : ''); };
+    const hNum = min => Math.round((min || 0) / 60 * 100) / 100;
+    let cfg = null, regs = [], carregadoPara = '', aCarregar = false, codigoUrl = null;
+
+    // ---------------------------------------------------------------- servidor
+    const dono = () => (typeof dataOwnerId !== 'undefined' ? dataOwnerId : null);
+    async function rpc(nome, args) { const { data, error } = await sb.rpc(nome, args); if (error) throw error; return data; }
+    async function carregar(ini, fim) {
+        const { data, error } = await sb.from('ponto_registos').select('*').eq('dono_id', dono()).gte('em', ini.toISOString()).lt('em', fim.toISOString()).order('em', { ascending: true }).limit(5000);
+        if (error) throw error; return data || [];
+    }
+    async function atualizar(forcar) {
+        if (aCarregar || !dono() || typeof sb === 'undefined' || !sb) return;
+        const seg = eqSeg || eqSegunda(new Date()), chave = dono() + eqKey(seg);
+        if (!forcar && carregadoPara === chave && cfg) return;
+        aCarregar = true;
+        try {
+            cfg = await rpc('ponto_config_ler', { p_dono: dono() });
+            const ini = eqMais(seg, -1), fim = eqMais(seg, 8);
+            // também o turno ainda aberto de dias antes (para alertas de "esqueceu-se de sair")
+            regs = await carregar(new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() - 2), new Date(fim.getFullYear(), fim.getMonth(), fim.getDate()));
+            carregadoPara = chave;
+        } catch (e) { console.warn(e); cfg = cfg || { erro: true }; }
+        finally { aCarregar = false; }
+        if (eqVista === 'horario') pintar();
+    }
+
+    // ---------------------------------------------------------------- contas: registos em vigor → turnos reais
+    function efetivos(lista) {
+        const corr = new Set(lista.filter(r => r.corrige_id).map(r => r.corrige_id));
+        return lista.filter(r => !corr.has(r.id) && !r.anulado).sort((a, b) => a.em.localeCompare(b.em) || (a.criado_em || '').localeCompare(b.criado_em || ''));
+    }
+    function turnos(pessoa) {   // [{ k, ini, fim, pausaMin, min, aberto, auto, registos[] }]
+        const out = []; let t = null;
+        efetivos(regs.filter(r => r.pessoa_id === pessoa)).forEach(r => {
+            const d = new Date(r.em);
+            if (r.tipo === 'entrada') { t = { k: kDe(d), ini: d, fim: null, pausaMin: 0, pausaIni: null, aberto: true, auto: false, registos: [r] }; out.push(t); return; }
+            if (!t || !t.aberto) return;
+            t.registos.push(r);
+            if (r.tipo === 'pausa') t.pausaIni = d;
+            else if (r.tipo === 'volta' && t.pausaIni) { t.pausaMin += (d - t.pausaIni) / 6e4; t.pausaIni = null; }
+            else if (r.tipo === 'saida') { if (t.pausaIni) { t.pausaMin += (d - t.pausaIni) / 6e4; t.pausaIni = null; } t.fim = d; t.aberto = false; t.auto = !!r.automatica; }
+        });
+        const s = eqDados().staff.find(y => y.id === pessoa);
+        out.forEach(x => {
+            let fim = x.fim || new Date();
+            if (x.aberto && s && esquecido(x, s)) { x.semSaida = true; const fp = fimPrevisto(x, s); fim = fp && fp > x.ini ? fp : x.ini; }   // não conta horas que ninguém confirmou
+            x.min = Math.max(0, (fim - x.ini) / 6e4 - x.pausaMin - (x.pausaIni && !x.semSaida ? (fim - x.pausaIni) / 6e4 : 0)); x.emPausa = !!x.pausaIni && x.aberto;
+        });
+        return out;
+    }
+    function planeado(k, s) {
+        const c = eqCel(k, s.id); if (!eqTrab(c)) return null;
+        const min = Math.round(eqHorasCel(c, s) * 60);
+        let ini = c.ini || null; if (!ini) { const t = eqTurnosEf(c)[0]; if (t) ini = eqTurnoH(s, t).ini; }
+        let fim = c.fim || null; if (!fim) { const ts = eqTurnosEf(c); const t = ts[ts.length - 1]; if (t) fim = eqTurnoH(s, t).fim; }
+        return { min, ini, fim };
+    }
+    const minDe = hm => { if (!hm) return null; const [h, m] = hm.split(':').map(Number); return h * 60 + m; };
+    function atraso(t, p) { if (!t || !p || !p.ini) return 0; const real = t.ini.getHours() * 60 + t.ini.getMinutes(), pl = minDe(p.ini); const a = real - pl - ((cfg && cfg.tolerancia_min) || 0); return a > 0 && a < 12 * 60 ? real - pl : 0; }
+    function fimPrevisto(t, s) { const p = planeado(t.k, s); if (!p || !p.fim) return null; const d = eqData(t.k); const m = minDe(p.fim); const f = new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(m / 60), m % 60); if (p.ini && minDe(p.fim) <= minDe(p.ini)) f.setDate(f.getDate() + 1); return f; }
+    function esquecido(t, s) { if (!t || !t.aberto) return false; const lim = ((cfg && cfg.auto_saida_min) || 120) * 6e4; const fp = fimPrevisto(t, s); return fp ? Date.now() > fp.getTime() + lim : Date.now() - t.ini > 12 * 36e5; }
+    const ultimoTurno = pessoa => { const l = turnos(pessoa); return l[l.length - 1] || null; };
+    function estadoDe(pessoa) { const t = ultimoTurno(pessoa); if (!t || !t.aberto) return 'fora'; return t.emPausa ? 'pausa' : 'dentro'; }
+
+    // ---------------------------------------------------------------- localização: só no momento de marcar
+    function posicao() {
+        return new Promise(res => {
+            if (!navigator.geolocation) return res(null);
+            let feito = false; const fim = v => { if (!feito) { feito = true; res(v); } };
+            setTimeout(() => fim(null), 12000);
+            navigator.geolocation.getCurrentPosition(p => fim({ lat: p.coords.latitude, lng: p.coords.longitude, precisao: p.coords.accuracy }), () => fim(null), { enableHighAccuracy: true, timeout: 11000, maximumAge: 0 });
+        });
+    }
+    const MOTIVO = {
+        fora: r => `Está a cerca de ${r.distancia} m do restaurante (o limite é ${r.raio} m). Marque quando estiver lá, ou use o QR do restaurante.`,
+        sem_local: () => 'Não foi possível confirmar que está no restaurante. Dentro de casa o GPS pode falhar: use o QR do restaurante ou a rede Wi-Fi da casa.',
+        sequencia: r => r.ultimo === 'entrada' || r.ultimo === 'volta' ? 'Já tem a entrada marcada.' : r.ultimo === 'pausa' ? 'Está em pausa: marque a volta primeiro.' : 'Ainda não marcou a entrada.',
+        pin: () => 'PIN errado. Tente outra vez.', sem_pin: () => 'Esta pessoa ainda não tem PIN. Peça ao responsável para o definir em Horário → Configurar.',
+        bloqueado: () => 'Demasiadas tentativas com PIN errado. Tente daqui a 15 minutos.', sem_pessoa: () => 'O seu e-mail ainda não está ligado a um nome da Equipa. Peça ao responsável para o pôr na sua ficha da Equipa.',
+        cartao: () => 'Este cartão não está registado.', sem_pausas: () => 'As pausas não estão ligadas nesta conta.'
+    };
+    const motivo = r => (MOTIVO[r.motivo] || (() => 'Não foi possível marcar. Tente outra vez.'))(r);
+    async function marcar(tipo, extra = {}) {
+        const pos = extra.codigo || extra.tag || extra.semLocal ? null : await posicao();
+        const r = await rpc('ponto_marcar', { p_dono: dono(), p_tipo: tipo, p_pessoa: extra.pessoa || null, p_pin: extra.pin || null,
+            p_lat: pos ? pos.lat : null, p_lng: pos ? pos.lng : null, p_precisao: pos ? pos.precisao : null, p_codigo: extra.codigo || null, p_tag: extra.tag || null, p_cartao: extra.cartao || null });
+        if (r && r.ok) await atualizar(true);
+        return r || { ok: false };
+    }
+    window.phTeste = { efetivos, turnos: p => turnos(p), atualizar, estado: () => ({ cfg, regs }), marcar, excel: (n) => excel(n) };
+
+    // ---------------------------------------------------------------- separador "Horário" na Equipa
+    const oP = eqPintar;
+    eqPintar = function () {
+        const quer = eqVista === 'horario';
+        if (quer) eqVista = 'tips';                          // desenha a moldura (semana) e depois troca o conteúdo
+        let r; try { r = oP.apply(this, arguments); } finally { if (quer) eqVista = 'horario'; }
+        try {
+            const seg = document.querySelector('#eq-page .eq-seg');
+            if (seg && !seg.querySelector('[data-ph]')) {
+                const b = document.createElement('button'); b.type = 'button'; b.dataset.ph = '1'; b.innerHTML = '<i class="fas fa-clock"></i>Horário'; b.onclick = () => eqVer('horario');
+                const depois = [...seg.children].find(x => /Documentos/.test(x.textContent)); seg.insertBefore(b, depois || null);
+            }
+            if (seg) seg.querySelectorAll('button').forEach(b => { if (b.dataset.ph) b.classList.toggle('on', quer); else if (quer) b.classList.remove('on'); });
+            if (quer) {
+                const p = document.querySelector('#eq-page .eq-head p'); if (p) p.textContent = 'Entrada, pausa e saída de cada pessoa, comparadas com a escala.';
+                const nota = document.querySelector('#eq-page .eq-nota'); if (nota) nota.remove();
+                pintar(); atualizar(false);
+            }
+        } catch (e) { console.warn(e); }
+        return r;
+    };
+
+    function pintar() {
+        const el = document.getElementById('eq-corpo'); if (!el || eqVista !== 'horario') return;
+        if (!cfg) { el.innerHTML = '<div class="eq-card ph-card"><p class="eq-nota"><i class="fas fa-spinner fa-spin mr-1"></i>A abrir o horário…</p></div>'; return; }
+        if (cfg.erro) { el.innerHTML = '<div class="eq-card ph-card"><div class="ph-alerta erro"><i class="fas fa-wifi"></i><div><b>Sem ligação ao servidor.</b>O horário precisa de internet para marcar com a hora certa. <button type="button" class="eq-b" onclick="phAtualizar()">Tentar outra vez</button></div></div></div>'; return; }
+        const e = eqDados(), ger = !!cfg.gerente, eu = cfg.minha_pessoa;
+        let h = '';
+        if (codigoUrl) h += `<div class="ph-alerta ok"><i class="fas fa-qrcode"></i><div><b>Está no restaurante.</b>${codigoUrl.tag ? 'Etiqueta NFC lida.' : 'Código do QR lido.'} Escolha o que quer marcar.</div></div>`;
+        if (eu) h += blocoEu(e.staff.find(s => s.id === eu));
+        else if (!ger) h += '<div class="eq-card ph-card"><div class="ph-alerta"><i class="fas fa-link"></i><div><b>O seu e-mail ainda não está ligado a um nome da Equipa.</b>Peça ao responsável para pôr o seu e-mail na sua ficha da Equipa. Enquanto isso, pode marcar no aparelho do restaurante com o seu PIN.</div></div></div>';
+        if (ger) h += blocoGerente(e);
+        el.innerHTML = `<div class="ph-eu">${h}</div>`;
+        ligar(el);
+    }
+    window.phAtualizar = () => { cfg = null; pintar(); atualizar(true); };
+
+    function botoes(est, pausas) {
+        return `<div class="ph-acoes">
+            <button type="button" class="${est === 'fora' ? 'p' : ''}" data-ph-m="entrada" ${est !== 'fora' ? 'disabled' : ''}><i class="fas fa-right-to-bracket"></i>Entrar</button>
+            ${pausas ? (est === 'pausa' ? '<button type="button" class="p" data-ph-m="volta"><i class="fas fa-play"></i>Voltar da pausa</button>' : `<button type="button" data-ph-m="pausa" ${est !== 'dentro' ? 'disabled' : ''}><i class="fas fa-mug-hot"></i>Pausa</button>`) : ''}
+            <button type="button" class="${est === 'dentro' ? 'p' : ''}" data-ph-m="saida" ${est === 'fora' ? 'disabled' : ''}><i class="fas fa-right-from-bracket"></i>Sair</button></div>`;
+    }
+    function blocoEu(s) {
+        if (!s) return '';
+        const est = estadoDe(s.id), t = ultimoTurno(s.id);
+        const pill = est === 'dentro' ? `<span class="pill in"><i class="fas fa-circle"></i>A trabalhar desde ${hh(t.ini)}</span>` : est === 'pausa' ? '<span class="pill pausa"><i class="fas fa-mug-hot"></i>Em pausa</span>' : '<span class="pill"><i class="fas fa-moon"></i>Fora de serviço</span>';
+        let alerta = '';
+        if (t && esquecido(t, s)) alerta = `<div class="ph-alerta"><i class="fas fa-triangle-exclamation"></i><div><b>Esqueceu-se de marcar a saída?</b>A entrada foi às ${hh(t.ini)} de ${esc(diaTxt(t.k))}. Se já saiu do restaurante, confirme: usamos a localização só agora para ver que está fora, e a saída fica marcada como "automática" à hora prevista do fim do turno. O responsável pode corrigir.<br><button type="button" class="eq-b p" data-ph-auto="1">Já saí</button></div></div>`;
+        const meus = turnos(s.id).filter(x => eqSemanaKeys(eqSeg).includes(x.k));
+        const sem = meus.reduce((a, x) => a + x.min, 0);
+        return `<div class="eq-card ph-card"><div class="ph-est"><b style="font:800 18px 'Bricolage Grotesque',sans-serif">${esc(s.nome)}</b>${pill}</div>
+            ${alerta}
+            ${botoes(est, cfg.pausas)}
+            <div id="ph-msg" role="status" aria-live="polite"></div>
+            <details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700;font-size:13.5px">Usar o código do restaurante</summary><div class="ph-bar" style="margin-top:8px"><input id="ph-cod" inputmode="numeric" maxlength="6" placeholder="6 números do QR" style="font:700 18px 'Schibsted Grotesk',sans-serif;padding:10px 12px;border:1.5px solid #E4DCCF;border-radius:12px;width:11em"><span class="ph-priv">Aponte a câmara do telemóvel ao QR do restaurante, ou escreva os 6 números que lá aparecem.</span></div></details>
+            <p class="ph-priv"><i class="fas fa-shield-halved mr-1"></i>Regista só a entrada, a pausa e a saída. A localização é pedida só no momento de marcar; guarda-se apenas se estava dentro ou fora do restaurante.</p>
+            <div class="sub" style="margin-top:10px;font-size:13.5px;color:#5B4A40"><b>Esta semana:</b> ${hTxt(sem)} · ${meus.length} ${meus.length === 1 ? 'turno' : 'turnos'}${meus.length ? ' — ' + meus.map(x => `${esc(diaCurto(x.k))} ${hh(x.ini)}–${x.fim ? hh(x.fim) : '…'}${x.auto ? ' (automática)' : ''}`).join(' · ') : ''}</div></div>`;
+    }
+    const diaTxt = k => { const d = eqData(k); return EQ_DIAS_L[(d.getDay() + 6) % 7].toLowerCase() + ', ' + d.getDate(); };
+    const diaCurto = k => { const d = eqData(k); return EQ_DIAS[(d.getDay() + 6) % 7] + ' ' + d.getDate(); };
+
+    function blocoGerente(e) {
+        const ks = eqSemanaKeys(eqSeg), hoje = kDe(new Date());
+        // hoje: quem está, atrasos, esquecimentos
+        let cartoes = '';
+        if (ks.includes(hoje)) {
+            cartoes = e.staff.map(s => {
+                const t = turnos(s.id).filter(x => x.k === hoje || (x.aberto && x.k < hoje)).pop(), p = planeado(hoje, s), est = estadoDe(s.id);
+                if (!t && !p) return '';
+                const a = t && t.k === hoje ? atraso(t, p) : 0, esq = t && esquecido(t, s);
+                const cls = esq ? 'esq' : a ? 'atraso' : est !== 'fora' ? 'in' : '';
+                const txt = esq ? `<span style="color:#B91C1C;font-weight:800">Não marcou a saída</span> (entrou ${esc(diaCurto(t.k))} às ${hh(t.ini)})`
+                    : est === 'dentro' ? `A trabalhar desde ${hh(t.ini)}${a ? ` · <b style="display:inline;color:#B45309">${a} min atrasado</b>` : ''}`
+                    : est === 'pausa' ? 'Em pausa' : t && t.k === hoje ? `Saiu às ${hh(t.fim)} · ${hTxt(t.min)}` : p ? `Ainda não entrou (escala: ${esc(p.ini || '')})` : '';
+                return `<div class="p ${cls}"><b>${esc(s.nome)}</b>${txt}</div>`;
+            }).join('');
+        }
+        const alertas = e.staff.filter(s => { const t = ultimoTurno(s.id); return t && esquecido(t, s); });
+        const linhas = e.staff.map(s => {
+            let real = 0, plan = 0, atr = 0;
+            const cels = ks.map(k => {
+                const ts = turnos(s.id).filter(x => x.k === k), p = planeado(k, s);
+                real += ts.reduce((a, x) => a + x.min, 0); plan += p ? p.min : 0;
+                const a = ts.length ? atraso(ts[0], p) : 0; atr += a;
+                const horas = ts.map(x => `${hh(x.ini)}–${x.fim ? hh(x.fim) : '<span class="ab">agora</span>'}`).join('<br>');
+                const inner = ts.length ? `<span class="h">${horas}</span><br>${hTxt(ts.reduce((a2, x) => a2 + x.min, 0))}${p ? ` <span class="pl">/ ${hTxt(p.min)}</span>` : ''}${a ? `<br><span class="at">+${a} min</span>` : ''}${ts.some(x => x.auto) ? '<br><span class="au">automática</span>' : ''}${ts.some(x => x.semSaida) ? '<br><span class="au">sem saída</span>' : ''}`
+                    : p ? `<span class="pl">escala ${esc(p.ini || '')}<br>${hTxt(p.min)}</span>` : '<span class="pl">—</span>';
+                return `<td class="d"><button type="button" data-ph-k="${k}" data-ph-s="${esc(s.id)}" aria-label="${esc(s.nome)}, ${esc(diaTxt(k))}">${inner}</button></td>`;
+            }).join('');
+            return `<tr><td class="nm"><b>${esc(s.nome)}</b></td>${cels}<td class="tot">${hTxt(real)}<small>escala ${hTxt(plan)}${atr ? ` · atrasos ${atr} min` : ''}</small></td></tr>`;
+        }).join('');
+        return `${alertas.length ? `<div class="ph-alerta erro"><i class="fas fa-bell"></i><div><b>${alertas.length === 1 ? '1 pessoa não marcou a saída' : alertas.length + ' pessoas não marcaram a saída'}</b>${alertas.map(s => esc(s.nome)).join(', ')}. Se já saíram, a saída fica "automática" quando abrirem a app fora do restaurante; ou corrija aqui com o motivo.</div></div>` : ''}
+            <div class="ph-bar"><button type="button" class="eq-b p" data-ph-kiosk="1"><i class="fas fa-tablet-screen-button"></i>Modo entrada (aparelho do restaurante)</button><button type="button" class="eq-b" data-ph-qr="1"><i class="fas fa-qrcode"></i>Mostrar QR</button><button type="button" class="eq-b" data-ph-xl="1"><i class="fas fa-file-excel"></i>Excel</button><button type="button" class="eq-b" data-ph-cfg="1"><i class="fas fa-gear"></i>Configurar</button></div>
+            ${!cfg.tem_local && !cfg.redes ? '<div class="ph-alerta"><i class="fas fa-location-dot"></i><div><b>Falta dizer onde é o restaurante.</b>Sem isso a entrada e a saída não confirmam que a pessoa está lá. Abra Configurar no restaurante e carregue em "Estou no restaurante".</div></div>' : ''}
+            ${cartoes ? `<div class="eq-card ph-card"><b style="display:block;margin-bottom:8px">Hoje</b><div class="ph-hoje">${cartoes}</div></div>` : ''}
+            <div class="eq-card eq-scroll" style="padding:0"><table class="eq-t ph-t"><thead><tr><th>Pessoa</th>${eqCabecalho(ks)}<th>Semana</th></tr></thead><tbody>${linhas}</tbody></table></div>
+            <p class="eq-nota">Toque num dia para ver os registos e corrigir. As correções ficam no histórico, com o motivo e quem as fez.</p>`;
+    }
+
+    function ligar(el) {
+        el.querySelectorAll('[data-ph-m]').forEach(b => b.onclick = async () => {
+            const msg = document.getElementById('ph-msg'), cod = (document.getElementById('ph-cod') || {}).value;
+            b.disabled = true; const t0 = b.innerHTML; b.innerHTML = '<i class="fas fa-spinner fa-spin"></i>A confirmar…';
+            try {
+                const extra = codigoUrl ? { codigo: codigoUrl.c, tag: codigoUrl.tag } : (cod && /^\d{6}$/.test(cod.trim()) ? { codigo: cod.trim() } : {});
+                const r = await marcar(b.dataset.phM, extra);
+                if (r.ok) { codigoUrl = null; dsToast(`${TIPO[r.tipo]} marcada às ${hh(r.em)}${r.como ? ' (' + COMO[r.como] + ')' : ''}.`); pintar(); }
+                else if (msg) msg.innerHTML = `<div class="ph-alerta erro" style="margin-top:10px"><i class="fas fa-circle-exclamation"></i><div>${esc(motivo(r))}</div></div>`;
+            } catch (err) { if (msg) msg.innerHTML = `<div class="ph-alerta erro" style="margin-top:10px"><i class="fas fa-wifi"></i><div>Não foi possível ligar ao servidor. Tente outra vez.</div></div>`; }
+            finally { if (document.body.contains(b)) { b.innerHTML = t0; b.disabled = false; } }
+        });
+        const au = el.querySelector('[data-ph-auto]'); if (au) au.onclick = async () => {
+            au.disabled = true; au.textContent = 'A confirmar…';
+            const s = eqDados().staff.find(x => x.id === cfg.minha_pessoa), t = ultimoTurno(cfg.minha_pessoa), fp = s && t ? fimPrevisto(t, s) : null;
+            const pos = await posicao();
+            try {
+                const r = await rpc('ponto_saida_auto', { p_dono: dono(), p_lat: pos ? pos.lat : null, p_lng: pos ? pos.lng : null, p_precisao: pos ? pos.precisao : null, p_estimada: fp ? fp.toISOString() : null });
+                if (r && r.ok) { dsToast(`Saída automática marcada às ${hh(r.em)}. O responsável pode corrigir.`); await atualizar(true); return; }
+                const txt = { gps_fraco: 'A localização está fraca: não dá para confirmar que saiu. Peça ao responsável para corrigir a saída.', dentro: 'Parece que ainda está no restaurante. Marque a saída normalmente.', cedo: 'Ainda não passou o tempo definido. Marque a saída normalmente.', sem_config: 'O restaurante ainda não tem localização definida. Peça ao responsável para corrigir a saída.' }[r && r.motivo] || 'Não foi possível. Peça ao responsável para corrigir a saída.';
+                dsToast(txt, true); au.disabled = false; au.textContent = 'Já saí';
+            } catch (_) { dsToast('Sem ligação. Tente outra vez.', true); au.disabled = false; au.textContent = 'Já saí'; }
+        };
+        el.querySelectorAll('[data-ph-k]').forEach(b => b.onclick = () => abrirDia(b.dataset.phK, b.dataset.phS));
+        const q = el.querySelector('[data-ph-qr]'); if (q) q.onclick = mostrarQr;
+        const c = el.querySelector('[data-ph-cfg]'); if (c) c.onclick = configurar;
+        const x = el.querySelector('[data-ph-xl]'); if (x) x.onclick = escolherExcel;
+        const k = el.querySelector('[data-ph-kiosk]'); if (k) k.onclick = quiosque;
+    }
+
+    // ---------------------------------------------------------------- um dia de uma pessoa: registos, histórico, corrigir
+    function abrirDia(k, sid) {
+        const e = eqDados(), s = e.staff.find(x => x.id === sid); if (!s) return;
+        const d0 = eqData(k), d1 = eqMais(d0, 1);
+        const doDia = regs.filter(r => r.pessoa_id === sid && new Date(r.em) >= d0 && new Date(r.em) < d1).sort((a, b) => a.em.localeCompare(b.em) || (a.criado_em || '').localeCompare(b.criado_em || ''));
+        const corr = new Set(regs.filter(r => r.corrige_id).map(r => r.corrige_id));
+        const p = planeado(k, s), ger = cfg && cfg.gerente;
+        const lin = doDia.map(r => {
+            const velho = corr.has(r.id) || r.anulado;
+            const origem = r.corrige_id ? regs.find(x => x.id === r.corrige_id) : null;
+            const detalhe = r.metodo === 'correcao' ? `${r.anulado ? 'Anulado' : 'Corrigido'}${origem ? ` (era ${hh(origem.em)})` : ' (acrescentado)'} · ${esc(r.motivo || '')}`
+                : `${QUEM[r.metodo] || ''}${r.local_metodo ? ' · ' + COMO[r.local_metodo] : ''}${r.local_estado === 'dentro' ? ' · no restaurante' : r.local_estado === 'fora' ? ' · fora' : ''}${r.distancia_m != null ? ` (~${r.distancia_m} m)` : ''}${r.automatica ? ' · ' + esc(r.motivo || 'automática') : ''}`;
+            return `<div class="reg ${velho ? 'velho' : ''}"><span class="h">${hh(r.em)}</span><div><b>${TIPO[r.tipo]}</b><small>${detalhe}</small></div>${ger && !velho ? `<div class="acc"><button type="button" class="eq-b" data-c="${r.id}">Corrigir</button><button type="button" class="eq-b" data-a="${r.id}">Anular</button></div>` : ''}</div>`;
+        }).join('') || '<p class="sub">Sem registos neste dia.</p>';
+        dsModal('ph-dia', `<div class="ph-m eq-m"><h3>${esc(s.nome)} · ${esc(diaTxt(k))}</h3><p class="sub">${p ? `Escala: ${esc(p.ini || '')}${p.fim ? '–' + esc(p.fim) : ''} (${hTxt(p.min)})` : 'Sem turno na escala.'}</p>
+            <div class="lst">${lin}</div>
+            <div id="ph-corr"></div>
+            <div class="acoes">${ger ? '<button type="button" class="eq-b" data-n="1"><i class="fas fa-plus"></i>Acrescentar registo em falta</button>' : ''}<button type="button" class="eq-b p" onclick="dsModalFechar('ph-dia')">Fechar</button></div></div>`);
+        const m = document.getElementById('ph-dia');
+        const form = (titulo, tipo, hora, corrige, anular) => {
+            document.getElementById('ph-corr').innerHTML = `<div class="sec"><h4>${titulo}</h4>
+                ${anular ? '' : `<label>Tipo<select id="ph-c-tipo">${Object.entries(TIPO).map(([v, t]) => `<option value="${v}" ${v === tipo ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label>Hora<input type="time" id="ph-c-hora" value="${hora}"></label>`}
+                <label>Motivo (fica no histórico)<input id="ph-c-mot" maxlength="200" placeholder="Ex.: esqueceu-se de marcar; o GPS falhou dentro da cozinha"></label>
+                <div class="acoes"><button type="button" class="eq-b p" id="ph-c-ok">${anular ? 'Anular registo' : 'Guardar correção'}</button></div></div>`;
+            document.getElementById('ph-c-ok').onclick = async () => {
+                const mot = document.getElementById('ph-c-mot').value.trim(); if (!mot) return dsToast('Escreva o motivo da correção.', true);
+                let em = null, tp = tipo;
+                if (!anular) { const hv = document.getElementById('ph-c-hora').value; if (!hv) return dsToast('Indique a hora.', true); tp = document.getElementById('ph-c-tipo').value; const [H, M] = hv.split(':').map(Number); em = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate(), H, M).toISOString(); }
+                else em = regs.find(x => x.id === corrige).em;
+                try { await rpc('ponto_corrigir', { p_dono: dono(), p_pessoa: sid, p_tipo: tp, p_em: em, p_motivo: mot, p_corrige: corrige || null, p_anular: !!anular }); await atualizar(true); dsToast(anular ? 'Registo anulado. Fica no histórico.' : 'Correção guardada. Fica no histórico.'); abrirDia(k, sid); }
+                catch (err) { dsToast((err && err.message) || 'Não foi possível guardar.', true); }
+            };
+            setTimeout(() => { const i = document.getElementById(anular ? 'ph-c-mot' : 'ph-c-hora'); if (i) i.focus(); }, 0);
+        };
+        m.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const r = regs.find(x => x.id === b.dataset.c); form('Corrigir ' + TIPO[r.tipo].toLowerCase(), r.tipo, hh(r.em), r.id, false); });
+        m.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const r = regs.find(x => x.id === b.dataset.a); form(`Anular ${TIPO[r.tipo].toLowerCase()} das ${hh(r.em)}`, r.tipo, hh(r.em), r.id, true); });
+        const n = m.querySelector('[data-n]'); if (n) n.onclick = () => { const st = estadoDe(sid); form('Acrescentar registo em falta', st === 'fora' ? 'entrada' : 'saida', p && p.ini ? p.ini : '', null, false); };
+    }
+
+    // ---------------------------------------------------------------- configurar (só responsável / gerente)
+    async function configurar() {
+        const e = eqDados();
+        let pins = [], cartoes = []; try { pins = await rpc('ponto_pins_lista', { p_dono: dono() }) || []; cartoes = await rpc('ponto_cartoes_lista', { p_dono: dono() }) || []; } catch (_) {}
+        const temPin = id => pins.some(p => p.pessoa === id);
+        const link = cfg.tag ? `${location.origin}${location.pathname.replace(/[^/]*$/, '')}?ponto=${dono()}&t=${cfg.tag}` : '';
+        const nfcEscrever = 'NDEFReader' in window;
+        dsModal('ph-cfg', `<div class="ph-m eq-m"><h3>Configurar o horário</h3><p class="sub">Onde é o restaurante e como a equipa confirma que está lá.</p>
+            <div class="sec" style="border:0;padding-top:0;margin-top:0"><h4>Local do restaurante</h4><p>${cfg.tem_local ? `Definido${cfg.morada ? ': ' + esc(cfg.morada) : ''}. Raio de ${cfg.raio_m} m.` : 'Ainda não definido.'} Faça isto dentro do restaurante.</p>
+                <label>Morada (só para se lembrar)<input id="ph-f-mor" value="${esc(cfg.morada || '')}" maxlength="160"></label>
+                <label>Raio à volta do restaurante<select id="ph-f-raio">${[100, 150, 200, 300].map(v => `<option value="${v}" ${v === cfg.raio_m ? 'selected' : ''}>${v} m</option>`).join('')}</select></label>
+                <div class="acoes" style="justify-content:flex-start"><button type="button" class="eq-b p" id="ph-f-aqui"><i class="fas fa-location-crosshairs"></i>Estou no restaurante: usar este local</button></div></div>
+            <div class="sec"><h4>Rede Wi-Fi do restaurante</h4><p>Dentro de casa o GPS pode falhar. Ligado à rede do restaurante, marca sem GPS. ${cfg.redes ? `<b>${cfg.redes} ${cfg.redes === 1 ? 'rede registada' : 'redes registadas'}</b>${cfg.rede_atual ? ' (incluindo esta).' : '.'}` : ''}</p>
+                <div class="acoes" style="justify-content:flex-start"><button type="button" class="eq-b" id="ph-f-rede"><i class="fas fa-wifi"></i>Esta é a rede do restaurante</button>${cfg.redes ? '<button type="button" class="eq-b" id="ph-f-rede0">Esquecer as redes</button>' : ''}</div></div>
+            <div class="sec"><h4>QR e etiqueta NFC</h4><p>O QR do ecrã muda a cada minuto (ninguém o pode levar para casa). A etiqueta NFC fica colada à entrada: encostar o telemóvel abre a app pronta a marcar (iPhone XS ou mais recente e Android com NFC). Se o NFC não der, fica o QR e a localização.</p>
+                <div class="link">${esc(link)}</div>
+                <div class="acoes" style="justify-content:flex-start"><button type="button" class="eq-b" id="ph-f-copiar"><i class="fas fa-copy"></i>Copiar ligação para a etiqueta</button>${nfcEscrever ? '<button type="button" class="eq-b" id="ph-f-nfc"><i class="fas fa-wifi fa-rotate-90"></i>Gravar numa etiqueta NFC</button>' : ''}<button type="button" class="eq-b" id="ph-f-tag">Trocar código</button></div>
+                ${nfcEscrever ? '' : '<p style="margin-top:6px">Neste aparelho não dá para gravar a etiqueta: grave a ligação com uma app de NFC (ex.: NFC Tools) ou num telemóvel Android com Chrome.</p>'}</div>
+            <div class="sec"><h4>Regras</h4>
+                <label class="chk"><input type="checkbox" id="ph-f-exigir" ${cfg.exigir_local ? 'checked' : ''}>Só deixa marcar no restaurante</label>
+                <label class="chk"><input type="checkbox" id="ph-f-pausas" ${cfg.pausas ? 'checked' : ''}>Marcar pausas</label>
+                <label>Saída automática depois do fim do turno<select id="ph-f-auto">${[60, 120, 180, 240].map(v => `<option value="${v}" ${v === cfg.auto_saida_min ? 'selected' : ''}>${v / 60} h</option>`).join('')}</select></label>
+                <p>Só acontece quando a própria pessoa abre a app fora do restaurante. Com GPS fraco não fecha o turno: fica o aviso para corrigir.</p>
+                <label>Tolerância de atraso<select id="ph-f-tol">${[0, 5, 10, 15].map(v => `<option value="${v}" ${v === cfg.tolerancia_min ? 'selected' : ''}>${v} min</option>`).join('')}</select></label></div>
+            <div class="sec"><h4>PIN para o aparelho do restaurante</h4><p>Cada pessoa toca no nome e escreve o seu PIN (4 a 6 números). Os PIN ficam guardados só no servidor, cifrados.</p>
+                <div class="pins">${e.staff.map(s => `<div><span>${esc(s.nome)}${s.email ? ` <small style="color:#7A6A60">· ${esc(s.email)}</small>` : ''}</span>${temPin(s.id) ? '<small style="color:#15803D;font-weight:800">PIN definido</small>' : ''}${cartoes.includes(s.id) ? '<small style="color:#15803D;font-weight:800">· cartão</small>' : ''}<button type="button" class="eq-b" data-pin="${esc(s.id)}">${temPin(s.id) ? 'Mudar PIN' : 'Definir PIN'}</button>${nfcEscrever ? `<button type="button" class="eq-b" data-cart="${esc(s.id)}">Cartão NFC</button>` : ''}</div>`).join('')}</div>
+                <p style="margin-top:8px">Para a pessoa marcar no próprio telemóvel, ponha o e-mail dela na ficha da Equipa (o mesmo com que entra no Dio'Stock).</p></div>
+            <div class="acoes"><button type="button" class="eq-b" onclick="dsModalFechar('ph-cfg')">Fechar</button><button type="button" class="eq-b p" id="ph-f-ok">Guardar regras</button></div></div>`);
+        const g = id => document.getElementById(id);
+        const gravar = async (extra = {}) => {
+            try {
+                cfg = await rpc('ponto_config_gravar', Object.assign({ p_dono: dono(), p_lat: cfg.lat, p_lng: cfg.lng, p_raio: +g('ph-f-raio').value, p_morada: g('ph-f-mor').value, p_exigir: g('ph-f-exigir').checked, p_pausas: g('ph-f-pausas').checked, p_auto_min: +g('ph-f-auto').value, p_tolerancia: +g('ph-f-tol').value }, extra));
+                return true;
+            } catch (err) { dsToast((err && err.message) || 'Não foi possível guardar.', true); return false; }
+        };
+        g('ph-f-ok').onclick = async () => { if (await gravar()) { dsToast('Regras do horário guardadas.'); dsModalFechar('ph-cfg'); pintar(); } };
+        g('ph-f-aqui').onclick = async () => {
+            const b = g('ph-f-aqui'); b.disabled = true; b.innerHTML = '<i class="fas fa-spinner fa-spin"></i>A ver a localização…';
+            const p = await posicao();
+            if (!p) { b.disabled = false; b.innerHTML = '<i class="fas fa-location-crosshairs"></i>Estou no restaurante: usar este local'; return dsToast('Não foi possível ver a localização. Autorize a localização no navegador e tente outra vez.', true); }
+            if (p.precisao > 80) dsToast(`Localização com pouca precisão (~${Math.round(p.precisao)} m). Tente junto a uma janela.`, true);
+            if (await gravar({ p_lat: p.lat, p_lng: p.lng })) { dsToast('Local do restaurante guardado.'); configurar(); pintar(); }
+        };
+        g('ph-f-rede').onclick = async () => { try { cfg = await rpc('ponto_rede', { p_dono: dono(), p_acao: 'esta' }); dsToast('Rede do restaurante registada.'); configurar(); } catch (err) { dsToast((err && err.message) || 'Não foi possível.', true); } };
+        if (g('ph-f-rede0')) g('ph-f-rede0').onclick = async () => { cfg = await rpc('ponto_rede', { p_dono: dono(), p_acao: 'limpar' }); configurar(); };
+        g('ph-f-copiar').onclick = () => { try { navigator.clipboard.writeText(link); dsToast('Ligação copiada.'); } catch (_) { dsToast('Copie a ligação à mão.', true); } };
+        g('ph-f-tag').onclick = async () => { if (!(await dsConfirmar('Trocar o código? A etiqueta NFC atual deixa de funcionar e tem de a gravar outra vez.'))) return; cfg = await rpc('ponto_tag_nova', { p_dono: dono() }); configurar(); };
+        if (g('ph-f-nfc')) g('ph-f-nfc').onclick = async () => { try { const w = new NDEFReader(); dsToast('Encoste a etiqueta NFC ao telemóvel…'); await w.write({ records: [{ recordType: 'url', data: link }] }); dsToast('Etiqueta gravada.'); } catch (err) { dsToast('Não foi possível gravar a etiqueta: ' + ((err && err.message) || ''), true); } };
+        document.querySelectorAll('#ph-cfg [data-pin]').forEach(b => b.onclick = () => definirPin(b.dataset.pin));
+        document.querySelectorAll('#ph-cfg [data-cart]').forEach(b => b.onclick = async () => {
+            try { const r = new NDEFReader(), ac = new AbortController(); dsToast('Encoste o cartão da pessoa ao telemóvel…'); await r.scan({ signal: ac.signal });
+                r.onreading = async ev => { ac.abort(); await rpc('ponto_cartao', { p_dono: dono(), p_pessoa: b.dataset.cart, p_serial: ev.serialNumber }); dsToast('Cartão registado.'); configurar(); };
+            } catch (err) { dsToast('Não foi possível ler o cartão: ' + ((err && err.message) || ''), true); }
+        });
+    }
+    function definirPin(sid) {
+        const s = eqDados().staff.find(x => x.id === sid);
+        dsModal('ph-pin', `<div class="ph-m eq-m"><h3>PIN de ${esc(s ? s.nome : '')}</h3><p class="sub">4 a 6 números. Diga-o só à própria pessoa.</p><label>PIN<input id="ph-pin-v" type="password" inputmode="numeric" autocomplete="off" maxlength="6"></label>
+            <div class="acoes"><button type="button" class="eq-b" onclick="dsModalFechar('ph-pin')">Cancelar</button><button type="button" class="eq-b p" id="ph-pin-ok">Guardar PIN</button></div></div>`);
+        setTimeout(() => document.getElementById('ph-pin-v').focus(), 0);
+        document.getElementById('ph-pin-ok').onclick = async () => {
+            const v = document.getElementById('ph-pin-v').value.trim(); if (!/^\d{4,6}$/.test(v)) return dsToast('O PIN tem 4 a 6 números.', true);
+            try { await rpc('ponto_pin_definir', { p_dono: dono(), p_pessoa: sid, p_pin: v }); dsModalFechar('ph-pin'); dsToast('PIN guardado.'); configurar(); } catch (err) { dsToast((err && err.message) || 'Não foi possível.', true); }
+        };
+    }
+
+    // ---------------------------------------------------------------- QR que muda a cada minuto (ecrã do restaurante)
+    let qrTm = null;
+    async function mostrarQr() {
+        const fechar = () => { clearTimeout(qrTm); const x = document.getElementById('ph-qr'); if (x) x.remove(); };
+        const desenhar = async () => {
+            let r; try { r = await rpc('ponto_codigo_atual', { p_dono: dono() }); } catch (_) { r = null; }
+            let box = document.getElementById('ph-qr'); if (!box) { document.body.insertAdjacentHTML('beforeend', '<div id="ph-qr" role="dialog" aria-modal="true" aria-label="QR de entrada"></div>'); box = document.getElementById('ph-qr'); }
+            if (!r) { box.innerHTML = '<p>Sem ligação ao servidor.</p><button type="button" id="ph-qr-x">Fechar</button>'; document.getElementById('ph-qr-x').onclick = fechar; qrTm = setTimeout(desenhar, 10000); return; }
+            const url = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}?ponto=${dono()}&c=${r.codigo}`;
+            box.innerHTML = `<h2 style="font:800 26px 'Bricolage Grotesque',sans-serif;margin:0">Marcar entrada ou saída</h2><div class="caixa">${payQrSvg(url)}</div><div class="cod">${r.codigo}</div><p>Aponte a câmara do telemóvel. O código muda a cada minuto.</p><button type="button" id="ph-qr-x">Fechar</button>`;
+            document.getElementById('ph-qr-x').onclick = fechar;
+            qrTm = setTimeout(desenhar, Math.max(2, r.segundos) * 1000 + 300);
+        };
+        desenhar();
+        document.addEventListener('keydown', function f(ev) { if (ev.key === 'Escape') { fechar(); document.removeEventListener('keydown', f); } });
+    }
+
+    // ---------------------------------------------------------------- modo entrada no aparelho do restaurante (nome + PIN, ou cartão NFC)
+    function quiosque() {
+        const e = eqDados(); let sel = null, pin = '', nfcAc = null, rel = null;
+        const box = document.createElement('div'); box.id = 'ph-kiosk'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); document.body.appendChild(box);
+        const sair = () => { clearInterval(rel); if (nfcAc) nfcAc.abort(); box.remove(); atualizar(true); };
+        const msg = (t, ok) => { const m = box.querySelector('.msg'); if (m) { m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'erro'); } };
+        const nomes = () => {
+            sel = null; pin = '';
+            box.innerHTML = `<div class="top"><h2>Toque no seu nome</h2><span class="relogio" id="ph-rel"></span><button type="button" class="eq-b" id="ph-k-x">Sair do modo entrada</button></div>
+                <div class="nomes">${e.staff.map(s => { const st = estadoDe(s.id); return `<button type="button" data-s="${esc(s.id)}" class="${st !== 'fora' ? 'in' : ''}">${esc(s.nome)}<small>${st === 'dentro' ? 'a trabalhar' : st === 'pausa' ? 'em pausa' : 'fora'}</small></button>`; }).join('')}</div>
+                <p class="msg" role="status" aria-live="polite">${'NDEFReader' in window ? 'Ou encoste o seu cartão NFC.' : ''}</p>`;
+            box.querySelector('#ph-k-x').onclick = sair;
+            box.querySelectorAll('[data-s]').forEach(b => b.onclick = () => teclado(b.dataset.s));
+            relogio();
+        };
+        const relogio = () => { const r = box.querySelector('#ph-rel'); if (r) r.textContent = hh(new Date()); };
+        rel = setInterval(relogio, 15000);
+        const teclado = sid => {
+            sel = e.staff.find(x => x.id === sid); pin = '';
+            const st = estadoDe(sid);
+            box.innerHTML = `<div class="top"><h2>${esc(sel.nome)}</h2><span class="relogio" id="ph-rel"></span><button type="button" class="eq-b" id="ph-k-v">Voltar</button></div>
+                <div class="pad"><p style="margin:0;text-align:center;font-weight:700">Escreva o seu PIN</p><div class="pin" id="ph-k-pin" aria-live="polite"></div>
+                <div class="dig">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(d => d === '' ? '<span></span>' : `<button type="button" data-d="${d}" aria-label="${d === '⌫' ? 'Apagar' : d}">${d}</button>`).join('')}</div>
+                <div class="acts">${st === 'fora' ? '<button type="button" class="p" data-t="entrada" style="grid-column:1/-1">Entrar</button>' : st === 'pausa' ? '<button type="button" class="p" data-t="volta">Voltar da pausa</button><button type="button" data-t="saida">Sair</button>' : `${cfg.pausas ? '<button type="button" data-t="pausa">Pausa</button>' : ''}<button type="button" class="p" data-t="saida" ${cfg.pausas ? '' : 'style="grid-column:1/-1"'}>Sair</button>`}</div></div>
+                <p class="msg" role="status" aria-live="polite"></p>`;
+            relogio();
+            box.querySelector('#ph-k-v').onclick = nomes;
+            const mostrar = () => { box.querySelector('#ph-k-pin').textContent = '•'.repeat(pin.length); };
+            box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const d = b.dataset.d; if (d === '⌫') pin = pin.slice(0, -1); else if (pin.length < 6) pin += d; mostrar(); });
+            box.querySelectorAll('[data-t]').forEach(b => b.onclick = async () => {
+                if (pin.length < 4) return msg('Escreva o PIN (4 a 6 números).');
+                b.disabled = true;
+                try { const r = await marcar(b.dataset.t, { pessoa: sid, pin });
+                    if (r.ok) { nomes(); msg(`${esc(sel ? sel.nome : r.nome)}: ${TIPO[r.tipo].toLowerCase()} às ${hh(r.em)}.`, true); }
+                    else { pin = ''; mostrar(); msg(motivo(r)); }
+                } catch (_) { msg('Sem ligação ao servidor. Tente outra vez.'); }
+                finally { b.disabled = false; }
+            });
+        };
+        nomes();
+        // cartão NFC da pessoa (Android com Chrome)
+        if ('NDEFReader' in window) {
+            try { const r = new NDEFReader(); nfcAc = new AbortController();
+                r.scan({ signal: nfcAc.signal }).then(() => {
+                    r.onreading = async ev => {
+                        // com o cartão: entrada, ou (se já entrou) saída; volta da pausa se estava em pausa
+                        let res = await marcar('entrada', { cartao: ev.serialNumber });
+                        if (!res.ok && res.motivo === 'sequencia') res = await marcar(res.ultimo === 'pausa' ? 'volta' : 'saida', { cartao: ev.serialNumber });
+                        if (res.ok) { nomes(); msg(`${res.nome}: ${TIPO[res.tipo].toLowerCase()} às ${hh(res.em)}.`, true); } else msg(motivo(res));
+                    };
+                }).catch(() => {});
+            } catch (_) {}
+        }
+    }
+
+    // ---------------------------------------------------------------- Excel (semana ou mês): real vs escala, atrasos e todos os registos
+    function escolherExcel() {
+        const seg = eqSeg || eqSegunda(new Date()), mes = new Date(seg.getFullYear(), seg.getMonth(), 1);
+        dsModal('ph-xl', `<div class="ph-m eq-m"><h3>Descarregar horário em Excel</h3><p class="sub">Horas reais e horas da escala por pessoa e por dia, atrasos e todos os registos (com as correções).</p>
+            <div class="acoes" style="justify-content:flex-start"><button type="button" class="eq-b p" id="ph-xl-s">Esta semana<br><small>${esc(eqSemanaTxt(seg))}</small></button><button type="button" class="eq-b" id="ph-xl-m">O mês<br><small>${mes.toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' })}</small></button></div></div>`);
+        document.getElementById('ph-xl-s').onclick = () => excel('semana');
+        document.getElementById('ph-xl-m').onclick = () => excel('mes');
+    }
+    async function excel(quando) {
+        const seg = eqSeg || eqSegunda(new Date());
+        let ini, fim, nome;
+        if (quando === 'mes') { ini = new Date(seg.getFullYear(), seg.getMonth(), 1); fim = new Date(seg.getFullYear(), seg.getMonth() + 1, 1); nome = 'Horario ' + ini.toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' }); }
+        else { ini = new Date(seg); fim = eqMais(seg, 7); nome = 'Horario ' + eqSemanaTxt(seg); }
+        let lista; try { lista = await carregar(new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() - 1), new Date(fim.getFullYear(), fim.getMonth(), fim.getDate() + 1)); } catch (_) { return dsToast('Sem ligação ao servidor. Tente outra vez.', true); }
+        const guard = regs; regs = lista;
+        try {
+            const e = eqDados(), X = window.dsXlsx, H = v => ({ v, s: 1 }), DT = k => ({ v: X.serial(k), s: 4 }), N = v => Math.round(v * 100) / 100;
+            const ks = []; for (let d = new Date(ini); d < fim; d.setDate(d.getDate() + 1)) ks.push(kDe(d));
+            const por = [[H('Pessoa'), H('Dias trabalhados'), H('Horas reais'), H('Horas na escala'), H('Diferença'), H('Atrasos (min)'), H('Saídas automáticas')]];
+            const dia = [[H('Data'), H('Pessoa'), H('Entrada'), H('Saída'), H('Pausas (min)'), H('Horas reais'), H('Escala início'), H('Escala fim'), H('Horas na escala'), H('Atraso (min)'), H('Nota')]];
+            let tReal = 0, tPlan = 0;
+            e.staff.forEach(s => {
+                const ts = turnos(s.id).filter(x => x.k >= ks[0] && x.k <= ks[ks.length - 1]);
+                let real = 0, plan = 0, atr = 0, auto = 0, dias = new Set();
+                ks.forEach(k => {
+                    const p = planeado(k, s), dT = ts.filter(x => x.k === k);
+                    plan += p ? p.min : 0;
+                    dT.forEach((x, i) => {
+                        const a = i === 0 ? atraso(x, p) : 0; real += x.min; atr += a; dias.add(k); if (x.auto) auto++;
+                        dia.push([DT(k), s.nome, hh(x.ini), x.fim ? hh(x.fim) : '', Math.round(x.pausaMin), N(hNum(x.min)), i === 0 && p ? p.ini || '' : '', i === 0 && p ? p.fim || '' : '', i === 0 && p ? N(hNum(p.min)) : '', a || '', [x.semSaida ? 'sem saída marcada (conta até ao fim previsto)' : x.aberto ? 'a trabalhar' : '', x.auto ? 'saída automática' : '', x.registos.some(r => r.metodo === 'correcao') ? 'corrigido' : ''].filter(Boolean).join('; ')]);
+                    });
+                    if (!dT.length && p) dia.push([DT(k), s.nome, '', '', '', 0, p.ini || '', p.fim || '', N(hNum(p.min)), '', 'não marcou / não veio']);
+                });
+                tReal += real; tPlan += plan;
+                if (real || plan) por.push([s.nome, dias.size, N(hNum(real)), N(hNum(plan)), N(hNum(real - plan)), atr, auto]);
+            });
+            por.push([H('Total'), '', { v: N(hNum(tReal)), s: 1 }, { v: N(hNum(tPlan)), s: 1 }, { v: N(hNum(tReal - tPlan)), s: 1 }, '', '']);
+            const reg = [[H('Data'), H('Hora'), H('Pessoa'), H('Registo'), H('Como'), H('Local'), H('Distância (m)'), H('Correção / motivo')]];
+            lista.filter(r => { const k = kDe(new Date(r.em)); return k >= ks[0] && k <= ks[ks.length - 1]; }).forEach(r => {
+                const k = kDe(new Date(r.em)), o = r.corrige_id ? lista.find(x => x.id === r.corrige_id) : null;
+                reg.push([DT(k), hh(r.em), r.pessoa_nome || r.pessoa_id, TIPO[r.tipo], (QUEM[r.metodo] || r.metodo) + (r.local_metodo ? ' · ' + COMO[r.local_metodo] : ''), r.local_estado === 'dentro' ? 'no restaurante' : r.local_estado === 'fora' ? 'fora' : '', r.distancia_m == null ? '' : r.distancia_m,
+                    r.metodo === 'correcao' ? `${r.anulado ? 'anula' : 'corrige'}${o ? ' ' + hh(o.em) : ' (acrescentado)'}: ${r.motivo || ''}` : (r.automatica ? r.motivo || 'automática' : '')]);
+            });
+            const info = [[H('Empresa'), (typeof currentEmpresa !== 'undefined' && currentEmpresa) || ''], [H('Período'), quando === 'mes' ? nome.replace('Horario ', '') : eqSemanaTxt(seg)], ['Tolerância de atraso', (cfg && cfg.tolerancia_min || 0) + ' min'], ['Guardado', 'Só entrada, pausa e saída, com a hora do servidor. Da localização: dentro/fora e distância arredondada.'], [], ['Feito no Dio\'Stock em', new Date().toLocaleString('pt-PT')]];
+            const blob = X.livro([{ nome: 'Por pessoa', rows: por, larg: [24, 16, 12, 15, 11, 13, 18] }, { nome: 'Por dia', rows: dia, larg: [12, 22, 9, 9, 12, 11, 12, 11, 15, 12, 30] }, { nome: 'Registos', rows: reg, larg: [12, 8, 22, 16, 34, 16, 13, 50] }, { nome: 'Info', rows: info, larg: [22, 80] }]);
+            const f = (nome.replace(/[–]/g, '-').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim()) + '.xlsx';
+            window._phUltimoExcel = { blob, nome: f };
+            X.baixar(blob, f); dsModalFechar('ph-xl'); dsToast(`Excel descarregado: ${f}`);
+        } finally { regs = guard; }
+    }
+
+    // ---------------------------------------------------------------- ligação do QR / etiqueta NFC (?ponto=…&c=… ou &t=…)
+    try {
+        const q = new URLSearchParams(location.search);
+        if (q.get('ponto')) {
+            const v = { dono: q.get('ponto'), c: /^\d{6}$/.test(q.get('c') || '') ? q.get('c') : null, tag: /^[a-f0-9]{24}$/.test(q.get('t') || '') ? q.get('t') : null };
+            try { sessionStorage.setItem('ph-ponto', JSON.stringify(Object.assign(v, { em: Date.now() }))); } catch (_) {}
+            history.replaceState(null, '', location.pathname + location.hash);
+        }
+    } catch (_) {}
+    if (typeof enterApp === 'function') {
+        const oE = enterApp;
+        enterApp = async function () {
+            const r = await oE.apply(this, arguments);
+            try {
+                cfg = null; carregadoPara = '';
+                const v = JSON.parse(sessionStorage.getItem('ph-ponto') || 'null'); sessionStorage.removeItem('ph-ponto');
+                if (v && v.dono === dono() && Date.now() - v.em < 5 * 60e3 && hasPlan('pro')) { codigoUrl = { c: v.c, tag: v.tag }; eqSeg = eqSegunda(new Date()); eqVista = 'horario'; switchTab('equipa'); }
+            } catch (e) { console.warn(e); }
+            return r;
+        };
+    }
 })();
 </script>
 </body>
