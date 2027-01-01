@@ -23,59 +23,61 @@
 <meta name="twitter:title" content="BBrunch Cascais · Reserve a sua mesa">
 <meta name="twitter:description" content="Bistrô, bar e specialty coffee com esplanada no centro de Cascais. Reserve online.">
 <meta name="twitter:image" content="https://diostock.pt/bbrunch/og.jpg?v=5">
-<meta name="theme-color" content="#FBF6EC">
+<meta name="theme-color" content="#FFE8BC">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" as="image" href="fotos/tres-bowls-esplanada.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"BBrunch Cascais","url":"https://bbrunchcascais.pt/","image":["https://diostock.pt/bbrunch/fotos/mesa-bowls.jpg","https://diostock.pt/bbrunch/fotos/esplanada.jpg"],"logo":"https://diostock.pt/bbrunch/img/logo.png","servesCuisine":["Brunch","Bowls","Café"],"acceptsReservations":"https://bbrunchcascais.pt/#reservar","telephone":"+351937180622","hasMenu":"https://bbrunchcascais.pt/carta.html","address":{"@type":"PostalAddress","streetAddress":"Rua Alexandre Herculano, 11","postalCode":"2750-284","addressLocality":"Cascais","addressCountry":"PT"},"sameAs":["https://www.instagram.com/bbrunchcascais/"]}</script>
 <style>
-@font-face{font-family:'Fraunces';font-weight:700;font-display:swap;src:url(fontes/fraunces-latin-700-normal.woff2) format('woff2')}
-@font-face{font-family:'DM Sans';font-weight:400;font-display:swap;src:url(fontes/dm-sans-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'DM Sans';font-weight:500;font-display:swap;src:url(fontes/dm-sans-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:'DM Sans';font-weight:700;font-display:swap;src:url(fontes/dm-sans-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Domine';font-weight:400;font-display:swap;src:url(fontes/domine-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Domine';font-weight:700;font-display:swap;src:url(fontes/domine-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:400;font-display:swap;src:url(fontes/figtree-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:600;font-display:swap;src:url(fontes/figtree-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:700;font-display:swap;src:url(fontes/figtree-latin-700-normal.woff2) format('woff2')}
 /* ============================================================
    BBrunch Cascais · fotografia real primeiro
    cores tiradas das fotos: pratos turquesa, mesas mostarda, calçada creme, azul do logótipo
    ============================================================ */
 :root{
   color-scheme:light;
-  --papel:#FBF6EC; --papel2:#F3EBDA; --tinta:#1E2A2B; --cinza:#5F6B6A; --risco:#E4D9C3;
-  --turquesa:#2E8A8F; --turquesa-esc:#1F6266; --mostarda:#E2A32A; --terra:#C0532F; --azul:#1F5C9E;
+  --papel:#FFE8BC; --papel2:#F8DCA6; --tinta:#182842; --cinza:#3E4B60; --risco:#E6C58B;
+  --turquesa:#182842; --turquesa-esc:#0F1B2E; --mostarda:#BC7D55; --terra:#BC7D55; --azul:#182842;
   /* nomes usados pela janela de reserva */
   --areia-cl:var(--papel); --mar-esc:var(--tinta); --mar:var(--turquesa-esc); --suave:var(--cinza); --linha:var(--risco);
-  --espuma:#E3F0EE; --coral:var(--terra); --coral-esc:#A1431F; --texto:var(--tinta); --agua:var(--turquesa); --folha:var(--turquesa); --ferrugem:var(--terra); --mar-fundo:var(--tinta);
+  --espuma:#F8DCA6; --coral:var(--terra); --coral-esc:#9A6443; --texto:var(--tinta); --agua:var(--turquesa); --folha:var(--turquesa); --ferrugem:var(--terra); --mar-fundo:var(--tinta);
   --raio:14px;
 }
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 html,body{overflow-x:clip}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--papel);color:var(--tinta);font:17px/1.65 'DM Sans',system-ui,sans-serif}
+body{margin:0;background:var(--papel);color:var(--tinta);font:17px/1.65 'Figtree',system-ui,sans-serif}
 img,video{max-width:100%;display:block}
 a{color:inherit}
-h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-weight:700;line-height:1.04;letter-spacing:-.02em;margin:0}
-h1 em,h2 em{font-style:italic;color:var(--turquesa)}
+h1,h2,h3{font-family:'Domine',Georgia,serif;font-weight:700;line-height:1.04;letter-spacing:-.02em;margin:0}
+h1 em,h2 em{font-style:normal;font-weight:400;color:inherit}
 .w{width:min(1240px,100% - 2*max(5vw,18px));margin:0 auto}
-.kick{font-weight:700;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--terra)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:999px;padding:15px 26px;font:700 16px/1 'DM Sans',sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.kick{font-weight:700;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--azul);display:inline-flex;align-items:center;gap:10px}
+.kick::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--terra);flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:999px;padding:15px 26px;font:700 16px/1 'Figtree',sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,transform .2s}
 .btn:active{transform:scale(.98)}
 .btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--mostarda);outline-offset:3px}
-.btn.c{background:var(--tinta);color:var(--papel)} .btn.c:hover{background:var(--turquesa-esc)}
-.btn.t{background:var(--terra);color:#fff} .btn.t:hover{background:#A1431F}
+.btn.c{background:var(--tinta);color:var(--papel)} .btn.c:hover{background:#0F1B2E}
+.btn.t{background:var(--azul);color:var(--papel)} .btn.t:hover{background:#0F1B2E}
 .btn.o{background:transparent;color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--tinta)} .btn.o:hover{background:var(--tinta);color:var(--papel)}
 .btn.b{background:var(--papel);color:var(--tinta)} .btn.b:hover{background:#fff}
 .seta::after{content:"→";transition:transform .2s} .seta:hover::after{transform:translateX(4px)}
 [hidden]{display:none!important}
 
 /* ---------- navegação ---------- */
-.nav{position:sticky;top:0;z-index:40;background:rgba(251,246,236,.72);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav{position:sticky;top:0;z-index:40;background:rgba(255,232,188,.72);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .3s}
 .nav.solid{border-color:var(--risco)}
 /* depois do topo: fundo transparente e letra no azul do logótipo */
-.nav.solid{background:rgba(251,246,236,.72);backdrop-filter:blur(10px);border-color:var(--risco);color:#1F5C9E}
-.nav.solid .marca,.nav.solid .links a{color:#1F5C9E}
-.nav.solid .links a:hover{color:#123E6E;text-decoration:underline;text-underline-offset:6px}
+.nav.solid{background:rgba(255,232,188,.72);backdrop-filter:blur(10px);border-color:var(--risco);color:#182842}
+.nav.solid .marca,.nav.solid .links a{color:#182842}
+.nav.solid .links a:hover{color:#0F1B2E;text-decoration:underline;text-underline-offset:6px}
 .nav .w{display:flex;align-items:center;gap:24px;height:72px}
-.nav .marca{display:flex;align-items:center;gap:11px;text-decoration:none;font-family:'Fraunces',serif;font-weight:700;font-size:21px;letter-spacing:-.01em}
+.nav .marca{display:flex;align-items:center;gap:11px;text-decoration:none;font-family:'Domine',serif;font-weight:700;font-size:21px;letter-spacing:-.01em}
 .nav .marca img{width:40px;height:40px;border-radius:50%}
 .nav .links{display:flex;gap:28px;margin-left:auto}
 .nav .links a{text-decoration:none;font-weight:700;font-size:15.5px;color:var(--cinza)}
@@ -85,7 +87,7 @@ h1 em,h2 em{font-style:italic;color:var(--turquesa)}
 
 /* navegação por cima da foto do topo (fica sólida ao descer) */
 .nav.sobre{color:var(--azul)}
-.nav.sobre .links a{color:var(--azul)} .nav.sobre .links a:hover{color:#123E6E}
+.nav.sobre .links a{color:var(--azul)} .nav.sobre .links a:hover{color:#0F1B2E}
 .nav.sobre .marca{color:var(--azul)}
 .nav{transition:background .3s,color .3s,border-color .3s}
 
@@ -96,25 +98,25 @@ h1 em,h2 em{font-style:italic;color:var(--turquesa)}
 /* o resto da página sobe por cima da foto */
 main>section:not(.capa){position:relative;z-index:1}
 .hero,.coz,.aval,.vis,.largura{background:var(--papel)}
-.hero{border-radius:28px 28px 0 0;box-shadow:0 -30px 60px -30px rgba(20,28,28,.35)}
+.hero{border-radius:28px 28px 0 0;box-shadow:0 -30px 60px -30px rgba(24,40,66,.35)}
 
-.capa::before{content:"";position:absolute;inset:0 0 auto;height:170px;z-index:1;background:linear-gradient(180deg,rgba(20,28,28,.6),rgba(20,28,28,.2) 60%,transparent)}
-.capa .pausa{position:absolute;z-index:2;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(251,246,236,.9);color:var(--tinta);font-size:15px;cursor:pointer}
-.capa .desce{position:absolute;z-index:2;left:50%;bottom:22px;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(251,246,236,.9);color:var(--tinta);text-decoration:none;font-size:18px}
+.capa::before{content:"";position:absolute;inset:0 0 auto;height:170px;z-index:1;background:linear-gradient(180deg,rgba(24,40,66,.6),rgba(24,40,66,.2) 60%,transparent)}
+.capa .pausa{position:absolute;z-index:2;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,232,188,.9);color:var(--tinta);font-size:15px;cursor:pointer}
+.capa .desce{position:absolute;z-index:2;left:50%;bottom:22px;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,232,188,.9);color:var(--tinta);text-decoration:none;font-size:18px}
 
 /* entrada: nome grande, texto e informação */
 .hero{padding:clamp(50px,7vw,96px) 0 clamp(40px,6vw,80px)}
 .hero .w{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(30px,5vw,80px);align-items:end}
 @media(max-width:900px){.hero .w{grid-template-columns:1fr}}
 .hero h1{font-size:clamp(52px,8.4vw,120px);margin:16px 0 22px;letter-spacing:-.03em}
-.hero h1 .t3{white-space:nowrap} .hero h1 .t1{color:var(--azul)} .hero h1 .t2{color:var(--terra)} .hero h1 .t3{color:var(--turquesa)}
+.hero h1 .t3{white-space:nowrap} .hero h1{color:var(--azul)} .hero h1 .t3{font-style:normal;font-weight:400}
 .hero p.l{font-size:clamp(17px,1.5vw,20px);color:var(--cinza);max-width:52ch;margin:0 0 30px}
 .hero .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.info-c{align-self:center;background:#fff;border-radius:var(--raio);padding:26px 26px 22px;box-shadow:0 24px 50px -34px rgba(30,42,43,.5)}
+.info-c{align-self:center;background:#FFF5E1;border-radius:var(--raio);padding:26px 26px 22px;box-shadow:0 24px 50px -34px rgba(24,40,66,.5)}
 /* no computador o cartão fica a meio da divisa entre a foto do topo e a entrada */
 @media(min-width:901px){.info-c{align-self:center;justify-self:start;width:100%;max-width:400px}}
 .info-c dl{margin:0;display:grid;gap:14px}
-.info-c dt{font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--terra)}
+.info-c dt{font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--azul)}
 .info-c dd{margin:2px 0 0;font-size:16.5px}
 .info-c a{text-decoration:underline;text-underline-offset:3px}
 
@@ -123,8 +125,8 @@ main>section:not(.capa){position:relative;z-index:1}
 .hero .w{position:relative;z-index:1}
 .mural{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit}
 .mural img,.mural video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform:scale(1.15);transform-origin:50% 50%}
-.mural::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(251,246,236,.86) 0%,rgba(251,246,236,.72) 38%,rgba(251,246,236,.25) 62%,rgba(251,246,236,.05) 100%)}
-@media(max-width:900px){.mural::after{background:linear-gradient(180deg,rgba(251,246,236,.84) 0%,rgba(251,246,236,.74) 60%,rgba(251,246,236,.35) 100%)}}
+.mural::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,232,188,.86) 0%,rgba(255,232,188,.72) 38%,rgba(255,232,188,.25) 62%,rgba(255,232,188,.05) 100%)}
+@media(max-width:900px){.mural::after{background:linear-gradient(180deg,rgba(255,232,188,.84) 0%,rgba(255,232,188,.74) 60%,rgba(255,232,188,.35) 100%)}}
 
 /* ---------- secções ---------- */
 .sec{padding:clamp(70px,9vw,120px) 0}
@@ -145,7 +147,7 @@ main>section:not(.capa){position:relative;z-index:1}
 .factos{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:0}
 .factos li{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:16px 0;border-top:1px solid var(--risco)}
 .factos li:last-child{border-bottom:1px solid var(--risco)}
-.factos b{font-family:'Fraunces',serif;font-size:19px;font-weight:700}
+.factos b{font-family:'Domine',serif;font-size:19px;font-weight:700}
 .factos span{color:var(--cinza);font-size:15.5px}
 @media(max-width:520px){.factos li{grid-template-columns:1fr;gap:2px}}
 
@@ -163,10 +165,10 @@ main>section:not(.capa){position:relative;z-index:1}
 .setas button:hover{background:var(--tinta);color:var(--papel)}
 .mosaico figcaption{display:none}
 .mz{position:relative}
-.mz .mais{position:absolute;z-index:2;right:clamp(6px,1.5vw,18px);top:calc(50% - 5px);transform:translateY(-50%);width:clamp(48px,5vw,64px);height:clamp(48px,5vw,64px);padding:0;border:0;background:none;color:var(--papel);cursor:pointer;filter:drop-shadow(0 2px 8px rgba(20,28,28,.6));transition:transform .2s}
+.mz .mais{position:absolute;z-index:2;right:clamp(6px,1.5vw,18px);top:calc(50% - 5px);transform:translateY(-50%);width:clamp(48px,5vw,64px);height:clamp(48px,5vw,64px);padding:0;border:0;background:none;color:var(--papel);cursor:pointer;filter:drop-shadow(0 2px 8px rgba(24,40,66,.6));transition:transform .2s}
 .mz .mais:hover{transform:translateY(-50%) translateX(4px)}
 .carta-ig{margin-top:40px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 30px;padding:20px 0 10px}
-.carta-ig p{margin:0;font-family:'Fraunces',serif;font-size:clamp(20px,2vw,26px);max-width:34ch}
+.carta-ig p{margin:0;font-family:'Domine',serif;font-size:clamp(20px,2vw,26px);max-width:34ch}
 .carta-ig .acts{display:flex;flex-wrap:wrap;gap:10px}
 
 /* avaliações do Google */
@@ -176,8 +178,8 @@ main>section:not(.capa){position:relative;z-index:1}
 .vis{padding-top:clamp(36px,4vw,56px)}
 .aval .topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px 40px;margin-bottom:34px}
 .aval h2 em{color:var(--turquesa)}
-.resumo{display:flex;align-items:center;gap:16px;background:#fff;border-radius:var(--raio);padding:14px 20px 14px 16px;box-shadow:0 18px 40px -30px rgba(30,42,43,.5)}
-.resumo .num{font-family:'Fraunces',serif;font-size:46px;line-height:1}
+.resumo{display:flex;align-items:center;gap:16px;background:#FFF5E1;border-radius:var(--raio);padding:14px 20px 14px 16px;box-shadow:0 18px 40px -30px rgba(24,40,66,.5)}
+.resumo .num{font-family:'Domine',serif;font-size:46px;line-height:1}
 .resumo small{display:block;color:var(--cinza);font-size:13.5px}
 .estrelas{color:#F4B400;letter-spacing:1px;font-size:18px}
 .gl{width:22px;height:22px;flex:none}
@@ -188,7 +190,7 @@ main>section:not(.capa){position:relative;z-index:1}
 .parede:hover .fila,.parede:focus-within .fila{animation-play-state:paused}
 @keyframes passa{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.parede{overflow-x:auto}.fila{width:auto}}
-.rev{width:min(340px,82vw);flex:none;background:#fff;border-radius:var(--raio);padding:20px 20px 18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 14px 34px -26px rgba(30,42,43,.55)}
+.rev{width:min(340px,82vw);flex:none;background:#FFF5E1;border-radius:var(--raio);padding:20px 20px 18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 14px 34px -26px rgba(24,40,66,.55)}
 .rev header{display:flex;align-items:center;gap:12px}
 .rev .ini{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
 .rev header div{flex:1;min-width:0}
@@ -197,22 +199,22 @@ main>section:not(.capa){position:relative;z-index:1}
 .rev .estrelas{font-size:15px}
 .rev p{margin:0;font-size:15px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .aval .acts{display:flex;flex-wrap:wrap;gap:10px}
-.aval .vazio{background:#fff;border-radius:var(--raio);padding:clamp(26px,4vw,40px);display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}
-.aval .vazio p{margin:0;font-family:'Fraunces',serif;font-size:clamp(22px,2.4vw,30px);max-width:30ch}
+.aval .vazio{background:#FFF5E1;border-radius:var(--raio);padding:clamp(26px,4vw,40px);display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}
+.aval .vazio p{margin:0;font-family:'Domine',serif;font-size:clamp(22px,2.4vw,30px);max-width:30ch}
 
 /* ver foto em grande */
-.lb{position:fixed;inset:0;z-index:90;background:rgba(20,28,28,.92);display:none;place-items:center;padding:20px}
+.lb{position:fixed;inset:0;z-index:90;background:rgba(24,40,66,.92);display:none;place-items:center;padding:20px}
 .lb.on{display:grid}
 .lb img{max-height:88vh;max-width:min(92vw,1100px);width:auto;border-radius:10px}
-.lb button{position:absolute;width:48px;height:48px;border-radius:50%;border:0;background:rgba(251,246,236,.92);color:var(--tinta);font-size:18px;cursor:pointer}
+.lb button{position:absolute;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,232,188,.92);color:var(--tinta);font-size:18px;cursor:pointer}
 .lb .x{top:16px;right:16px} .lb .a{left:16px;top:50%;transform:translateY(-50%)} .lb .s{right:16px;top:50%;transform:translateY(-50%)}
 
 /* reservar: cartão por cima, foto larga por baixo */
 .largura{position:relative;padding:clamp(40px,6vw,80px) 0}
-.largura .cartao{position:relative;z-index:2;background:var(--papel);color:var(--azul);border-radius:var(--raio);padding:clamp(28px,4vw,46px);max-width:600px;box-shadow:0 30px 60px -30px rgba(20,28,28,.6)}
+.largura .cartao{position:relative;z-index:2;background:var(--papel);color:var(--azul);border-radius:var(--raio);padding:clamp(28px,4vw,46px);max-width:600px;box-shadow:0 30px 60px -30px rgba(24,40,66,.6)}
 .largura .cartao h2{font-size:clamp(36px,4.6vw,60px);margin:0 0 14px}
 .largura .cartao h2 em{color:var(--azul)}
-.largura .cartao .btn.b{background:var(--azul);color:var(--papel)} .largura .cartao .btn.b:hover{background:#123E6E}
+.largura .cartao .btn.b{background:var(--azul);color:var(--papel)} .largura .cartao .btn.b:hover{background:#0F1B2E}
 .largura .cartao p{font-size:18px;margin:0 0 26px;color:var(--azul);opacity:.85}
 .largura .imagem{position:relative;height:min(70vh,640px);margin-top:0}
 .largura .imagem img,.largura .imagem video{width:100%;height:100%;object-fit:cover}
@@ -223,10 +225,10 @@ main>section:not(.capa){position:relative;z-index:1}
 .vis figure{margin:0;border-radius:var(--raio);overflow:hidden;aspect-ratio:4/5;background:var(--papel2)}
 .vis figure.vid{aspect-ratio:9/16;max-width:400px;width:100%;justify-self:center;position:relative;background:#000}
 .vis figure.vid video{width:100%;height:100%;object-fit:cover;display:block}
-.vis figure .som{position:absolute;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(251,246,236,.92);font-size:17px;cursor:pointer}
+.vis figure .som{position:absolute;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,232,188,.92);font-size:17px;cursor:pointer}
 .vis figure img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform:scale(1.3);transform-origin:50% 50%}
-.vis address{font-style:normal;font-size:20px;white-space:pre-line;margin:6px 0 26px;font-family:'Fraunces',serif;line-height:1.35}
-.vis h3{font-family:'DM Sans',sans-serif;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--turquesa);margin:0 0 10px}
+.vis address{font-style:normal;font-size:20px;white-space:pre-line;margin:6px 0 26px;font-family:'Domine',serif;line-height:1.35}
+.vis h3{font-family:'Figtree',sans-serif;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--turquesa);margin:0 0 10px}
 .horario{list-style:none;padding:0;margin:0 0 28px;display:grid}
 .horario li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--risco);padding:11px 0;font-size:16px}
 .horario li:last-child{border-bottom:1px solid var(--risco)}
@@ -236,22 +238,22 @@ main>section:not(.capa){position:relative;z-index:1}
 .mapa iframe{border:0;width:100%;height:320px;display:block}
 
 /* rodapé */
-footer{background:var(--azul);color:rgba(251,246,236,.78);padding:64px 0 calc(34px + env(safe-area-inset-bottom));font-size:15px}
+footer{background:var(--azul);color:rgba(255,232,188,.78);padding:64px 0 calc(34px + env(safe-area-inset-bottom));font-size:15px}
 footer .grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:34px}
 @media(max-width:760px){footer .grid{grid-template-columns:1fr}}
-footer .marca{display:flex;align-items:center;gap:14px;font-family:'Fraunces',serif;font-weight:700;font-size:26px;color:var(--papel);margin-bottom:12px}
+footer .marca{display:flex;align-items:center;gap:14px;font-family:'Domine',serif;font-weight:700;font-size:26px;color:var(--papel);margin-bottom:12px}
 footer .marca img{width:88px;height:88px;border-radius:50%}
-footer h4{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mostarda);margin:0 0 12px}
+footer h4{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--papel);margin:0 0 12px}
 footer p{margin:0 0 8px}
 footer a{color:var(--papel)}
 .lre{display:inline-flex;align-items:center;gap:10px;background:var(--papel);color:var(--tinta)!important;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px;margin-top:6px}
-footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(251,246,236,.14);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;font-size:13.5px;color:rgba(251,246,236,.55)}
+footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(255,232,188,.14);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;font-size:13.5px;color:rgba(255,232,188,.55)}
 
 .rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
 .rv.visto{opacity:1;transform:none}
 
 /* ---------- reserva ---------- */
-.res{position:fixed;inset:0;z-index:80;display:none;overflow-y:auto;background:rgba(20,28,28,.6);backdrop-filter:blur(6px);padding:calc(64px + env(safe-area-inset-top)) 14px 30px}
+.res{position:fixed;inset:0;z-index:80;display:none;overflow-y:auto;background:rgba(24,40,66,.6);backdrop-filter:blur(6px);padding:calc(64px + env(safe-area-inset-top)) 14px 30px}
 .res.on{display:block}
 .palco{min-height:100%;display:grid;place-items:center}
 .ficha{position:relative;width:min(560px,100%);background:var(--areia-cl);border-radius:20px;padding:30px clamp(18px,4vw,34px) 28px;box-shadow:0 40px 80px -20px rgba(0,0,0,.5);transform:translateY(30px) scale(.98);opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .3s}
@@ -266,14 +268,14 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(251,246,2
 .ficha label{display:block;font-weight:700;font-size:14px;color:var(--mar-esc);margin:16px 0 8px}
 .pess{display:flex;align-items:center;gap:16px}
 .pess button{width:46px;height:46px;border-radius:14px;border:1.5px solid var(--linha);background:#fff;color:var(--mar);font-size:24px;font-weight:700;cursor:pointer}
-.pess output{font-family:'Fraunces',serif;font-weight:800;font-size:30px;min-width:36px;text-align:center}
+.pess output{font-family:'Domine',serif;font-weight:700;font-size:30px;min-width:36px;text-align:center}
 .cal{background:#fff;border:1px solid var(--linha);border-radius:18px;padding:12px}
 .cal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .cal-top button{width:38px;height:38px;border-radius:50%;border:0;background:var(--espuma);color:var(--mar);font-size:17px;cursor:pointer}
 .cal-top button:disabled{opacity:.3;cursor:default}
 .cal-sem,.cal-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
 .cal-sem span{font-size:12px;font-weight:700;color:var(--suave);padding:4px 0}
-.cal-dias button{aspect-ratio:1;border:0;border-radius:12px;background:transparent;color:var(--texto);font:600 15px 'DM Sans',sans-serif;cursor:pointer}
+.cal-dias button{aspect-ratio:1;border:0;border-radius:12px;background:transparent;color:var(--texto);font:600 15px 'Figtree',sans-serif;cursor:pointer}
 .cal-dias button:hover:not(:disabled){background:var(--espuma)}
 .cal-dias button:disabled{color:#B9C2CC;cursor:default}
 .cal-dias button.fechado:disabled{text-decoration:line-through}
@@ -281,14 +283,14 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(251,246,2
 .cal-dias button.on{background:var(--mar);color:#fff}
 .cal-esc{margin:8px 0 0;text-align:center;font-weight:700;color:var(--mar);font-size:14.5px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{border:1.5px solid var(--linha);background:#fff;color:var(--texto);border-radius:999px;padding:9px 14px;font:600 14.5px 'DM Sans',sans-serif;cursor:pointer}
-.chips button.on{background:var(--coral);border-color:var(--coral);color:#fff}
+.chips button{border:1.5px solid var(--linha);background:#fff;color:var(--texto);border-radius:999px;padding:9px 14px;font:600 14.5px 'Figtree',sans-serif;cursor:pointer}
+.chips button.on{background:var(--azul);border-color:var(--azul);color:var(--papel)}
 .chips button:disabled{opacity:.35;cursor:default}
 .chips .grupo{color:var(--suave);font-size:14.5px}
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 @media(max-width:480px){.duas{grid-template-columns:1fr}}
-.ficha input,.ficha textarea{width:100%;border:1.5px solid var(--linha);background:#fff;border-radius:14px;padding:13px 14px;font:16px 'DM Sans',sans-serif;color:var(--texto)}
-.ficha input:focus,.ficha textarea:focus{outline:none;border-color:var(--agua);box-shadow:0 0 0 4px rgba(63,167,181,.18)}
+.ficha input,.ficha textarea{width:100%;border:1.5px solid var(--linha);background:#FFF5E1;border-radius:14px;padding:13px 14px;font:16px 'Figtree',sans-serif;color:var(--texto)}
+.ficha input:focus,.ficha textarea:focus{outline:none;border-color:var(--agua);box-shadow:0 0 0 4px rgba(188,125,85,.18)}
 .ficha textarea{min-height:76px;resize:vertical}
 .erro{color:#B42318;font-weight:600;min-height:1.2em;margin:12px 0 6px;font-size:14.5px}
 #enviar{width:100%}
@@ -296,9 +298,9 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(251,246,2
 .conf{display:none;text-align:center}
 .ficha.feito form{display:none}
 .ficha.feito .conf{display:block}
-.det{background:#fff;border-radius:16px;padding:16px;margin:16px 0;display:grid;gap:4px}
-.det b{font-family:'Fraunces',serif;font-size:22px;color:var(--mar)}
-.demo{margin-top:14px;font-size:13px;color:var(--ferrugem);background:#FBE6DC;border-radius:12px;padding:10px}
+.det{background:#FFF5E1;border-radius:16px;padding:16px;margin:16px 0;display:grid;gap:4px}
+.det b{font-family:'Domine',serif;font-size:22px;color:var(--mar)}
+.demo{margin-top:14px;font-size:13px;color:var(--tinta);background:#F8DCA6;border-radius:12px;padding:10px}
 </style>
 </head>
 <body>
@@ -306,7 +308,7 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(251,246,2
 <header class="nav sobre" id="nav">
   <div class="w">
     <a class="marca" href="#topo"><img src="img/logo.png" alt="" width="40" height="40">B Brunch</a>
-    <nav class="links" aria-label="Secções"><a href="#casa">A casa</a><a href="carta.html">Menu</a><a href="#avaliacoes">Avaliações</a><a href="#visitar">Onde estamos</a></nav>
+    <nav class="links" aria-label="Secções"><a href="#entrada">A casa</a><a href="carta.html">Menu</a><a href="#avaliacoes">Avaliações</a><a href="#visitar">Onde estamos</a></nav>
     <button class="btn t" type="button" data-reservar>Reservar mesa</button>
   </div>
 </header>
@@ -337,17 +339,6 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(251,246,2
   </div>
 </section>
 
-<section class="sec casa" id="casa">
-  <div class="w grid">
-    <div class="duo rv" id="sFotos"></div>
-    <div class="rv">
-      <span class="kick">A casa</span>
-      <h2 id="sTitulo"></h2>
-      <div class="lead" id="sTexto"></div>
-      <ul class="factos" id="pilares"></ul>
-    </div>
-  </div>
-</section>
 
 <section class="sec coz" id="cozinha">
   <div class="w">
@@ -446,14 +437,14 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(251,246,2
           <div><label for="fn">Nome</label><input id="fn" autocomplete="name" maxlength="60" required></div>
           <div><label for="ft">Telemóvel</label><input id="ft" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+351 9xx xxx xxx" required></div>
         </div>
-        <label for="fe">E-mail <small style="font-weight:500;color:var(--suave)">(opcional)</small></label><input id="fe" type="email" autocomplete="email" maxlength="120">
-        <label for="fo">Pedidos especiais <small style="font-weight:500;color:var(--suave)">(opcional)</small></label><textarea id="fo" maxlength="200" placeholder="Aniversário, cadeira de bebé, alergias…"></textarea>
+        <label for="fe">E-mail <small style="font-weight:600;color:var(--suave)">(opcional)</small></label><input id="fe" type="email" autocomplete="email" maxlength="120">
+        <label for="fo">Pedidos especiais <small style="font-weight:600;color:var(--suave)">(opcional)</small></label><textarea id="fo" maxlength="200" placeholder="Aniversário, cadeira de bebé, alergias…"></textarea>
         <p class="erro" id="erro" role="alert"></p>
         <button class="btn c" type="submit" id="enviar">Confirmar reserva</button>
         <p class="rgpd">Usamos estes dados para gerir a sua reserva. Saiba como os tratamos na <a href="privacidade.html">Política de Privacidade</a>.</p>
       </form>
       <div class="conf" id="conf">
-        <h2 id="confT">Mesa reservada!</h2>
+        <h2 id="confT">Mesa reservada.</h2>
         <div class="det" id="det"></div>
         <p style="color:var(--suave);margin:0 0 18px" id="confP"></p>
         <button class="btn c" type="button" id="ok" style="width:100%">Fechar</button>
@@ -516,9 +507,8 @@ function init(C){
   ao('#topoMedia').innerHTML=vsrc(C.topo.video)?videoHTML(C.topo.video)+'<button class="pausa" type="button" id="vPausa" aria-label="Pausar vídeo">❚❚</button>':(src(C.topo.foto)?`<img src="${esc(src(C.topo.foto))}" alt="${esc(C.topo.alt||'')}" fetchpriority="high">`:'');
   const vp=ao('#vPausa');if(vp){const v=ao('#topoMedia video');vp.addEventListener('click',()=>{if(v.paused){v.play();vp.textContent='❚❚';vp.setAttribute('aria-label','Pausar vídeo')}else{v.pause();vp.textContent='▶';vp.setAttribute('aria-label','Ver vídeo')}})}
   /* a casa */
-  ao('#sTitulo').innerHTML=fmt(C.sobre.titulo); ao('#sTexto').innerHTML=paras(C.sobre.texto);
-  ao('#sFotos').innerHTML=[[C.sobre.foto,C.sobre.alt],[C.sobre.foto2,C.sobre.alt2]].filter(x=>src(x[0])).map(([f,a])=>`<figure><img src="${esc(peq(src(f)))}" alt="${esc(a||'')}" loading="lazy"></figure>`).join('');
-  ao('#pilares').innerHTML=(C.pilares||[]).map(p=>`<li><b>${esc(p.titulo)}</b><span>${fmt(p.texto)}</span></li>`).join('');
+  if(0)ao('#sFotos').innerHTML=[[C.sobre.foto,C.sobre.alt],[C.sobre.foto2,C.sobre.alt2]].filter(x=>src(x[0])).map(([f,a])=>`<figure><img src="${esc(peq(src(f)))}" alt="${esc(a||'')}" loading="lazy"></figure>`).join('');
+  if(0)ao('#pilares').innerHTML=(C.pilares||[]).map(p=>`<li><b>${esc(p.titulo)}</b><span>${fmt(p.texto)}</span></li>`).join('');
   /* da cozinha: mosaico de fotos */
   ao('#cTitulo').innerHTML=fmt(C.carta.titulo); ao('#cTexto').innerHTML=paras(C.carta.texto);
   const fotos=(C.fotos||[]).filter(f=>src(f.foto));
@@ -593,7 +583,7 @@ function iniciaAvaliacoes(pid,A){
   const rs=(A.lista||[]).filter(r=>r&&r.texto);
   if(!rs.length){if(!pid)sec.hidden=true;return}
   ao('#gVazio').hidden=true;ao('#gRevs').hidden=false;
-  const CORES=['#1F5C9E','#2E8A8F','#C0532F','#7B5EA7','#3B7D4F','#B8860B','#A23B72'];
+  const CORES=['#182842'];
   const card=(r,i,eco)=>`<article class="rev"${eco?' aria-hidden="true"':''}><header><span class="ini" style="background:${CORES[i%CORES.length]}">${esc((r.autor||'?').trim().charAt(0).toUpperCase())}</span><div><b>${esc(r.autor||'Cliente Google')}</b><small>${esc(r.quando||'')}</small></div>${G}</header><span class="estrelas" aria-label="${esc(r.estrelas||5)} estrelas em 5">${est(r.estrelas||5)}</span><p>${esc(r.texto)}</p></article>`;
   /* duas filas; cada uma repetida uma vez para o movimento não ter fim */
   const a=rs.filter((_,i)=>i%2===0),b=rs.filter((_,i)=>i%2===1);
@@ -676,7 +666,7 @@ function iniciaReservas(){
   addEventListener('keydown',e=>{if(e.key==='Escape'&&res.classList.contains('on'))fechar()});
   if(location.hash==='#reservar')setTimeout(abrir,400);
   const ERROS={fechado:'Nesse dia estamos fechados. Escolha outro dia.',horario:'Essa hora está fora do horário de reservas.',nome:'Escreva o seu nome.',tel:'Verifique o número de telemóvel.',email:'O e-mail não parece válido.',pessoas:'Escolha o número de pessoas.',data:'Escolha um dia (até 4 meses).',hora:'Escolha uma hora que ainda não tenha passado.',limite:'Já recebemos várias reservas deste número. Fale connosco, por favor.',site:'As reservas online estão fechadas de momento.'};
-  const alterar=()=>CONTACTO?`Se precisar de alterar ou cancelar, ligue para o ${CONTACTO}. Até já!`:'Se precisar de alterar ou cancelar, fale connosco pelo Instagram. Até já!';
+  const alterar=()=>CONTACTO?`Se precisar de alterar ou cancelar, ligue para o ${CONTACTO}. Até já.`:'Se precisar de alterar ou cancelar, fale connosco pelo Instagram. Até já.';
   form.addEventListener('submit',async e=>{
     e.preventDefault();if(aEnviar)return;
     const erro=ao('#erro'),nome=ao('#fn').value.trim(),tel=ao('#ft').value.trim(),email=ao('#fe').value.trim(),nota=ao('#fo').value.trim();
@@ -694,7 +684,7 @@ function iniciaReservas(){
     const d=new Date(dia+'T12:00:00'),det=ao('#det');det.textContent='';
     const b=document.createElement('b');b.textContent=`${DSEM[d.getDay()]}, ${d.getDate()} ${MES[d.getMonth()]} · ${hora}`;det.appendChild(b);
     det.appendChild(document.createTextNode(`${n} pessoa${n===1?'':'s'} em nome de ${nome}`));
-    const grupo=n>RES.grupo;ao('#confT').textContent=grupo?'Pedido recebido!':'Mesa reservada!';
+    const grupo=n>RES.grupo;ao('#confT').textContent=grupo?'Pedido recebido.':'Mesa reservada.';
     ao('#confP').textContent=grupo?'Para grupos com mais de 6 pessoas, a nossa equipa confirma a reserva e liga-lhe para o número que indicou.':alterar();
     ficha.classList.add('feito');res.scrollTop=0;form.reset();hora=null;
   });
