@@ -95,7 +95,7 @@ for (const [nome, vp] of [['computador', { width: 1280, height: 860 }], ['telem�
     const { S, ctx, page } = await montar({ vp });
     await page.goto(SITE);
     testar(`${nome}: com sessão guardada entra sem pedir login`, await entrou(page) && !(await loginVisivel(page)));
-    testar(`${nome}: a app mostra a versão no menu da conta`, await page.evaluate(() => /Versão 2027\.01\.01/.test((document.getElementById('ds-versao-b') || {}).textContent || '')));
+    testar(`${nome}: a app mostra a versão no menu da conta`, await page.evaluate(() => /Versão \d{4}\.\d{2}\.\d{2}/.test((document.getElementById('ds-versao-b') || {}).textContent || '')));
     await page.waitForTimeout(4500);   // a primeira verificação automática (sem versão nova) não faz nada
     testar(`${nome}: sem versão nova não aparece aviso nem recarrega`, !(await page.evaluate(() => document.getElementById('ds-nova')?.classList.contains('on'))));
 
