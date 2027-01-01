@@ -28,55 +28,71 @@
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="fontes/fontes.css">
 <style>
-  :root { --cafe: #983808; --preto: #231F20; --creme: #F6F3F0; --linha: #E4DCCF; --t2: #5B4A40; --t3: #7A6A60; }
+  /* mesmo desenho do ecrã de entrada da app (fundo café, cartão claro, campos grandes) */
+  :root { --cafe: #983808; --cafe-esc: #87300F; --preto: #231F20; --t2: #5B4A40; --t3: #7A6A60; --linha: #DCCFBF; }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
-  body { min-height: 100vh; background: var(--creme); color: var(--preto); font-family: 'Schibsted Grotesk', -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; }
-  .topo { background: var(--cafe); color: #fff; padding: calc(36px + env(safe-area-inset-top)) 20px 64px; position: relative; overflow: hidden; }
-  .topo::before { content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%; background: rgba(255,255,255,.08); right: -80px; top: -90px; }
-  .topo::after { content: ""; position: absolute; width: 120px; height: 120px; border-radius: 22px; background: rgba(255,255,255,.07); left: -40px; bottom: -30px; transform: rotate(14deg); }
-  .topo .in { max-width: 440px; margin: 0 auto; position: relative; }
-  .logo { display: flex; align-items: center; gap: 10px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -.02em; }
-  .logo svg { width: 36px; height: 36px; }
-  h1 { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.08; letter-spacing: -.02em; margin: 26px 0 8px; }
-  .topo p { margin: 0; color: #F6DCCF; font-size: 16px; line-height: 1.45; }
-  main { flex: 1; padding: 0 16px 32px; }
-  .card { max-width: 440px; margin: -36px auto 0; background: #fff; border: 1px solid var(--linha); border-radius: 22px; padding: 22px 20px; position: relative; }
-  label { display: block; font-size: 13px; font-weight: 700; color: #3A2A22; margin-top: 14px; }
+  body { min-height: 100vh; min-height: 100dvh; background: #1F130E; color: var(--preto); font-family: 'Schibsted Grotesk', -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; isolation: isolate; }
+  .fundo { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background: radial-gradient(1100px 680px at 85% 0%, rgba(152,56,8,.55), transparent 62%), radial-gradient(900px 620px at 0% 100%, rgba(122,52,18,.55), transparent 60%), linear-gradient(160deg, #2A1710 0%, #3A1F12 48%, #1F130E 100%); }
+  .fundo svg { position: absolute; opacity: .55; }
+  .fundo .chavena { width: min(760px, 95vw); right: -18vw; bottom: -22vh; filter: blur(1.5px); }
+  .fundo .graos { width: min(520px, 80vw); left: -6vw; top: -4vh; opacity: .35; filter: blur(.6px); }
+  main { flex: 1; display: flex; align-items: center; justify-content: center; padding: max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
+  .col { width: 100%; max-width: 440px; }
+  .marca { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 22px; color: #F6F3F0; }
+  .marca svg { width: 48px; height: 48px; border-radius: 12px; box-shadow: 0 10px 24px -10px rgba(0,0,0,.6); }
+  .marca b { display: block; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -.02em; line-height: 1.1; }
+  .marca small { display: block; font-size: 12px; color: #E9DCCF; font-weight: 500; }
+  .cartao { background: rgba(255,251,247,.93); -webkit-backdrop-filter: blur(18px) saturate(1.15); backdrop-filter: blur(18px) saturate(1.15); border: 1px solid rgba(255,255,255,.55); border-radius: 24px; box-shadow: 0 34px 70px -34px rgba(0,0,0,.75); padding: 22px 22px 24px; animation: sobe .45s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes sobe { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+  h1 { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; line-height: 1.1; letter-spacing: -.02em; margin: 0; color: var(--preto); }
+  .sub { margin: 6px 0 16px; font-size: 14px; color: var(--t2); line-height: 1.45; }
+  label { display: block; font-size: 13px; font-weight: 700; color: #3D302A; margin-top: 14px; }
   label:first-of-type { margin-top: 0; }
-  input { display: block; width: 100%; margin-top: 6px; border: 1px solid var(--linha); border-radius: 12px; padding: 12px; font: inherit; font-size: 16px; background: #fff; color: var(--preto); }
-  input:focus { outline: 2px solid var(--cafe); outline-offset: 1px; border-color: var(--cafe); }
-  button { display: block; width: 100%; margin-top: 18px; min-height: 52px; border: 0; border-radius: 14px; background: var(--cafe); color: #fff; font: inherit; font-weight: 800; font-size: 16px; cursor: pointer; box-shadow: 0 4px 0 #5E2205; }
-  button:active { transform: translateY(2px); box-shadow: 0 2px 0 #5E2205; }
-  button:disabled { opacity: .6; }
-  .nota { font-size: 13px; color: var(--t3); margin: 12px 0 0; line-height: 1.45; }
-  .erro { background: #FEE2E2; color: #B91C1C; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; margin-top: 14px; display: none; }
-  .ok { text-align: center; padding: 8px 0; }
-  .ok .ic { width: 72px; height: 72px; border-radius: 50%; background: #DCFCE7; color: #15803D; font-size: 34px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
+  input { display: block; width: 100%; margin-top: 6px; min-height: 52px; border: 1.5px solid var(--linha); border-radius: 14px; padding: 12px 14px; font: inherit; font-size: 16px; background: #fff; color: var(--preto); }
+  input::placeholder { color: #8F7F74; }
+  input:focus { outline: none; border-color: var(--cafe); box-shadow: 0 0 0 4px rgba(152,56,8,.16); }
+  input[aria-invalid="true"] { border-color: #B91C1C; box-shadow: 0 0 0 4px rgba(185,28,28,.12); }
+  .err { display: flex; gap: 6px; align-items: flex-start; margin: 6px 2px 0; font-size: 13px; font-weight: 600; color: #B91C1C; line-height: 1.35; }
+  .err::before { content: '!'; flex-shrink: 0; width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; background: #B91C1C; color: #fff; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 18px; min-height: 54px; border: 0; border-radius: 14px; background: var(--cafe); color: #fff; font: inherit; font-weight: 800; font-size: 16px; cursor: pointer; box-shadow: 0 10px 22px -12px rgba(152,56,8,.9); }
+  button:hover { background: var(--cafe-esc); }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--cafe); outline-offset: 2px; }
+  button[aria-busy="true"] { cursor: progress; background: var(--cafe-esc); }
+  .roda { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff; animation: roda .7s linear infinite; }
+  @keyframes roda { to { transform: rotate(360deg); } }
+  .nota { font-size: 13px; color: var(--t3); margin: 12px 0 0; line-height: 1.45; text-align: center; }
+  .erro { background: #FEE2E2; color: #B91C1C; border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 600; margin-top: 14px; display: none; }
+  .ok { text-align: center; padding: 6px 0; }
+  .ok .ic { width: 72px; height: 72px; border-radius: 50%; background: #DCFCE7; color: #15803D; font-size: 34px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
   .ok h2 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; margin: 0 0 6px; }
   .ok p { color: var(--t2); margin: 0; line-height: 1.5; }
-  .ok a { display: inline-block; margin-top: 18px; color: var(--cafe); font-weight: 800; }
-  @keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { .ok .ic { animation: none; } }
-  footer { text-align: center; font-size: 12px; color: var(--t3); padding: 0 16px calc(20px + env(safe-area-inset-bottom)); }
+  .ok a { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; width: 100%; margin-top: 18px; border-radius: 14px; background: var(--cafe); color: #fff; font-weight: 800; text-decoration: none; }
+  footer { text-align: center; font-size: 12px; color: #E9DCCF; padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); opacity: .92; }
+  footer a { color: inherit; }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition-duration: .001ms !important; } .roda { animation: roda 1.6s linear infinite !important; } }
 </style>
 </head>
 <body>
-<div class="topo"><div class="in">
-  <div class="logo"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="110" fill="#FFFFFF"/><path fill="#983808" fill-rule="evenodd" transform="translate(-310.56 -358.57) scale(2.0901)" d="M285.94,221.79h-71.81v144.01h104.27l9.08-55.02-41.54-89ZM275.92,336.73h-31.92v-51.88h31.92v51.88Z"/></svg>Dio’Stock</div>
-  <h1 id="tit">Junte-se à equipa</h1>
-  <p id="sub">Peça acesso com o seu e-mail. Quando o responsável aceitar, recebe um e-mail para criar a palavra-passe.</p>
-</div></div>
-<main><div class="card" id="card">
-  <form id="f" novalidate>
-    <label for="nome">O seu nome</label><input id="nome" autocomplete="name" maxlength="60" required>
-    <label for="email">O seu e-mail</label><input id="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required placeholder="nome@gmail.com">
-    <div class="erro" id="erro" role="alert"></div>
-    <button type="submit" id="bt">Pedir acesso</button>
-    <p class="nota">Use o e-mail que vai usar para entrar no Dio’Stock. Só o responsável da empresa vê o seu pedido.</p>
-  </form>
+<div class="fundo" aria-hidden="true">
+  <svg class="chavena" viewBox="0 0 400 400"><circle cx="200" cy="200" r="190" fill="#F1E4D3" opacity=".16"/><circle cx="200" cy="200" r="160" fill="#4A2412"/><circle cx="200" cy="200" r="150" fill="#6B3418"/><g fill="none" stroke="#F3E2CC" stroke-linecap="round" opacity=".75"><path d="M200 92c46 0 82 38 82 92s-36 104-82 120c-46-16-82-66-82-120s36-92 82-92z" stroke-width="9"/><path d="M200 122c32 0 58 28 58 64s-26 72-58 86c-32-14-58-50-58-86s26-64 58-64z" stroke-width="8"/><path d="M200 152c18 0 34 16 34 36s-16 42-34 52c-18-10-34-32-34-52s16-36 34-36z" stroke-width="7"/><path d="M200 300v40" stroke-width="7"/></g></svg>
+  <svg class="graos" viewBox="0 0 300 300"><g fill="#C9855A"><ellipse cx="60" cy="70" rx="26" ry="18" transform="rotate(-30 60 70)"/><ellipse cx="150" cy="40" rx="22" ry="15" transform="rotate(20 150 40)"/><ellipse cx="110" cy="140" rx="24" ry="16" transform="rotate(60 110 140)"/><ellipse cx="220" cy="110" rx="20" ry="14" transform="rotate(-10 220 110)"/></g><g stroke="#3A1F12" stroke-width="3" fill="none" stroke-linecap="round"><path d="M42 80q18-4 36-20"/><path d="M134 46q16-2 32-12"/><path d="M100 156q12-10 20-32"/><path d="M204 114q16 0 32-8"/></g></svg>
+</div>
+<main><div class="col">
+  <div class="marca"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="110" fill="#983808"/><path fill="#FFFFFF" fill-rule="evenodd" transform="translate(-310.56 -358.57) scale(2.0901)" d="M285.94,221.79h-71.81v144.01h104.27l9.08-55.02-41.54-89ZM275.92,336.73h-31.92v-51.88h31.92v51.88Z"/></svg><div><b>Dio’Stock</b><small>Convite para a equipa</small></div></div>
+  <div class="cartao" id="card">
+    <h1 id="tit">Junte-se à equipa</h1>
+    <p class="sub" id="sub">Peça acesso com o seu e-mail. Quando o responsável aceitar, entra na aba Colaborador e cria a palavra-passe.</p>
+    <form id="f" novalidate>
+      <label for="nome">O seu nome</label><input id="nome" autocomplete="name" maxlength="60" required placeholder="Ex.: Ana Silva">
+      <label for="email">O seu e-mail</label><input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" maxlength="120" required placeholder="nome@gmail.com">
+      <div class="erro" id="erro" role="alert"></div>
+      <button type="submit" id="bt">Pedir acesso</button>
+      <p class="nota">Use o e-mail com que vai entrar no Dio’Stock. Só o responsável da empresa vê o seu pedido.</p>
+    </form>
+  </div>
 </div></main>
-<footer>Dio’Stock · <a href="termos.html" style="color:inherit">Termos e privacidade</a></footer>
+<footer>Dio’Stock · <a href="termos.html">Termos</a> · <a href="privacidade.html">Privacidade</a></footer>
 <script>
 (function () {
   const URL_ = 'https://brisrzuvvxkkzhmhsgro.supabase.co', KEY = 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs';
@@ -85,7 +101,18 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const rpc = (fn, body) => fetch(URL_ + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
   const erro = m => { const e = $('erro'); e.textContent = m; e.style.display = m ? 'block' : 'none'; };
-  const invalido = () => { $('card').innerHTML = '<div class="ok"><div class="ic" style="background:#FEF3C7;color:#B45309">!</div><h2>Link sem validade</h2><p>Este convite já não é válido. Peça um novo link a quem o enviou.</p></div>'; };
+  // validação na hora: por baixo de cada campo, depois de sair dele (e a corrigir, enquanto escreve)
+  const REG = { nome: v => v.trim() ? '' : 'Escreva o seu nome.', email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'Escreva um e-mail completo, por exemplo nome@gmail.com.' };
+  const tocado = new Set();
+  const marcar = el => { const m = REG[el.id](el.value || ''); let p = $('e-' + el.id);
+    if (!m) { el.removeAttribute('aria-invalid'); if (p) p.remove(); return true; }
+    el.setAttribute('aria-invalid', 'true'); if (!p) { p = document.createElement('p'); p.id = 'e-' + el.id; p.className = 'err'; p.setAttribute('aria-live', 'polite'); el.insertAdjacentElement('afterend', p); }
+    p.textContent = m; el.setAttribute('aria-describedby', p.id); return false; };
+  ['nome', 'email'].forEach(id => { const el = $(id); if (!el) return;
+    el.addEventListener('blur', e => { if (!el.value) return; const para = e.relatedTarget; tocado.add(id); if (para && para.id === 'bt') return; marcar(el); });
+    el.addEventListener('input', () => { if (tocado.has(id) || el.getAttribute('aria-invalid') === 'true') marcar(el); }); });
+  const ocupado = on => { const b = $('bt'); b.disabled = on; if (on) { b.setAttribute('aria-busy', 'true'); b.innerHTML = '<span class="roda" aria-hidden="true"></span><span>A enviar…</span>'; } else { b.removeAttribute('aria-busy'); b.textContent = 'Pedir acesso'; } };
+  const invalido = () => { $('card').innerHTML = '<div class="ok"><div class="ic" style="background:#FEF3C7;color:#B45309">!</div><h2>Link sem validade</h2><p>Este convite já não é válido. Peça um novo link a quem o enviou.</p><a href="./?colab=1">Já tenho acesso: entrar</a></div>'; };
   if (!t) return invalido();
   rpc('convite_info', { p_token: t }).then(d => {
     if (!d || typeof d !== 'object' || d.empresa === undefined) return invalido();
@@ -95,17 +122,17 @@
   $('f').addEventListener('submit', async e => {
     e.preventDefault(); erro('');
     const nome = $('nome').value.trim(), email = $('email').value.trim().toLowerCase();
-    if (!nome) return erro('Escreva o seu nome.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return erro('O e-mail não parece certo.');
-    const b = $('bt'); b.disabled = true; b.textContent = 'A enviar…';
+    const okN = marcar($('nome')), okE = marcar($('email')); tocado.add('nome'); tocado.add('email');
+    if (!okN || !okE) { (!okN ? $('nome') : $('email')).focus(); return; }
+    ocupado(true);
     try {
       const r = await rpc('pedir_acesso', { p_token: t, p_nome: nome, p_email: email });
-      if (!r || !r.ok) { b.disabled = false; b.textContent = 'Pedir acesso'; return erro((r && r.erro) || 'Não foi possível enviar. Tente de novo.'); }
+      if (!r || !r.ok) { ocupado(false); return erro((r && r.erro) || 'Não foi possível enviar. Tente de novo.'); }
       const ent = './?colab=1&email=' + encodeURIComponent(email) + '&nome=' + encodeURIComponent(nome);
       $('card').innerHTML = r.ja
         ? `<div class="ok"><div class="ic">✓</div><h2>Já tem acesso</h2><p>O e-mail <b>${esc(email)}</b> já faz parte da equipa. Entre no Dio’Stock na aba <b>Colaborador</b>.</p><a href="${ent}">Entrar como colaborador</a></div>`
-        : `<div class="ok"><div class="ic">✓</div><h2>Pedido enviado</h2><p>Quando o responsável aceitar, abra o Dio’Stock na aba <b>Colaborador</b>, toque em "Primeira vez" e crie a sua senha com o código que chega a <b>${esc(email)}</b>.</p><p style="margin-top:10px;font-size:14px">Depois entra sempre com o e-mail e a senha, e o acesso fica guardado no telemóvel.</p><a href="${ent}">Abrir a aba Colaborador</a></div>`;
-    } catch (_) { b.disabled = false; b.textContent = 'Pedir acesso'; erro('Sem ligação à internet. Tente de novo.'); }
+        : `<div class="ok"><div class="ic">✓</div><h2>Pedido enviado</h2><p>Quando o responsável aceitar, abra o Dio’Stock na aba <b>Colaborador</b>, toque em "Primeira vez" e crie a sua palavra-passe com o código que chega a <b>${esc(email)}</b>.</p><p style="margin-top:10px;font-size:14px">Depois entra sempre com o e-mail e a palavra-passe, e o acesso fica guardado no telemóvel.</p><a href="${ent}">Abrir a aba Colaborador</a></div>`;
+    } catch (_) { ocupado(false); erro('Sem ligação à internet. Tente de novo.'); }
   });
 })();
 </script>
