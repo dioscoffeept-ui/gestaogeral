@@ -7,6 +7,10 @@ import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
+// relógio fixo: o teste corre sempre "hoje às 18:30" (depois do turno 11:00–16:00 e do limite de 2 h para a saída automática),
+// no Node (servidor simulado) e na página, para não depender da hora a que corre
+const REAL = Date, ALVO = (() => { const d = new REAL(); d.setHours(18, 30, 0, 0); return d.getTime(); })(), OFF = ALVO - REAL.now();
+globalThis.Date = class extends REAL { constructor(...a) { if (a.length) super(...a); else super(REAL.now() + OFF); } static now() { return REAL.now() + OFF; } };
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CAPS = process.env.CAPTURAS || ''; if (CAPS) fs.mkdirSync(CAPS, { recursive: true });
 let falhas = 0, ok = 0;
@@ -85,6 +89,7 @@ async function abrir(vp, o = {}) {
     const S = o.S || servidor(); const email = o.email || 'dona@exemplo.pt', gerente = o.gerente !== false, uid = gerente ? DONO : MEMBRO;
     const ctx = await browser.newContext({ viewport: vp, isMobile: vp.width < 500, hasTouch: vp.width < 500, serviceWorkers: 'block', geolocation: o.geo || { latitude: REST.lat + 0.0003, longitude: REST.lng, accuracy: 15 }, permissions: ['geolocation'], acceptDownloads: true });
     const user = { id: uid, aud: 'authenticated', role: 'authenticated', email, user_metadata: {}, app_metadata: {}, created_at: '2026-01-01T00:00:00Z' };
+    await ctx.addInitScript(off => { const R = Date; window.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + off); } static now() { return R.now() + off; } }; }, OFF);
     await ctx.addInitScript(([u]) => {
         if (sessionStorage.getItem('__t')) return; sessionStorage.setItem('__t', '1');
         localStorage.setItem('ds_lang', 'pt'); localStorage.setItem('diostock-remember', '1'); localStorage.setItem('ds_ja_entrou', '1');
@@ -218,7 +223,7 @@ const txt = (page, sel) => page.evaluate(s => (document.querySelector(s) || {}).
     testar('na tabela: Bruno entrou 11:20 → atraso "+20 min" (escala 11:00, tolerância 5)', /11:20/.test(cel) && /\+20 min/.test(cel), cel);
     testar('horas reais vs escala na mesma célula (… / 5 h)', /\/ 5 h/.test(cel), cel);
     // esquecimento: Carla entrou ontem e não saiu
-    const ontem = new Date(Date.now() - 26 * 36e5).toISOString();
+    const ontem = (() => { const d = new Date(); d.setDate(d.getDate() - 1); d.setHours(11, 5, 0, 0); return d.toISOString(); })();   // ontem às 11:05, dentro do turno 11:00–16:00
     S.regs.push({ id: 'c1', dono_id: DONO, pessoa_id: 'sC', pessoa_nome: 'Carla', tipo: 'entrada', em: ontem, metodo: 'pin', local_estado: 'dentro', local_metodo: 'local', distancia_m: 20, automatica: false, corrige_id: null, anulado: false, motivo: null, criado_em: ontem });
     await page.evaluate(() => phAtualizar()); await page.waitForTimeout(900);
     const linhaCarla = await page.evaluate(() => { const tr = [...document.querySelectorAll('#eq-corpo table.ph-t tbody tr')].find(t => /Carla/.test((t.querySelector('td.nm') || {}).textContent || '')); return tr ? [tr.querySelector('td.tot').textContent, tr.textContent] : ['', '']; });
@@ -227,7 +232,7 @@ const txt = (page, sel) => page.evaluate(s => (document.querySelector(s) || {}).
     // a tabela tem o mesmo espaçamento da escala
     const grelha = await page.evaluate(() => { const b = [...document.querySelectorAll('#eq-corpo table.ph-t td.c > button')]; const nm = document.querySelector('#eq-corpo table.ph-t tbody td.nm'); return { n: b.length, min: Math.min(...b.map(x => x.getBoundingClientRect().height)), nm: nm && getComputedStyle(nm).position, areas: [...document.querySelectorAll('#eq-corpo table.ph-t tr.area')].map(t => t.textContent.trim()) }; });
     testar('tabela do Horário com as células da escala (≥ 58 px, nome fixo à esquerda, por área)', grelha.n === 21 && grelha.min >= 58 && grelha.nm === 'sticky' && grelha.areas.join('|') === 'Sala|Cozinha', grelha);;
-    testar('alerta ao responsável: "1 pessoa não marcou a saída" (Carla)', /1 pessoa não marcou a saída.*Carla/.test(await txt(page, '#eq-corpo .ph-alerta.erro')));
+    testar('alerta ao responsável às 18:30: Bruno (turno até 16:00) e Carla (desde ontem) não marcaram a saída', /2 pessoas não marcaram a saída.*Bruno.*Carla/.test(await txt(page, '#eq-corpo .ph-alerta.erro')), await txt(page, '#eq-corpo .ph-alerta.erro'));
     if (CAPS) { await page.evaluate(() => scrollTo(0, 0)); await page.screenshot({ path: path.join(CAPS, 'horario-computador.png'), fullPage: true }); }
     // telemóvel: a tabela desliza para o lado, o nome fica fixo, nada sai do ecrã
     await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(400);
@@ -249,7 +254,7 @@ const txt = (page, sel) => page.evaluate(s => (document.querySelector(s) || {}).
 {
     const S = servidor();
     S.cfg = { lat: REST.lat, lng: REST.lng, raio: 150, exigir: true };
-    const ontem = new Date(Date.now() - 26 * 36e5).toISOString();
+    const ontem = (() => { const d = new Date(); d.setDate(d.getDate() - 1); d.setHours(11, 5, 0, 0); return d.toISOString(); })();   // ontem às 11:05, dentro do turno 11:00–16:00
     S.regs.push({ id: 'b0', dono_id: DONO, pessoa_id: 'sB', pessoa_nome: 'Bruno', tipo: 'entrada', em: ontem, metodo: 'app', local_estado: 'dentro', local_metodo: 'local', distancia_m: 30, automatica: false, corrige_id: null, anulado: false, motivo: null, criado_em: ontem });
     S.regs.push({ id: 'a0', dono_id: DONO, pessoa_id: 'sA', pessoa_nome: 'Ana', tipo: 'entrada', em: ontem, metodo: 'app', local_estado: 'dentro', local_metodo: 'local', distancia_m: 30, automatica: false, corrige_id: null, anulado: false, motivo: null, criado_em: ontem });
     const { ctx, page } = await abrir({ width: 390, height: 844 }, { S, email: 'bruno@exemplo.pt', gerente: false, geo: { latitude: REST.lat + 0.02, longitude: REST.lng, accuracy: 300 } });
