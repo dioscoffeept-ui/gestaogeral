@@ -4324,7 +4324,7 @@ html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2E
         const SUPABASE_KEY = 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs';
         const CLOUD_TABLE = 'diostock_dados';
         // Fase 4: contagens anónimas e erros de JavaScript (sem dados pessoais nem conteúdo da conta) — ver /gestor/ › Métricas e erros
-        const DS_VERSAO = '2027.01.01f';   // mostrada no menu da conta e nas novidades; muda a cada atualização
+        const DS_VERSAO = '2027.01.01g';   // mostrada no menu da conta e nas novidades; muda a cada atualização
         function dsRpcAnon(fn, body) { try { fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify(body) }).catch(() => {}); } catch (_) {} }
         function dsEvento(ev) { dsRpcAnon('registar_evento', { p_site: 'app', p_pagina: '/', p_evento: ev }); }
         (function () {
@@ -21541,7 +21541,7 @@ var qrcode = function() {
 
     <script>
         // ---------- versão desta app (o aviso "Atualização pronta" e o que muda estão no bloco "ATUALIZAÇÕES POR PATCH", no fim)
-        const DS_BUILD = '1798818481';
+        const DS_BUILD = '1798820350';
         const DS_NOVIDADES = ["Site: 3 desenhos novos tirados dos sites que já fizemos (Balcão, Esplanada e Estúdio). Escolha em Site → Editar → Desenho; os seus textos, fotos e preços mantêm-se.", "Os sites já publicados não mudam: ficam no desenho Clássico até escolher outro.", "Equipa → Horário: entrada, pausa e saída, comparadas com a escala."];
         const DS_CRITICA = '';
         const DS_INTERRUPTORES = {};
@@ -37898,6 +37898,198 @@ html.dark #tab-equipa .em-d { background: #1F130E; }
     window.eqMesVer = v => { guardaMes(!!v); if (v) ref = refDe(eqSeg || eqSegunda(new Date())); eqPintar(); };
     window.eqMesNav = n => { if (!n) ref = new Date(new Date().getFullYear(), new Date().getMonth(), 1); else ref = new Date(ref.getFullYear(), ref.getMonth() + n, 1); eqSeg = eqSegunda(ref.getDay() === 1 ? ref : eqMais(ref, (8 - ref.getDay()) % 7)); eqPintar(); };
     window.emTeste = { estado: () => ({ mes, ref: ref && eqKey(ref) }) };
+})();
+</script>
+
+<style id="tp-css">
+#tab-equipa .tp-modo { display: inline-flex; gap: 4px; padding: 3px; border-radius: 12px; background: #EFE8DF; margin-bottom: 12px; }
+#tab-equipa .tp-modo button { min-height: 38px; padding: 6px 14px; border-radius: 9px; font-weight: 800; font-size: 13px; color: var(--eq-txt2); }
+#tab-equipa .tp-modo button.on { background: var(--eq-card); color: var(--eq-txt); box-shadow: 0 1px 2px rgba(35,31,32,.12); }
+html.dark #tab-equipa .tp-modo { background: #2A1B14; }
+#tab-equipa .tp-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
+#tab-equipa .tp-kp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 4px 0 14px; }
+#tab-equipa .tp-kp > div { background: var(--eq-card); border: 1px solid var(--eq-linha); border-radius: 14px; padding: 12px 14px; }
+#tab-equipa .tp-kp span { display: block; font-size: 12.5px; font-weight: 700; color: var(--eq-txt2); }
+#tab-equipa .tp-kp b { display: block; font: 800 24px 'Bricolage Grotesque', sans-serif; color: var(--eq-txt); margin-top: 2px; letter-spacing: -0.01em; }
+#tab-equipa .tp-kp small { display: block; font-size: 12px; font-weight: 700; color: var(--eq-txt3); }
+#tab-equipa .tp-kp small.up { color: #15803D; } #tab-equipa .tp-kp small.dn { color: #B91C1C; }
+#tab-equipa .tp-card { background: var(--eq-card); border: 1px solid var(--eq-linha); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+#tab-equipa .tp-card h4 { font: 800 16px 'Bricolage Grotesque', sans-serif; color: var(--eq-txt); margin: 0 0 8px; }
+#tab-equipa .tp-card .sub { font-size: 12.5px; color: var(--eq-txt3); margin: -4px 0 10px; }
+#tab-equipa .tp-duas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#tab-equipa .tp-graf { display: flex; align-items: flex-end; gap: 3px; height: 130px; padding-bottom: 20px; }
+#tab-equipa .tp-graf .col { flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; gap: 1px; position: relative; }
+#tab-equipa .tp-graf .col i { flex: 1; border-radius: 4px 4px 0 0; background: #983808; }
+#tab-equipa .tp-graf .col i.ant { background: #E4DCCF; }
+#tab-equipa .tp-graf .col em { position: absolute; bottom: -18px; left: -4px; right: -4px; text-align: center; font-style: normal; font-size: 10.5px; color: var(--eq-txt3); font-weight: 700; }
+#tab-equipa .tp-leg { display: flex; gap: 14px; font-size: 12px; color: var(--eq-txt2); font-weight: 700; margin-top: 6px; }
+#tab-equipa .tp-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+#tab-equipa table.tp-t { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+#tab-equipa table.tp-t th { text-align: right; font-size: 12px; color: var(--eq-txt3); font-weight: 800; padding: 6px 8px; border-bottom: 1px solid var(--eq-linha); white-space: nowrap; }
+#tab-equipa table.tp-t th:first-child, #tab-equipa table.tp-t td:first-child { text-align: left; }
+#tab-equipa table.tp-t td { text-align: right; padding: 8px; border-bottom: 1px solid var(--eq-linha); color: var(--eq-txt); white-space: nowrap; }
+#tab-equipa table.tp-t td.nm { font-weight: 800; white-space: normal; }
+#tab-equipa table.tp-t td.nm .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+#tab-equipa table.tp-t tfoot td { font-weight: 800; border-bottom: 0; }
+#tab-equipa .tp-barra { display: inline-block; height: 6px; border-radius: 999px; background: #983808; vertical-align: middle; margin-left: 6px; }
+#tab-equipa .tp-lst { display: grid; gap: 8px; }
+#tab-equipa .tp-lst .it { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 8px 10px; border-radius: 12px; background: var(--eq-fundo, #FBF8F4); border: 1px solid var(--eq-linha); }
+#tab-equipa .tp-lst .it b { font-size: 13.5px; color: var(--eq-txt); }
+#tab-equipa .tp-lst .it .v { font-weight: 800; color: var(--eq-txt); text-align: right; }
+#tab-equipa .tp-lst .it small { grid-column: 1 / -1; font-size: 12px; color: var(--eq-txt2); }
+#tab-equipa .tp-sem { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+#tab-equipa .tp-sem > div { text-align: center; padding: 8px 4px; border-radius: 12px; border: 1px solid var(--eq-linha); background: var(--eq-fundo, #FBF8F4); }
+#tab-equipa .tp-sem > div.mx { border-color: #15803D; background: #DCFCE7; }
+#tab-equipa .tp-sem > div.mn { border-color: #E8B97A; background: #FEF3C7; }
+#tab-equipa .tp-sem small { display: block; font-size: 11.5px; font-weight: 800; color: var(--eq-txt3); }
+#tab-equipa .tp-sem b { display: block; font-size: 13px; font-weight: 800; color: var(--eq-txt); margin-top: 2px; }
+#tab-equipa .tp-av { border: 1.5px solid #E8B97A; background: #FFFBEB; border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; font-size: 13.5px; color: #78350F; }
+#tab-equipa .tp-av ul { margin: 4px 0 0 18px; list-style: disc; }
+#tab-equipa .tp-av button { font-weight: 800; text-decoration: underline; color: #983808; }
+#tab-equipa .tp-vz { border: 1.5px dashed var(--eq-linha); border-radius: 14px; padding: 18px; color: var(--eq-txt2); font-size: 14px; background: var(--eq-card); }
+@media (max-width: 760px) {
+    #tab-equipa .tp-kp { grid-template-columns: 1fr 1fr; }
+    #tab-equipa .tp-duas { grid-template-columns: 1fr; }
+    #tab-equipa table.tp-t .opc { display: none; }
+    #tab-equipa .tp-sem { gap: 3px; } #tab-equipa .tp-sem b { font-size: 11.5px; }
+}
+html.dark #tab-equipa .tp-av { background: #2A1B14; color: #FBBF24; }
+</style>
+<script id="tp-js">
+// ===================================================================== TIPS: PAINEL (01/01/2027)
+// Lê as tips e a escala que já existem (o que foi escrito na app e o que veio da folha Excel estão no mesmo sítio:
+// a importação não duplica valores). Calcula com a mesma divisão das Tips (eqCalcular). Só para quem gere a equipa.
+(function () {
+    if (typeof eqPintarTips !== 'function' || typeof eqCalcular !== 'function') return;
+    let painel = false, per = 'mes', ref = null;
+    try { painel = localStorage.getItem('ds_tp_painel') === '1'; per = localStorage.getItem('ds_tp_per') || 'mes'; } catch (_) {}
+    if (!['semana', 'mes', 'ano'].includes(per)) per = 'mes';
+    const E = s => escapeHtml(s == null ? '' : String(s));
+    const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    const Cap = s => s[0].toUpperCase() + s.slice(1);
+    const r2 = v => Math.round(v * 100) / 100;
+    const primeiro = s => String(s || '').trim().split(/\s+/)[0];
+    const grava = () => { try { localStorage.setItem('ds_tp_painel', painel ? '1' : '0'); localStorage.setItem('ds_tp_per', per); } catch (_) {} };
+    function janela(desloc) {
+        const b = ref || new Date();
+        if (per === 'semana') { const s = eqMais(eqSegunda(b), 7 * desloc); return [s, eqMais(s, 6)]; }
+        if (per === 'mes') { const s = new Date(b.getFullYear(), b.getMonth() + desloc, 1); return [s, new Date(b.getFullYear(), b.getMonth() + desloc + 1, 0)]; }
+        return [new Date(b.getFullYear() + desloc, 0, 1), new Date(b.getFullYear() + desloc, 11, 31)];
+    }
+    const titulo = ([a, z]) => per === 'semana' ? eqSemanaTxt(a) : per === 'mes' ? `${Cap(MESES[a.getMonth()])} ${a.getFullYear()}` : `Ano ${a.getFullYear()}`;
+    // junta as semanas do período: por dia (quando as tips entram por turno/dia) e por semana (quando só há o total da semana)
+    function juntar([a, z]) {
+        const e = eqDados(), kA = eqKey(a), kZ = eqKey(z), hoje = eqKey(new Date());
+        const dias = {}, pessoas = {}, semanasSo = [], avisos = { semEscala: [], semTips: [], rasc: [], ninguem: [] };
+        e.staff.forEach(s => pessoas[s.id] = { s, tips: 0, horas: 0, dias: 0, turnos: 0 });
+        let total = 0;
+        for (let seg = eqSegunda(a); eqKey(seg) <= kZ; seg = eqMais(seg, 7)) {
+            const r = eqCalcular(seg), ks = r.ks, modo = r.cfg.modo, sk = ks[0];
+            let st = null; try { st = window.eqEstadoSemana ? window.eqEstadoSemana(sk) : null; } catch (_) {}
+            const dentro = ks.map(k => k >= kA && k <= kZ);
+            if (modo === 'semana') {
+                // total da semana: conta no período da quinta-feira dessa semana (como as semanas ISO)
+                const qui = ks[3]; if (!(qui >= kA && qui <= kZ) || !r.total) { if (qui >= kA && qui <= kZ && qui < hoje && !r.total && ks.some(k => e.staff.some(s => eqTrab(eqCel(k, s.id))))) avisos.semTips.push(sk); continue; }
+                total += r.total; semanasSo.push({ sk, v: r.total });
+                Object.keys(r.res).forEach(id => { if (pessoas[id]) pessoas[id].tips += r.res[id].total; });
+            } else {
+                ks.forEach((k, d) => {
+                    if (!dentro[d]) return;
+                    const v = r.porDia[d] || 0, trab = e.staff.filter(s => eqTrab(eqCel(k, s.id)));
+                    const porT = {}; if (modo === 'turno') { const td = (e.tips[k] && e.tips[k].t) || {}; e.turnos.forEach(t => { const x = eqNum(td[t.id]); if (x) porT[t.id] = x; }); }
+                    dias[k] = { v, trab, porT, modo };
+                    total += v;
+                    Object.keys(r.res).forEach(id => { if (pessoas[id]) pessoas[id].tips += r.res[id].dias[d] || 0; });
+                    if (k < hoje && !v && trab.length) avisos.semTips.push(k);
+                    if (v && !trab.length) avisos.ninguem.push(k);
+                });
+            }
+            if (st && (st.k === 'rasc' || st.k === 'alt') && ks.some((k, d) => dentro[d] && (dias[k] && dias[k].v))) avisos.rasc.push(sk);
+        }
+        // horas e dias trabalhados (escala) no período
+        for (let d = new Date(a); eqKey(d) <= kZ; d = eqMais(d, 1)) { const k = eqKey(d); e.staff.forEach(s => { const c = eqCel(k, s.id); if (eqTrab(c)) { const p = pessoas[s.id]; p.horas += eqHorasCel(c, s); p.dias++; p.turnos += eqNTurnos(c); } }); }
+        return { total: r2(total), dias, pessoas, semanasSo, avisos };
+    }
+    function varTxt(a, b, suf) { if (!b) return a ? `<small>${E(suf)}: sem tips</small>` : `<small>igual ${E(suf)}</small>`; const v = Math.round((a - b) / b * 100); return `<small class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v > 0 ? '+' : ''}${v}% vs ${E(suf)}</small>`; }
+    const dm = k => { const d = eqData(k); return `${EQ_DIAS[(d.getDay() + 6) % 7]} ${d.getDate()} ${eqMes(d)}`; };
+    function pintar() {
+        const el = document.getElementById('eq-corpo'), e = eqDados(); if (!el) return;
+        const J = janela(0), JA = janela(-1), A = juntar(J), B = juntar(JA);
+        const suf = per === 'semana' ? 'semana passada' : per === 'mes' ? 'mês passado' : 'ano passado';
+        const hT = Object.values(A.pessoas).reduce((x, p) => x + p.horas, 0), tT = Object.values(A.pessoas).reduce((x, p) => x + p.turnos, 0);
+        const hB = Object.values(B.pessoas).reduce((x, p) => x + p.horas, 0);
+        const diasCom = Object.values(A.dias).filter(d => d.v > 0);
+        const modoBar = `<div class="tp-top"><div class="tp-modo" role="group" aria-label="Tips"><button type="button" onclick="eqTipsPainel(false)">Tips da semana</button><button type="button" class="on" onclick="eqTipsPainel(true)"><i class="fas fa-chart-column mr-1"></i>Painel</button></div>
+            <div class="tp-modo" role="group" aria-label="Período">${[['semana', 'Semana'], ['mes', 'Mês'], ['ano', 'Ano']].map(([k, t]) => `<button type="button" class="${per === k ? 'on' : ''}" onclick="eqTipsPer('${k}')">${t}</button>`).join('')}</div></div>`;
+        // avisos de dados em falta (informam, não preenchem nada)
+        const av = [];
+        const lst = (l, f) => l.slice(0, 6).map(f).join(', ') + (l.length > 6 ? ` e mais ${l.length - 6}` : '');
+        if (A.avisos.semTips.length) av.push(`Sem tips registadas em dias com equipa escalada: ${lst(A.avisos.semTips, k => E(dm(k)))}. Se houve tips, escreva-as ou importe a folha.`);
+        if (A.avisos.ninguem.length) av.push(`Tips sem ninguém na escala: ${lst(A.avisos.ninguem, k => E(dm(k)))}. Essas tips não entram nas contas por pessoa.`);
+        if (A.avisos.rasc.length) av.push(`${A.avisos.rasc.length === 1 ? 'Uma semana usa' : A.avisos.rasc.length + ' semanas usam'} uma escala ainda por publicar (${lst(A.avisos.rasc, k => E(eqSemanaTxt(eqData(k))))}). Os números seguem a escala como está agora.`);
+        if (A.semanasSo.length && per !== 'ano') av.push(`${A.semanasSo.length === 1 ? 'Uma semana só tem' : A.semanasSo.length + ' semanas só têm'} o total da semana: conta no total e por pessoa, mas não nos melhores dias e turnos.`);
+        if (!A.total && !B.total) {
+            el.innerHTML = modoBar + `<div class="tp-vz"><b>Sem tips em ${E(titulo(J).toLowerCase())}.</b><br>Quando escrever as tips na semana (ou importar a folha Excel), aparecem aqui por pessoa, por dia e por turno.</div>` + (av.length ? `<div class="tp-av" style="margin-top:12px"><b>Dados em falta</b><ul>${av.map(x => `<li>${x}</li>`).join('')}</ul></div>` : '');
+            nav(J); return;
+        }
+        const kp = `<div class="tp-kp"><div><span>Tips</span><b>${eqEur(A.total)}</b>${varTxt(A.total, B.total, suf)}</div>
+            <div><span>Por dia com tips</span><b>${diasCom.length ? eqEur(diasCom.reduce((x, d) => x + d.v, 0) / diasCom.length) : '—'}</b><small>${diasCom.length} ${diasCom.length === 1 ? 'dia' : 'dias'} com tips</small></div>
+            <div><span>Por hora trabalhada</span><b>${hT ? eqEur(A.total / hT) : '—'}</b>${hT && hB && B.total ? varTxt(A.total / hT, B.total / hB, suf) : `<small>${hT ? eqHtxt(hT) + ' na escala' : 'sem horas na escala'}</small>`}</div>
+            <div><span>Por turno trabalhado</span><b>${tT ? eqEur(A.total / tT) : '—'}</b><small>${tT} ${tT === 1 ? 'turno' : 'turnos'} na escala</small></div></div>`;
+        // gráfico: por dia (semana/mês) ou por mês (ano), com o período anterior
+        let gr = [];
+        if (per === 'ano') gr = [...Array(12)].map((_, m) => { const f = D => Object.entries(D.dias).filter(([k]) => +k.slice(5, 7) === m + 1).reduce((x, [, d]) => x + d.v, 0) + D.semanasSo.filter(w => +eqKey(eqMais(eqData(w.sk), 3)).slice(5, 7) === m + 1).reduce((x, w) => x + w.v, 0); return { e: MESES[m].slice(0, 3), a: f(A), b: f(B) }; });
+        else { const n = Math.round((J[1] - J[0]) / 864e5) + 1; gr = [...Array(n)].map((_, i) => { const k1 = eqKey(eqMais(J[0], i)), k2 = eqKey(eqMais(JA[0], i)); return { e: per === 'semana' ? EQ_DIAS[i] : (i % 5 === 0 ? String(i + 1) : ''), a: (A.dias[k1] || {}).v || 0, b: (B.dias[k2] || {}).v || 0, t: k1 }; }); }
+        const mx = Math.max(1, ...gr.map(g => Math.max(g.a, g.b)));
+        const graf = `<div class="tp-card"><h4>Tips ${per === 'ano' ? 'por mês' : 'por dia'}</h4><div class="tp-graf" role="img" aria-label="Tips ${per === 'ano' ? 'por mês' : 'por dia'}: este período e o anterior">${gr.map(g => `<div class="col" title="${g.t ? E(dm(g.t)) + ': ' : g.e + ': '}${eqEur(g.a)} (anterior ${eqEur(g.b)})"><i class="ant" style="height:${g.b / mx * 100}%"></i><i style="height:${g.a / mx * 100}%"></i><em>${g.e}</em></div>`).join('')}</div>
+            <div class="tp-leg"><span><i style="background:#983808"></i>${E(titulo(J))}</span><span><i style="background:#E4DCCF"></i>${E(Cap(suf))}</span></div></div>`;
+        // por pessoa
+        const P = Object.values(A.pessoas).filter(p => p.tips > 0.004 || p.horas > 0).sort((x, y) => y.tips - x.tips);
+        const mxP = Math.max(0.01, ...P.map(p => p.tips));
+        const pessoas = `<div class="tp-card"><h4>Por pessoa</h4><p class="sub">Com a mesma divisão das Tips. Horas e turnos vêm da escala.</p><div class="eq-scroll"><table class="tp-t"><thead><tr><th>Pessoa</th><th>Tips</th><th class="opc">Dias</th><th class="opc">Horas</th><th>Por hora</th><th class="opc">Por turno</th></tr></thead><tbody>
+            ${P.map(p => `<tr><td class="nm"><span class="dot" style="background:${E(p.s.cor || '#983808')}"></span>${E(p.s.nome)}</td><td>${eqEur(p.tips)}<span class="tp-barra" style="width:${Math.round(p.tips / mxP * 60)}px"></span></td><td class="opc">${p.dias}</td><td class="opc">${p.horas ? eqHtxt(p.horas) : '—'}</td><td>${p.horas ? eqEur(p.tips / p.horas) : '—'}</td><td class="opc">${p.turnos ? eqEur(p.tips / p.turnos) : '—'}</td></tr>`).join('')}</tbody>
+            <tfoot><tr><td>Equipa</td><td>${eqEur(P.reduce((x, p) => x + p.tips, 0))}</td><td class="opc"></td><td class="opc">${eqHtxt(hT)}</td><td>${hT ? eqEur(A.total / hT) : '—'}</td><td class="opc">${tT ? eqEur(A.total / tT) : '—'}</td></tr></tfoot></table></div></div>`;
+        // melhores e piores dias (com quem estava) e turnos
+        const nomes = l => l.map(s => E(primeiro(s.nome))).join(', ');
+        const ord = diasCom.map(d => Object.assign({ k: Object.keys(A.dias).find(k => A.dias[k] === d) }, d)).sort((x, y) => y.v - x.v);
+        const itDia = d => `<div class="it"><b>${E(dm(d.k))}</b><span class="v">${eqEur(d.v)}</span><small>${d.trab.length ? d.trab.length + ' na equipa: ' + nomes(d.trab) : 'ninguém na escala'}</small></div>`;
+        const melhores = ord.slice(0, 3), piores = ord.length > 3 ? ord.slice(-3).reverse() : [];
+        const sDia = [...Array(7)].map(() => ({ v: 0, n: 0 })); ord.forEach(d => { const i = (eqData(d.k).getDay() + 6) % 7; sDia[i].v += d.v; sDia[i].n++; });
+        const med = sDia.map(x => x.n ? x.v / x.n : null), vals = med.filter(x => x != null), mxD = Math.max(...vals), mnD = Math.min(...vals);
+        const porSemana = vals.length > 1 ? `<div class="tp-sem" aria-label="Média de tips por dia da semana">${med.map((m, i) => `<div class="${m != null && mxD > mnD && m === mxD ? 'mx' : m != null && mxD > mnD && m === mnD ? 'mn' : ''}"><small>${EQ_DIAS[i]}</small><b>${m == null ? '—' : Math.abs(m - Math.round(m)) < 0.005 ? Math.round(m) + ' €' : eqEur(m)}</b></div>`).join('')}</div><p class="sub" style="margin:6px 0 0">Média por dia da semana, só dias com tips.</p>` : '';
+        // turnos (quando as tips entram por turno)
+        const tMap = {}; const tOrd = [];
+        Object.entries(A.dias).forEach(([k, d]) => { Object.entries(d.porT || {}).forEach(([tid, v]) => { const t = eqTurno(tid); if (!t) return; (tMap[tid] = tMap[tid] || { t, v: 0, n: 0 }); tMap[tid].v += v; tMap[tid].n++; const quem = e.staff.filter(s => { const c = eqCel(k, s.id); return eqTrab(c) && (eqTurnosEf(c).includes(tid) || (!(c.t || []).length && eqCruza(c.ini, c.fim, t.ini, t.fim))); }); tOrd.push({ k, t, v, quem, h: eqDur(t.ini, t.fim) }); }); });
+        tOrd.sort((x, y) => y.v - x.v);
+        const turnos = Object.keys(tMap).length ? `<div class="tp-card"><h4>Turnos</h4><div class="tp-lst">${Object.values(tMap).sort((x, y) => y.v / y.n - x.v / x.n).map(o => `<div class="it"><b>${E(o.t.nome)} <span style="font-weight:600;color:var(--eq-txt3)">${E(o.t.ini)}–${E(o.t.fim)}</span></b><span class="v">${eqEur(o.v / o.n)} <span style="font-weight:600;font-size:12px">em média</span></span><small>${o.n} ${o.n === 1 ? 'turno' : 'turnos'} · ${eqEur(o.v)} no total${eqDur(o.t.ini, o.t.fim) ? ' · ' + eqEur(o.v / o.n / eqDur(o.t.ini, o.t.fim)) + ' por hora de turno' : ''}</small></div>`).join('')}</div>
+            <h4 style="margin-top:14px">Melhores turnos</h4><div class="tp-lst">${tOrd.slice(0, 3).map(o => `<div class="it"><b>${E(dm(o.k))} · ${E(o.t.nome)}</b><span class="v">${eqEur(o.v)}</span><small>${o.quem.length ? o.quem.length + ' no turno: ' + nomes(o.quem) : 'ninguém na escala neste turno'}</small></div>`).join('')}</div>
+            ${tOrd.length > 3 ? `<h4 style="margin-top:14px">Piores turnos</h4><div class="tp-lst">${tOrd.slice(-3).reverse().map(o => `<div class="it"><b>${E(dm(o.k))} · ${E(o.t.nome)}</b><span class="v">${eqEur(o.v)}</span><small>${o.quem.length ? o.quem.length + ' no turno: ' + nomes(o.quem) : 'ninguém na escala neste turno'}</small></div>`).join('')}</div>` : ''}</div>` : '';
+        const diasCard = ord.length ? `<div class="tp-card"><h4>Melhores dias</h4><div class="tp-lst">${melhores.map(itDia).join('')}</div>${piores.length ? `<h4 style="margin-top:14px">Piores dias</h4><p class="sub">Só dias com tips.</p><div class="tp-lst">${piores.map(itDia).join('')}</div>` : ''}${porSemana ? `<h4 style="margin-top:14px">Por dia da semana</h4>${porSemana}` : ''}</div>` : '';
+        el.innerHTML = modoBar + (av.length ? `<div class="tp-av"><b>Dados em falta</b><ul>${av.map(x => `<li>${x}</li>`).join('')}</ul></div>` : '') + kp + graf + pessoas + `<div class="tp-duas">${diasCard}${turnos}</div>`;
+        nav(J);
+    }
+    function nav(J) {
+        const n = document.querySelector('#eq-page .eq-semana'); if (!n) return;
+        const hoje = new Date(), [a] = J;
+        const este = per === 'semana' ? eqKey(eqSegunda(hoje)) === eqKey(a) : per === 'mes' ? a.getFullYear() === hoje.getFullYear() && a.getMonth() === hoje.getMonth() : a.getFullYear() === hoje.getFullYear();
+        const nome = { semana: 'Semana', mes: 'Mês', ano: 'Ano' }[per];
+        n.innerHTML = `<button type="button" class="nav" onclick="eqTipsNav(-1)" aria-label="${nome} anterior"><i class="fas fa-chevron-left"></i></button><b>${E(titulo(J))}</b><button type="button" class="nav" onclick="eqTipsNav(1)" aria-label="${nome} seguinte"><i class="fas fa-chevron-right"></i></button>${este ? '' : `<button type="button" class="hoje" onclick="eqTipsNav(0)">${per === 'semana' ? 'Esta semana' : per === 'mes' ? 'Este mês' : 'Este ano'}</button>`}`;
+    }
+    const oT = eqPintarTips;
+    eqPintarTips = function () {
+        const e = eqDados();
+        if (painel && eqPodeEditar() && e.staff.length) { try { if (!ref) ref = eqMais(eqSeg || eqSegunda(new Date()), 3); pintar(); return; } catch (err) { console.warn('painel tips', err); painel = false; } }
+        const r = oT.apply(this, arguments);
+        try {
+            const el = document.getElementById('eq-corpo');
+            if (el && eqPodeEditar() && e.staff.length && !el.querySelector('.tp-modo')) el.insertAdjacentHTML('afterbegin', `<div class="tp-modo" role="group" aria-label="Tips"><button type="button" class="on" onclick="eqTipsPainel(false)">Tips da semana</button><button type="button" onclick="eqTipsPainel(true)"><i class="fas fa-chart-column mr-1"></i>Painel</button></div>`);
+        } catch (_) {}
+        return r;
+    };
+    window.eqTipsPainel = v => { painel = !!v; if (v) ref = eqMais(eqSeg || eqSegunda(new Date()), 3); else if (ref) eqSeg = eqSegunda(ref); grava(); eqPintar(); };
+    window.eqTipsPer = p => { per = p; grava(); eqPintar(); };
+    window.eqTipsNav = n => { if (!n) ref = new Date(); else { const b = ref || new Date(); ref = per === 'semana' ? eqMais(b, 7 * n) : per === 'mes' ? new Date(b.getFullYear(), b.getMonth() + n, 15) : new Date(b.getFullYear() + n, 5, 15); } eqPintar(); };
+    window.tpTeste = { juntar: desloc => juntar(janela(desloc || 0)), estado: () => ({ painel, per, ref: ref && eqKey(ref) }) };
 })();
 </script>
 
