@@ -34,6 +34,7 @@ jobs:
       - run: node tests/tips-gestos.test.mjs
       - run: node tests/atualizacao.test.mjs
       - run: node tests/horario.test.mjs
+      - run: node tests/desenhos.test.mjs
       - run: node tests/tips-grelha.test.mjs
       - run: node tests/navegacao.test.mjs
       - run: node tests/vendas-resumo.test.mjs

@@ -11,7 +11,8 @@ const H = { dias: { 0: { aberto: true, abre: '09:00', fecha: '19:00' }, 1: { abe
 testar('há 3 modelos: café/bar, restaurante, brunch/loja', JSON.stringify(Object.keys(S.MODELOS)) === '["cafe","restaurante","brunch"]');
 const htmls = {};
 for (const k of Object.keys(S.MODELOS)) {
-    const c = S.novo(k, 'Casa Teste'); c.paginas.modo = 'uma'; c.menu.itens = [{ n: 'Expresso', p: 1.2, c: 'Cafés' }, { n: 'Sem preço', p: null, c: 'Cafés' }];
+    // o desenho Clássico (os desenhos novos têm testes próprios em tests/desenhos.test.mjs)
+    const c = S.novo(k, 'Casa Teste', 'classico'); c.paginas.modo = 'uma'; c.menu.itens = [{ n: 'Expresso', p: 1.2, c: 'Cafés' }, { n: 'Sem preço', p: null, c: 'Cafés' }];
     htmls[k] = S.doc(c, { horario: H, reservas: 'tok1', fidelidade: 'AbC123' }, {});
     const h = htmls[k];
     testar(`${k}: Livro de Reclamações eletrónico no rodapé`, h.includes('href="https://www.livroreclamacoes.pt/Inicio/"'));
@@ -121,7 +122,7 @@ const temSec = (h, id) => h.includes(`id="${id}"`);
     await page.evaluate(() => { dsSiteGrupo('modelo', 1); }); await page.click('#se-lado [data-modelo="restaurante"]'); await page.waitForTimeout(400);
     h = await prev(page);
     const hMenu = await page.evaluate(() => DSSite.doc(dsSiteEditor.ED.cfg, dsSiteEditor.ED.vivo, { previa: true, pagina: 'menu' }));
-    testar('trocar para restaurante mantém o título (Início) e o menu (página Carta)', h.includes('O melhor pastel da rua') && hMenu.includes('Cappuccino') && hMenu.includes('class="carta"'));
+    testar('trocar para restaurante mantém o título (Início) e o menu (página Carta)', h.includes('O melhor pastel da rua') && hMenu.includes('Cappuccino') && (hMenu.includes('class="carta"') || hMenu.includes('dm-carta')));
     testar('restaurante: botão Reservar mesa com o link do Balcão', h.includes('reservar/?r=tokR'));
     // dados legais: só o que se escreve
     await page.evaluate(() => dsSiteGrupo('contactos', 1)); await page.fill('#se-f-legal-nif', '123456789'); await page.waitForTimeout(400);

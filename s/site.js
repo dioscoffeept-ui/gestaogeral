@@ -40,7 +40,9 @@
     elegante: { nome: 'Elegante', t: "'Cormorant Garamond'", b: "'Karla'", tw: 600, ls: '0' },
     descontraida: { nome: 'Descontraída', t: "'Young Serif'", b: "'DM Sans'", tw: 400, ls: '-.01em' },
     editorial: { nome: 'Editorial', t: "'Fraunces'", b: "'Karla'", tw: 700, ls: '-.02em' },
-    suave: { nome: 'Suave', t: "'Young Serif'", b: "'Karla'", tw: 400, ls: '0' }
+    suave: { nome: 'Suave', t: "'Young Serif'", b: "'Karla'", tw: 400, ls: '0' },
+    balcao: { nome: 'Larga', t: "'Unbounded'", b: "'DM Sans'", tw: 800, ls: '-.01em' },
+    esplanada: { nome: 'Esplanada', t: "'Fraunces'", b: "'DM Sans'", tw: 800, ls: '-.01em' }
   };
   // opções de desenho (Etapa 7E). Os valores por omissão são o desenho de antes: sites já publicados não mudam.
   const ESPACOS = { compacto: { nome: 'Compacto', sp: 48, spm: 38 }, normal: { nome: 'Normal', sp: 72, spm: 54 }, amplo: { nome: 'Amplo', sp: 108, spm: 72 } };
@@ -75,13 +77,14 @@
   const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
   const DIAS3 = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
-  function novo(modelo, nome) {
+  function novo(modelo, nome, desenho) {
     const m = MODELOS[modelo] || MODELOS.cafe;
+    const dz = DESENHOS[desenho] ? desenho : DESENHO_DE[MODELOS[modelo] ? modelo : 'cafe'];   // sites novos: desenho real; 'classico' = o de antes
     return {
-      v: 1, modelo: MODELOS[modelo] ? modelo : 'cafe', nome: nome || '',
-      tema: Object.assign({}, m.tema, { espaco: 'normal', forma: 'redonda', botao: 'cheio', anim: 'suave', menuFixo: true, cta: 'auto' }), logo: '',
+      v: 1, modelo: MODELOS[modelo] ? modelo : 'cafe', desenho: dz, nome: nome || '',
+      tema: Object.assign({}, m.tema, (DESENHOS[dz] || {}).tema || {}, { espaco: 'normal', forma: 'redonda', botao: 'cheio', anim: 'suave', menuFixo: true, cta: 'auto' }), logo: '',
       paginas: { modo: 'varias', lista: listaPaginas(MODELOS[modelo] ? modelo : 'cafe') },
-      textos: Object.assign({}, m.textos),
+      textos: Object.assign({ kicker: '', faixa: '' }, m.textos),
       fotos: { capa: '', galeria: [] },
       contactos: { tel: '', email: '', morada: '', instagram: '', whatsapp: '' },
       legal: { nome: '', nif: '', morada: '', lre: '', lre_ok: false },
@@ -115,8 +118,9 @@
   }
   function estiloAj(a) { a = ajuste(a); return `object-position:${a.x}% ${a.y}%${a.z > 1 ? `;transform:scale(${a.z});transform-origin:${a.x}% ${a.y}%` : ''}`; }
   function completar(cfg) {
-    const c = Object.assign(novo(cfg && cfg.modelo), JSON.parse(JSON.stringify(cfg || {})));
-    const base = novo(c.modelo);
+    const dz = cfg && DESENHOS[cfg.desenho] ? cfg.desenho : 'classico';
+    const c = Object.assign(novo(cfg && cfg.modelo, '', dz), JSON.parse(JSON.stringify(cfg || {})));
+    const base = novo(c.modelo, '', dz);
     for (const k of ['tema', 'textos', 'fotos', 'contactos', 'legal', 'menu', 'encomendas', 'reservas', 'fidelidade']) c[k] = Object.assign({}, base[k], c[k] || {});
     if (!Array.isArray(c.fotos.galeria)) c.fotos.galeria = [];
     // enquadramento de cada foto (ponto focal x/y em %, zoom 1–3) e legendas: mapas por endereço da foto
@@ -130,6 +134,8 @@
     if (!FONTES[c.tema.fonte]) c.tema.fonte = base.tema.fonte;
     if (!FUNDOS[c.tema.fundo]) c.tema.fundo = base.tema.fundo;
     if (!/^#[0-9a-f]{6}$/i.test(c.tema.cor || '')) c.tema.cor = base.tema.cor;
+    c.desenho = dz;   // sem desenho guardado = o de antes
+    if (c.desenho === 'esplanada' && !/^#[0-9a-f]{6}$/i.test(c.tema.cor2 || '')) c.tema.cor2 = DESENHOS.esplanada.tema.cor2;
     const T0 = (cfg && cfg.tema) || {};   // ausente = desenho de antes (sites já publicados ficam iguais)
     c.tema.espaco = ESPACOS[T0.espaco] ? T0.espaco : 'normal';
     c.tema.forma = FORMAS[T0.forma] ? T0.forma : 'redonda';
@@ -207,6 +213,10 @@
 @font-face{font-family:'Karla';font-weight:400;font-display:swap;src:url(${BASE}s/fontes/karla-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Karla';font-weight:700;font-display:swap;src:url(${BASE}s/fontes/karla-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'Young Serif';font-weight:400;font-display:swap;src:url(${BASE}s/fontes/young-serif-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Unbounded';font-weight:800;font-display:swap;src:url(${BASE}s/fontes/unbounded-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Fraunces';font-weight:800;font-display:swap;src:url(${BASE}s/fontes/fraunces-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:500;font-display:swap;src:url(${BASE}s/fontes/dm-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Kaushan Script';font-weight:400;font-display:swap;src:url(${BASE}s/fontes/kaushan-script-latin-400-normal.woff2) format('woff2')}
 :root{--c:${cor};--ac:${ac};--on:${on};--bg:${B.bg};--bg2:${B.bg2};--tx:${B.tx};--t2:${B.t2};--ln:${B.linha};--ft:${F.t},Georgia,serif;--fb:${F.b},system-ui,sans-serif;--tw:${F.tw};--ls:${F.ls}}
 *{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.6 var(--fb)}
@@ -256,7 +266,7 @@ footer details p{max-width:70ch}
 .lr{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#16110E!important;border:2px solid #16110E;border-radius:10px;padding:8px 14px;font-weight:800;text-decoration:none;min-height:44px}.lr svg{width:20px;height:20px;flex:none}
 .feito{margin-left:auto;opacity:.75}
 @media (max-width:760px){body{font-size:16px}section{padding:54px 0}.top nav{display:none}.duas{grid-template-columns:1fr;gap:30px}.gal{grid-template-columns:repeat(2,1fr)}.feito{margin-left:0}}
-${MODELO_CSS[c.modelo] || ''}
+${c.desenho && c.desenho !== 'classico' ? desenhoCss(c) : (MODELO_CSS[c.modelo] || '')}
 ${cssOpcoes(c)}`;
   }
   function cssOpcoes(c) {
@@ -267,8 +277,8 @@ section{padding-top:var(--sp);padding-bottom:var(--sp)}.ex-c{border-radius:var(-
     // formas: "redondas" é o desenho original de cada modelo; as outras mudam botões, cartões e fotos
     if (c.tema.forma !== 'redonda') x.push(`.btn{border-radius:var(--rb)}.fid,.res,.ev,.prod,.passos li,.ex-c{border-radius:var(--r)!important}.gal figure,.it img{border-radius:var(--r2)}.capa .foto,.capa .foto .aj{border-radius:var(--r)!important}`);
     if (c.tema.botao === 'contorno') x.push(`.btn:not(.sec){background:transparent;color:var(--ac);box-shadow:inset 0 0 0 2px var(--c)}
-.fid .btn:not(.sec){color:var(--on);box-shadow:inset 0 0 0 2px var(--on)}${c.modelo === 'restaurante' ? '.pg-inicio .capa .btn:not(.sec){color:#fff;box-shadow:inset 0 0 0 2px #fff}' : ''}`);
-    if (!c.tema.menuFixo) x.push(`.top{position:relative}${c.modelo === 'restaurante' ? '.pg-inicio .top{position:absolute}' : ''}`);
+.fid .btn:not(.sec){color:var(--on);box-shadow:inset 0 0 0 2px var(--on)}${(c.modelo === 'restaurante' && c.desenho === 'classico') || c.desenho === 'esplanada' ? '.pg-inicio .capa .btn:not(.sec){color:#fff;box-shadow:inset 0 0 0 2px #fff}' : ''}`);
+    if (!c.tema.menuFixo) x.push(`.top{position:relative}${(c.modelo === 'restaurante' && c.desenho === 'classico') || c.desenho === 'esplanada' ? '.pg-inicio .top{position:absolute}' : ''}`);
     // menu no telemóvel: botão "Menu" que abre a lista das páginas
     x.push(`.mnav{display:none;margin-left:auto;position:relative}
 .mnav summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:var(--rb);box-shadow:inset 0 0 0 1.5px var(--ln);font-weight:700;font-size:15px;color:var(--tx)}
@@ -285,7 +295,7 @@ section{padding-top:var(--sp);padding-bottom:var(--sp)}.ex-c{border-radius:var(-
 .ex-c b{font:var(--tw) 23px/1.1 var(--ft);letter-spacing:var(--ls)}.ex-c span{color:var(--t2);font-size:15px}.ex-c em{margin-top:auto;padding-top:8px;font-style:normal;font-weight:700;color:var(--ac);font-size:15px}
 .mais{display:flex;flex-wrap:wrap;gap:10px}.mais a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:var(--rb);box-shadow:inset 0 0 0 1.5px var(--ln);color:var(--tx);text-decoration:none;font-weight:600}
 .sub main>section:first-of-type{border-top:0}`);
-    if (c.modelo === 'restaurante') x.push(`.sub .top{position:${c.tema.menuFixo ? 'sticky' : 'relative'};background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}.sub .top .marca,.sub .top nav a{color:var(--tx)}.pg-inicio .mnav summary{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}`);
+    if (c.modelo === 'restaurante' && c.desenho === 'classico') x.push(`.sub .top{position:${c.tema.menuFixo ? 'sticky' : 'relative'};background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}.sub .top .marca,.sub .top nav a{color:var(--tx)}.pg-inicio .mnav summary{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}`);
     if (c.tema.anim === 'suave') x.push(`html.anim .rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}html.anim .rv.vis{opacity:1;transform:none}
 html.anim .capa h1,html.anim .capa p,html.anim .capa .acoes,html.anim .capa .foto{animation:dsEntra .8s cubic-bezier(.2,.7,.2,1) both}html.anim .capa p{animation-delay:.08s}html.anim .capa .acoes{animation-delay:.16s}html.anim .capa .foto{animation-delay:.1s}
 @keyframes dsEntra{from{opacity:0;transform:translateY(18px)}}
@@ -313,7 +323,7 @@ footer details[open] summary~*{animation:dsAbre .2s ease}@keyframes dsAbre{from{
 @supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){.top.preso{background:var(--bg)}}
 @media (prefers-reduced-transparency:reduce){.top.preso{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}}
 @media (max-width:760px){.top.preso{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}}`);
-    if (c.modelo === 'restaurante') x.push(`.pg-inicio .top nav a,.pg-inicio .top .marca{text-shadow:0 1px 10px rgba(0,0,0,.45)}.pg-inicio .top nav a[aria-current=page]{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);color:#fff}
+    if ((c.modelo === 'restaurante' && c.desenho === 'classico') || c.desenho === 'esplanada') x.push(`.pg-inicio .top nav a,.pg-inicio .top .marca{text-shadow:0 1px 10px rgba(0,0,0,.45)}.pg-inicio .top nav a[aria-current=page]{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);color:#fff}
 @media (hover:hover) and (pointer:fine){.pg-inicio .top nav a:not([aria-current=page]):hover{background:rgba(255,255,255,.14);color:#fff}}`);
     return x.join('\n');
   }
@@ -372,6 +382,220 @@ footer details[open] summary~*{animation:dsAbre .2s ease}@keyframes dsAbre{from{
 @media (max-width:760px){.capa .w{grid-template-columns:1fr}.capa .foto{order:-1}.passos{grid-template-columns:1fr}}`
   };
 
+  // ================================================================ DESENHOS (01/01/2027)
+  // Desenhos tirados dos sites reais feitos pelo Dio'Stock: só a estrutura e o estilo. Nenhum texto, foto ou marca
+  // desses clientes entra aqui: o conteúdo é sempre o da própria casa (ou caixas "falta" na prévia).
+  // "classico" é o desenho de antes: sites já publicados (sem "desenho") ficam exatamente iguais.
+  const DESENHOS = {
+    balcao: { nome: 'Balcão', inspirado: 'Inspirado no site da Dio\'s Coffee', desc: 'Capa escura com a foto em cartão, letras largas, faixa na cor da casa e carta em cartão branco.', tema: { cor: '#983808', fundo: 'creme', fonte: 'balcao' }, para: 'cafe' },
+    esplanada: { nome: 'Esplanada', inspirado: 'Inspirado no site do Beach Pizza', desc: 'Foto a toda a largura, ondas entre secções, história em capítulos com fotos tipo polaroid e carta por separadores.', tema: { cor: '#8E4E7E', fundo: 'creme', fonte: 'esplanada', cor2: '#2F6B5B' }, para: 'restaurante' },
+    estudio: { nome: 'Estúdio', inspirado: 'Inspirado no site do Dio\'Stock', desc: 'Título grande e direto, fundo claro, cartões com sombra na cor da casa e a carta em destaque ao lado da capa.', tema: { cor: '#983808', fundo: 'creme', fonte: 'moderna' }, para: 'brunch' },
+    classico: { nome: 'Clássico', inspirado: 'O desenho de antes', desc: 'O desenho que os sites já tinham. Continua disponível.', tema: null }
+  };
+  const DESENHO_DE = { cafe: 'balcao', restaurante: 'esplanada', brunch: 'estudio' };
+  function trocarDesenho(cfg, d) {
+    if (!DESENHOS[d]) return cfg;
+    const c = JSON.parse(JSON.stringify(cfg)); c.desenho = d;
+    const t = DESENHOS[d].tema || (MODELOS[c.modelo] || MODELOS.cafe).tema;
+    c.tema = Object.assign({}, c.tema || {}, { cor: t.cor, fundo: t.fundo, fonte: t.fonte }); if (t.cor2) c.tema.cor2 = t.cor2;
+    return c;
+  }
+  const ONDA = (cor, baixo) => `<svg class="onda${baixo ? ' b' : ''}" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0,34 C240,62 480,62 720,34 C960,6 1200,6 1440,34 L1440,60 L0,60 Z" fill="${cor}"/></svg>`;
+  function desenhoCss(c) {
+    const B = FUNDOS[c.tema.fundo], cor = c.tema.cor, esc2 = mistura(cor, '#120C09', .86), on = sobreCor(cor);
+    if (c.desenho === 'balcao') return `
+:root{--esc:${esc2}}
+body{font-family:var(--fb)}h1,h2,h3{text-transform:none}
+.faixa{background:var(--esc);color:#F3E6D2;text-align:center;font-size:13.5px;padding:8px 16px}
+.top{background:var(--c);border:0}.top.preso{background:color-mix(in srgb,var(--c) 90%,transparent)}
+.top .marca,.top .marca span{color:var(--on)}.top nav a{color:color-mix(in srgb,var(--on) 86%,transparent)}
+.top nav a[aria-current=page]{background:#F3E6D2;color:#1E120D;box-shadow:none}
+.top .btn{background:transparent;color:var(--on);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--on) 80%,transparent)}
+.top .mnav summary{color:var(--on);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--on) 60%,transparent)}
+section+section{border-top:0}
+.capa{background:var(--esc);color:#F3E6D2;padding:56px 0 76px}.capa .w{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+.capa .foto{aspect-ratio:4/5;border-radius:26px;overflow:hidden;background:#2a1a12;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.capa .kick{color:#E9A46C;font-weight:700;font-size:14px;margin:0 0 14px}
+.capa h1{font-size:clamp(38px,5.6vw,68px);line-height:1.04;color:#F3E6D2}
+.capa p.sub{font-size:19px;color:rgba(243,230,210,.82);margin:20px 0 28px;max-width:40ch}
+.capa .btn{background:#F3E6D2;color:#1E120D}.capa .btn.sec{background:transparent;color:#F3E6D2;box-shadow:inset 0 0 0 1.5px rgba(243,230,210,.55)}
+.acoes{display:flex;flex-wrap:wrap;gap:12px}
+.kick2{color:var(--ac);font-weight:700;font-size:14px;margin:0 0 6px}
+.dm-menu .grid{display:grid;grid-template-columns:1fr 1fr .9fr;gap:18px;align-items:start}
+.dm-menu figure{margin:0}.dm-menu figure .aj{aspect-ratio:3/4;border-radius:22px;height:auto}.dm-menu figcaption{font-size:14px;color:var(--t2);margin-top:8px}
+.dm-carta{background:#FFFBF5;border-radius:22px;padding:22px 24px;box-shadow:0 1px 0 var(--ln)}.dm-carta h3{font-size:20px;margin-bottom:6px}
+.dm-carta .cat{margin-top:18px}.dm-carta .cat b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--t2);margin-bottom:4px}
+.dm-carta .l{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--ln);font-size:15.5px}.dm-carta .l:last-child{border-bottom:0}.dm-carta .l span:last-child{font-weight:800;white-space:nowrap}
+.dm-menu.so .grid{grid-template-columns:1fr}
+.dm-banda{background:var(--c);color:var(--on)}.dm-banda h2,.dm-banda .kick2{color:var(--on)}.dm-banda .lead{color:color-mix(in srgb,var(--on) 85%,transparent)}
+.dm-banda .btn{background:#FFFBF5;color:#1E120D}
+.dm-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.dm-card{background:#FFFBF5;color:#1E120D;border-radius:22px;padding:22px}.dm-card h3{font-size:19px;margin:10px 0 6px}.dm-card p{margin:0;color:#5E4A3E;font-size:15px}
+.dm-card .dt{display:inline-block;background:#1E120D;color:#F3E6D2;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px}
+.dm-escuro{background:var(--esc);color:#F3E6D2}.dm-escuro h2{color:#F3E6D2}.dm-escuro .lead{color:rgba(243,230,210,.82)}
+.dm-sobre .w{display:grid;grid-template-columns:.8fr 1.2fr;gap:44px;align-items:center}
+.dm-fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.dm-fotos .aj{aspect-ratio:3/4;height:auto;border-radius:20px}
+.gal figure{border-radius:20px}
+.fid{background:var(--c);color:var(--on);border-radius:26px;padding:40px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}.fid h2{color:var(--on)}.fid p{margin:0;max-width:52ch}.fid .btn{background:#FFFBF5;color:#1E120D}
+.res{background:#FFFBF5;border-radius:26px;padding:40px;display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center}
+.passos{list-style:none;padding:0;margin:0 0 26px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.passos li{background:#FFFBF5;border-radius:20px;padding:20px}.passos b{display:block;font-family:var(--ft);font-size:17px;margin-bottom:4px}
+.ev{background:#FFFBF5}
+footer{background:var(--esc);color:rgba(243,230,210,.8)}footer b,footer a,footer summary{color:#F3E6D2}
+@media (max-width:860px){.capa .w,.dm-sobre .w{grid-template-columns:1fr;gap:30px}.capa .foto{aspect-ratio:4/3}.dm-menu .grid{grid-template-columns:1fr 1fr}.dm-menu .dm-carta{grid-column:1/-1}.res{grid-template-columns:1fr;padding:28px}.passos{grid-template-columns:1fr}}`;
+    if (c.desenho === 'esplanada') {
+      const c2 = /^#[0-9a-f]{6}$/i.test(c.tema.cor2 || '') ? c.tema.cor2 : '#2F6B5B', h2c = corTexto(c2, B.bg);
+      return `
+:root{--c2:${c2};--h2c:${h2c}}
+h2,h3{color:var(--h2c)}h1{font-weight:800}
+.script{font-family:'Kaushan Script',cursive;font-weight:400;letter-spacing:0}
+.top{position:absolute;left:0;right:0;background:transparent;border:0;backdrop-filter:none}
+.pg-inicio .top .marca,.pg-inicio .top nav a{color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.45)}
+.top .btn{background:var(--c);color:var(--on)}
+.top.preso{position:fixed;background:color-mix(in srgb,var(--bg) 86%,transparent)}.top.preso .marca,.top.preso nav a{color:var(--tx)!important;text-shadow:none}
+.sub .top{position:sticky;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px)}.sub .top .marca,.sub .top nav a{color:var(--tx)}
+.pg-inicio .mnav summary{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
+section+section{border-top:0}
+.capa{position:relative;min-height:min(92vh,780px);display:flex;align-items:center;padding:110px 0 90px;color:#fff;background:#1d1713;overflow:hidden}
+.capa .fundo,.capa .fundo .sl{position:absolute;inset:0}.capa .fundo .sl{opacity:0;transition:opacity 1.2s ease}.capa .fundo .sl.on{opacity:1}
+.capa .fundo .aj{height:100%;border-radius:0}
+.capa .fundo:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,10,8,.72) 0%,rgba(15,10,8,.4) 55%,rgba(15,10,8,.15) 100%)}
+.capa .w{position:relative;width:100%}
+.capa .kick{display:inline-flex;gap:6px;align-items:center;background:#FBF1E4;color:#3b2f28;font-weight:700;font-size:13.5px;border-radius:999px;padding:6px 14px;margin:0 0 18px}.capa .kick .script{color:var(--c);font-size:15px}
+.capa h1{font-size:clamp(40px,6vw,74px);max-width:15ch;color:#fff;line-height:1.05}
+.capa p.sub{font-size:19px;max-width:42ch;margin:16px 0 28px;color:rgba(255,255,255,.9)}
+.capa .btn.sec{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75)}
+.acoes{display:flex;flex-wrap:wrap;gap:12px}
+.dots{display:flex;gap:8px;align-items:center;margin-top:34px}.dots button{width:9px;height:9px;border-radius:99px;border:0;background:rgba(255,255,255,.5);padding:0;cursor:pointer}.dots button.on{width:26px;background:#fff}
+.dots .sx{width:38px;height:38px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7);color:#fff;font-size:16px}
+.onda{display:block;width:100%;height:46px}.capa .onda{position:absolute;left:0;right:0;bottom:-1px}
+.centro{text-align:center}.centro .lead{margin-left:auto;margin-right:auto}
+.linha{position:relative;display:grid;gap:56px;margin-top:40px}
+.linha:before{content:'';position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed color-mix(in srgb,var(--c) 45%,transparent)}
+.cap{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center;position:relative}
+.cap:after{content:'';position:absolute;left:calc(50% - 7px);top:50%;width:14px;height:14px;border-radius:50%;background:var(--c2);box-shadow:0 0 0 4px var(--bg)}
+.cap:nth-child(even) .pol{order:2}
+.pol{margin:0;background:#fff;padding:12px 12px 14px;box-shadow:0 18px 40px -22px rgba(0,0,0,.45);transform:rotate(-2.5deg);max-width:380px;justify-self:center}
+.cap:nth-child(even) .pol{transform:rotate(2.5deg)}.pol .aj{aspect-ratio:4/3;height:auto;border-radius:2px}.pol figcaption{text-align:center;color:var(--c);font-size:18px;margin-top:8px}
+.cart{background:color-mix(in srgb,var(--bg2) 80%,#fff);border-radius:22px;padding:26px 28px}.cart .script{color:var(--c);font-size:19px}.cart h3{font-size:28px;margin:4px 0 10px}.cart p{margin:0;color:var(--t2)}
+.dm-banda{position:relative;background:var(--c);color:var(--on);background-image:radial-gradient(color-mix(in srgb,var(--on) 18%,transparent) 1px,transparent 1.5px);background-size:18px 18px;padding:90px 0}
+.dm-banda .onda{position:absolute;left:0;right:0}.dm-banda .onda.t{top:-1px;transform:rotate(180deg)}.dm-banda .onda.b{bottom:-1px}
+.dm-banda h2{color:var(--on)}.dm-banda .lead{color:color-mix(in srgb,var(--on) 88%,transparent)}.dm-banda .btn{background:var(--bg);color:var(--tx)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 26px}.tabs button{min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ln);background:#fff;font:700 14.5px var(--fb);color:var(--tx);cursor:pointer}.tabs button[aria-selected=true]{background:var(--c2);border-color:var(--c2);color:#fff}
+.dcarta{display:grid;grid-template-columns:1fr 1fr;gap:4px 56px}
+.dl{padding:12px 0}.dl .r{display:flex;align-items:baseline;gap:8px}.dl .n{font-weight:700}.dl .pt{flex:1;border-bottom:2px dotted var(--ln);transform:translateY(-4px)}.dl .p{font-weight:700;color:var(--c2)}.dl .d{color:var(--t2);font-size:14.5px}
+.dm-cat[hidden]{display:none}
+.gal{grid-template-columns:repeat(3,1fr);gap:26px}.gal figure{background:#fff;padding:10px 10px 12px;border-radius:2px!important;aspect-ratio:auto;box-shadow:0 16px 34px -22px rgba(0,0,0,.45);overflow:visible}
+.gal figure:nth-child(3n+1){transform:rotate(-2deg)}.gal figure:nth-child(3n+2){transform:rotate(1.5deg)}.gal figure:nth-child(3n){transform:rotate(-1deg)}
+.gal figure .aj{aspect-ratio:1;height:auto;border-radius:2px}.gal figcaption{position:static;background:none;color:var(--c);font-family:'Kaushan Script',cursive;text-align:center;font-size:17px;padding:8px 0 0}
+.fid{background:var(--bg2);border-radius:24px;padding:40px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}.fid p{margin:0;max-width:52ch;color:var(--t2)}
+.res{background:transparent;display:grid;grid-template-columns:1.2fr .8fr;gap:36px;align-items:center}
+.passos{list-style:none;padding:0;margin:0 0 26px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.passos li{background:var(--bg2);border-radius:20px;padding:20px}.passos b{display:block;font-family:var(--ft);font-size:19px;color:var(--h2c);margin-bottom:4px}
+@media (max-width:860px){.linha:before,.cap:after{display:none}.cap{grid-template-columns:1fr;gap:22px}.cap:nth-child(even) .pol{order:0}.dcarta{grid-template-columns:1fr}.gal{grid-template-columns:1fr 1fr;gap:16px}.res{grid-template-columns:1fr}.passos{grid-template-columns:1fr}.capa{min-height:88vh}}
+@media (prefers-reduced-motion:reduce){.capa .fundo .sl{transition:none}}`;
+    }
+    if (c.desenho === 'estudio') return `
+h1{font-size:clamp(44px,7vw,88px);line-height:.98;letter-spacing:-.035em}
+.top{background:transparent;border-bottom:0}.top nav a{color:var(--tx)}
+section+section{border-top:0}
+.capa{position:relative;padding:64px 0 90px;overflow:hidden}
+.capa:before{content:'';position:absolute;width:220px;height:220px;border-radius:38px;background:color-mix(in srgb,var(--c) 12%,transparent);left:-70px;bottom:40px;transform:rotate(-14deg)}
+.capa .w{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.capa p.sub{font-size:19px;color:var(--t2);margin:22px 0 30px;max-width:44ch}
+.acoes{display:flex;flex-wrap:wrap;gap:12px}.capa .btn.sec{box-shadow:inset 0 0 0 2px var(--tx)}
+.capa .cx{position:relative}
+.cartao{background:#fff;border:1.5px solid #231F20;border-radius:18px;box-shadow:10px 10px 0 var(--c);padding:20px 22px;color:#231F20}
+.cartao .foto{margin:-6px -8px 14px;border-radius:12px;overflow:hidden;aspect-ratio:16/10;background:var(--bg2)}
+.cartao h3{font-size:22px;margin:0 0 2px}.cartao .s{color:#7A6A60;font-size:13.5px;margin:0 0 10px}
+.cartao .l{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #EFE7DF;font-size:15px}.cartao .l b{white-space:nowrap}
+.cartao .pill{display:inline-block;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--ac);font-weight:800;font-size:12.5px;border-radius:999px;padding:3px 10px;float:right}
+.bl{background:#fff;border:1.5px solid var(--ln);border-radius:20px;padding:26px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.mi{background:#fff;border:1.5px solid var(--ln);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}.mi .aj{aspect-ratio:4/3;height:auto;border-radius:0}
+.mi .tx{padding:14px 16px 16px;display:flex;flex-direction:column;gap:3px;flex:1}.mi .n{font:800 18px/1.2 var(--ft);letter-spacing:-.01em}.mi .d{color:var(--t2);font-size:14.5px}.mi .p{margin-top:auto;padding-top:8px;align-self:flex-start;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--ac);font-weight:800;border-radius:999px;padding:3px 12px;margin-top:10px}
+.mcat{grid-column:1/-1;font-size:24px;margin:22px 0 0}.mcat:first-child{margin-top:0}
+.fid{background:#231F20;color:#fff;border-radius:22px;padding:40px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}.fid h2{color:#fff}.fid p{margin:0;max-width:52ch;opacity:.85}
+.res{background:#fff;border:1.5px solid #231F20;border-radius:20px;box-shadow:10px 10px 0 var(--c);padding:36px;display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center}
+.gal{gap:14px}.gal figure{border-radius:16px}
+.passos{list-style:none;padding:0;margin:0 0 26px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.passos li{background:#fff;border:1.5px solid var(--ln);border-radius:18px;padding:20px}.passos b{display:block;font-family:var(--ft);font-size:19px;margin-bottom:4px}
+.ev{background:#fff;border:1.5px solid var(--ln)}
+@media (max-width:860px){.capa .w{grid-template-columns:1fr;gap:34px}.res{grid-template-columns:1fr}.passos{grid-template-columns:1fr}.cartao{box-shadow:7px 7px 0 var(--c)}}`;
+    return '';
+  }
+  // partes de cada desenho (usam as mesmas peças do render: só o desenho muda)
+  function desenhoS(c, X) {
+    const { esc, T, nome, imgAj, capaFoto, fotos, itens, cats, falta, prev, M, acoesCapa, ligada, urlRes, urlFid, temPreco, eur, url } = X;
+    const tit = c.menu.titulo || M.menu, nota = c.menu.nota ? `<p class="nota">${esc(c.menu.nota)}</p>` : '';
+    const leg = u => String(c.fotos.legendas[u] || '').trim().slice(0, 120);
+    const kick = T.kicker ? `<p class="kick">${c.desenho === 'esplanada' ? esc(T.kicker).replace(/\*([^*]{1,40})\*/, '<span class="script">$1</span>') : esc(String(T.kicker).replace(/\*([^*]{1,40})\*/g, '$1'))}</p>` : '';
+    const semMenu = () => prev ? `<section id="menu"><div class="w"><h2>${esc(tit)}</h2>${falta('Escolha as fichas que aparecem aqui. Os preços vêm das fichas.')}</div></section>` : '';
+    const sobreP = () => T.sobre ? `<p class="lead" style="white-space:pre-line">${esc(T.sobre)}</p>` : falta('Escreva duas ou três frases sobre a casa.');
+    const R = {};
+    if (c.desenho === 'balcao') {
+      R.capa = () => `<section class="capa"><div class="w"><div class="foto">${capaFoto ? imgAj(capaFoto, '') : falta('Foto de capa (ao alto fica melhor)')}</div><div>${kick}<h1>${esc(T.titulo || nome)}</h1>${T.subtitulo ? `<p class="sub">${esc(T.subtitulo)}</p>` : ''}${acoesCapa()}</div></div></section>`;
+      R.menu = () => {
+        if (!itens.length) return semMenu();
+        const fs = fotos.slice(0, 2);
+        const carta = `<div class="dm-carta"><h3>${esc(tit)}</h3>${cats.map(g => `<div class="cat">${cats.length > 1 && g.k ? `<b>${esc(g.k)}</b>` : ''}${g.l.map(i => `<div class="l"><span>${esc(i.n)}</span><span>${temPreco(i.p) ? eur(i.p) : ''}</span></div>`).join('')}</div>`).join('')}</div>`;
+        return `<section id="menu" class="dm-menu${fs.length ? '' : ' so'}"><div class="w"><h2>${esc(tit)}</h2>${nota}<div class="grid">${fs.map(u => `<figure>${imgAj(u, leg(u), 1)}${leg(u) ? `<figcaption>${esc(leg(u))}</figcaption>` : ''}</figure>`).join('')}${carta}</div></div></section>`;
+      };
+      R.sobre = () => (T.sobre || prev) ? `<section id="sobre" class="dm-escuro dm-sobre"><div class="w"><div><h2>${esc(T.sobreTitulo || 'Sobre nós')}</h2>${sobreP()}</div>${fotos.length > 2 ? `<div class="dm-fotos">${fotos.slice(2, 5).map(u => imgAj(u, leg(u), 1)).join('')}</div>` : '<div></div>'}</div></section>` : '';
+      R.eventos = (orig) => { const h = orig(); return h ? h.replace('<section id="eventos">', '<section id="eventos" class="dm-banda">').replace(/class="evs"/, 'class="dm-cards"').replace(/class="ev"/g, 'class="dm-card"') : h; };
+    }
+    if (c.desenho === 'esplanada') {
+      R.capa = () => {
+        const sl = [capaFoto].concat(fotos).filter(Boolean).filter((u, i, a) => a.indexOf(u) === i).slice(0, 5);
+        const dots = sl.length > 1 ? `<div class="dots" role="group" aria-label="Fotos da capa"><button type="button" class="sx" data-dm="-1" aria-label="Foto anterior">←</button>${sl.map((_, i) => `<button type="button" data-dm-i="${i}" class="${i ? '' : 'on'}" aria-label="Foto ${i + 1}"></button>`).join('')}<button type="button" class="sx" data-dm="1" aria-label="Foto seguinte">→</button></div>` : '';
+        return `<section class="capa" aria-label="${esc(nome)}"><div class="fundo">${sl.map((u, i) => `<div class="sl${i ? '' : ' on'}">${imgAj(u, '', i > 0)}</div>`).join('')}</div><div class="w">${kick}<h1>${esc(T.titulo || nome)}</h1>${T.subtitulo ? `<p class="sub">${esc(T.subtitulo)}</p>` : ''}${acoesCapa()}${dots}${!sl.length && prev ? '<p style="font-size:14px;opacity:.75">Escolha uma foto de capa: fica a toda a largura. Com fotos na galeria, a capa passa por elas.</p>' : ''}</div>${ONDA('var(--bg)')}</section>`;
+      };
+      R.sobre = () => {
+        if (!T.sobre && !prev) return '';
+        const caps = String(T.sobre || '').split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
+        if (caps.length < 2) return `<section id="sobre"><div class="w centro"><h2>${esc(T.sobreTitulo || 'A nossa história')}</h2>${sobreP()}${prev && caps.length === 1 ? '<p class="nota">Dica: separe a história em parágrafos (linha em branco entre eles) e cada um vira um capítulo com uma foto.</p>' : ''}</div></section>`;
+        const fs = fotos.slice(1);
+        return `<section id="sobre"><div class="w"><div class="centro"><h2>${esc(T.sobreTitulo || 'A nossa história')}</h2></div><div class="linha">${caps.slice(0, 6).map((p, i) => { const u = fs[i % Math.max(1, fs.length)]; const l = u ? leg(u) : ''; const [t1, ...resto] = p.split('\n'); const temT = resto.length && t1.length <= 70;
+          return `<div class="cap">${u ? `<figure class="pol">${imgAj(u, l, 1)}${l ? `<figcaption class="script">${esc(l)}</figcaption>` : ''}</figure>` : '<div></div>'}<div class="cart"><span class="script">Capítulo ${i + 1}</span>${temT ? `<h3>${esc(t1)}</h3><p style="white-space:pre-line">${esc(resto.join('\n'))}</p>` : `<p style="white-space:pre-line">${esc(p)}</p>`}</div></div>`; }).join('')}</div></div></section>`;
+      };
+      R.menu = () => {
+        if (!itens.length) return semMenu();
+        const com = cats.length > 1;
+        const lista = g => `<div class="dcarta">${g.l.map(i => `<div class="dl"><div class="r"><span class="n">${esc(i.n)}</span><span class="pt"></span>${temPreco(i.p) ? `<span class="p">${eur(i.p)}</span>` : ''}</div>${i.d ? `<div class="d">${esc(i.d)}</div>` : ''}</div>`).join('')}</div>`;
+        return `<section id="menu"><div class="w"><h2>${esc(tit)}</h2>${nota}${com ? `<div class="tabs" role="tablist" aria-label="Categorias">${cats.map((g, i) => `<button type="button" role="tab" aria-selected="${i ? 'false' : 'true'}" data-dm-tab="${i}">${esc(g.k || 'Outros')}</button>`).join('')}</div>` : ''}${cats.map((g, i) => `<div class="dm-cat" data-dm-cat="${i}"${com && i ? ' data-esconde="1"' : ''} role="${com ? 'tabpanel' : 'group'}">${!com && g.k ? `<h3>${esc(g.k)}</h3>` : ''}${lista(g)}</div>`).join('')}</div></section>`;
+      };
+      R.reservas = () => {
+        if (!urlRes && !prev) return '';
+        return `<section id="reservas" class="dm-banda">${ONDA('var(--bg)', 0).replace('class="onda"', 'class="onda t"')}<div class="w"><div class="res"><div><h2>Reservar mesa</h2><p class="lead" style="margin-bottom:22px">${esc(c.reservas.texto)}</p>${urlRes ? `<a class="btn" href="${esc(urlRes)}">Escolher dia e hora</a>` : falta('As reservas online estão desligadas. Ligue-as aqui no editor.')}</div><div></div></div></div>${ONDA('var(--bg)').replace('class="onda"', 'class="onda b"')}</section>`;
+      };
+    }
+    if (c.desenho === 'estudio') {
+      R.capa = () => {
+        const mostrar = itens.slice(0, 4);
+        const cartao = `<div class="cartao">${capaFoto ? `<div class="foto">${imgAj(capaFoto, '')}</div>` : (prev ? `<div class="foto">${falta('Foto de capa')}</div>` : '')}${mostrar.length ? `<span class="pill">${esc(tit)}</span><h3>${esc(nome)}</h3><p class="s">${esc(itens.length)} ${itens.length === 1 ? 'opção' : 'opções'} na carta</p>${mostrar.map(i => `<div class="l"><span>${esc(i.n)}</span><b>${temPreco(i.p) ? eur(i.p) : ''}</b></div>`).join('')}` : ''}</div>`;
+        return `<section class="capa"><div class="w"><div>${kick}<h1>${esc(T.titulo || nome)}</h1>${T.subtitulo ? `<p class="sub">${esc(T.subtitulo)}</p>` : ''}${acoesCapa()}</div><div class="cx">${cartao}</div></div></section>`;
+      };
+      R.menu = () => {
+        if (!itens.length) return semMenu();
+        return `<section id="menu"><div class="w"><h2>${esc(tit)}</h2>${nota}<div class="grade">${cats.map(g => (cats.length > 1 && g.k ? `<h3 class="mcat">${esc(g.k)}</h3>` : '') + g.l.map(i => `<article class="mi">${url(i.f) ? imgAj(url(i.f), '', 1) : ''}<div class="tx"><span class="n">${esc(i.n)}</span>${i.d ? `<span class="d">${esc(i.d)}</span>` : ''}${temPreco(i.p) ? `<span class="p">${eur(i.p)}</span>` : ''}</div></article>`).join('')).join('')}</div></div></section>`;
+      };
+      R.sobre = () => (T.sobre || prev) ? `<section id="sobre"><div class="w"><div class="bl"><h2>${esc(T.sobreTitulo || 'Sobre nós')}</h2>${sobreP()}</div></div></section>` : '';
+    }
+    return R;
+  }
+  // comportamento dos desenhos (público e prévia): separadores da carta e fotos da capa a passar
+  function ativar(d) {
+    d = d || document; var w = d.defaultView || window;
+    var tabs = d.querySelectorAll('[data-dm-tab]');
+    tabs.forEach(function (b) { b.addEventListener('click', function () { var i = b.getAttribute('data-dm-tab'); tabs.forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); }); d.querySelectorAll('[data-dm-cat]').forEach(function (p) { p.hidden = p.getAttribute('data-dm-cat') !== i; }); }); });
+    d.querySelectorAll('[data-esconde]').forEach(function (p) { p.hidden = true; });
+    var sl = d.querySelectorAll('.capa .fundo .sl'); if (sl.length < 2) return;
+    var i = 0, pts = d.querySelectorAll('[data-dm-i]'), tm = null, parado = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function ir(n) { i = (n + sl.length) % sl.length; sl.forEach(function (s, k) { s.classList.toggle('on', k === i); }); pts.forEach(function (p, k) { p.classList.toggle('on', k === i); }); }
+    function seguir() { clearInterval(tm); if (!parado) tm = setInterval(function () { ir(i + 1); }, 5500); }
+    pts.forEach(function (p) { p.addEventListener('click', function () { ir(+p.getAttribute('data-dm-i')); seguir(); }); });
+    d.querySelectorAll('[data-dm]').forEach(function (b) { b.addEventListener('click', function () { ir(i + (+b.getAttribute('data-dm'))); seguir(); }); });
+    seguir();
+  }
+  const ATIVAR_JS = '<script>(' + ativar.toString() + ')(document)<\/script>';
+
   function render(cfg0, vivo, op) {
     op = op || {}; vivo = vivo || {};
     const c = completar(cfg0), M = MODELOS[c.modelo], prev = !!op.previa;
@@ -413,11 +637,12 @@ footer details[open] summary~*{animation:dsAbre .2s ease}@keyframes dsAbre{from{
     const logo = url(c.logo);
     const marcaHref = varias ? link('inicio') : '#';
     const mnav = nav ? `<details class="mnav"><summary aria-label="Abrir o menu"><i aria-hidden="true"></i>Menu</summary><nav aria-label="Páginas">${nav}</nav></details>` : '';
-    const topo = `<header class="top"><div class="w"><a class="marca" href="${esc(marcaHref)}"${varias ? ' data-pag="inicio"' : ''}>${logo ? `<img src="${esc(logo)}" alt="">` : ''}<span>${esc(nome)}</span></a><nav aria-label="${varias ? 'Páginas' : 'Secções'}">${nav}</nav>${ctaTopo}${mnav}</div></header>`;
+    const faixa = c.desenho === 'balcao' && T.faixa ? `<div class="faixa">${esc(T.faixa)}</div>` : '';
+    const topo = faixa + `<header class="top"><div class="w"><a class="marca" href="${esc(marcaHref)}"${varias ? ' data-pag="inicio"' : ''}>${logo ? `<img src="${esc(logo)}" alt="">` : ''}<span>${esc(nome)}</span></a><nav aria-label="${varias ? 'Páginas' : 'Secções'}">${nav}</nav>${ctaTopo}${mnav}</div></header>`;
 
     const acoesCapa = () => {
       const b = [];
-      if (c.modelo === 'restaurante' && ligada('reservas') && urlRes) b.push(`<a class="btn" href="${esc(urlRes)}">Reservar mesa</a>`);
+      if ((c.modelo === 'restaurante' || c.desenho === 'esplanada') && ligada('reservas') && urlRes) b.push(`<a class="btn" href="${esc(urlRes)}">Reservar mesa</a>`);
       if (c.modelo === 'brunch' && ligada('encomendas') && urlEnc) b.push(`<a class="btn" href="${esc(urlEnc)}">Encomendar para levantar</a>`);
       if (ligada('menu') && itens.length) b.push(`<a class="btn${b.length ? ' sec' : ''}" href="${esc(irPara('menu'))}"${dPag('menu')}>Ver ${esc((c.menu.titulo || M.menu).toLowerCase())}</a>`);
       if (ligada('contactos') && ct.morada) b.push(`<a class="btn sec" href="${esc(irPara('contactos'))}"${dPag('contactos')}>Como chegar</a>`);
@@ -443,7 +668,7 @@ footer details[open] summary~*{animation:dsAbre .2s ease}@keyframes dsAbre{from{
     S.reservas = () => {
       if (!urlRes && !prev) return '';
       const hl = ligada('horario') ? [] : horarioLinhas(vivo.horario);
-      return `<section id="reservas"><div class="w"><div class="res" style="${c.modelo === 'restaurante' ? '' : 'background:var(--bg2);border-radius:var(--r);padding:40px'}"><div><h2>Reservar mesa</h2><p class="lead" style="margin-bottom:22px">${esc(c.reservas.texto)}</p>${urlRes ? `<a class="btn" href="${esc(urlRes)}">Escolher dia e hora</a>` : falta('As reservas online estão desligadas. Ligue-as aqui no editor (Secções → Reservas) ou em Balcão → Reservas para o botão Reservar aparecer.')}</div>${hl.length ? `<ul class="hor">${hl.map(l => `<li><span>${esc(l.dias)}</span><span>${esc(l.t)}</span></li>`).join('')}</ul>` : ''}</div></div></section>`;
+      return `<section id="reservas"><div class="w"><div class="res" style="${c.modelo === 'restaurante' || c.desenho !== 'classico' ? '' : 'background:var(--bg2);border-radius:var(--r);padding:40px'}"><div><h2>Reservar mesa</h2><p class="lead" style="margin-bottom:22px">${esc(c.reservas.texto)}</p>${urlRes ? `<a class="btn" href="${esc(urlRes)}">Escolher dia e hora</a>` : falta('As reservas online estão desligadas. Ligue-as aqui no editor (Secções → Reservas) ou em Balcão → Reservas para o botão Reservar aparecer.')}</div>${hl.length ? `<ul class="hor">${hl.map(l => `<li><span>${esc(l.dias)}</span><span>${esc(l.t)}</span></li>`).join('')}</ul>` : ''}</div></div></section>`;
     };
     S.galeria = () => fotos.length ? `<section id="fotos"><div class="w"><h2>Fotos</h2><div class="gal">${fotos.map(f => { const l = String(c.fotos.legendas[f] || '').trim().slice(0, 120); return `<figure>${imgAj(f, l, 1)}${l ? `<figcaption>${esc(l)}</figcaption>` : ''}</figure>`; }).join('')}</div></div></section>` : (prev ? `<section id="fotos"><div class="w"><h2>Fotos</h2>${falta('Adicione até 12 fotos da casa e dos pratos.')}</div></section>` : '');
     S.eventos = () => {
@@ -457,11 +682,11 @@ footer details[open] summary~*{animation:dsAbre .2s ease}@keyframes dsAbre{from{
       if (!urlEnc && !prev) return '';
       const bt = enc.modo === 'online' ? 'Encomendar online' : enc.modo === 'whatsapp' ? 'Encomendar por WhatsApp' : 'Ligar para encomendar';
       const passo2 = enc.modo === 'online' ? 'Paga no telemóvel. O pedido chega logo ao nosso balcão.' : enc.modo === 'whatsapp' ? 'Envie a lista por WhatsApp. Confirmamos a hora.' : 'Ligue e diga o que quer e a que horas.';
-      return `<section id="encomendar"><div class="w"><h2>Encomendar para levantar</h2><p class="lead">${esc(enc.texto || '')}</p><ol class="passos" style="${c.modelo === 'brunch' ? '' : 'list-style:decimal;padding-left:22px;display:block'}"><li><b>Escolha</b>Veja os produtos e os preços.</li><li><b>Encomende</b>${esc(passo2)}</li><li><b>Levante</b>Passe no balcão à hora combinada.</li></ol>${urlEnc ? `<a class="btn" href="${esc(urlEnc)}">${bt}</a>` : falta(enc.modo === 'online' ? 'O menu online ainda não está ativo no Balcão.' : enc.modo === 'whatsapp' ? 'Escreva o número de WhatsApp nos contactos.' : 'Escreva o telefone nos contactos.')}</div></section>`;
+      return `<section id="encomendar"><div class="w"><h2>Encomendar para levantar</h2><p class="lead">${esc(enc.texto || '')}</p><ol class="passos" style="${c.modelo === 'brunch' || c.desenho !== 'classico' ? '' : 'list-style:decimal;padding-left:22px;display:block'}"><li><b>Escolha</b>Veja os produtos e os preços.</li><li><b>Encomende</b>${esc(passo2)}</li><li><b>Levante</b>Passe no balcão à hora combinada.</li></ol>${urlEnc ? `<a class="btn" href="${esc(urlEnc)}">${bt}</a>` : falta(enc.modo === 'online' ? 'O menu online ainda não está ativo no Balcão.' : enc.modo === 'whatsapp' ? 'Escreva o número de WhatsApp nos contactos.' : 'Escreva o telefone nos contactos.')}</div></section>`;
     };
     S.fidelidade = () => {
       if (!urlFid && !prev) return '';
-      return `<section id="cartao"><div class="w"><div class="fid" style="${c.modelo === 'cafe' ? '' : 'background:var(--bg2);border-radius:var(--r);padding:40px;display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:space-between'}"><div><h2>Cartão de fidelidade</h2><p>${esc(c.fidelidade.texto)}</p></div>${urlFid ? `<a class="btn" href="${esc(urlFid)}">Pedir o meu cartão</a>` : falta('Ligue o cartão de fidelidade no Balcão para o botão aparecer.')}</div></div></section>`;
+      return `<section id="cartao"><div class="w"><div class="fid" style="${c.modelo === 'cafe' || c.desenho !== 'classico' ? '' : 'background:var(--bg2);border-radius:var(--r);padding:40px;display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:space-between'}"><div><h2>Cartão de fidelidade</h2><p>${esc(c.fidelidade.texto)}</p></div>${urlFid ? `<a class="btn" href="${esc(urlFid)}">Pedir o meu cartão</a>` : falta('Ligue o cartão de fidelidade no Balcão para o botão aparecer.')}</div></div></section>`;
     };
     S.horario = () => {
       const hl = horarioLinhas(vivo.horario);
@@ -480,6 +705,11 @@ footer details[open] summary~*{animation:dsAbre .2s ease}@keyframes dsAbre{from{
       const hl = ligada('horario') ? [] : horarioLinhas(vivo.horario);
       return `<section id="contactos"><div class="w"><div class="duas"><div><h2>${ct.morada ? 'Onde estamos' : 'Contactos'}</h2><div class="cont">${l.join('')}</div></div>${hl.length ? `<div><h2>Horário</h2><ul class="hor">${hl.map(x => `<li><span>${esc(x.dias)}</span><span>${esc(x.t)}</span></li>`).join('')}</ul></div>` : ''}</div></div></section>`;
     };
+    if (c.desenho !== 'classico') {
+      const origEv = S.eventos, R = desenhoS(c, { esc, T, nome, imgAj, capaFoto, fotos, itens, cats, falta, prev, M, acoesCapa, ligada, urlRes, urlFid, temPreco, eur, url });
+      for (const k of Object.keys(R)) { const f = R[k]; S[k] = k === 'eventos' ? () => f(origEv) : f; }
+      if (c.desenho === 'balcao') { const oF = S.fidelidade; S.fidelidade = () => oF().replace(/ style="background:var\(--bg2\)[^"]*"/, ''); }
+    }
     const anim = c.tema.anim === 'suave' && (!prev || !!op.anim);
     const comRv = h => anim ? h.replace(/<section id="/g, '<section class="rv" id="') : h;
     let corpo;
@@ -520,9 +750,9 @@ footer details[open] summary~*{animation:dsAbre .2s ease}@keyframes dsAbre{from{
   }
   function doc(cfg, vivo, op) {
     const r = render(cfg, vivo, op);
-    return `<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(r.titulo)}</title><style>${r.css}</style></head><body>${r.html}${VIDRO_JS}${op && op.previa ? '<script>document.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;const pg=a.dataset.pag;if(pg){e.preventDefault();parent.postMessage({dsPag:pg},"*");return;}const h=a.getAttribute("href")||"";if(h.startsWith("#")){e.preventDefault();const t=document.querySelector(h==="#"?"body":h);t&&t.scrollIntoView({behavior:"smooth"});return;}e.preventDefault();parent.postMessage({dsSiteLink:h},"*");});</script>' : ''}<script>document.addEventListener("click",e=>{const a=e.target.closest(".mnav a");if(a){const d=a.closest("details");if(d)d.open=false;}});</script>${r.anim ? '<script>(' + animar.toString() + ')(document);</script>' : ''}</body></html>`;
+    return `<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(r.titulo)}</title><style>${r.css}</style></head><body>${r.html}${VIDRO_JS}${ATIVAR_JS}${op && op.previa ? '<script>document.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;const pg=a.dataset.pag;if(pg){e.preventDefault();parent.postMessage({dsPag:pg},"*");return;}const h=a.getAttribute("href")||"";if(h.startsWith("#")){e.preventDefault();const t=document.querySelector(h==="#"?"body":h);t&&t.scrollIntoView({behavior:"smooth"});return;}e.preventDefault();parent.postMessage({dsSiteLink:h},"*");});</script>' : ''}<script>document.addEventListener("click",e=>{const a=e.target.closest(".mnav a");if(a){const d=a.closest("details");if(d)d.open=false;}});</script>${r.anim ? '<script>(' + animar.toString() + ')(document);</script>' : ''}</body></html>`;
   }
-  const api = { vidroTopo, MODELOS, SECCOES, FONTES, FUNDOS, CORES, ESPACOS, FORMAS, BOTOES, ANIM, CTAS, PAGINAS, PAG_DE, paginasVisiveis, paginasComConteudo, nomePagina, listaPaginas, animar, novo, completar, trocarModelo, render, doc, horarioLinhas, esc, url, corTexto, contraste, ajuste, estiloAj, lreUrl, LRE };
+  const api = { ativar, DESENHOS, DESENHO_DE, trocarDesenho, vidroTopo, MODELOS, SECCOES, FONTES, FUNDOS, CORES, ESPACOS, FORMAS, BOTOES, ANIM, CTAS, PAGINAS, PAG_DE, paginasVisiveis, paginasComConteudo, nomePagina, listaPaginas, animar, novo, completar, trocarModelo, render, doc, horarioLinhas, esc, url, corTexto, contraste, ajuste, estiloAj, lreUrl, LRE };
   root.DSSite = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

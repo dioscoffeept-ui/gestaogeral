@@ -13,7 +13,7 @@ const S = createRequire(import.meta.url)(path.join(raiz, 's/site.js'));
 const H = { dias: { 0: { aberto: true, abre: '12:00', fecha: '23:00' }, 1: { aberto: false }, 2: { aberto: true, abre: '12:00', fecha: '23:00' }, 3: { aberto: true, abre: '12:00', fecha: '23:00' }, 4: { aberto: true, abre: '12:00', fecha: '23:00' }, 5: { aberto: true, abre: '12:00', fecha: '23:00' }, 6: { aberto: true, abre: '12:00', fecha: '23:00' } } };
 const VIVO = { horario: H, reservas: 'tokR', fidelidade: 'AbC123', pedir: 'p1', nome: 'Casa' };
 function cheio(m, nome) {
-    const c = S.novo(m, nome || 'Casa do Mar');
+    const c = S.novo(m, nome || 'Casa do Mar', 'classico');   // páginas do desenho Clássico (os desenhos novos: tests/desenhos.test.mjs)
     c.textos.sobre = 'Abrimos em 1998, à beira-mar. Peixe do dia, forno a lenha e uma esplanada para o pôr do sol.';
     c.menu.itens = [{ n: 'Bacalhau à Brás', p: 13.5, c: 'Pratos', f: 'https://exemplo.pt/prato.jpg' }, { n: 'Polvo à lagareiro', p: 18, c: 'Pratos' }, { n: 'Pastel de nata', p: 1.6, c: 'Sobremesas' }];
     c.fotos.capa = 'https://exemplo.pt/capa.jpg'; c.fotos.galeria = ['https://exemplo.pt/g1.jpg', 'https://exemplo.pt/g2.jpg', 'https://exemplo.pt/g3.jpg'];
@@ -28,7 +28,7 @@ const textos = h => [...h.matchAll(/>([^<>]+)<\/a>/g)].map(m => m[1]);
 
 // ---------------------------------------------------------------- 1. desenho: páginas
 {
-    testar('6 conjuntos de letras (2 novos: Editorial e Suave)', Object.keys(S.FONTES).length === 6 && S.FONTES.editorial && S.FONTES.suave);
+    testar('conjuntos de letras: os 6 de antes (com Editorial e Suave) e as 2 dos desenhos novos', Object.keys(S.FONTES).length === 8 && S.FONTES.editorial && S.FONTES.suave && S.FONTES.balcao && S.FONTES.esplanada);
     for (const m of ['cafe', 'restaurante', 'brunch']) {
         const c = cheio(m), L = S.paginasComConteudo(c, VIVO).map(p => p.k);
         testar(`${m}: site novo já vem em várias páginas`, c.paginas.modo === 'varias' && L[0] === 'inicio' && L.includes('menu') && L.includes('contactos'), L);
