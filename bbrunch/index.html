@@ -78,7 +78,7 @@ h1 em,h2 em{font-style:italic;color:var(--turquesa)}
 .nav .marca{display:flex;align-items:center;gap:11px;text-decoration:none;font-family:'Fraunces',serif;font-weight:700;font-size:21px;letter-spacing:-.01em}
 .nav .marca img{width:40px;height:40px;border-radius:50%}
 .nav .links{display:flex;gap:28px;margin-left:auto}
-.nav .links a{text-decoration:none;font-weight:500;font-size:15.5px;color:var(--cinza)}
+.nav .links a{text-decoration:none;font-weight:700;font-size:15.5px;color:var(--cinza)}
 .nav .links a:hover{color:var(--tinta)}
 .nav .btn{padding:12px 20px;font-size:15px}
 @media(max-width:860px){.nav .links{display:none}.nav .btn{margin-left:auto}}
@@ -90,13 +90,14 @@ h1 em,h2 em{font-style:italic;color:var(--turquesa)}
 .nav{transition:background .3s,color .3s,border-color .3s}
 
 /* ---------- topo: imagem limpa a toda a largura ---------- */
-.capa{position:sticky;top:0;z-index:0;height:100svh;min-height:520px;max-height:980px;margin-top:-72px;background:var(--tinta);overflow:hidden}
+.capa{position:sticky;top:0;z-index:0;height:calc(100svh - 64px);min-height:520px;max-height:980px;margin-top:-72px;background:var(--tinta);overflow:hidden}
 .capa img,.capa video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 40%;will-change:transform}
 .capa .veu{position:absolute;inset:0;z-index:1;background:#141c1c;opacity:0;pointer-events:none}
 /* o resto da página sobe por cima da foto */
 main>section:not(.capa){position:relative;z-index:1}
 .hero,.coz,.aval,.vis,.largura{background:var(--papel)}
 .hero{border-radius:28px 28px 0 0;box-shadow:0 -30px 60px -30px rgba(20,28,28,.35)}
+
 .capa::before{content:"";position:absolute;inset:0 0 auto;height:170px;z-index:1;background:linear-gradient(180deg,rgba(20,28,28,.6),rgba(20,28,28,.2) 60%,transparent)}
 .capa .pausa{position:absolute;z-index:2;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(251,246,236,.9);color:var(--tinta);font-size:15px;cursor:pointer}
 .capa .desce{position:absolute;z-index:2;left:50%;bottom:22px;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(251,246,236,.9);color:var(--tinta);text-decoration:none;font-size:18px}
@@ -106,6 +107,7 @@ main>section:not(.capa){position:relative;z-index:1}
 .hero .w{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(30px,5vw,80px);align-items:end}
 @media(max-width:900px){.hero .w{grid-template-columns:1fr}}
 .hero h1{font-size:clamp(52px,8.4vw,120px);margin:16px 0 22px;letter-spacing:-.03em}
+.hero h1 .t1{color:var(--azul)} .hero h1 .t2{color:var(--terra)} .hero h1 .t3{color:var(--turquesa)}
 .hero p.l{font-size:clamp(17px,1.5vw,20px);color:var(--cinza);max-width:52ch;margin:0 0 30px}
 .hero .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .info-c{align-self:center;background:#fff;border-radius:var(--raio);padding:26px 26px 22px;box-shadow:0 24px 50px -34px rgba(30,42,43,.5)}
@@ -212,7 +214,7 @@ main>section:not(.capa){position:relative;z-index:1}
 .vis figure{margin:0;border-radius:var(--raio);overflow:hidden;aspect-ratio:4/5;background:var(--papel2)}
 .vis figure img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform:scale(1.3);transform-origin:50% 50%}
 .vis address{font-style:normal;font-size:20px;white-space:pre-line;margin:6px 0 26px;font-family:'Fraunces',serif;line-height:1.35}
-.vis h3{font-family:'DM Sans',sans-serif;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--terra);margin:0 0 10px}
+.vis h3{font-family:'DM Sans',sans-serif;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--turquesa);margin:0 0 10px}
 .horario{list-style:none;padding:0;margin:0 0 28px;display:grid}
 .horario li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--risco);padding:11px 0;font-size:16px}
 .horario li:last-child{border-bottom:1px solid var(--risco)}
@@ -456,7 +458,7 @@ const RES={token:'ayjhifvby3',grupo:6,diasMostrar:120};
 const F=(n,alt)=>({foto:{src:'fotos/'+n+'.jpg'},alt});
 const DEFAULTS={
  "topo":{"kick":"Bistrô · Bar · Specialty Coffee","titulo":"Lunch, Coffee *& Drinks*","texto":"Pratos cheios de cor, café de especialidade e drinks, com esplanada no centro de Cascais.","foto":{"src":"fotos/tres-bowls-esplanada.jpg"},"alt":"Três bowls numa mesa amarela da esplanada do B Brunch","video":null},
- "sobre":{"titulo":"Uma esplanada *na vila*","texto":"Bowls cheios de cor, ovos, waffles, açaí e café de especialidade, servidos ao sol da calçada de Cascais.","foto":{"src":"fotos/esplanada.jpg"},"alt":"A esplanada do B Brunch com a mesa posta","foto2":{"src":"fotos/almoco-esplanada.jpg"},"alt2":"Almoço na esplanada do B Brunch"},
+ "sobre":{"titulo":"Uma esplanada *na vila*","texto":"Bowls cheios de cor, ovos, waffles, açaí e café de especialidade, servidos ao sol da calçada de Cascais.","foto":{"src":"fotos/spritz-mar.jpg"},"alt":"Limoncello Spritz e Aperol Spritz","foto2":{"src":"fotos/almoco-esplanada.jpg"},"alt2":"Almoço na esplanada do B Brunch"},
  "pilares":[{"titulo":"Bistrô","texto":"Lunch e brunch, doce ou salgado."},{"titulo":"Bar","texto":"Sumos, smoothies e drinks."},{"titulo":"Specialty Coffee","texto":"Café de especialidade, tirado com cuidado."}],
  "carta":{"titulo":"Da cozinha *para a mesa*","texto":"Comida pensada para qualquer hora do dia, ingredientes frescos e cozinhados com intenção.","nota":"Preços em euros, com IVA incluído. Informe-nos de alergias ao reservar.","vazia":"Acompanha os novos pratos através do nosso Instagram."},
  "pratos":[],
@@ -492,7 +494,7 @@ function videoHTML(v,cls){return `<video ${cls?`class="${cls}"`:''} src="${esc(v
 function init(C){
   ao('#ano').textContent=new Date().getFullYear();
   /* topo */
-  ao('#tKick').textContent=C.topo.kick; ao('#tTitulo').innerHTML=fmt(C.topo.titulo); ao('#tTexto').innerHTML=fmt(C.topo.texto);
+  ao('#tKick').textContent=C.topo.kick; {const tt=String(C.topo.titulo||'').replace(/\*/g,'').match(/^(.*?,)\s*(.*?)\s*(&.*)$/);ao('#tTitulo').innerHTML=tt?`<span class="t1">${esc(tt[1])}</span> <span class="t2">${esc(tt[2])}</span> <em class="t3">${esc(tt[3])}</em>`:fmt(C.topo.titulo)} ao('#tTexto').innerHTML=fmt(C.topo.texto);
   ao('#tOnde').textContent=(C.visitar.morada||'').split('\n')[0];
   ao('#topoMedia').innerHTML=vsrc(C.topo.video)?videoHTML(C.topo.video)+'<button class="pausa" type="button" id="vPausa" aria-label="Pausar vídeo">❚❚</button>':(src(C.topo.foto)?`<img src="${esc(src(C.topo.foto))}" alt="${esc(C.topo.alt||'')}" fetchpriority="high">`:'');
   const vp=ao('#vPausa');if(vp){const v=ao('#topoMedia video');vp.addEventListener('click',()=>{if(v.paused){v.play();vp.textContent='❚❚';vp.setAttribute('aria-label','Pausar vídeo')}else{v.pause();vp.textContent='▶';vp.setAttribute('aria-label','Ver vídeo')}})}
