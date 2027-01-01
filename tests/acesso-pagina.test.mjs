@@ -48,6 +48,9 @@ async function abrir(opts = {}) {
     // recuperar
     await page.evaluate(() => authShow('reset')); await page.waitForTimeout(200);
     const r = await page.evaluate(() => ({ t: document.getElementById('ac-titulo').textContent, plano: !!document.getElementById('ac-plano-box') && !document.getElementById('ac-plano-box').hidden, campos: [...document.querySelectorAll('#auth-form-first input')].filter(e => e.offsetParent).map(e => e.id) }));
+    await page.fill('#first-email', 'ana@'); await page.locator('#first-email').blur(); await page.waitForTimeout(600);
+    testar('recuperar: e-mail incompleto mostra um só aviso (sem aviso a dobrar)', await page.evaluate(() => document.querySelectorAll('#auth-screen .ac-erro, #auth-screen .ds-fe').length === 1));
+    await page.fill('#first-email', '');
     testar('recuperar: mesmo cartão, só pede o e-mail, sem escolha de plano', r.t === 'Recuperar acesso' && !r.plano && r.campos.join() === 'first-email', r);
     // nova palavra-passe: olho nos dois campos e validação
     await page.evaluate(() => { ['auth-form-login','auth-form-colab','auth-form-first','auth-form-code'].forEach(id => document.getElementById(id).classList.add('hidden')); document.getElementById('auth-form-password').classList.remove('hidden'); }); await page.waitForTimeout(200);

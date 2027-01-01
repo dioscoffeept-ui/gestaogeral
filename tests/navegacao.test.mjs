@@ -98,7 +98,7 @@ const aba = page => page.evaluate(() => { const v = [...document.querySelectorAl
 {
     const page = await abrir(390, 844);
     const bar = await page.evaluate(() => [...document.querySelectorAll('#ds-nav2 button')].map(b => b.dataset.k));
-    testar('telemóvel: barra curta Início, Fichas, Ingredientes, Vendas, Menu', JSON.stringify(bar) === JSON.stringify(['home', 'fichas', 'ingredientes', 'vendas', '__menu']), bar);
+    testar('telemóvel: barra curta Início, Fichas, Ingredientes, Equipa, Menu (01/01/2027: Equipa no lugar de Vendas)', JSON.stringify(bar) === JSON.stringify(['home', 'fichas', 'ingredientes', 'equipa', '__menu']), bar);
     testar('telemóvel: sem menu lateral nem menu de cima', !(await visivel(page, '#ds-lado')) && !(await visivel(page, '#main-nav')));
     testar('telemóvel: o "Menu" mostra quantos há para tratar', await page.evaluate(() => +document.querySelector('#ds-nav2 [data-k="__menu"] .ds-n').textContent === dsPorTratar().length));
     await page.tap('#ds-nav2 [data-k="__menu"]'); await page.waitForTimeout(250);
@@ -108,10 +108,10 @@ const aba = page => page.evaluate(() => { const v = [...document.querySelectorAl
     await page.keyboard.press('Escape'); await page.waitForTimeout(150);
     testar('Esc fecha o menu', !(await visivel(page, '#ds-menu2')));
     await page.tap('#ds-nav2 [data-k="__menu"]'); await page.waitForTimeout(200);
-    await page.tap('#ds-menu2 [data-k="equipa"]'); await page.waitForTimeout(300);
-    testar('escolher no menu: fecha e abre a página (Equipa), e o botão Menu fica ativo', (await aba(page)) === 'tab-equipa' && !(await visivel(page, '#ds-menu2')) && await page.evaluate(() => document.querySelector('#ds-nav2 [data-k="__menu"]').classList.contains('on')));
-    await page.tap('#ds-nav2 [data-k="vendas"]'); await page.waitForTimeout(300);
-    testar('1 toque em Vendas abre as vendas e fica ativo', (await aba(page)) === 'tab-sales' && await page.evaluate(() => document.querySelector('#ds-nav2 [data-k="vendas"]').classList.contains('on')));
+    await page.tap('#ds-menu2 [data-k="vendas"]'); await page.waitForTimeout(300);
+    testar('escolher no menu: fecha e abre a página (Vendas), e o botão Menu fica ativo', (await aba(page)) === 'tab-sales' && !(await visivel(page, '#ds-menu2')) && await page.evaluate(() => document.querySelector('#ds-nav2 [data-k="__menu"]').classList.contains('on')));
+    await page.tap('#ds-nav2 [data-k="equipa"]'); await page.waitForTimeout(300);
+    testar('1 toque em Equipa abre a equipa e fica ativo', (await aba(page)) === 'tab-equipa' && await page.evaluate(() => document.querySelector('#ds-nav2 [data-k="equipa"]').classList.contains('on')));
     await page.tap('#ds-nav2 [data-k="home"]'); await page.waitForTimeout(300);
     const cobre = await page.evaluate(() => { const b = document.getElementById('ds-nav2').getBoundingClientRect(); const l = [...document.querySelectorAll('#ds-hoje button, #tab-home button')].filter(x => x.offsetParent); window.scrollTo(0, document.body.scrollHeight); const u = l[l.length - 1].getBoundingClientRect(); return u.bottom <= b.top + 1; });
     testar('telemóvel: a barra de baixo não tapa o último botão do Início', cobre);

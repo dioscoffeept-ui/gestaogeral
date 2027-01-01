@@ -74,11 +74,11 @@ const centroBotao = (page, k) => page.evaluate(k => { const n = document.getElem
     const tam = await page.evaluate(() => [...document.querySelectorAll('#ds-nav2 > button')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
     testar('telemóvel: áreas de toque grandes (≥ 48 px)', tam.every(([w, h]) => w >= 48 && h >= 48), tam);
     // toque: página muda logo e o traço parte no toque
-    const t0 = Date.now(); await page.tap('#ds-nav2 [data-k="vendas"]');
-    testar(`telemóvel: toque muda de página logo (${Date.now() - t0} ms)`, await page.evaluate(() => !document.getElementById('tab-sales').classList.contains('hidden') || abaAtual && true));
+    const t0 = Date.now(); await page.tap('#ds-nav2 [data-k="equipa"]');
+    testar(`telemóvel: toque muda de página logo (${Date.now() - t0} ms)`, await page.evaluate(() => !document.getElementById('tab-equipa').classList.contains('hidden')));
     await page.waitForTimeout(80); const meio = await traco(page);
-    await page.waitForTimeout(400); t = await traco(page); b = await centroBotao(page, 'vendas');
-    testar('telemóvel: o traço desliza (a meio está entre os dois) e chega a Vendas', meio.x > 80 && Math.abs((t.x + t.w / 2) - (b.x + b.w / 2)) < 2, { meio, t, b });
+    await page.waitForTimeout(400); t = await traco(page); b = await centroBotao(page, 'equipa');
+    testar('telemóvel: o traço desliza (a meio está entre os dois) e chega a Equipa', meio.x > 80 && Math.abs((t.x + t.w / 2) - (b.x + b.w / 2)) < 2, { meio, t, b });
     // nada pesado: sem cópias de botões nem observadores a medir a cada mudança
     testar('telemóvel: sem cópias escondidas dos botões', await page.evaluate(() => document.querySelectorAll('#ds-nav2 button').length === 5 && !document.querySelector('.ds-cap')));
     await page.evaluate(() => { dsIr('fichas'); scrollTo(0, 260); }); await page.waitForTimeout(500);

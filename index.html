@@ -4324,7 +4324,7 @@ html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2E
         const SUPABASE_KEY = 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs';
         const CLOUD_TABLE = 'diostock_dados';
         // Fase 4: contagens anónimas e erros de JavaScript (sem dados pessoais nem conteúdo da conta) — ver /gestor/ › Métricas e erros
-        const DS_VERSAO = '2027.01.02c';   // mostrada no menu da conta e nas novidades; muda a cada atualização
+        const DS_VERSAO = '2027.01.02d';   // mostrada no menu da conta e nas novidades; muda a cada atualização
         function dsRpcAnon(fn, body) { try { fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify(body) }).catch(() => {}); } catch (_) {} }
         function dsEvento(ev) { dsRpcAnon('registar_evento', { p_site: 'app', p_pagina: '/', p_evento: ev }); }
         (function () {
@@ -21549,7 +21549,7 @@ var qrcode = function() {
 
     <script>
         // ---------- versão desta app (o aviso "Atualização pronta" e o que muda estão no bloco "ATUALIZAÇÕES POR PATCH", no fim)
-        const DS_BUILD = '1798835586';
+        const DS_BUILD = '1798838078';
         const DS_NOVIDADES = ["Site: 3 desenhos novos tirados dos sites que já fizemos (Balcão, Esplanada e Estúdio). Escolha em Site → Editar → Desenho; os seus textos, fotos e preços mantêm-se.", "Os sites já publicados não mudam: ficam no desenho Clássico até escolher outro.", "Equipa → Horário: entrada, pausa e saída, comparadas com a escala."];
         const DS_CRITICA = '';
         const DS_INTERRUPTORES = {};
@@ -33420,7 +33420,8 @@ html.dark .ds-tr, html.dark .ds-vazio2 { background: #2A1B14; border-color: #443
         const min = ladoMin(); document.body.classList.toggle('ds-lado-min', min);
         lado.innerHTML = `<button type="button" class="tg" data-k="__lado" aria-expanded="${!min}" title="${min ? 'Abrir o menu' : 'Recolher o menu'}"><i class="fas ${min ? 'fa-angles-right' : 'fa-angles-left'} ic"></i><span class="lb">Recolher</span></button>`
             + it.map(x => itemHtml(x)).join('') + `<div class="mais">${mais.map(x => itemHtml(x)).join('')}${guiaBtn()}</div>`;
-        const curto = ['home', 'fichas', 'ingredientes', 'vendas'].map(k => ITENS.find(x => x.k === k));
+        const todos = ITENS.concat(MAIS), curto = (window.dsBarraKeys ? window.dsBarraKeys() : ['home', 'fichas', 'ingredientes', 'equipa']).map(k => todos.find(x => x.k === k)).filter(Boolean);
+        bar.style.setProperty('--n', curto.length + 1);
         const nT = porTratar().length, noMenu = !curto.some(ativo);
         bar.innerHTML = curto.map(x => `<button type="button" data-k="${x.k}" class="${ativo(x) ? 'on' : ''}" ${ativo(x) ? 'aria-current="page"' : ''}><i class="fas ${x.ic}"></i><span>${esc(x.curto || x.t)}</span></button>`).join('')
             + `<button type="button" data-k="__menu" class="${noMenu ? 'on' : ''}" aria-haspopup="dialog"><i class="fas fa-bars"></i><span>Menu</span>${nT ? `<span class="ds-n" aria-label="${nT} por tratar">${nT}</span>` : ''}</button>`;
@@ -33429,11 +33430,13 @@ html.dark .ds-tr, html.dark .ds-vazio2 { background: #2A1B14; border-color: #443
     }
     function pintarMenu() {
         const menu = $('ds-menu2'), it = ITENS.filter(disp), mais = MAIS.filter(disp);
-        menu.innerHTML = `<div class="fx"><div class="pega"></div><h3>Menu</h3><div class="grade">${it.map(x => itemHtml(x)).join('')}</div>${mais.length ? `<p class="sep">Mais</p><div class="grade">${mais.map(x => itemHtml(x)).join('')}</div>` : ''}${guiaBtn()}</div>`;
+        menu.innerHTML = `<div class="fx"><div class="pega"></div><h3>Menu</h3><div class="grade">${it.map(x => itemHtml(x)).join('')}</div>${mais.length ? `<p class="sep">Mais</p><div class="grade">${mais.map(x => itemHtml(x)).join('')}</div>` : ''}${guiaBtn()}<button type="button" class="guia ds-barra-pers" data-k="__barra"><i class="fas fa-sliders ic"></i><span class="lb">Personalizar a barra</span></button></div>`;
     }
     function abrirMenu() { const m = $('ds-menu2'); pintarMenu(); m.classList.add('on'); setTimeout(() => { const b = m.querySelector('.it.on') || m.querySelector('.it'); if (b) b.focus(); }, 30); }
     function fecharMenu() { const m = $('ds-menu2'); if (m) m.classList.remove('on'); }
     window.dsMenuAbrir = abrirMenu; window.dsMenuFechar = fecharMenu;
+    window.dsNavItens = () => ITENS.concat(MAIS).filter(disp).map(x => ({ k: x.k, t: x.t, curto: x.curto, ic: x.ic }));
+    window.dsNavPintar = () => pintarNav();
     const ladoK = () => 'ds_lado_min_' + ((typeof currentUser !== 'undefined' && currentUser && currentUser.id) || 'local');
     function ladoMin() { try { return localStorage.getItem(ladoK()) === '1'; } catch (_) { return false; } }
     window.dsLadoMin = ladoMin;
@@ -33441,6 +33444,7 @@ html.dark .ds-tr, html.dark .ds-vazio2 { background: #2A1B14; border-color: #443
     function guiaBtn() { return typeof window.dsGuiaTem === 'function' && window.dsGuiaTem() ? `<button type="button" class="guia" data-k="__guia" title="Rever o guia desta página"><i class="far fa-lightbulb ic"></i><span class="lb">Rever o guia desta página</span></button>` : ''; }
     function ir(k) {
         if (k === '__guia') { fecharMenu(); try { window.dsGuia(); } catch (_) {} return; }
+        if (k === '__barra') { fecharMenu(); try { window.dsBarraEditar(); } catch (e) { console.warn(e); } return; }
         if (k === '__lado') { try { localStorage.setItem(ladoK(), ladoMin() ? '0' : '1'); } catch (_) {} pintarNav(); return; }
         if (k === '__menu') { const m = $('ds-menu2'); return m.classList.contains('on') ? fecharMenu() : abrirMenu(); }
         const it = ITENS.concat(MAIS).find(x => x.k === k); if (!it) return;
@@ -35455,7 +35459,7 @@ input.ds-inv,input[aria-invalid="true"]{border-color:#B91C1C!important;box-shado
     comTempo('salesProgress', 'sales-progress', () => 'confira as vendas e aplique ao stock.');
 
     // ---------------------------------------------------------------- 1. validação na hora
-    const FORA = '#balcao-dev, #pos-cart, .pos-pad';           // Balcão fica intacto
+    const FORA = '#balcao-dev, #pos-cart, .pos-pad, #auth-screen';   // Balcão fica intacto; a entrada tem a sua própria validação (sem aviso a dobrar)
     const rotulo = el => ((el.labels && el.labels[0] && el.labels[0].textContent) || el.getAttribute('aria-label') || el.placeholder || '') + ' ' + (el.id || '') + ' ' + (el.name || '');
     function tipo(el) {
         if (!el || el.tagName !== 'INPUT' || el.disabled || el.readOnly || el.type === 'hidden' || el.closest(FORA)) return null;
@@ -35619,7 +35623,7 @@ input.ds-inv, input[aria-invalid="true"], select[aria-invalid="true"], textarea[
 #ds-nav2:has(> button:nth-of-type(1).on) { --i: 0; } #ds-nav2:has(> button:nth-of-type(2).on) { --i: 1; } #ds-nav2:has(> button:nth-of-type(3).on) { --i: 2; }
 #ds-nav2:has(> button:nth-of-type(4).on) { --i: 3; } #ds-nav2:has(> button:nth-of-type(5).on) { --i: 4; }
 /* traço do ativo: um só elemento do próprio menu (não se perde quando o menu se redesenha) */
-#ds-nav2::before { content: ''; position: absolute; top: -1px; left: 4px; width: calc((100% - 8px) / 5); height: 3px; background: #983808; pointer-events: none; z-index: 2;
+#ds-nav2::before { content: ''; position: absolute; top: -1px; left: 4px; width: calc((100% - 8px) / var(--n, 5)); height: 3px; background: #983808; pointer-events: none; z-index: 2;
     transform: translateX(calc(var(--i) * 100%)) scaleX(.42); transition: transform .24s cubic-bezier(.2,.7,.2,1); }
 #ds-nav2:not(:has(> button.on)) ::before, #ds-nav2:not(:has(> button.on))::before { opacity: 0; }
 html.dark #ds-nav2::before { background: #E0794F; }
@@ -38638,5 +38642,153 @@ html.dark #vpn-painel .est { background: #2A1B14; } html.dark #vpn-painel .est p
 })();
 </script>
 
+
+<!-- BARRA PERSONALIZÁVEL (01/01/2027): a pessoa escolhe 2 a 4 funções e a ordem; Menu fica sempre no fim.
+     Por defeito: Início, Fichas, Ingredientes, Equipa (Vendas fica no Menu). Aparência da barra igual (sólida, sem vidro).
+     Guardado por pessoa neste aparelho (não muda dados da empresa). -->
+<style id="ds-barra-pers">
+@media (max-width: 1023px) { body.ds-entrou #ds-nav2 { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); } }
+.dbp-ic { display: inline-block; width: 22px; height: 22px; flex: none; background: currentColor; -webkit-mask: center / 22px 22px no-repeat; mask: center / 22px 22px no-repeat; }
+#ds-nav2 > button[data-k="home"] i, .dbp-ic[data-k="home"] { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3 10.5L12 3l9 7.5M5.5 8.5V21h13V8.5M10 21v-6h4v6'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3 10.5L12 3l9 7.5M5.5 8.5V21h13V8.5M10 21v-6h4v6'/%3E%3C/svg%3E"); }
+#ds-nav2 > button[data-k="fichas"] i, .dbp-ic[data-k="fichas"] { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M5 3h10l4 4v14H5zM15 3v4h4M8.5 11.5h7M8.5 15h7M8.5 18.5h4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M5 3h10l4 4v14H5zM15 3v4h4M8.5 11.5h7M8.5 15h7M8.5 18.5h4'/%3E%3C/svg%3E"); }
+#ds-nav2 > button[data-k="ingredientes"] i, .dbp-ic[data-k="ingredientes"] { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3 7.5L12 3l9 4.5v9L12 21l-9-4.5zM3 7.5L12 12l9-4.5M12 12v9'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3 7.5L12 3l9 4.5v9L12 21l-9-4.5zM3 7.5L12 12l9-4.5M12 12v9'/%3E%3C/svg%3E"); }
+#ds-nav2 > button[data-k="vendas"] i, .dbp-ic[data-k="vendas"] { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3 21h18M5 21v-7h3.5v7M10.25 21V9h3.5v12M15.5 21V4H19v17'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3 21h18M5 21v-7h3.5v7M10.25 21V9h3.5v12M15.5 21V4H19v17'/%3E%3C/svg%3E"); }
+#ds-nav2 > button[data-k="__menu"] i, .dbp-ic[data-k="__menu"] { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3.5 6h17M3.5 12h17M3.5 18h17'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3.5 6h17M3.5 12h17M3.5 18h17'/%3E%3C/svg%3E"); }
+#ds-nav2 > button[data-k="equipa"] i, .dbp-ic[data-k="equipa"] { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20v-1.5C2.5 15.5 5 14 9 14s6.5 1.5 6.5 4.5V20M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.3c2.2.5 3.5 2 3.5 4.2V20'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20v-1.5C2.5 15.5 5 14 9 14s6.5 1.5 6.5 4.5V20M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.3c2.2.5 3.5 2 3.5 4.2V20'/%3E%3C/svg%3E"); }
+#ds-nav2 > button[data-k="faturas"] i, .dbp-ic[data-k="faturas"] { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM8.5 8h7M8.5 11.5h7M8.5 15h4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM8.5 8h7M8.5 11.5h7M8.5 15h4'/%3E%3C/svg%3E"); }
+#ds-nav2 > button[data-k="balcao"] i, .dbp-ic[data-k="balcao"] { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3 21h18M4 21v-8h16v8M7 13V8h10v5M9 4h6v4H9zM7 17h2M11 17h2M15 17h2'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3 21h18M4 21v-8h16v8M7 13V8h10v5M9 4h6v4H9zM7 17h2M11 17h2M15 17h2'/%3E%3C/svg%3E"); }
+#ds-nav2 > button[data-k="site"] i, .dbp-ic[data-k="site"] { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z'/%3E%3C/svg%3E"); }
+#ds-nav2 > button[data-k="tratar"] i, .dbp-ic[data-k="tratar"] { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5'/%3E%3C/svg%3E"); }
+#ds-nav2 > button[data-k="fidelidade"] i, .dbp-ic[data-k="fidelidade"] { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M4 21h16M5 17h14v4H5zM9 17v-3.5c0-1-1.5-2-1.5-4.5a4.5 4.5 0 0 1 9 0c0 2.5-1.5 3.5-1.5 4.5V17'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M4 21h16M5 17h14v4H5zM9 17v-3.5c0-1-1.5-2-1.5-4.5a4.5 4.5 0 0 1 9 0c0 2.5-1.5 3.5-1.5 4.5V17'/%3E%3C/svg%3E"); }
+#ds-nav2 > button[data-k="fornecedores"] i, .dbp-ic[data-k="fornecedores"] { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M2.5 6h11v10h-11zM13.5 9.5h4l3 3.5V16h-7M6.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M2.5 6h11v10h-11zM13.5 9.5h4l3 3.5V16h-7M6.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'/%3E%3C/svg%3E"); }
+#ds-nav2 > button[data-k="gestor"] i, .dbp-ic[data-k="gestor"] { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M12 3l8 3v6c0 4.5-3.5 7.5-8 9-4.5-1.5-8-4.5-8-9V6zM9 12l2 2 4-4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M12 3l8 3v6c0 4.5-3.5 7.5-8 9-4.5-1.5-8-4.5-8-9V6zM9 12l2 2 4-4'/%3E%3C/svg%3E"); }
+#ds-barra-ed > div { max-width: 460px; }
+.dbp h3 { font: 800 20px/1.15 'Bricolage Grotesque', sans-serif; letter-spacing: -.02em; margin: 0 0 4px; color: #231F20; }
+.dbp > p.sub { margin: 0 0 14px; font-size: 13.5px; color: #5B4A40; line-height: 1.4; }
+.dbp-prev { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); background: #fff; border: 1px solid #E4DCCF; border-radius: 4px; margin-bottom: 16px; overflow: hidden; }
+.dbp-prev span { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 0 8px; font: 700 11px/1.1 'Schibsted Grotesk', sans-serif; color: #6B5A50; min-width: 0; }
+.dbp-prev span b { font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+.dbp-prev span:first-child { color: #983808; box-shadow: inset 0 3px 0 -0px #983808; }
+.dbp-t { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 800; color: #3D302A; margin: 0 2px 6px; }
+.dbp-t small { font-weight: 600; color: #7A6A60; }
+.dbp ul { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }
+.dbp li { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 6px 4px 10px; background: #fff; border: 1px solid #E4DCCF; border-radius: 12px; color: #231F20; font-weight: 700; font-size: 14.5px; touch-action: pan-y; }
+.dbp li .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dbp li .dbp-ic { color: #983808; }
+.dbp li button { flex: none; width: 40px; height: 40px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: #5B4A40; font-size: 15px; }
+.dbp li button:hover { background: #F6F3F0; }
+.dbp li button:disabled { opacity: .3; cursor: default; background: none; }
+.dbp li button:focus-visible { outline: 2px solid #983808; outline-offset: -2px; }
+.dbp li .pega { cursor: grab; touch-action: none; color: #7A6A60; }
+.dbp li.arr { border-color: #983808; box-shadow: 0 10px 24px -14px rgba(35,31,32,.55); position: relative; z-index: 2; }
+.dbp li .tira { color: #B91C1C; } .dbp li .poe { color: #15803D; }
+.dbp-fora li { background: #F6F3F0; }
+.dbp-nota { font-size: 12.5px; color: #7A6A60; margin: -6px 2px 14px; line-height: 1.4; }
+.dbp-acoes { display: flex; gap: 8px; }
+.dbp-acoes button { flex: 1; min-height: 48px; border-radius: 12px; font-weight: 800; font-size: 15px; }
+.dbp-acoes .dbp-sec { background: #fff; border: 1.5px solid #E4DCCF; color: #231F20; }
+.dbp-acoes { position: sticky; bottom: -20px; margin: 0 -20px -20px; padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid #E4DCCF; }
+.dbp-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.dbp-cab .x { flex: none; width: 44px; height: 44px; margin: -8px -8px 0 0; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: #5B4A40; font-size: 18px; }
+.dbp-cab .x:hover { background: #F6F3F0; }
+.dbp-acoes .pri { background: #983808; color: #fff; } .dbp-acoes .pri:hover { background: #87300F; }
+@media (prefers-reduced-motion: reduce) { .dbp li { transition: none !important; } }
+</style>
+<script id="ds-barra-pers-js">
+(function () {
+    const PADRAO = ['home', 'fichas', 'ingredientes', 'equipa'], MIN = 2, MAX = 4;
+    const chave = () => 'ds_barra_' + ((typeof currentUser !== 'undefined' && currentUser && currentUser.id) || 'local');
+    const itens = () => (window.dsNavItens ? window.dsNavItens() : []);
+    const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    function lido() { try { const v = JSON.parse(localStorage.getItem(chave()) || 'null'); return Array.isArray(v) ? v : null; } catch (_) { return null; } }
+    // a lista final: só o que existe nesta conta; se faltar algo (ex.: Equipa desligada), completa com o habitual e depois Vendas
+    function keys() {
+        const disp = itens().map(x => x.k); if (!disp.length) return PADRAO.slice();
+        const ok = k => disp.includes(k) && k !== '__menu';
+        let l = (lido() || PADRAO).filter((k, i, a) => ok(k) && a.indexOf(k) === i).slice(0, MAX);
+        const reserva = PADRAO.concat(['vendas', 'balcao', 'faturas']);
+        if (!lido()) { l = PADRAO.filter(ok); for (const k of reserva) if (l.length < PADRAO.length && ok(k) && !l.includes(k)) l.push(k); }
+        for (const k of reserva) if (l.length < MIN && ok(k) && !l.includes(k)) l.push(k);
+        return l;
+    }
+    window.dsBarraKeys = keys;
+
+    let sel = [];
+    const nome = it => it.curto || it.t;
+    function pintar() {
+        const m = document.getElementById('ds-barra-ed'); if (!m) return;
+        const todos = itens(), por = k => todos.find(x => x.k === k);
+        const fora = todos.filter(x => !sel.includes(x.k));
+        const prev = sel.map(por).filter(Boolean).concat([{ k: '__menu', t: 'Menu' }]);
+        m.firstElementChild.innerHTML = `<div class="dbp">
+            <div class="dbp-cab"><h3>Personalizar a barra</h3><button type="button" class="x" data-a="fechar" aria-label="Fechar sem guardar"><i class="fas fa-xmark"></i></button></div>
+            <p class="sub">Escolha de ${MIN} a ${MAX} funções para a barra de baixo e a ordem. O Menu fica sempre no fim, com tudo.</p>
+            <div class="dbp-prev" style="--n:${prev.length}" aria-hidden="true">${prev.map(x => `<span><i class="dbp-ic" data-k="${x.k}"></i><b>${esc(nome(x))}</b></span>`).join('')}</div>
+            <div class="dbp-t">Na barra <small>${sel.length} de ${MAX}</small></div>
+            <ul class="dbp-na" aria-label="Na barra">${sel.map((k, i) => { const x = por(k); return x ? `<li data-k="${k}"><button type="button" class="pega" aria-label="Arrastar ${esc(x.t)}" title="Arrastar"><i class="fas fa-grip-lines"></i></button><i class="dbp-ic" data-k="${k}"></i><span class="nm">${esc(x.t)}</span>
+                <button type="button" class="sobe" data-i="${i}" aria-label="Subir ${esc(x.t)}" ${i ? '' : 'disabled'}><i class="fas fa-arrow-up"></i></button><button type="button" class="desce" data-i="${i}" aria-label="Descer ${esc(x.t)}" ${i < sel.length - 1 ? '' : 'disabled'}><i class="fas fa-arrow-down"></i></button>
+                <button type="button" class="tira" data-k="${k}" aria-label="Tirar ${esc(x.t)} da barra" ${sel.length > MIN ? '' : 'disabled'}><i class="fas fa-circle-minus"></i></button></li>` : ''; }).join('')}</ul>
+            ${sel.length <= MIN ? `<p class="dbp-nota">A barra precisa de pelo menos ${MIN} funções.</p>` : ''}
+            <div class="dbp-t">Pode juntar ${sel.length >= MAX ? '<small>Tire uma para juntar outra</small>' : ''}</div>
+            <ul class="dbp-fora" aria-label="Pode juntar">${fora.map(x => `<li data-k="${x.k}"><i class="dbp-ic" data-k="${x.k}"></i><span class="nm">${esc(x.t)}</span><button type="button" class="poe" data-k="${x.k}" aria-label="Pôr ${esc(x.t)} na barra" ${sel.length < MAX ? '' : 'disabled'}><i class="fas fa-circle-plus"></i></button></li>`).join('')}</ul>
+            <div class="dbp-acoes"><button type="button" class="dbp-sec" data-a="repor">Repor o habitual</button><button type="button" class="pri" data-a="guardar">Guardar</button></div></div>`;
+    }
+    function mexer(fn, foco) { fn(); pintar(); if (foco) { const b = document.querySelector('#ds-barra-ed ' + foco); if (b && !b.disabled) b.focus(); } }
+    function guardar() {
+        try { localStorage.setItem(chave(), JSON.stringify(sel)); } catch (_) {}
+        dsModalFechar('ds-barra-ed'); try { window.dsNavPintar(); } catch (_) {}
+        const todos = itens(); dsToast('Barra guardada: ' + sel.map(k => (todos.find(x => x.k === k) || {}).curto || (todos.find(x => x.k === k) || {}).t).join(', ') + ' e Menu.');
+    }
+    window.dsBarraEditar = function () {
+        sel = keys();
+        const m = dsModal('ds-barra-ed', ''); pintar();
+        if (!m.dataset.lig) {
+            m.dataset.lig = '1';
+            m.addEventListener('click', ev => {
+                const b = ev.target.closest('button'); if (!b || b.disabled || !m.contains(b)) return;
+                if (b.classList.contains('sobe')) { const i = +b.dataset.i; return mexer(() => { [sel[i - 1], sel[i]] = [sel[i], sel[i - 1]]; }, `.sobe[data-i="${i - 1}"]`); }
+                if (b.classList.contains('desce')) { const i = +b.dataset.i; return mexer(() => { [sel[i + 1], sel[i]] = [sel[i], sel[i + 1]]; }, `.desce[data-i="${i + 1}"]`); }
+                if (b.classList.contains('tira')) return mexer(() => { sel = sel.filter(k => k !== b.dataset.k); }, `.poe[data-k="${b.dataset.k}"]`);
+                if (b.classList.contains('poe')) return mexer(() => { if (sel.length < MAX) sel.push(b.dataset.k); }, `.tira[data-k="${b.dataset.k}"]`);
+                if (b.dataset.a === 'repor') return mexer(() => { try { localStorage.removeItem(chave()); } catch (_) {} sel = keys(); });
+                if (b.dataset.a === 'guardar') return guardar();
+                if (b.dataset.a === 'fechar') return dsModalFechar('ds-barra-ed');
+            });
+            // arrastar pela pega, como no iPhone: a linha segue o dedo e as outras abrem espaço
+            m.addEventListener('pointerdown', ev => {
+                const pg = ev.target.closest('.pega'); if (!pg) return;
+                const li = pg.closest('li'), ul = li.parentNode; ev.preventDefault();
+                const linhas = [...ul.children], ini = linhas.indexOf(li), alt = li.getBoundingClientRect().height + 6, y0 = ev.clientY;
+                const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+                let novo = ini; li.classList.add('arr'); try { pg.setPointerCapture(ev.pointerId); } catch (_) {}
+                linhas.forEach(x => { if (x !== li && !calmo) x.style.transition = 'transform .15s ease'; });
+                const mov = e => {
+                    const dy = e.clientY - y0; li.style.transform = `translateY(${dy}px)`;
+                    novo = Math.max(0, Math.min(linhas.length - 1, ini + Math.round(dy / alt)));
+                    linhas.forEach((x, j) => { if (x === li) return; let d = 0; if (j > ini && j <= novo) d = -alt; if (j < ini && j >= novo) d = alt; x.style.transform = d ? `translateY(${d}px)` : ''; });
+                };
+                const fim = () => {
+                    pg.removeEventListener('pointermove', mov); pg.removeEventListener('pointerup', fim); pg.removeEventListener('pointercancel', fim);
+                    mexer(() => { const [k] = sel.splice(ini, 1); sel.splice(novo, 0, k); }, `li[data-k="${li.dataset.k}"] .pega`);
+                };
+                pg.addEventListener('pointermove', mov); pg.addEventListener('pointerup', fim); pg.addEventListener('pointercancel', fim);
+            });
+            // teclado na pega: setas mudam a ordem
+            m.addEventListener('keydown', ev => {
+                if (ev.key === 'Escape') { ev.stopPropagation(); return dsModalFechar('ds-barra-ed'); }
+                const pg = ev.target.closest && ev.target.closest('.pega'); if (!pg || !/^Arrow(Up|Down)$/.test(ev.key)) return;
+                const k = pg.closest('li').dataset.k, i = sel.indexOf(k), j = i + (ev.key === 'ArrowUp' ? -1 : 1); if (j < 0 || j >= sel.length) return;
+                ev.preventDefault(); mexer(() => { [sel[i], sel[j]] = [sel[j], sel[i]]; }, `li[data-k="${k}"] .pega`);
+            });
+        }
+        m.firstElementChild.scrollTop = 0;
+        setTimeout(() => { const b = m.querySelector('.pega'); if (b) b.focus({ preventScroll: true }); }, 30);
+    };
+    window.dsBarraTeste = { keys, PADRAO, chave, sel: () => sel.slice() };
+    // a barra já desenhada passa a usar a escolha
+    const rep = () => { try { if (window.dsNavPintar) window.dsNavPintar(); } catch (_) {} };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rep); else rep();
+})();
+</script>
 </body>
 </html>
