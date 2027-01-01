@@ -45,6 +45,7 @@ jobs:
       - run: node tests/navegacao.test.mjs
       - run: node tests/acesso-pagina.test.mjs
       - run: node tests/barra.test.mjs
+      - run: node tests/tips-excel-so.test.mjs
       - run: node tests/vendas-resumo.test.mjs
       - run: node tests/guia-ficha.test.mjs
       - run: node tests/custo-mise.test.mjs
