@@ -36,6 +36,7 @@ jobs:
       - run: node tests/horario.test.mjs
       - run: node tests/desenhos.test.mjs
       - run: node tests/reservas-vistas.test.mjs
+      - run: node tests/escala-mes.test.mjs
       - run: node tests/tips-grelha.test.mjs
       - run: node tests/navegacao.test.mjs
       - run: node tests/vendas-resumo.test.mjs

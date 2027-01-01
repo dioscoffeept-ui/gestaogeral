@@ -4324,7 +4324,7 @@ html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2E
         const SUPABASE_KEY = 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs';
         const CLOUD_TABLE = 'diostock_dados';
         // Fase 4: contagens anónimas e erros de JavaScript (sem dados pessoais nem conteúdo da conta) — ver /gestor/ › Métricas e erros
-        const DS_VERSAO = '2027.01.01e';   // mostrada no menu da conta e nas novidades; muda a cada atualização
+        const DS_VERSAO = '2027.01.01f';   // mostrada no menu da conta e nas novidades; muda a cada atualização
         function dsRpcAnon(fn, body) { try { fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify(body) }).catch(() => {}); } catch (_) {} }
         function dsEvento(ev) { dsRpcAnon('registar_evento', { p_site: 'app', p_pagina: '/', p_evento: ev }); }
         (function () {
@@ -21541,7 +21541,7 @@ var qrcode = function() {
 
     <script>
         // ---------- versão desta app (o aviso "Atualização pronta" e o que muda estão no bloco "ATUALIZAÇÕES POR PATCH", no fim)
-        const DS_BUILD = '1798812405';
+        const DS_BUILD = '1798818481';
         const DS_NOVIDADES = ["Site: 3 desenhos novos tirados dos sites que já fizemos (Balcão, Esplanada e Estúdio). Escolha em Site → Editar → Desenho; os seus textos, fotos e preços mantêm-se.", "Os sites já publicados não mudam: ficam no desenho Clássico até escolher outro.", "Equipa → Horário: entrada, pausa e saída, comparadas com a escala."];
         const DS_CRITICA = '';
         const DS_INTERRUPTORES = {};
@@ -37738,6 +37738,166 @@ html.dark #ds-site-rvd .kp > div { background: #1F130E; border-color: #44332A; }
         const oT = switchTab;
         switchTab = function (t) { const x = oT.apply(this, arguments); if (t === 'site') setTimeout(() => painel().catch(e => console.warn(e)), 30); return x; };
     }
+})();
+</script>
+
+<style id="em-css">
+#tab-equipa .em-resumo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 4px 0 12px; font-size: 14px; color: var(--eq-txt2); }
+#tab-equipa .em-resumo b { color: var(--eq-txt); }
+#tab-equipa .em-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+#tab-equipa .em-pill.rasc, #tab-equipa .em-pill.vazia { background: #FEF3C7; color: #92400E; }
+#tab-equipa .em-pill.vazia { background: #F1EAE0; color: #5B4A40; }
+#tab-equipa .em-pill.pub { background: #DCFCE7; color: #166534; }
+#tab-equipa .em-pill.alt { background: #FFEDD5; color: #9A3412; }
+#tab-equipa .em-sem { background: var(--eq-card); border: 1px solid var(--eq-linha); border-radius: 16px; padding: 10px; margin-bottom: 10px; }
+#tab-equipa .em-sem.rasc, #tab-equipa .em-sem.alt { border-style: dashed; border-color: #E8B97A; }
+#tab-equipa .em-cab { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 2px 4px 8px; }
+#tab-equipa .em-cab b { font-size: 14.5px; font-weight: 800; color: var(--eq-txt); }
+#tab-equipa .em-cab small { font-size: 12.5px; color: var(--eq-txt3); font-weight: 700; }
+#tab-equipa .em-cab .abre { margin-left: auto; min-height: 38px; padding: 6px 12px; border-radius: 10px; border: 1.5px solid var(--eq-linha); background: var(--eq-card); font-weight: 800; font-size: 13px; color: var(--eq-txt); }
+#tab-equipa .em-cab .abre:hover, #tab-equipa .em-cab .abre:focus-visible { border-color: #983808; }
+#tab-equipa .em-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+#tab-equipa .em-dn { font-size: 12px; font-weight: 800; color: var(--eq-txt3); text-align: center; }
+#tab-equipa .em-d { min-height: 104px; border-radius: 12px; border: 1.5px solid var(--eq-linha); background: var(--eq-fundo, #FBF8F4); padding: 7px 8px; display: flex; flex-direction: column; gap: 4px; text-align: left; font-family: 'Schibsted Grotesk', sans-serif; color: var(--eq-txt); min-width: 0; }
+#tab-equipa .em-d:hover, #tab-equipa .em-d:focus-visible { border-color: #983808; }
+#tab-equipa .em-d.fora { opacity: .42; }
+#tab-equipa .em-d.hj { box-shadow: inset 0 0 0 2px #983808; }
+#tab-equipa .em-d .n { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
+#tab-equipa .em-d .n b { font-size: 14px; font-weight: 800; }
+#tab-equipa .em-d .n span { font-size: 12px; font-weight: 800; color: #1D4ED8; }
+#tab-equipa .em-d .l { font-size: 12px; line-height: 1.3; color: var(--eq-txt2); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#tab-equipa .em-d .l i { width: 14px; text-align: center; margin-right: 3px; }
+#tab-equipa .em-d .l.fer { color: #0F766E; font-weight: 700; }
+#tab-equipa .em-d .l.fol { color: var(--eq-txt2); }
+#tab-equipa .em-d .l.fal { color: #B91C1C; font-weight: 700; }
+#tab-equipa .em-d .vz { font-size: 12px; color: var(--eq-txt3); }
+#tab-equipa .em-vis { margin-left: auto; }
+#tab-equipa .em-d .n em { font-style: normal; }
+#tab-equipa .em-d .n .tc { display: none; }
+#tab-equipa .em-nota { font-size: 13px; color: var(--eq-txt3); margin-top: 4px; }
+@media (max-width: 639px) {
+    #tab-equipa .em-sem { padding: 8px 6px; }
+    #tab-equipa .em-dias { gap: 3px; }
+    #tab-equipa .em-d { min-height: 64px; padding: 5px 3px; align-items: center; text-align: center; gap: 2px; }
+    #tab-equipa .em-d .n { flex-direction: column; align-items: center; gap: 0; }
+    #tab-equipa .em-d .n span { font-size: 11.5px; }
+    #tab-equipa .em-d .l { display: none; }
+    #tab-equipa .em-d .ic { display: flex; gap: 3px; font-size: 11px; font-weight: 800; }
+    #tab-equipa .em-d .ic .fer { color: #0F766E; } #tab-equipa .em-d .ic .fol { color: var(--eq-txt3); } #tab-equipa .em-d .ic .fal { color: #B91C1C; }
+    #tab-equipa .em-cab .abre { margin-left: auto; min-height: 44px; }
+    #tab-equipa .em-cab small, #tab-equipa .em-cab .abre .lg { display: none; }
+    #tab-equipa .em-cab b { white-space: nowrap; }
+    #tab-equipa .em-d .n .tl { display: none; }
+    #tab-equipa .em-d .n .tc { display: inline; }
+    #tab-equipa .em-vis { margin-left: 0; width: 100%; }
+    #tab-equipa .em-vis button { flex: 1; }
+}
+@media (min-width: 640px) { #tab-equipa .em-d .ic { display: none; } }
+html.dark #tab-equipa .em-d { background: #1F130E; }
+</style>
+<script id="em-js">
+// ===================================================================== ESCALA: VISTA MÊS (01/01/2027)
+// Só leitura do mês: cada semana com o estado (rascunho / publicada / alterações por publicar), quem trabalha, folgas,
+// férias e faltas. Tocar num dia ou numa semana abre a semana para editar. Não muda o modelo de dados.
+(function () {
+    if (typeof eqPintarEscala !== 'function' || typeof window.eqEstadoSemana !== 'function') return;
+    let mes = false; try { mes = localStorage.getItem('ds_eq_mes') === '1'; } catch (_) {}
+    let ref = null;                                   // 1.º dia do mês mostrado
+    const E = s => escapeHtml(s == null ? '' : String(s));
+    const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    const telemovel = () => innerWidth < 640;
+    const guardaMes = v => { mes = v; try { localStorage.setItem('ds_eq_mes', v ? '1' : '0'); } catch (_) {} };
+    const refDe = seg => { const q = eqMais(seg, 3); return new Date(q.getFullYear(), q.getMonth(), 1); };   // mês da quinta-feira da semana
+    const primeiro = s => String(s || '').trim().split(/\s+/)[0];
+    function semanas() {
+        const f = new Date(ref.getFullYear(), ref.getMonth() + 1, 0), out = [];
+        for (let s = eqSegunda(ref); s <= f; s = eqMais(s, 7)) out.push(s);
+        return out;
+    }
+    // o que cada pessoa vê: quem edita vê o rascunho; a equipa só vê o que foi publicado
+    function celDe(st, k, sid, ed) {
+        if (ed) return eqCel(k, sid);
+        if (st.k === 'rasc') return null;
+        if (st.k === 'alt') { const d = st.p.dados[k]; return d ? d[sid] || null : null; }
+        return eqCel(k, sid);
+    }
+    const PILL = { pub: ['pub', 'fa-circle-check', 'Publicada'], antiga: ['pub', 'fa-circle-check', 'Publicada'], alt: ['alt', 'fa-pen', 'Alterações por publicar'], rasc: ['rasc', 'fa-pen-ruler', 'Rascunho'], vazia: ['vazia', 'fa-calendar', 'Vazia'] };
+    function pintarMes() {
+        const el = document.getElementById('eq-corpo'), e = eqDados(), ed = eqPodeEditar(); if (!el) return;
+        if (!ref) ref = refDe(eqSeg || eqSegunda(new Date()));
+        const hoje = eqKey(new Date()), mesN = ref.getMonth(), SS = semanas();
+        let horas = 0, nPub = 0, nRasc = 0, nAlt = 0, nFer = 0;
+        const blocos = SS.map(seg => {
+            const sk = eqKey(seg), st = window.eqEstadoSemana(sk), ks = eqSemanaKeys(seg);
+            const escondida = !ed && st.k === 'rasc';
+            if (st.k === 'pub' || st.k === 'antiga') nPub++; else if (st.k === 'rasc') nRasc++; else if (st.k === 'alt') nAlt++;
+            const [pc, pi, pt] = escondida ? ['vazia', 'fa-hourglass-half', 'Ainda não publicada'] : PILL[st.k] || PILL.vazia;
+            const dias = ks.map((k, i) => {
+                const d = eqData(k), fora = d.getMonth() !== mesN;
+                const trab = [], fol = [], fer = [], fal = [];
+                e.staff.forEach(s => { const c = celDe(st, k, s.id, ed); if (!c) return;
+                    if (c.folga) (c.ferias ? fer : fol).push(s);
+                    else { if (c.fd || (c.ft || []).length) fal.push(s); if (eqTrab(c)) { trab.push(s); if (!fora) horas += eqHorasCel(c, s); } } });
+                if (!fora) nFer += fer.length;
+                const nomes = l => l.map(s => E(primeiro(s.nome))).join(', ');
+                const vazio = !trab.length && !fol.length && !fer.length && !fal.length;
+                const lbl = `${EQ_DIAS_L[i]}, ${d.getDate()} de ${MESES[d.getMonth()]}: ${trab.length} a trabalhar${fol.length ? ', folga: ' + fol.map(s => s.nome).join(', ') : ''}${fer.length ? ', férias: ' + fer.map(s => s.nome).join(', ') : ''}${fal.length ? ', faltas: ' + fal.map(s => s.nome).join(', ') : ''}. ${ed ? 'Abrir para editar.' : 'Abrir.'}`;
+                return `<button type="button" class="em-d${fora ? ' fora' : ''}${k === hoje ? ' hj' : ''}" data-emk="${k}" aria-label="${E(lbl)}">
+                    <span class="n"><b>${d.getDate()}</b>${trab.length ? `<span><em class="tl">${trab.length} a trab.</em><em class="tc"><i class="fas fa-user"></i> ${trab.length}</em></span>` : ''}</span>
+                    ${fer.length ? `<span class="l fer"><i class="fas fa-umbrella-beach"></i>${nomes(fer)}</span>` : ''}${fol.length ? `<span class="l fol"><i class="fas fa-mug-hot"></i>${nomes(fol)}</span>` : ''}${fal.length ? `<span class="l fal"><i class="fas fa-user-xmark"></i>${nomes(fal)}</span>` : ''}
+                    <span class="ic">${fer.length ? `<span class="fer"><i class="fas fa-umbrella-beach"></i>${fer.length}</span>` : ''}${fol.length ? `<span class="fol">F${fol.length}</span>` : ''}${fal.length ? `<span class="fal">!${fal.length}</span>` : ''}</span>
+                    ${vazio && !fora ? `<span class="vz">${escondida ? '' : '—'}</span>` : ''}</button>`;
+            }).join('');
+            const a = eqData(ks[0]), z = eqData(ks[6]);
+            const quem = st.p && st.p.em ? ` · ${(st.k === 'alt' ? 'a equipa vê a versão de ' : 'publicada a ')}${new Date(st.p.em).getDate()} ${eqMes(new Date(st.p.em))}` : '';
+            return `<section class="em-sem ${escondida ? 'vazia' : st.k}" aria-label="Semana de ${a.getDate()} ${eqMes(a)} a ${z.getDate()} ${eqMes(z)}">
+                <div class="em-cab"><b>${a.getDate()} ${eqMes(a)} – ${z.getDate()} ${eqMes(z)}</b><span class="em-pill ${pc}"><i class="fas ${pi}"></i>${pt}</span>${ed && quem ? `<small>${E(quem.slice(3))}</small>` : ''}
+                    <button type="button" class="abre" data-ems="${sk}">${ed ? '<i class="fas fa-pen mr-1"></i>Editar<span class="lg"> semana</span>' : 'Ver<span class="lg"> semana</span>'}</button></div>
+                <div class="em-dias">${EQ_DIAS.map(x => `<div class="em-dn">${x}</div>`).join('')}${dias}</div></section>`;
+        }).join('');
+        const porPub = nRasc + nAlt;
+        el.innerHTML = `<p class="em-resumo">${ed ? `<span><b>${eqHtxt(horas)}</b> de trabalho</span><span><b>${nPub}</b> ${nPub === 1 ? 'semana publicada' : 'semanas publicadas'}</span>${porPub ? `<span class="em-pill rasc"><b>${porPub}</b> por publicar</span>` : ''}` : ''}${nFer ? `<span><i class="fas fa-umbrella-beach" style="color:#0F766E"></i> <b>${nFer}</b> ${nFer === 1 ? 'dia' : 'dias'} de férias</span>` : ''}</p>
+            ${blocos}<p class="em-nota">${ed ? 'Toque num dia ou em "Editar semana" para mudar turnos, folgas e férias. Nada é enviado à equipa até carregar em "Rever e publicar" nessa semana.' : 'Toque num dia para ver a semana. As semanas por publicar aparecem quando o responsável as publicar.'}</p>`;
+        el.querySelectorAll('[data-emk]').forEach(b => b.onclick = () => abrir(b.dataset.emk));
+        el.querySelectorAll('[data-ems]').forEach(b => b.onclick = () => abrir(b.dataset.ems, true));
+        // cabeçalho: navegar por mês
+        const nav = document.querySelector('#eq-page .eq-semana');
+        if (nav) {
+            const este = ref.getFullYear() === new Date().getFullYear() && ref.getMonth() === new Date().getMonth();
+            nav.innerHTML = `<button type="button" class="nav" onclick="eqMesNav(-1)" aria-label="Mês anterior"><i class="fas fa-chevron-left"></i></button><b>${MESES[mesN][0].toUpperCase() + MESES[mesN].slice(1)} ${ref.getFullYear()}</b><button type="button" class="nav" onclick="eqMesNav(1)" aria-label="Mês seguinte"><i class="fas fa-chevron-right"></i></button>${este ? '' : '<button type="button" class="hoje" onclick="eqMesNav(0)">Este mês</button>'}`;
+        }
+    }
+    function vistas(el) {   // Semana · Por dia · Mês
+        const g = el.querySelector('.eq3-vistas');
+        if (g) {
+            g.querySelectorAll('button').forEach(b => { if (mes) b.classList.remove('on'); });
+            if (!g.querySelector('[data-em]')) g.insertAdjacentHTML('beforeend', `<button type="button" data-em="1" class="${mes ? 'on' : ''}" onclick="eqMesVer(true)">Mês</button>`);
+            return;
+        }
+        const r = el.querySelector('.em-resumo');
+        if (mes && r) r.insertAdjacentHTML('beforeend', `<span class="eq3-vistas em-vis" role="group" aria-label="Vista"><button type="button" onclick="eq3Vista(false)">Semana</button><button type="button" onclick="eq3Vista(true)">Por dia</button><button type="button" data-em="1" class="on" onclick="eqMesVer(true)">Mês</button></span>`);
+        else if (mes && eqDados().staff.length) el.insertAdjacentHTML('afterbegin', `<div class="eq3-estado" id="eq3-estado"><span class="txt"></span><span class="eq3-vistas" role="group" aria-label="Vista"><button type="button" onclick="eq3Vista(false)">Semana</button><button type="button" onclick="eq3Vista(true)">Por dia</button><button type="button" data-em="1" class="on" onclick="eqMesVer(true)">Mês</button></span></div>`);
+    }
+    function abrir(k, semana) {
+        const d = eqData(k), seg = eqSegunda(d);
+        guardaMes(false); eqSeg = seg;
+        if (!semana && telemovel() && typeof window.eq3Vista === 'function') { window.eq3Vista(true); const i = (d.getDay() + 6) % 7; setTimeout(() => window.eq3IrDia && window.eq3IrDia(i), 60); }
+        else if (typeof window.eq3Vista === 'function' && !telemovel()) window.eq3Vista(false);
+        else eqPintar();
+        const p = document.getElementById('eq-page'); if (p) p.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+    const oE = eqPintarEscala;
+    eqPintarEscala = function () {
+        if (mes && eqVista === 'escala' && eqDados().staff.length) { try { pintarMes(); vistas(document.getElementById('eq-corpo')); return; } catch (err) { console.warn('escala mês', err); guardaMes(false); } }
+        const r = oE.apply(this, arguments);
+        try { const el = document.getElementById('eq-corpo'); if (el && eqVista === 'escala') vistas(el); } catch (_) {}
+        return r;
+    };
+    const oV = window.eq3Vista;
+    if (typeof oV === 'function') window.eq3Vista = v => { guardaMes(false); return oV(v); };
+    window.eqMesVer = v => { guardaMes(!!v); if (v) ref = refDe(eqSeg || eqSegunda(new Date())); eqPintar(); };
+    window.eqMesNav = n => { if (!n) ref = new Date(new Date().getFullYear(), new Date().getMonth(), 1); else ref = new Date(ref.getFullYear(), ref.getMonth() + n, 1); eqSeg = eqSegunda(ref.getDay() === 1 ? ref : eqMais(ref, (8 - ref.getDay()) % 7)); eqPintar(); };
+    window.emTeste = { estado: () => ({ mes, ref: ref && eqKey(ref) }) };
 })();
 </script>
 
