@@ -21496,7 +21496,7 @@ var qrcode = function() {
 
     <script>
         // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798756752';
+        const DS_BUILD = '1798762965';
         (function () {
             let aVer = false;
             async function verNova() {
@@ -36192,6 +36192,405 @@ html.dark #tab-equipa .eq3-dc.folga { background: #2A1B14; color: #C9BBAF; }
     };
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && document.getElementById('eq3-ctx')) fecharMenu(); });
     addEventListener('scroll', () => { const m = document.getElementById('eq3-ctx'); if (m && !m.classList.contains('folha') && Date.now() - (+m.dataset.t || 0) > 400) fecharMenu(); }, { passive: true });
+})();
+</script>
+<style id="tg-css">
+/* Tips com os gestos da escala (01/01/2027): menu pequeno, segurar e arrastar para mover, arrastar com um modo para preencher */
+#tab-equipa .tg-modos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 8px; font-size: 13px; color: #5B4A40; }
+#tab-equipa .tg-modos b { font-weight: 800; color: #231F20; }
+#tab-equipa .tg-modos button { min-height: 36px; padding: 6px 12px; border: 1.5px solid #E4DCCF; border-radius: 999px; background: #fff; font: 700 13px 'Schibsted Grotesk', sans-serif; color: #231F20; cursor: pointer; }
+#tab-equipa .tg-modos button.on { background: #983808; border-color: #983808; color: #fff; }
+#tab-equipa .tg-modos .dica { flex-basis: 100%; font-size: 12.5px; color: #7A6A60; }
+#tab-equipa td.v > button[data-k], #tab-equipa td.in[data-k] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#tab-equipa .tg-pintar td.v > button[data-k] { touch-action: none; cursor: crosshair; }
+#tab-equipa td.tg-src { opacity: .45; }
+#tab-equipa td.tg-alvo > button, #tab-equipa td.tg-alvo .eq-din { outline: 2px solid #983808; outline-offset: -2px; border-radius: 10px; background: #FBEDE6; }
+#tab-equipa td.tg-pinta > button { box-shadow: inset 0 0 0 2px #983808; border-radius: 10px; }
+#tab-equipa .tg-nm-b, #tab-equipa th.tg-dia { cursor: context-menu; }
+.tg-fant { position: fixed; z-index: 9500; pointer-events: none; padding: 6px 10px; border-radius: 10px; background: #983808; color: #fff; font: 700 13px 'Schibsted Grotesk', sans-serif; box-shadow: 0 6px 18px rgba(35,31,32,.25); transform: translate(-50%, -130%); white-space: nowrap; }
+.eq3-ctx .tg-vals { display: grid; gap: 8px; padding: 4px 6px; }
+.eq3-ctx .tg-vals label { display: grid; grid-template-columns: 1fr 110px; align-items: center; gap: 8px; font-size: 13px; color: #5B4A40; }
+.eq3-ctx .tg-vals input { font: 700 16px 'Schibsted Grotesk', sans-serif; padding: 8px; border: 1.5px solid #E4DCCF; border-radius: 10px; text-align: right; min-width: 0; }
+html.dark #tab-equipa .tg-modos button { background: #2A1B14; border-color: #44332A; color: #F2ECE4; }
+html.dark #tab-equipa .tg-modos button.on { background: #983808; border-color: #983808; color: #fff; }
+html.dark #tab-equipa .tg-modos b { color: #F2ECE4; }
+html.dark .eq3-ctx .tg-vals input { background: #1F130E; color: #F2ECE4; border-color: #44332A; }
+</style>
+<script id="tg-js">
+// ======================================================= TIPS COM OS GESTOS DA ESCALA (01/01/2027)
+// Botão direito / segurar o dedo → menu pequeno (célula, pessoa, dia, valor). Segurar e arrastar → move (troca se ocupado),
+// com Desfazer. Com um modo escolhido, arrastar rápido preenche vários dias. Totais recalculam ao vivo enquanto escreve.
+// Quem trabalhou continua a vir da Escala (mesmo modelo): a versão publicada para a equipa nunca é alterada aqui.
+(function () {
+    if (typeof eqPintarTips !== 'function' || typeof eqCalcular !== 'function') return;
+    const esc = s => escapeHtml(String(s == null ? '' : s));
+    const copia = o => o == null ? null : JSON.parse(JSON.stringify(o));
+    const API = () => window.eqArrastoApi || {};
+    const desf = (msg, fn) => (window.eqToastDesfazer || (m => dsToast(m)))(msg, fn);
+    const emTips = () => typeof eqVista !== 'undefined' && eqVista === 'tips';
+    const diaNome = k => { const d = eqData(k); return EQ_DIAS_L[(d.getDay() + 6) % 7] + ', ' + d.getDate(); };
+    const noDia = k => { const n = diaNome(k); const l = n.charAt(0).toLowerCase() + n.slice(1); return (/^(s[áa]bado|domingo)/i.test(n) ? 'no ' : 'na ') + l; };
+    const nomeP = sid => (eqPessoaDe(sid) || {}).nome || '';
+    const pub = () => { try { const p = (eqDados().publicacoes || {})[eqKey(eqSeg)]; return !!(p && p.dados); } catch (_) { return false; } };
+    const notaPub = () => pub() ? ' A escala publicada para a equipa não muda.' : '';
+    let modo = null;   // 'alm' | 'jan' | 'folga' | 'ferias' (ids dos turnos) — preencher vários dias
+    const modoNome = m => m === 'folga' ? 'Folga' : m === 'ferias' ? 'Férias' : eqTurnoNome(m);
+
+    // ---------------------------------------------------------------- presença (vem da escala)
+    function porCel(k, sid, v) { const e = eqDados(); if (v) (e.escala[k] = e.escala[k] || {})[sid] = v; else if (e.escala[k]) { delete e.escala[k][sid]; if (!Object.keys(e.escala[k]).length) delete e.escala[k]; } }
+    function foto(lista) { return lista.map(([k, sid]) => [k, sid, copia(eqCel(k, sid))]); }
+    function repor(f) { f.forEach(([k, sid, v]) => porCel(k, sid, v)); eqGuardar(); eqPintar(); }
+    function valorModo(m, c) {
+        if (m === 'folga') return { folga: true };
+        if (m === 'ferias') return { folga: true, ferias: true };
+        if (!eqTurno(m)) return undefined;
+        if (c && !c.folga && !c.fd) { const t = (c.t || []).filter(eqTurno); return t.includes(m) ? c : Object.assign(copia(c), { t: t.concat(m) }); }
+        return { t: [m] };
+    }
+    function moverPresenca(de, para) {
+        if (de[0] === para[0] && de[1] === para[1]) return;
+        if (!eqCel(de[0], de[1])) return dsToast('Esse dia está vazio: não há nada para mudar.', true);
+        API().moverCelula(de, para, false);
+        if (pub()) setTimeout(() => dsToast('Mudado. A escala publicada para a equipa não muda.'), 0);
+    }
+
+    // ---------------------------------------------------------------- valores das tips (turno, dia)
+    const lerV = (k, tipo, tid) => { const e = eqDados(); return tipo === 'd' ? eqNum((e.tips[k] || {}).d) : eqNum(((e.tips[k] || {}).t || {})[tid]); };
+    function porV(k, tipo, tid, v) {
+        const e = eqDados(); v = Math.round((+v || 0) * 100) / 100;
+        if (!e.tips[k]) e.tips[k] = {};
+        if (tipo === 'd') { if (v) e.tips[k].d = v; else delete e.tips[k].d; }
+        else { e.tips[k].t = e.tips[k].t || {}; if (v) e.tips[k].t[tid] = v; else delete e.tips[k].t[tid]; if (!Object.keys(e.tips[k].t).length) delete e.tips[k].t; }
+        if (!Object.keys(e.tips[k]).length) delete e.tips[k];
+    }
+    const fotoTips = () => copia(eqDados().tips);
+    const reporTips = t => { eqDados().tips = t || {}; eqGuardar(); eqPintar(); };
+    const alvoV = (k, tipo, tid) => tipo === 'd' ? diaNome(k) : `${eqTurnoNome(tid)}, ${diaNome(k)}`;
+    function moverValor(a, b) {
+        if (a.k === b.k && a.tipo === b.tipo && a.tid === b.tid) return;
+        const va = lerV(a.k, a.tipo, a.tid), vb = lerV(b.k, b.tipo, b.tid);
+        if (!va) return dsToast('Esse campo está vazio: não há valor para mudar.', true);
+        const f = fotoTips();
+        porV(b.k, b.tipo, b.tid, va); porV(a.k, a.tipo, a.tid, vb || 0);
+        eqGuardar(); eqPintar();
+        desf(vb ? `Trocado: ${eqEur(va)} (${alvoV(a.k, a.tipo, a.tid)}) ↔ ${eqEur(vb)} (${alvoV(b.k, b.tipo, b.tid)}).` : `${eqEur(va)} passou para ${alvoV(b.k, b.tipo, b.tid)}.`, () => reporTips(f));
+    }
+
+    // ---------------------------------------------------------------- marcar as células depois de pintar
+    const oPintar = eqPintarTips;
+    eqPintarTips = function () {
+        const r = oPintar.apply(this, arguments);
+        try { enfeitar(); } catch (err) { console.warn(err); }
+        return r;
+    };
+    function enfeitar() {
+        const el = document.getElementById('eq-corpo'); if (!el || !emTips()) return;
+        const e = eqDados(); if (!e.staff.length) return;
+        const ed = eqPodeEditar(), ks = eqSemanaKeys(eqSeg);
+        el.querySelectorAll('td.v > button[onclick^="eqCelula("]').forEach(b => {
+            const m = b.getAttribute('onclick').match(/eqCelula\('([^']+)','([^']+)'\)/); if (!m) return;
+            b.dataset.k = m[1]; b.dataset.s = m[2]; if (ed) b.removeAttribute('onclick');
+        });
+        el.querySelectorAll('td.in input[onchange^="eqTipSet("]').forEach(i => {
+            const m = i.getAttribute('onchange').match(/eqTipSet\('([^']+)','([td])','([^']*)'/); if (!m) return;
+            const td = i.closest('td'); td.dataset.k = m[1]; td.dataset.tipo = m[2]; td.dataset.tid = m[3];
+        });
+        el.querySelectorAll('td.nm > button[onclick^="eqPessoa("]').forEach(b => { const m = b.getAttribute('onclick').match(/eqPessoa\('([^']+)'\)/); if (m) { b.dataset.p = m[1]; b.classList.add('tg-nm-b'); } });
+        el.querySelectorAll('table.eq-t').forEach(t => { [...t.querySelectorAll('thead th')].slice(1, 8).forEach((th, i) => { if (ks[i]) { th.dataset.d = i; th.classList.add('tg-dia'); } }); });
+        if (!ed) return;
+        // barra dos modos por cima da tabela "A receber"
+        const tab = [...el.querySelectorAll('table.eq-t')].find(t => t.querySelector('td.v'));
+        const card = tab && tab.closest('.eq-card');
+        if (card && !document.getElementById('tg-modos')) {
+            card.insertAdjacentHTML('beforebegin', `<div class="tg-modos" id="tg-modos"><b>Marcar quem trabalhou:</b>${e.turnos.map(t => `<button type="button" data-m="${esc(t.id)}" class="${modo === t.id ? 'on' : ''}" aria-pressed="${modo === t.id}">${esc(t.nome)}</button>`).join('')}<button type="button" data-m="folga" class="${modo === 'folga' ? 'on' : ''}" aria-pressed="${modo === 'folga'}">Folga</button><button type="button" data-m="ferias" class="${modo === 'ferias' ? 'on' : ''}" aria-pressed="${modo === 'ferias'}">Férias</button>
+                <span class="dica">${modo ? `<b>A marcar ${esc(modoNome(modo))}:</b> toque ou arraste pelos dias. Toque outra vez em ${esc(modoNome(modo))} para parar.` : 'Segure um dia ou um valor e arraste para o mudar de sítio. Botão direito (ou segurar) abre as opções.'}</span></div>`);
+        }
+        if (tab) tab.classList.toggle('tg-pintar', !!modo);
+        if (modo && !e.turnos.some(t => t.id === modo) && modo !== 'folga' && modo !== 'ferias') modo = null;
+    }
+    document.addEventListener('click', ev => {
+        const b = ev.target.closest && ev.target.closest('#tg-modos button[data-m]'); if (!b) return;
+        modo = modo === b.dataset.m ? null : b.dataset.m; eqPintar();
+    });
+
+    // ---------------------------------------------------------------- ao vivo: totais enquanto escreve um valor
+    document.addEventListener('input', ev => {
+        const i = ev.target; if (!emTips() || !i.matches || !i.matches('#eq-corpo td.in[data-k] input')) return;
+        const td = i.closest('td'), e = eqDados(), guard = copia(e.tips);
+        try { porV(td.dataset.k, td.dataset.tipo, td.dataset.tid, eqNum(i.value)); vivo(eqCalcular(eqSeg)); }
+        finally { e.tips = guard; }
+    });
+    function vivo(r) {
+        const el = document.getElementById('eq-corpo'); if (!el) return;
+        const ks = eqSemanaKeys(eqSeg), mSem = r.cfg.modo === 'semana';
+        el.querySelectorAll('td.v > button[data-k]').forEach(b => {
+            const x = r.res[b.dataset.s]; if (!x) return; const d = ks.indexOf(b.dataset.k);
+            const m = b.querySelector('.m'); const html = mSem ? '' : (x.dias[d] ? eqEur(x.dias[d]) : `<span class="zero">${eqTrab(eqCel(b.dataset.k, b.dataset.s)) ? '0,00 €' : '—'}</span>`);
+            [...b.childNodes].forEach(n => { if (n !== m) n.remove(); }); b.insertAdjacentHTML('afterbegin', html);
+        });
+        el.querySelectorAll('td.v > button[data-k]').forEach(b => { const tr = b.closest('tr'), rec = tr && tr.querySelector('td.rec'), x = r.res[b.dataset.s]; if (rec && x) { const bb = rec.querySelector('b'); (bb || rec).textContent = eqEur(x.total); } });
+        const tf = [...el.querySelectorAll('table.eq-t tfoot tr')].pop();
+        if (tf) { const tds = [...tf.children]; ks.forEach((k, d) => { if (tds[d + 1]) tds[d + 1].textContent = mSem ? '' : eqEur(r.porDia[d]); }); if (tds[8]) tds[8].textContent = eqEur(r.total); }
+    }
+
+    // ---------------------------------------------------------------- gestos: tocar, segurar, arrastar
+    const HOLD = 350;
+    let G = null, fant = null;
+    const alvoEm = (x, y) => { const el = document.elementFromPoint(x, y); if (!el || !el.closest) return null; return el.closest('#eq-corpo td.v > button[data-k]') || el.closest('#eq-corpo td.in[data-k]'); };
+    const tdDe = el => el && (el.tagName === 'TD' ? el : el.closest('td'));
+    function limpar() { document.querySelectorAll('#eq-corpo .tg-src, #eq-corpo .tg-alvo, #eq-corpo .tg-pinta').forEach(x => x.classList.remove('tg-src', 'tg-alvo', 'tg-pinta')); if (fant) { fant.remove(); fant = null; } }
+    document.addEventListener('pointerdown', ev => {
+        G = null; if (!emTips() || ev.button > 0 || !eqPodeEditar()) return;
+        const cel = ev.target.closest && ev.target.closest('#eq-corpo td.v > button[data-k]');
+        const val = !cel && ev.target.closest && ev.target.closest('#eq-corpo td.in[data-k]');
+        if (!cel && !val) return;
+        G = { cel, val, x: ev.clientX, y: ev.clientY, t0: Date.now(), toque: ev.pointerType === 'touch', acao: null, lista: cel ? [[cel.dataset.k, cel.dataset.s]] : [], vistas: new Set(cel ? [cel.dataset.k + '|' + cel.dataset.s] : []) };
+        G.tm = setTimeout(() => { if (G && !G.acao) { G.segurou = true; if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {} } }, HOLD);
+        if (cel && modo && !G.toque) ev.preventDefault();
+    }, true);
+    document.addEventListener('pointermove', ev => {
+        if (!G) return;
+        const dx = ev.clientX - G.x, dy = ev.clientY - G.y, longe = Math.hypot(dx, dy);
+        if (!G.acao) {
+            if (longe < 8) return;
+            if (G.segurou && (G.cel ? eqCel(G.cel.dataset.k, G.cel.dataset.s) : lerV(G.val.dataset.k, G.val.dataset.tipo, G.val.dataset.tid))) G.acao = 'mover';
+            else if (G.cel && modo) G.acao = 'pintar';
+            else if (G.cel && !G.toque && eqCel(G.cel.dataset.k, G.cel.dataset.s)) G.acao = 'mover';   // rato sem modo: arrastar já move, como na escala
+            else { clearTimeout(G.tm); G = null; return; }    // dedo a deslizar: é scroll
+            clearTimeout(G.tm);
+            if (G.acao === 'mover') {
+                tdDe(G.cel || G.val).classList.add('tg-src');
+                fant = document.createElement('div'); fant.className = 'tg-fant';
+                fant.textContent = G.cel ? `${nomeP(G.cel.dataset.s)} · ${diaNome(G.cel.dataset.k)}` : eqEur(lerV(G.val.dataset.k, G.val.dataset.tipo, G.val.dataset.tid));
+                document.body.appendChild(fant);
+                if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+            } else tdDe(G.cel).classList.add('tg-pinta');
+        }
+        if (ev.cancelable) ev.preventDefault();
+        if (G.acao === 'mover') {
+            fant.style.left = ev.clientX + 'px'; fant.style.top = ev.clientY + 'px';
+            document.querySelectorAll('#eq-corpo .tg-alvo').forEach(x => x.classList.remove('tg-alvo'));
+            const a = alvoEm(ev.clientX, ev.clientY);
+            if (a && a !== G.cel && a !== G.val && (G.cel ? a.tagName === 'BUTTON' : a.tagName === 'TD')) tdDe(a).classList.add('tg-alvo');
+        } else if (G.acao === 'pintar') {
+            const a = alvoEm(ev.clientX, ev.clientY); if (!a || a.tagName !== 'BUTTON') return;
+            const id = a.dataset.k + '|' + a.dataset.s; if (G.vistas.has(id)) return;
+            G.vistas.add(id); G.lista.push([a.dataset.k, a.dataset.s]); tdDe(a).classList.add('tg-pinta');
+        }
+    }, { passive: false, capture: true });
+    document.addEventListener('pointerup', ev => {
+        const g = G; G = null; if (!g) return; clearTimeout(g.tm);
+        if (g.acao === 'mover') {
+            const a = alvoEm(ev.clientX, ev.clientY); limpar(); window._tgSemClique = Date.now();
+            if (g.cel && a && a.tagName === 'BUTTON' && a !== g.cel) moverPresenca([g.cel.dataset.k, g.cel.dataset.s], [a.dataset.k, a.dataset.s]);
+            else if (g.val && a && a.tagName === 'TD' && a !== g.val) moverValor(g.val.dataset, a.dataset);
+            return;
+        }
+        if (g.acao === 'pintar') {
+            limpar(); window._tgSemClique = Date.now();
+            const f = foto(g.lista); let n = 0;
+            g.lista.forEach(([k, sid]) => { const c = eqCel(k, sid), v = valorModo(modo, c); if (v && v !== c) { porCel(k, sid, v); n++; } });
+            eqGuardar(); eqPintar();
+            desf(`${modoNome(modo)} em ${n} ${n === 1 ? 'dia' : 'dias'}.${notaPub()}`, () => repor(f));
+            return;
+        }
+        // segurar sem mexer: menu pequeno
+        if (g.segurou && Math.hypot(ev.clientX - g.x, ev.clientY - g.y) < 10) {
+            window._tgSemClique = Date.now();
+            if (g.cel) setTimeout(() => menuCel(g.cel.dataset.k, g.cel.dataset.s, ev.clientX, ev.clientY), 0);
+            else setTimeout(() => menuValor(g.val.dataset.k, g.val.dataset.tipo, g.val.dataset.tid, ev.clientX, ev.clientY), 0);
+        }
+    }, true);
+    document.addEventListener('pointercancel', () => { if (G) { clearTimeout(G.tm); G = null; limpar(); } }, true);
+    document.addEventListener('click', ev => {
+        if (!emTips()) return;
+        const b = ev.target.closest && ev.target.closest('#eq-corpo td.v > button[data-k]'); if (!b) return;
+        if (!eqPodeEditar()) return;
+        ev.preventDefault(); ev.stopPropagation();
+        if (window._tgSemClique && Date.now() - window._tgSemClique < 400) return;
+        if (modo) {   // com um modo: um toque marca esse dia
+            const k = b.dataset.k, sid = b.dataset.s, c = eqCel(k, sid), v = valorModo(modo, c); if (!v || v === c) return;
+            const f = foto([[k, sid]]); porCel(k, sid, v); eqGuardar(); eqPintar();
+            desf(`${nomeP(sid)}: ${modoNome(modo)} ${noDia(k)}.${notaPub()}`, () => repor(f)); return;
+        }
+        const r = b.getBoundingClientRect(); menuCel(b.dataset.k, b.dataset.s, r.left + r.width / 2, r.bottom);
+    }, true);
+    document.addEventListener('contextmenu', ev => {
+        if (!emTips() || !eqPodeEditar()) return;
+        const t = ev.target; if (!t.closest) return;
+        const cel = t.closest('#eq-corpo td.v > button[data-k]'), val = t.closest('#eq-corpo td.in[data-k]'), nm = t.closest('#eq-corpo .tg-nm-b'), dia = t.closest('#eq-corpo th.tg-dia');
+        if (!cel && !val && !nm && !dia) return;
+        if (ev.pointerType === 'touch' || matchMedia('(hover: none)').matches) { ev.preventDefault(); return; }   // no dedo o "segurar" já abre
+        ev.preventDefault(); ev.stopPropagation();
+        if (cel) menuCel(cel.dataset.k, cel.dataset.s, ev.clientX, ev.clientY);
+        else if (val) menuValor(val.dataset.k, val.dataset.tipo, val.dataset.tid, ev.clientX, ev.clientY);
+        else if (nm) menuPessoa(nm.dataset.p, ev.clientX, ev.clientY);
+        else menuDia(+dia.dataset.d, ev.clientX, ev.clientY);
+    }, true);
+    // segurar o dedo no nome ou no dia também abre o menu
+    let LP = null;
+    document.addEventListener('pointerdown', ev => {
+        LP = null; if (!emTips() || ev.pointerType !== 'touch' || !eqPodeEditar() || !ev.target.closest) return;
+        const nm = ev.target.closest('#eq-corpo .tg-nm-b'), dia = ev.target.closest('#eq-corpo th.tg-dia'); if (!nm && !dia) return;
+        LP = { nm, dia, x: ev.clientX, y: ev.clientY, tm: setTimeout(() => { if (!LP) return; const l = LP; LP = null; window._tgSemNome = Date.now(); if (l.nm) menuPessoa(l.nm.dataset.p, l.x, l.y); else menuDia(+l.dia.dataset.d, l.x, l.y); }, 480) };
+    }, true);
+    document.addEventListener('pointermove', ev => { if (LP && Math.hypot(ev.clientX - LP.x, ev.clientY - LP.y) > 10) { clearTimeout(LP.tm); LP = null; } }, true);
+    document.addEventListener('pointerup', () => { if (LP) { clearTimeout(LP.tm); LP = null; } }, true);
+    document.addEventListener('click', ev => { const nm = ev.target.closest && ev.target.closest('#eq-corpo .tg-nm-b'); if (nm && window._tgSemNome && Date.now() - window._tgSemNome < 600) { ev.preventDefault(); ev.stopPropagation(); } }, true);
+
+    // ---------------------------------------------------------------- menu pequeno (o mesmo desenho da escala)
+    function fechar() { const m = document.getElementById('eq3-ctx'); if (m) m.remove(); document.removeEventListener('pointerdown', fora, true); }
+    function fora(ev) { const m = document.getElementById('eq3-ctx'); if (m && !m.contains(ev.target)) fechar(); }
+    const op = (a, ic, txt, extra) => `<button type="button" role="menuitem" data-a="${a}"${extra || ''}><i class="fas ${ic}"></i>${txt}</button>`;
+    const voltar = '<button type="button" class="volta" data-a="voltar"><i class="fas fa-arrow-left"></i>Voltar</button>';
+    function abrir(cab, inicio, acoes, x, y) {
+        fechar();
+        const m = document.createElement('div'); m.id = 'eq3-ctx'; m.className = 'eq3-ctx tg-ctx'; m.setAttribute('role', 'menu'); m.dataset.t = Date.now();
+        const ini = () => `<div class="cab">${cab}</div>` + inicio();
+        m.innerHTML = ini(); document.body.appendChild(m);
+        const pos = () => {
+            const tel = innerWidth < 600 || matchMedia('(hover: none)').matches;
+            m.classList.toggle('folha', tel); if (tel) { m.style.left = m.style.top = ''; return; }
+            m.style.left = Math.max(8, Math.min(x, innerWidth - m.offsetWidth - 8)) + 'px';
+            m.style.top = Math.max(8, Math.min(y, innerHeight - m.offsetHeight - 8)) + 'px';
+        };
+        pos();
+        setTimeout(() => { document.addEventListener('pointerdown', fora, true); const b = m.querySelector('button'); if (b) b.focus({ preventScroll: true }); }, 0);
+        m.addEventListener('keydown', ev => {
+            if (ev.key === 'Escape') { ev.preventDefault(); fechar(); return; }
+            if (ev.key === 'Enter' && ev.target.matches('input')) { ev.preventDefault(); const ok = m.querySelector('button.p'); if (ok) ok.click(); return; }
+            if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); const l = [...m.querySelectorAll('button')], i = l.indexOf(document.activeElement); const n = l[(i + (ev.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length]; if (n) n.focus(); }
+        });
+        m.addEventListener('click', ev => {
+            const b = ev.target.closest('button'); if (!b) return; ev.stopPropagation();
+            if (b.dataset.a === 'voltar') { m.innerHTML = ini(); pos(); return; }
+            const mostrar = html => { m.innerHTML = voltar + html; pos(); const i = m.querySelector('input'); if (i) setTimeout(() => { i.focus(); i.select(); }, 0); };
+            acoes(b, mostrar, fechar);
+        });
+        return m;
+    }
+    // campos para alterar os valores de um dia (cada turno, o dia ou a semana, conforme "Como entram")
+    function camposDia(k) {
+        const e = eqDados(), cfg = eqTipsCfg(eqKey(eqSeg)), f = v => v ? (+v).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }) : '';
+        if (cfg.modo === 'semana') return `<div class="tg-vals"><label>Tips da semana<input inputmode="decimal" data-tipo="s" value="${f(e.tipsSemana[eqKey(eqSeg)])}" placeholder="0,00"></label></div>`;
+        if (cfg.modo === 'dia') return `<div class="tg-vals"><label>Total do dia<input inputmode="decimal" data-tipo="d" value="${f(lerV(k, 'd'))}" placeholder="0,00"></label></div>`;
+        return `<div class="tg-vals">${e.turnos.map(t => `<label>${esc(t.nome)}<input inputmode="decimal" data-tipo="t" data-tid="${esc(t.id)}" value="${f(lerV(k, 't', t.id))}" placeholder="0,00"></label>`).join('')}</div>`;
+    }
+    function gravarCampos(m, k) {
+        const e = eqDados(), f = fotoTips(), fs = copia(e.tipsSemana);
+        m.querySelectorAll('.tg-vals input').forEach(i => {
+            const v = eqNum(i.value);
+            if (i.dataset.tipo === 's') { const sk = eqKey(eqSeg); if (v) e.tipsSemana[sk] = v; else delete e.tipsSemana[sk]; }
+            else porV(k, i.dataset.tipo, i.dataset.tid, v);
+        });
+        eqGuardar(); eqPintar(); fechar();
+        desf(`Tips de ${diaNome(k)} alteradas.`, () => { e.tipsSemana = fs; reporTips(f); });
+    }
+    const diasChips = (atual, dataA) => '<div class="dias">' + eqSemanaKeys(eqSeg).map((d, j) => d === atual ? '' : `<button type="button" data-a="${dataA}" data-k="${d}">${EQ_DIAS[j]} <small>${eqDate(d)}</small></button>`).join('') + '</div>';
+    const eqDate = k => eqData(k).getDate();
+    function foraEquipa(sid) {
+        const s = eqPessoaDe(sid); if (!s) return; const antes = s.tipsModo || 'trabalha';
+        s.tipsModo = 'nao'; eqGuardar(); eqPintar(); fechar();
+        desf(`${s.nome} ficou fora da equipa das tips (não recebe).`, () => { s.tipsModo = antes; eqGuardar(); eqPintar(); });
+    }
+
+    function menuCel(k, sid, x, y) {
+        if (!eqPodeEditar()) return;
+        const e = eqDados(), s = eqPessoaDe(sid), c = eqCel(k, sid), trab = eqTrab(c);
+        abrir(`<b>${esc(s ? s.nome : '')}</b><span>${esc(diaNome(k))}</span>`, () =>
+            op('valor', 'fa-euro-sign', 'Alterar valor', ' data-t="tips do dia"') +
+            op('pessoa', 'fa-right-left', 'Trocar pessoa') +
+            op('dia', 'fa-calendar-day', 'Mudar dia/turno') +
+            op('fora', 'fa-user-slash', 'Marcar fora da equipa') +
+            (c ? op('limpar', 'fa-eraser', 'Limpar', ' class="d"') : '') +
+            op('avancado', 'fa-sliders', 'Configurações avançadas', ' class="mais"'),
+        (b, mostrar, fechar) => {
+            const a = b.dataset.a;
+            if (a === 'valor') return mostrar(`<p class="nota">Tips recebidas ${esc(noDia(k))}. Cada pessoa recebe a sua parte.</p>${camposDia(k)}<button type="button" class="p" data-a="valor-ok">Guardar</button>`);
+            if (a === 'valor-ok') return gravarCampos(document.getElementById('eq3-ctx'), k);
+            if (a === 'pessoa') return mostrar('<p class="nota">Troca este dia com:</p>' + e.staff.filter(p => p.id !== sid && p.tipsModo !== 'nao').map(p => { const o = eqCel(k, p.id); return op('pessoa-ok', 'fa-user', esc(p.nome) + ` <small>${o ? (o.folga ? (o.ferias ? 'Férias' : 'Folga') : esc(eqTurnosEf(o).map(eqTurnoNome).join(' + ') || 'a trabalhar')) : 'livre'}</small>`, ` data-s="${esc(p.id)}"`); }).join(''));
+            if (a === 'pessoa-ok') { fechar(); return moverPresenca([k, sid], [k, b.dataset.s]); }
+            if (a === 'dia') return mostrar((trab ? '<p class="nota">Turno neste dia:</p>' + e.turnos.map(t => op('turno-ok', (c.t || []).includes(t.id) && (c.t || []).length === 1 ? 'fa-circle-dot' : 'fa-circle', esc(t.nome), ` data-t="${esc(t.id)}"`)).join('') + (e.turnos.length > 1 ? op('turno-ok', (c.t || []).length === e.turnos.length ? 'fa-circle-dot' : 'fa-circle', e.turnos.map(t => esc(t.nome)).join(' + '), ' data-t="*"') : '') : '') + (c ? '<p class="nota">Passar para outro dia:</p>' + diasChips(k, 'dia-ok') : '<p class="nota">Este dia está vazio. Escolha o turno:</p>' + e.turnos.map(t => op('turno-ok', 'fa-circle', esc(t.nome), ` data-t="${esc(t.id)}"`)).join('')));
+            if (a === 'dia-ok') { fechar(); return moverPresenca([k, sid], [b.dataset.k, sid]); }
+            if (a === 'turno-ok') {
+                const f = foto([[k, sid]]), t = b.dataset.t === '*' ? e.turnos.map(x => x.id) : [b.dataset.t];
+                const v = c && !c.folga ? Object.assign(copia(c), { t }) : { t }; if (v.ft) v.ft = v.ft.filter(x => t.includes(x));
+                porCel(k, sid, v); eqGuardar(); eqPintar(); fechar();
+                return desf(`${nomeP(sid)}: ${t.map(eqTurnoNome).join(' + ')} ${noDia(k)}.${notaPub()}`, () => repor(f));
+            }
+            if (a === 'fora') return foraEquipa(sid);
+            if (a === 'limpar') { const f = foto([[k, sid]]); porCel(k, sid, null); eqGuardar(); eqPintar(); fechar(); return desf(`${nomeP(sid)}: dia limpo (${diaNome(k)}).${notaPub()}`, () => repor(f)); }
+            if (a === 'avancado') { fechar(); return eqCelula(k, sid); }
+        }, x, y);
+    }
+    function menuValor(k, tipo, tid, x, y) {
+        if (!eqPodeEditar()) return;
+        const e = eqDados(), v = lerV(k, tipo, tid);
+        abrir(`<b>${esc(tipo === 'd' ? 'Tips do dia' : eqTurnoNome(tid))}</b><span>${esc(diaNome(k))}</span>`, () =>
+            op('valor', 'fa-euro-sign', 'Alterar valor') +
+            (v ? op('dia', 'fa-calendar-day', 'Mudar dia/turno') : '') +
+            (v ? op('limpar', 'fa-eraser', 'Limpar', ' class="d"') : '') +
+            op('avancado', 'fa-sliders', 'Configurações avançadas', ' class="mais"'),
+        (b, mostrar, fechar) => {
+            const a = b.dataset.a;
+            if (a === 'valor') { fechar(); const i = document.querySelector(`#eq-corpo td.in[data-k="${k}"][data-tipo="${tipo}"][data-tid="${tid}"] input`); if (i) { i.focus(); i.select(); } return; }
+            if (a === 'dia') return mostrar((tipo === 't' && e.turnos.length > 1 ? '<p class="nota">Passar para o turno:</p>' + e.turnos.filter(t => t.id !== tid).map(t => op('mv', 'fa-clock', esc(t.nome) + ` <small>${lerV(k, 't', t.id) ? 'troca' : 'vazio'}</small>`, ` data-k="${k}" data-t="${esc(t.id)}"`)).join('') : '') + '<p class="nota">Passar para outro dia:</p><div class="dias">' + eqSemanaKeys(eqSeg).map((d, j) => d === k ? '' : `<button type="button" data-a="mv" data-k="${d}" data-t="${esc(tid)}">${EQ_DIAS[j]} <small>${lerV(d, tipo, tid) ? 'troca' : 'vazio'}</small></button>`).join('') + '</div>');
+            if (a === 'mv') { fechar(); return moverValor({ k, tipo, tid }, { k: b.dataset.k, tipo, tid: b.dataset.t }); }
+            if (a === 'limpar') { const f = fotoTips(); porV(k, tipo, tid, 0); eqGuardar(); eqPintar(); fechar(); return desf(`${eqEur(v)} apagado (${alvoV(k, tipo, tid)}).`, () => reporTips(f)); }
+            if (a === 'avancado') { fechar(); const bx = document.querySelector('#eq-corpo .eq-opc'); if (bx) bx.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        }, x, y);
+    }
+    function menuPessoa(sid, x, y) {
+        if (!eqPodeEditar()) return;
+        const e = eqDados(), s = eqPessoaDe(sid); if (!s) return; const ks = eqSemanaKeys(eqSeg);
+        abrir(`<b>${esc(s.nome)}</b><span>semana</span>`, () =>
+            op('pessoa', 'fa-right-left', 'Trocar pessoa') +
+            op('sempre', s.tipsModo === 'sempre' ? 'fa-square-check' : 'fa-square', 'Recebe todos os dias') +
+            op('fora', 'fa-user-slash', 'Marcar fora da equipa') +
+            op('limpar', 'fa-eraser', 'Limpar a semana', ' class="d"') +
+            op('avancado', 'fa-sliders', 'Configurações avançadas', ' class="mais"'),
+        (b, mostrar, fechar) => {
+            const a = b.dataset.a;
+            if (a === 'pessoa') return mostrar('<p class="nota">Troca a semana inteira com:</p>' + e.staff.filter(p => p.id !== sid && p.tipsModo !== 'nao').map(p => op('pessoa-ok', 'fa-user', esc(p.nome), ` data-s="${esc(p.id)}"`)).join(''));
+            if (a === 'pessoa-ok') {
+                const o = b.dataset.s, f = foto(ks.flatMap(k => [[k, sid], [k, o]]));
+                ks.forEach(k => { const x1 = copia(eqCel(k, sid)), x2 = copia(eqCel(k, o)); porCel(k, sid, x2); porCel(k, o, x1); });
+                eqGuardar(); eqPintar(); fechar();
+                return desf(`Semana trocada: ${s.nome} ↔ ${nomeP(o)}.${notaPub()}`, () => repor(f));
+            }
+            if (a === 'sempre') { const antes = s.tipsModo || 'trabalha'; s.tipsModo = antes === 'sempre' ? 'trabalha' : 'sempre'; eqGuardar(); eqPintar(); fechar(); return desf(s.tipsModo === 'sempre' ? `${s.nome} recebe todos os dias.` : `${s.nome} recebe só nos dias em que trabalha.`, () => { s.tipsModo = antes; eqGuardar(); eqPintar(); }); }
+            if (a === 'fora') return foraEquipa(sid);
+            if (a === 'limpar') { const f = foto(ks.map(k => [k, sid])); ks.forEach(k => porCel(k, sid, null)); eqGuardar(); eqPintar(); fechar(); return desf(`${s.nome}: semana limpa.${notaPub()}`, () => repor(f)); }
+            if (a === 'avancado') { fechar(); return eqPessoa(sid); }
+        }, x, y);
+    }
+    function menuDia(d, x, y) {
+        if (!eqPodeEditar()) return;
+        const ks = eqSemanaKeys(eqSeg), k = ks[d]; if (!k) return;
+        const e = eqDados(), tem = !!e.tips[k];
+        abrir(`<b>${esc(diaNome(k))}</b><span>tips do dia</span>`, () =>
+            op('valor', 'fa-euro-sign', 'Alterar valor') +
+            (tem ? op('dia', 'fa-calendar-day', 'Mudar dia') : '') +
+            (tem ? op('limpar', 'fa-eraser', 'Limpar', ' class="d"') : '') +
+            op('avancado', 'fa-sliders', 'Configurações avançadas', ' class="mais"'),
+        (b, mostrar, fechar) => {
+            const a = b.dataset.a;
+            if (a === 'valor') return mostrar(`<p class="nota">Tips recebidas ${esc(noDia(k))}.</p>${camposDia(k)}<button type="button" class="p" data-a="valor-ok">Guardar</button>`);
+            if (a === 'valor-ok') return gravarCampos(document.getElementById('eq3-ctx'), k);
+            if (a === 'dia') return mostrar('<p class="nota">Passar as tips deste dia para:</p>' + diasChips(k, 'dia-ok'));
+            if (a === 'dia-ok') {
+                const f = fotoTips(), k2 = b.dataset.k, x1 = copia(e.tips[k]), x2 = copia(e.tips[k2]);
+                if (x2) e.tips[k] = x2; else delete e.tips[k]; if (x1) e.tips[k2] = x1; else delete e.tips[k2];
+                eqGuardar(); eqPintar(); fechar();
+                return desf(x2 ? `Tips trocadas: ${diaNome(k)} ↔ ${diaNome(k2)}.` : `Tips de ${diaNome(k)} passaram para ${diaNome(k2)}.`, () => reporTips(f));
+            }
+            if (a === 'limpar') { const f = fotoTips(); delete e.tips[k]; eqGuardar(); eqPintar(); fechar(); return desf(`Tips de ${diaNome(k)} apagadas.`, () => reporTips(f)); }
+            if (a === 'avancado') { fechar(); const bx = document.querySelector('#eq-corpo .eq-opc'); if (bx) bx.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        }, x, y);
+    }
+    window.tgTeste = { menuCel, menuValor, menuPessoa, menuDia, modo: () => modo };
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && document.querySelector('.tg-ctx')) fechar(); });
+    addEventListener('scroll', () => { const m = document.querySelector('.tg-ctx'); if (m && !m.classList.contains('folha') && Date.now() - (+m.dataset.t || 0) > 400) fechar(); }, { passive: true });
 })();
 </script>
 </body>
