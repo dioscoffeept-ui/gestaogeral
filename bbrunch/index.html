@@ -111,20 +111,20 @@ main>section:not(.capa){position:relative;z-index:1}
 .hero p.l{font-size:clamp(17px,1.5vw,20px);color:var(--cinza);max-width:52ch;margin:0 0 30px}
 .hero .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .info-c{align-self:center;background:#fff;border-radius:var(--raio);padding:26px 26px 22px;box-shadow:0 24px 50px -34px rgba(30,42,43,.5)}
-@media(min-width:901px){.info-c{margin-bottom:clamp(60px,7vw,110px)}}
+/* no computador o cartão fica a meio da divisa entre a foto do topo e a entrada */
+@media(min-width:901px){.info-c{align-self:center;justify-self:start;width:100%;max-width:400px}}
 .info-c dl{margin:0;display:grid;gap:14px}
 .info-c dt{font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--terra)}
 .info-c dd{margin:2px 0 0;font-size:16.5px}
 .info-c a{text-decoration:underline;text-underline-offset:3px}
 
 /* mural de plantas real por trás da entrada */
-.hero{position:relative;overflow:hidden;isolation:isolate}
+.hero{position:relative;overflow:visible;isolation:isolate}
 .hero .w{position:relative;z-index:1}
-.mural{position:absolute;inset:0;z-index:0}
-.mural img,.mural video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
-@media(min-width:901px){.mural{left:auto;width:64%}}
-.mural::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--papel) 0%,rgba(251,246,236,.4) 18%,rgba(251,246,236,0) 45%)}
-@media(max-width:900px){.mural::after{background:linear-gradient(180deg,rgba(251,246,236,.8) 0%,rgba(251,246,236,.62) 55%,rgba(251,246,236,.2) 100%)}}
+.mural{position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit}
+.mural img,.mural video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.mural::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(251,246,236,.86) 0%,rgba(251,246,236,.72) 38%,rgba(251,246,236,.25) 62%,rgba(251,246,236,.05) 100%)}
+@media(max-width:900px){.mural::after{background:linear-gradient(180deg,rgba(251,246,236,.84) 0%,rgba(251,246,236,.74) 60%,rgba(251,246,236,.35) 100%)}}
 
 /* ---------- secções ---------- */
 .sec{padding:clamp(70px,9vw,120px) 0}
@@ -467,7 +467,7 @@ const CMS={url:'https://brisrzuvvxkkzhmhsgro.supabase.co',key:'sb_publishable_Xq
 const RES={token:'ayjhifvby3',grupo:6,diasMostrar:120};
 const F=(n,alt)=>({foto:{src:'fotos/'+n+'.jpg'},alt});
 const DEFAULTS={
- "topo":{"kick":"Bistrô · Bar · Specialty Coffee","titulo":"Lunch, Coffee *& Drinks*","texto":"Pratos cheios de cor, café de especialidade e drinks, com esplanada no centro de Cascais.","foto":{"src":"fotos/tres-bowls-esplanada.jpg"},"alt":"Três bowls numa mesa amarela da esplanada do B Brunch","video":null,"fundo":{"src":"fotos/parede-plantas.jpg"},"fundoVideo":"fotos/parede-plantas.mp4"},
+ "topo":{"kick":"Bistrô · Bar · Specialty Coffee","titulo":"Lunch, Coffee *& Drinks*","texto":"Pratos cheios de cor, café de especialidade e drinks, com esplanada no centro de Cascais.","foto":{"src":"fotos/tres-bowls-esplanada.jpg"},"alt":"Três bowls numa mesa amarela da esplanada do B Brunch","video":null,"fundo":{"src":"fotos/mural-plantas.jpg"},"fundoVideo":"fotos/mural-plantas.mp4"},
  "sobre":{"titulo":"Uma esplanada *na vila*","texto":"Bowls cheios de cor, ovos, waffles, açaí e café de especialidade, servidos ao sol da calçada de Cascais.","foto":{"src":"fotos/spritz-mar.jpg"},"alt":"Limoncello Spritz e Aperol Spritz","foto2":{"src":"fotos/almoco-esplanada.jpg"},"alt2":"Almoço na esplanada do B Brunch"},
  "pilares":[{"titulo":"Bistrô","texto":"Lunch e brunch, doce ou salgado."},{"titulo":"Bar","texto":"Sumos, smoothies e drinks."},{"titulo":"Specialty Coffee","texto":"Café de especialidade, tirado com cuidado."}],
  "carta":{"titulo":"Da cozinha *para a mesa*","texto":"Comida pensada para qualquer hora do dia, ingredientes frescos e cozinhados com intenção.","nota":"Preços em euros, com IVA incluído. Informe-nos de alergias ao reservar.","vazia":"Acompanha os novos pratos através do nosso Instagram."},
