@@ -1443,7 +1443,7 @@ html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2E
                     </div>
                 </div>
                 <p class="text-center text-[11px] text-slate-400 mt-4"><i class="fas fa-lock mr-1"></i>Cada empresa vê apenas os seus próprios dados.</p>
-                <p class="text-center text-[10px] text-slate-300 mt-1">Versão 28/12/2026 22:47</p>
+                <p class="text-center text-[10px] text-slate-300 mt-1" id="ds-versao-entrada">Versão 2027.01.01</p>
                 <p class="text-center text-[11px] text-slate-400 mt-2"><a href="termos.html" target="_blank" class="hover:underline">Termos e Condições</a> · <a href="termos.html#cancelamento" target="_blank" class="hover:underline">Pagamentos e cancelamento</a> · <a href="termos.html#privacidade" target="_blank" class="hover:underline">Privacidade</a> · <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener" class="hover:underline">Livro de Reclamações</a></p>
             </div>
         </div>
@@ -4324,7 +4324,7 @@ html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2E
         const SUPABASE_KEY = 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs';
         const CLOUD_TABLE = 'diostock_dados';
         // Fase 4: contagens anónimas e erros de JavaScript (sem dados pessoais nem conteúdo da conta) — ver /gestor/ › Métricas e erros
-        const DS_VERSAO = '2026.12.14';
+        const DS_VERSAO = '2027.01.01';   // mostrada no menu da conta e nas novidades; muda a cada atualização
         function dsRpcAnon(fn, body) { try { fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify(body) }).catch(() => {}); } catch (_) {} }
         function dsEvento(ev) { dsRpcAnon('registar_evento', { p_site: 'app', p_pagina: '/', p_evento: ev }); }
         (function () {
@@ -4736,13 +4736,54 @@ html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2E
             return rows.find(r => r.papel === 'dono') || rows[0] || null;
         }
 
+        // sessão guardada neste aparelho? (o Supabase apaga-a sozinho quando expira a sério: aí pede login como sempre)
+        function dsSessaoGuardada() { try { return !!authStorage.getItem('diostock-auth'); } catch (_) { return false; } }
+        async function dsSessaoEsperar() {
+            const app = document.getElementById('app-loading'), auth = document.getElementById('auth-screen');
+            if (app) app.classList.remove('hidden'); if (auth) auth.classList.add('hidden');
+            let data = null; const fim = Date.now() + 15000;
+            for (const ms of [500, 1200, 2500, 4000]) {
+                await new Promise(r => setTimeout(r, ms));
+                const falta = fim - Date.now(); if (falta <= 0) break;
+                try { ({ data } = await Promise.race([sb.auth.getSession(), new Promise(r => setTimeout(() => r({ data: null }), falta))])); } catch (_) {}
+                if (data && data.session) break;
+                if (!dsSessaoGuardada() || Date.now() >= fim) break;   // expirou a sério (login) ou esperou o suficiente
+            }
+            if (!(data && data.session)) { if (app) app.classList.add('hidden'); if (auth) auth.classList.remove('hidden'); }
+            return data;
+        }
+        function dsSessaoSemRede() {
+            try { authMsg('Sem ligação ao servidor. A sua sessão continua guardada: entra sozinho quando a internet voltar.'); } catch (_) {}
+            let tm = null;
+            const f = async () => {
+                if (document.body.classList.contains('ds-entrou') || !dsSessaoGuardada()) { removeEventListener('online', f); clearInterval(tm); return; }
+                try { const { data } = await sb.auth.getSession(); if (data && data.session && !document.body.classList.contains('ds-entrou')) { removeEventListener('online', f); clearInterval(tm); await enterApp(data.session.user); } } catch (_) {}
+            };
+            addEventListener('online', f); tm = setInterval(f, 15000);
+        }
+        // falhas de rede ou de token ao abrir a empresa: tenta outra vez antes de mostrar a entrada
+        async function dsEmpresaComRetry(user) {
+            let ult;
+            for (let i = 0; i < 4; i++) {
+                try { return await resolveEmpresa(user); } catch (err) {
+                    ult = err; const msg = String((err && (err.message || err.code)) || err);
+                    const rede = /fetch|network|timeout|Load failed|NetworkError|50\d|503|502|504/i.test(msg) || navigator.onLine === false;
+                    const token = /JWT|jwt|PGRST301|401|expired/i.test(msg);
+                    if (!rede && !token) throw err;
+                    if (token) { try { await sb.auth.refreshSession(); } catch (_) {} }
+                    await new Promise(r => setTimeout(r, [600, 1500, 3000, 5000][i]));
+                }
+            }
+            throw ult;
+        }
+
         async function enterApp(user) {
             try { localStorage.setItem('ds_ja_entrou', '1'); } catch (_) {}
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-loading').classList.remove('hidden');
             let emp;
             try {
-                emp = await resolveEmpresa(user);
+                emp = await dsEmpresaComRetry(user);
             } catch (err) {
                 document.getElementById('app-loading').classList.add('hidden');
                 document.getElementById('auth-screen').classList.remove('hidden');
@@ -5050,8 +5091,12 @@ html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2E
                 let saiu = false; try { saiu = localStorage.getItem('diostock-saiu') === '1'; } catch (_) {}
                 if (saiu && /access_token|[?&]code=|token_hash/.test(location.href)) { saiu = false; try { localStorage.removeItem('diostock-saiu'); } catch (_) {} }
                 if (saiu) { try { await sb.auth.signOut({ scope: 'local' }); } catch (_) {} try { [localStorage, sessionStorage].forEach(st => Object.keys(st).filter(k => /^sb-.*-auth-token/.test(k)).forEach(k => st.removeItem(k))); } catch (_) {} return; }
-                const { data } = await sb.auth.getSession();
+                // no máximo 10 s à espera da renovação; sem rede, a sessão guardada fica e tenta outra vez
+                let { data } = await Promise.race([sb.auth.getSession(), new Promise(r => setTimeout(() => r({ data: null }), 10000))]);
+                // a sessão continua guardada mas a renovação falhou por rede (telemóvel a acordar, atualização): tenta outra vez, sem pedir login
+                if (!(data && data.session) && dsSessaoGuardada()) data = await dsSessaoEsperar();
                 if (data && data.session && data.session.user) await enterApp(data.session.user);
+                else if (dsSessaoGuardada()) dsSessaoSemRede();
             } catch (e) { console.error(e); }
         }
 
@@ -21222,7 +21267,7 @@ var qrcode = function() {
 
     <script>
         function dsLimparSessao() {
-            try { [localStorage, sessionStorage].forEach(st => Object.keys(st).filter(k => /^sb-.*-auth-token/.test(k) || k === 'supabase.auth.token').forEach(k => st.removeItem(k))); } catch (_) {}
+            try { [localStorage, sessionStorage].forEach(st => Object.keys(st).filter(k => /^sb-.*-auth-token/.test(k) || k === 'supabase.auth.token' || k === 'diostock-auth' || k === 'diostock-auth-user').forEach(k => st.removeItem(k))); } catch (_) {}
         }
         // contas usadas neste aparelho (só o e-mail ou o nome da empresa, nunca a palavra-passe)
         const dsContas = () => { try { return JSON.parse(localStorage.getItem('diostock-contas') || '[]').filter(x => typeof x === 'string').slice(0, 6); } catch (_) { return []; } };
@@ -21495,26 +21540,11 @@ var qrcode = function() {
     </script>
 
     <script>
-        // ---------- atualização automática: se houver versão nova publicada, a app recarrega sozinha
-        const DS_BUILD = '1798762965';
-        (function () {
-            let aVer = false;
-            async function verNova() {
-                if (aVer || !navigator.onLine) return; aVer = true;
-                try {
-                    const t = await fetch('./index.html?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '');
-                    const m = t.match(/const DS_BUILD = '([^']+)'/);
-                    if (m && m[1] !== DS_BUILD) {
-                        const ocupado = document.querySelector('#purchase-modal.flex, #recipe-modal.flex, #pp-modal.on') || (typeof posCart !== 'undefined' && posCart.length);
-                        if (ocupado) { try { dsToast('Há uma versão nova do Dio’Stock. Feche e abra a app para atualizar.'); } catch (_) {} }
-                        else { try { const rg = await navigator.serviceWorker?.getRegistration(); await rg?.update(); } catch (_) {} location.reload(); }
-                    }
-                } catch (_) {} finally { aVer = false; }
-            }
-            setTimeout(verNova, 3000);
-            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verNova(); });
-            setInterval(verNova, 10 * 60 * 1000);
-        })();
+        // ---------- versão desta app (o aviso "Atualização pronta" e o que muda estão no bloco "ATUALIZAÇÕES POR PATCH", no fim)
+        const DS_BUILD = '1798797973';
+        const DS_NOVIDADES = ["Atualizar já não pede para entrar outra vez: fica com a sessão e volta ao mesmo ecrã.", "A atualização só se aplica quando aceita ou quando a app está parada, nunca a meio de uma ficha, escala, tips ou reserva.", "Tips com os gestos da escala: menu pequeno, segurar e arrastar para mudar de sítio."];
+        const DS_CRITICA = '';
+        const DS_INTERRUPTORES = {};
     </script>
 
     <style>
@@ -24467,20 +24497,7 @@ impLer = async function () {
 @media (min-width: 768px) { #ds-nova { bottom: 24px; } }
 </style>
 <script>
-// ======================================================= VERSÃO NOVA: avisa e atualiza com um toque (a app aberta não fica presa na versão antiga)
-(function () {
-    if (location.protocol !== 'https:') return;
-    let atual = null;
-    const ler = async () => { try { const t = await fetch('sw.js?v=' + Date.now(), { cache: 'no-store' }).then(r => r.text()); return (t.match(/diostock-\d+/) || [])[0] || null; } catch (_) { return null; } };
-    const aviso = () => {
-        if (document.getElementById('ds-nova')) return document.getElementById('ds-nova').classList.add('on');
-        document.body.insertAdjacentHTML('beforeend', `<div id="ds-nova" class="on" role="status"><span><i class="fas fa-rotate mr-1.5"></i>Há uma versão nova do Dio'Stock.</span><button type="button" onclick="dsAtualizarApp()">Atualizar</button></div>`);
-    };
-    window.dsAtualizarApp = async () => { try { const rg = await navigator.serviceWorker?.getRegistration(); await rg?.update(); } catch (_) {} location.reload(); };
-    const ver = async () => { const v = await ler(); if (!v) return; if (!atual) { atual = v; return; } if (v !== atual) aviso(); };
-    ver(); setInterval(ver, 5 * 60e3);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) ver(); });
-})();
+// ======================================================= VERSÃO NOVA: passou para o bloco "ATUALIZAÇÕES POR PATCH" (aviso sem recarregar a meio)
 </script>
 
 <script>
@@ -35695,7 +35712,7 @@ html.dark #auth-screen.ac .ac-erro{color:#F87171}html.dark #auth-screen.ac .ac-e
     function avisoSessao() {
         if ($('ac-aviso-sessao') || document.body.classList.contains('ds-entrou')) return;
         let flag = false; try { flag = sessionStorage.getItem('ds-sessao-terminou') === '1'; sessionStorage.removeItem('ds-sessao-terminou'); } catch (_) {}
-        const temToken = [localStorage, sessionStorage].some(st => { try { return Object.keys(st).some(k => /^sb-.*-auth-token$/.test(k)); } catch (_) { return false; } });
+        const temToken = [localStorage, sessionStorage].some(st => { try { return Object.keys(st).some(k => /^sb-.*-auth-token$/.test(k) || k === 'diostock-auth'); } catch (_) { return false; } });
         const expirou = flag || (navigator.onLine !== false && !temToken && lsGet('ds_ja_entrou') === '1' && lsGet('diostock-saiu') !== '1' && lsGet('diostock-remember') === '1' && !!lsGet('diostock-last-login'));
         if (!expirou || a.classList.contains('hidden')) return;
         $('auth-msg').insertAdjacentHTML('beforebegin', '<div id="ac-aviso-sessao" class="ac-aviso" role="status"><i class="fas fa-clock"></i><span>A sua sessão terminou. Entre outra vez: os dados estão guardados.</span></div>');
@@ -36591,6 +36608,207 @@ html.dark .eq3-ctx .tg-vals input { background: #1F130E; color: #F2ECE4; border-
     window.tgTeste = { menuCel, menuValor, menuPessoa, menuDia, modo: () => modo };
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && document.querySelector('.tg-ctx')) fechar(); });
     addEventListener('scroll', () => { const m = document.querySelector('.tg-ctx'); if (m && !m.classList.contains('folha') && Date.now() - (+m.dataset.t || 0) > 400) fechar(); }, { passive: true });
+})();
+</script>
+<style id="ds-patch-css">
+/* Atualizações por patch (01/01/2027): aviso discreto, nunca recarrega a meio do trabalho */
+#ds-nova { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 90; display: none; align-items: center; gap: 10px; max-width: min(560px, calc(100vw - 20px)); background: #231F20; color: #fff; padding: 8px 8px 8px 14px; border-radius: 14px; box-shadow: 0 10px 28px rgba(35,31,32,.25); font: 600 13.5px 'Schibsted Grotesk', system-ui, sans-serif; }
+#ds-nova.on { display: flex; }
+#ds-nova .t { flex: 1; min-width: 0; line-height: 1.3; }
+#ds-nova .t small { display: block; color: #C9BBAF; font-weight: 500; font-size: 12px; }
+#ds-nova button { min-height: 36px; padding: 8px 12px; border-radius: 10px; font: 800 13px 'Schibsted Grotesk', sans-serif; white-space: nowrap; cursor: pointer; border: 0; }
+#ds-nova .sim { background: #983808; color: #fff; }
+#ds-nova .ver { background: transparent; color: #fff; text-decoration: underline; text-underline-offset: 3px; padding: 8px 6px; }
+#ds-nova .nao { background: transparent; color: #C9BBAF; width: 36px; padding: 0; }
+#ds-nova button:focus-visible { outline: 2px solid #E0794F; outline-offset: 2px; }
+@media (min-width: 768px) { #ds-nova { bottom: 24px; } }
+@media (max-width: 767px) { #ds-nova { left: 10px; right: 10px; transform: none; max-width: none; z-index: 95; } }
+@media (max-width: 380px) { #ds-nova .ver { display: none; } }
+.ds-nov ul { margin: 8px 0 0; padding-left: 18px; color: #3A2A22; font-size: 14.5px; line-height: 1.5; }
+.ds-nov ul li { margin: 4px 0; }
+.ds-nov .v { color: #7A6A60; font-size: 13px; }
+.ds-nov .crit { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #FEF3C7; color: #7C2D12; font-size: 14px; }
+</style>
+<script id="ds-patch-js">
+// ======================================================= ATUALIZAÇÕES POR PATCH SEM REFAZER LOGIN (01/01/2027)
+// Antes: ao ver uma versão nova a app recarregava sozinha (muitas vezes no momento em que o telemóvel acordava e a rede
+// ainda não estava pronta), e o arranque mostrava o ecrã de entrada se a sessão não se renovasse à primeira.
+// Agora: aviso "Atualização pronta"; só se aplica quando a pessoa aceita ou a app está parada e sem nada aberto;
+// antes de recarregar grava na nuvem e guarda o ecrã onde estava; depois volta ao mesmo ecrã com a mesma sessão.
+(function () {
+    const SS = { get: k => { try { return sessionStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (_) {} }, del: k => { try { sessionStorage.removeItem(k); } catch (_) {} } };
+    const LS = { get: k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let pronto = null;            // { build, versao, notas[], critica }
+    let aVer = false, ultimoToque = Date.now(), fechadoEm = 0;
+    ['pointerdown', 'keydown', 'input', 'wheel', 'touchstart'].forEach(t => addEventListener(t, () => { ultimoToque = Date.now(); }, { capture: true, passive: true }));
+
+    // ---------------------------------------------------------------- ler a versão publicada (sem recarregar nada)
+    function lerVersao(html) {
+        const m = html.match(/const DS_BUILD = '([^']+)'/); if (!m) return null;
+        const v = html.match(/const DS_VERSAO = '([^']*)'/), c = html.match(/const DS_CRITICA = '([^']*)'/);
+        let notas = []; try { const n = html.match(/const DS_NOVIDADES = (\[[^\n]*\]);/); if (n) notas = JSON.parse(n[1]).filter(x => typeof x === 'string').slice(0, 6); } catch (_) {}
+        return { build: m[1], versao: v ? v[1] : '', notas, critica: c ? c[1] : '' };
+    }
+    async function verificar() {
+        if (aVer || navigator.onLine === false || typeof DS_BUILD === 'undefined') return;
+        aVer = true;
+        try {
+            const t = await fetch('./index.html?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '');
+            const n = t && lerVersao(t);
+            if (n && n.build !== DS_BUILD) window.dsPatchPronto(n);
+        } catch (_) {} finally { aVer = false; }
+    }
+    window.dsPatchVerificar = verificar;
+    window.dsPatchPronto = function (n) {
+        if (typeof n === 'string') n = { build: n, versao: '', notas: [], critica: '' };
+        if (!n || !n.build || n.build === DS_BUILD) return;
+        const novo = !pronto || pronto.build !== n.build; pronto = n;
+        try { navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(rg => rg && rg.update()).catch(() => {}); } catch (_) {}
+        if (n.critica) return critica();
+        if (novo) fechadoEm = 0;
+        aviso();
+        tentarParado();
+    };
+
+    // ---------------------------------------------------------------- é seguro recarregar agora?
+    const visivel = el => !!el && el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden';
+    function motivoOcupado() {
+        if (!document.body.classList.contains('ds-entrou')) return '';                           // ainda na entrada: nada a perder
+        const bal = document.getElementById('tab-balcao'); if (bal && !bal.classList.contains('hidden')) return 'balcao';   // a meio de serviço
+        if (typeof posCart !== 'undefined' && posCart && posCart.length) return 'pedido';
+        if ([...document.querySelectorAll('[id$="-modal"]')].some(m => !m.classList.contains('hidden') && visivel(m))) return 'janela';
+        if (document.querySelector('.dsm.on, #eq3-ctx, .ds-modal.on, #ds-conf.on, [role="dialog"][open]')) return 'janela';
+        const a = document.activeElement;
+        if (a && a !== document.body && a.matches && a.matches('input, textarea, select, [contenteditable="true"]') && !a.closest('#ds-nova')) return 'a escrever';
+        if (document.getElementById('app-loading') && !document.getElementById('app-loading').classList.contains('hidden')) return 'a abrir';
+        return '';
+    }
+    // grava o que falta na nuvem (no máximo uns segundos); sem internet fica no aparelho como sempre (não se perde)
+    async function gravarAntes() {
+        try {
+            if (typeof cloudDirty !== 'undefined' && cloudDirty && typeof pushCloud === 'function' && navigator.onLine !== false) {
+                await Promise.race([pushCloud(), new Promise(r => setTimeout(r, 5000))]);
+            }
+        } catch (_) {}
+    }
+    function guardarEcra() {
+        const tab = [...document.querySelectorAll('.tab-content')].find(t => !t.classList.contains('hidden'));
+        const r = { t: Date.now(), tab: tab ? tab.id.replace(/^tab-/, '') : '', y: Math.round(scrollY), build: DS_BUILD };
+        try { if (typeof eqVista !== 'undefined') r.eqVista = eqVista; if (typeof eqSeg !== 'undefined' && eqSeg) r.eqSeg = eqKey(eqSeg); } catch (_) {}
+        try { const v = LS.get('ds_eq_vista'); if (v) r.eqDia = v; } catch (_) {}
+        SS.set('ds-retomar', JSON.stringify(r));
+    }
+    let aAplicar = false;
+    async function aplicar(pedido) {
+        if (aAplicar) return; aAplicar = true;
+        try {
+            const porque = motivoOcupado();
+            if (porque && !pedido) { aAplicar = false; return; }
+            if (porque === 'a escrever' && document.activeElement && document.activeElement.blur) document.activeElement.blur();   // grava o campo (onchange) antes de sair
+            await new Promise(r => setTimeout(r, 60));
+            await gravarAntes();
+            guardarEcra();
+            if (pronto) SS.set('ds-patch-notas', JSON.stringify(pronto));
+            window.__dsPatchRecarregou = true;
+            location.reload();
+        } finally { setTimeout(() => { aAplicar = false; }, 1500); }
+    }
+    window.dsAtualizarApp = () => aplicar(true);
+    window.dsPatchTeste = { motivoOcupado, aplicar, verificar, pronto: () => pronto, lerVersao, guardarEcra };
+
+    // app parada: escondida (a pessoa saiu da app) ou 4 min sem tocar, e nada aberto
+    let tmParado = null;
+    function tentarParado() {
+        clearTimeout(tmParado);
+        if (!pronto || pronto.critica) return;
+        if (document.hidden) { tmParado = setTimeout(() => { if (document.hidden && !motivoOcupado()) aplicar(false); }, 1200); return; }
+        const falta = 4 * 60e3 - (Date.now() - ultimoToque);
+        tmParado = setTimeout(() => { if (!motivoOcupado() && Date.now() - ultimoToque >= 4 * 60e3 - 50) aplicar(false); else tentarParado(); }, Math.max(1000, falta));
+    }
+    document.addEventListener('visibilitychange', () => { if (document.hidden) tentarParado(); else { tentarParado(); verificar(); } });
+
+    // ---------------------------------------------------------------- aviso discreto
+    function aviso() {
+        if (!pronto || Date.now() - fechadoEm < 30 * 60e3) return;
+        let el = document.getElementById('ds-nova');
+        if (!el) { document.body.insertAdjacentHTML('beforeend', '<div id="ds-nova" role="status" aria-live="polite"></div>'); el = document.getElementById('ds-nova'); }
+        const quando = motivoOcupado() ? 'Aplica-se quando terminar o que está a fazer.' : 'Fica com a sessão e volta a este ecrã.';
+        el.innerHTML = `<span class="t">Atualização pronta<small>${esc(quando)}</small></span>${pronto.notas.length ? '<button type="button" class="ver">O que muda</button>' : ''}<button type="button" class="sim">Atualizar</button><button type="button" class="nao" aria-label="Agora não"><i class="fas fa-xmark"></i></button>`;
+        el.classList.add('on');
+        el.querySelector('.sim').onclick = () => aplicar(true);
+        el.querySelector('.nao').onclick = () => { el.classList.remove('on'); fechadoEm = Date.now(); };
+        const v = el.querySelector('.ver'); if (v) v.onclick = () => novidades(pronto, true);
+    }
+    function novidades(n, antes) {
+        const notas = (n && n.notas && n.notas.length) ? n.notas : (typeof DS_NOVIDADES !== 'undefined' ? DS_NOVIDADES : []);
+        const ver = (n && n.versao) || (typeof DS_VERSAO !== 'undefined' ? DS_VERSAO : '');
+        const html = `<div class="ds-nov"><h3 style="font:800 20px 'Bricolage Grotesque',sans-serif;margin:0 0 2px">${antes ? 'O que muda na atualização' : 'Novidades desta versão'}</h3><p class="v">Versão ${esc(ver || '—')}</p>
+            ${notas.length ? `<ul>${notas.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>Melhorias pequenas de rapidez e correções.</p>'}
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">${antes ? '<button type="button" class="eq-b" onclick="dsModalFechar(\'ds-nov\')">Depois</button><button type="button" class="eq-b p" onclick="dsModalFechar(\'ds-nov\');dsAtualizarApp()">Atualizar agora</button>' : '<button type="button" class="eq-b p" onclick="dsModalFechar(\'ds-nov\')">Fechar</button>'}</div></div>`;
+        if (typeof dsModal === 'function') dsModal('ds-nov', html);
+    }
+    window.dsNovidades = () => novidades(null, false);
+    // segurança crítica: explica e pede para atualizar (grava tudo antes); é a única vez que não dá para adiar
+    function critica() {
+        const h = `<div class="ds-nov"><h3 style="font:800 20px 'Bricolage Grotesque',sans-serif;margin:0 0 2px">Atualização de segurança</h3><p class="v">Versão ${esc(pronto.versao || '')}</p>
+            <div class="crit">${esc(pronto.critica)}</div><p style="margin-top:10px;font-size:14px;color:#5B4A40">O que está a fazer fica guardado e volta ao mesmo ecrã, com a mesma sessão.</p>
+            <div style="display:flex;justify-content:flex-end;margin-top:14px"><button type="button" class="eq-b p" onclick="dsAtualizarApp()">Atualizar agora</button></div></div>`;
+        if (typeof dsModal === 'function') { const m = dsModal('ds-nov', h); if (m) m.onclick = null; }
+    }
+
+    // ---------------------------------------------------------------- depois de atualizar: mesmo ecrã, aviso do que mudou
+    function retomar() {
+        let r = null; try { r = JSON.parse(SS.get('ds-retomar') || 'null'); } catch (_) {}
+        SS.del('ds-retomar');
+        if (r && Date.now() - r.t < 10 * 60e3) {
+            try {
+                if (r.eqSeg && typeof eqData === 'function') eqSeg = eqSegunda(eqData(r.eqSeg));
+                if (r.eqVista && typeof eqVista !== 'undefined') eqVista = r.eqVista;
+                if (r.tab && document.getElementById('tab-' + r.tab)) switchTab(r.tab);
+                setTimeout(() => scrollTo(0, r.y || 0), 60);
+            } catch (e) { console.warn(e); }
+        }
+        let n = null; try { n = JSON.parse(SS.get('ds-patch-notas') || 'null'); } catch (_) {}
+        SS.del('ds-patch-notas');
+        const visto = LS.get('ds-build-visto');
+        if ((n || (visto && visto !== DS_BUILD)) && typeof dsToast === 'function') {
+            const ver = typeof DS_VERSAO !== 'undefined' ? DS_VERSAO : '';
+            setTimeout(() => {
+                dsToast(`Atualizado${ver ? ' para a versão ' + ver : ''}.`);
+                const t = document.getElementById('ds-toast2');
+                if (t && typeof DS_NOVIDADES !== 'undefined' && DS_NOVIDADES.length && !t.querySelector('.ds-nov-b')) t.insertAdjacentHTML('beforeend', '<button type="button" class="desf-b ds-nov-b" onclick="dsNovidades()">O que mudou</button>');
+            }, 400);
+        }
+        LS.set('ds-build-visto', DS_BUILD);
+    }
+    if (typeof enterApp === 'function') {
+        const o = enterApp;
+        enterApp = async function () { const r = await o.apply(this, arguments); if (document.body.classList.contains('ds-entrou')) { try { retomar(); } catch (e) { console.warn(e); } } return r; };
+    }
+
+    // ---------------------------------------------------------------- versão no menu da conta
+    function menuVersao() {
+        const m = document.getElementById('account-menu'); if (!m || document.getElementById('ds-versao-b')) return;
+        const sair = m.querySelector('.ds-sair-fixo');
+        const b = document.createElement('button'); b.type = 'button'; b.id = 'ds-versao-b'; b.className = 'menu-item';
+        b.innerHTML = `<i class="fas fa-circle-info"></i> Versão ${esc(typeof DS_VERSAO !== 'undefined' ? DS_VERSAO : '')} · novidades`;
+        b.onclick = () => { try { closeAccountMenu(); } catch (_) {} novidades(null, false); };
+        if (sair) sair.insertAdjacentElement('beforebegin', b); else m.appendChild(b);
+    }
+    menuVersao();
+    try { const ve = document.getElementById('ds-versao-entrada'); if (ve && typeof DS_VERSAO !== 'undefined') ve.textContent = 'Versão ' + DS_VERSAO; } catch (_) {}
+
+    // ---------------------------------------------------------------- interruptores: funções novas entram desligadas e ligam-se sem novo login
+    // DS_INTERRUPTORES (no código) diz o valor de origem; uma conta pode ligar antes (appState.interruptores) ou um teste localmente.
+    window.dsLigado = function (nome) {
+        try { const l = LS.get('ds-int-' + nome); if (l === '1' || l === '0') return l === '1'; } catch (_) {}
+        try { const a = appState && appState.interruptores; if (a && typeof a[nome] === 'boolean') return a[nome]; } catch (_) {}
+        return typeof DS_INTERRUPTORES !== 'undefined' && !!DS_INTERRUPTORES[nome];
+    };
+
+    setTimeout(verificar, 4000);
+    setInterval(verificar, 10 * 60e3);
 })();
 </script>
 </body>
