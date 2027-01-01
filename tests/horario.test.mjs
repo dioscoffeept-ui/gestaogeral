@@ -101,6 +101,7 @@ async function abrir(vp, o = {}) {
             if (fs.existsSync(f) && fs.statSync(f).isFile()) return r.fulfill({ status: 200, body: fs.readFileSync(f), contentType: /\.css$/.test(f) ? 'text/css' : /\.js$/.test(f) ? 'application/javascript' : undefined });
             return r.fulfill({ status: 404, body: '' });
         }
+        if (u.hostname === 'nominatim.openstreetmap.org') { window_nom = u.searchParams.get('q'); return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify([{ lat: '38.69700', lon: '-9.42100', display_name: 'Rua Frederico Arouca 12, Cascais, Lisboa, Portugal' }]) }); }
         if (u.origin !== SB) return r.abort();
         const json = (b, st = 200) => r.fulfill({ status: st, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(b) });
         if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
@@ -134,6 +135,7 @@ async function abrir(vp, o = {}) {
     return { S, ctx, page };
 }
 const abrirHorario = async page => { await page.evaluate(() => { eqSeg = eqSegunda(new Date()); eqVista = 'horario'; switchTab('equipa'); }); await page.waitForFunction(() => !!document.querySelector('#eq-corpo .ph-eu'), null, { timeout: 10000 }); await page.waitForTimeout(300); };
+let window_nom = null;
 const toast = page => page.evaluate(() => (document.getElementById('ds-toast2') || {}).textContent || '');
 const txt = (page, sel) => page.evaluate(s => (document.querySelector(s) || {}).textContent || '', sel);
 
@@ -150,6 +152,20 @@ const txt = (page, sel) => page.evaluate(s => (document.querySelector(s) || {}).
     await page.click('#ph-cfg [data-pin="sB"]'); await page.fill('#ph-pin-v', '2468'); await page.click('#ph-pin-ok'); await page.waitForTimeout(500);
     testar('PIN do Bruno definido (guardado no servidor)', S.pins.sB === '2468');
     if (CAPS) await page.screenshot({ path: path.join(CAPS, 'horario-configurar-computador.png') });
+    // sem estar no restaurante: procurar a morada no mapa, arrastar o pino, raio 200 m
+    await page.click('#ph-f-mapa'); await page.waitForFunction(() => !!document.querySelector('#ph-mapa .leaflet-container, #ph-mapa.leaflet-container'), null, { timeout: 8000 }).catch(() => {});
+    testar('Configurar → "Escolher no mapa": o mapa abre (sem pedir a localização)', await page.evaluate(() => !!document.querySelector('#ph-mapa.leaflet-container') && !!document.querySelector('#ph-mapa .leaflet-marker-icon')));
+    await page.fill('#ph-f-busca', 'Rua Frederico Arouca 12 Cascais'); await page.press('#ph-f-busca', 'Enter'); await page.waitForSelector('#ph-res [data-i]', { timeout: 5000 }).catch(() => {});
+    testar('procurar morada mostra resultados', /Frederico Arouca/.test(await txt(page, '#ph-res')) && /Frederico Arouca/.test(window_nom || ''), window_nom);
+    await page.click('#ph-res [data-i="0"]'); await page.waitForTimeout(400);
+    testar('escolher o resultado põe o pino lá', await page.evaluate(() => { const p = phMapaTeste.ponto(); return Math.abs(p.lat - 38.697) < 1e-6 && Math.abs(p.lng + 9.421) < 1e-6; }));
+    await page.evaluate(() => phMapaTeste.por(38.69712, -9.42088)); await page.selectOption('#ph-f-raio', '200'); await page.waitForTimeout(200);
+    testar('o círculo mostra o raio escolhido (200 m)', await page.evaluate(() => phMapaTeste.raio() === 200));
+    if (CAPS) await page.screenshot({ path: path.join(CAPS, 'horario-mapa-computador.png') });
+    await page.click('#ph-f-pino'); await page.waitForTimeout(600);
+    testar('"Guardar este local" grava o pino arrastado e o raio no servidor', !!S.cfg && Math.abs(S.cfg.lat - 38.69712) < 1e-6 && Math.abs(S.cfg.lng + 9.42088) < 1e-6 && S.cfg.raio === 200, S.cfg);
+    // repor o local do restaurante para o resto dos testes
+    await page.click('#ph-f-aqui'); await page.waitForTimeout(800);
     await page.evaluate(() => { dsModalFechar('ph-cfg'); }); await page.waitForTimeout(200);
     // a própria Ana (dona, com o e-mail na ficha) marca no telemóvel/computador
     const geoAntes = await page.evaluate(() => window.__geoPedidos || 0);
@@ -205,10 +221,19 @@ const txt = (page, sel) => page.evaluate(s => (document.querySelector(s) || {}).
     const ontem = new Date(Date.now() - 26 * 36e5).toISOString();
     S.regs.push({ id: 'c1', dono_id: DONO, pessoa_id: 'sC', pessoa_nome: 'Carla', tipo: 'entrada', em: ontem, metodo: 'pin', local_estado: 'dentro', local_metodo: 'local', distancia_m: 20, automatica: false, corrige_id: null, anulado: false, motivo: null, criado_em: ontem });
     await page.evaluate(() => phAtualizar()); await page.waitForTimeout(900);
-    const carla = await txt(page, '#eq-corpo table.ph-t tbody tr:nth-child(3) td.tot');
-    testar('turno sem saída não conta horas que ninguém confirmou (Carla: até ao fim previsto, 16:00)', !/2\d h/.test(carla) && /sem saída/.test(await txt(page, '#eq-corpo table.ph-t tbody tr:nth-child(3)')), carla);
+    const linhaCarla = await page.evaluate(() => { const tr = [...document.querySelectorAll('#eq-corpo table.ph-t tbody tr')].find(t => /Carla/.test((t.querySelector('td.nm') || {}).textContent || '')); return tr ? [tr.querySelector('td.tot').textContent, tr.textContent] : ['', '']; });
+    const carla = linhaCarla[0];
+    testar('turno sem saída não conta horas que ninguém confirmou (Carla: até ao fim previsto, 16:00)', !/2\d h/.test(carla) && /sem saída/.test(linhaCarla[1]), carla);
+    // a tabela tem o mesmo espaçamento da escala
+    const grelha = await page.evaluate(() => { const b = [...document.querySelectorAll('#eq-corpo table.ph-t td.c > button')]; const nm = document.querySelector('#eq-corpo table.ph-t tbody td.nm'); return { n: b.length, min: Math.min(...b.map(x => x.getBoundingClientRect().height)), nm: nm && getComputedStyle(nm).position, areas: [...document.querySelectorAll('#eq-corpo table.ph-t tr.area')].map(t => t.textContent.trim()) }; });
+    testar('tabela do Horário com as células da escala (≥ 58 px, nome fixo à esquerda, por área)', grelha.n === 21 && grelha.min >= 58 && grelha.nm === 'sticky' && grelha.areas.join('|') === 'Sala|Cozinha', grelha);;
     testar('alerta ao responsável: "1 pessoa não marcou a saída" (Carla)', /1 pessoa não marcou a saída.*Carla/.test(await txt(page, '#eq-corpo .ph-alerta.erro')));
     if (CAPS) { await page.evaluate(() => scrollTo(0, 0)); await page.screenshot({ path: path.join(CAPS, 'horario-computador.png'), fullPage: true }); }
+    // telemóvel: a tabela desliza para o lado, o nome fica fixo, nada sai do ecrã
+    await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(400);
+    testar('telemóvel: a tabela do Horário desliza dentro do cartão (a página não alarga)', await page.evaluate(() => { const sc = document.querySelector('#eq-corpo table.ph-t').closest('.eq-scroll'); return !!sc && sc.scrollWidth > sc.clientWidth && document.documentElement.scrollWidth <= innerWidth + 1; }));
+    if (CAPS) { await page.evaluate(() => document.querySelector('#eq-corpo table.ph-t').scrollIntoView({ block: 'start' })); await page.screenshot({ path: path.join(CAPS, 'horario-tabela-telemovel.png') }); }
+    await page.setViewportSize({ width: 1280, height: 900 }); await page.waitForTimeout(300);
     // Excel da semana
     const [dl] = await Promise.all([page.waitForEvent('download'), (async () => { await page.click('[data-ph-xl]'); await page.waitForTimeout(200); await page.click('#ph-xl-s'); })()]);
     const lido = await page.evaluate(async () => { const f = new File([window._phUltimoExcel.blob], 'h.xlsx'); const a = await dsTab.abrir(f, 'Por pessoa'), b = await dsTab.abrir(f, 'Registos'), c = await dsTab.abrir(f, 'Por dia'); return { por: a.tabela, reg: b.tabela, dia: c.tabela }; });

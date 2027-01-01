@@ -4324,7 +4324,7 @@ html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2E
         const SUPABASE_KEY = 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs';
         const CLOUD_TABLE = 'diostock_dados';
         // Fase 4: contagens anónimas e erros de JavaScript (sem dados pessoais nem conteúdo da conta) — ver /gestor/ › Métricas e erros
-        const DS_VERSAO = '2027.01.01c';   // mostrada no menu da conta e nas novidades; muda a cada atualização
+        const DS_VERSAO = '2027.01.01d';   // mostrada no menu da conta e nas novidades; muda a cada atualização
         function dsRpcAnon(fn, body) { try { fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify(body) }).catch(() => {}); } catch (_) {} }
         function dsEvento(ev) { dsRpcAnon('registar_evento', { p_site: 'app', p_pagina: '/', p_evento: ev }); }
         (function () {
@@ -21541,7 +21541,7 @@ var qrcode = function() {
 
     <script>
         // ---------- versão desta app (o aviso "Atualização pronta" e o que muda estão no bloco "ATUALIZAÇÕES POR PATCH", no fim)
-        const DS_BUILD = '1798803332';
+        const DS_BUILD = '1798808534';
         const DS_NOVIDADES = ["Site: 3 desenhos novos tirados dos sites que já fizemos (Balcão, Esplanada e Estúdio). Escolha em Site → Editar → Desenho; os seus textos, fotos e preços mantêm-se.", "Os sites já publicados não mudam: ficam no desenho Clássico até escolher outro.", "Equipa → Horário: entrada, pausa e saída, comparadas com a escala."];
         const DS_CRITICA = '';
         const DS_INTERRUPTORES = {};
@@ -33935,6 +33935,7 @@ textarea.se-i{min-height:84px;resize:vertical}
             try { const { data } = await sb.rpc('site_modelo_estado', { p_dono: donoAlvo() }); ED.estadoServ = data || null; } catch (_) { ED.estadoServ = null; }
         }
         if (!ED.linha) { try { const l = JSON.parse(localStorage.getItem(chaveLocal()) || 'null'); if (l && l.rascunho) ED.linha = Object.assign({ local: true }, l); } catch (_) {} }
+        else { try { const l = JSON.parse(localStorage.getItem(chaveLocal()) || 'null'); if (l && l.pendente && l.rascunho && (!l.slug || l.slug === ED.linha.slug)) { ED.linha.rascunho = l.rascunho; ED.linha.pendente = true; } } catch (_) {} }
         ED.lido = true; await carregarDominio(); return ED.linha;
     }
     async function carregarVivo() {
@@ -34506,15 +34507,25 @@ textarea.se-i{min-height:84px;resize:vertical}
         setTimeout(() => { try { balView('reservas'); } catch (_) {} setTimeout(() => { const s = $('rv-online'); if (s) { s.scrollIntoView({ block: 'center', behavior: 'smooth' }); s.animate && s.animate([{ boxShadow: '0 0 0 0 #983808' }, { boxShadow: '0 0 0 6px #FBEDE6' }, { boxShadow: '0 0 0 0 #983808' }], { duration: 900, iterations: 2 }); } }, 250); }, 60);
     };
 
+    // nunca ficar "A guardar…" para sempre: sem resposta em 12 s dá erro claro (o rascunho fica neste aparelho)
+    const PRAZO = 12000;
+    const comPrazo = (p, ms) => Promise.race([Promise.resolve(p).catch(e => ({ error: e })), new Promise(r => setTimeout(() => r({ error: { message: 'O servidor não respondeu a tempo. Verifique a internet e tente outra vez.', prazo: true } }), ms || PRAZO))]);
+    window.dsSitePrazo = v => { if (v) window.__dsSitePrazo = v; };   // só para testes
     async function guardar(silencioso) {
-        if (!(await verSlug())) { ED.aberto = 'endereco'; pintarLado(); dsToast('Escolha um endereço válido para o site.', true); return false; }
+        if (!(await Promise.race([verSlug(), new Promise(r => setTimeout(() => r(true), window.__dsSitePrazo || PRAZO))]))) { ED.aberto = 'endereco'; pintarLado(); dsToast('Escolha um endereço válido para o site.', true); return false; }
         guardarLocal();
         if (!online()) { ED.sujo = false; ED.guardadoEm = new Date().toISOString(); estado(); if (!silencioso) dsToast('Rascunho guardado neste aparelho.'); ED.linha = Object.assign(ED.linha || {}, { slug: ED.slug, rascunho: JSON.parse(JSON.stringify(ED.cfg)), atualizado_em: ED.guardadoEm }); return true; }
         ED.fase = { t: 'guardar' }; estado();
-        const { data, error } = await sb.rpc('site_modelo_guardar', { p_dono: donoAlvo(), p_slug: ED.slug, p_rascunho: ED.cfg }).catch(e => ({ error: e }));
-        if (error) { const m = motivoErro(error); ED.fase = { t: 'erro', msg: m }; estado(); dsToast('Não conseguimos guardar: ' + m, true); return false; }
+        const { data, error } = await comPrazo(sb.rpc('site_modelo_guardar', { p_dono: donoAlvo(), p_slug: ED.slug, p_rascunho: ED.cfg }), window.__dsSitePrazo);
+        if (error) {
+            const m = motivoErro(error); ED.fase = { t: 'erro', msg: m }; estado(); dsToast('Não conseguimos guardar: ' + m, true);
+            // fica neste aparelho como "por enviar": ao reabrir o editor aparece este rascunho, não o do servidor
+            ED.linha = Object.assign(ED.linha || {}, { slug: ED.slug, rascunho: JSON.parse(JSON.stringify(ED.cfg)), pendente: true });
+            try { const l = JSON.parse(localStorage.getItem(chaveLocal()) || 'null'); if (l) { l.pendente = true; localStorage.setItem(chaveLocal(), JSON.stringify(l)); } } catch (_) {}
+            return false;
+        }
         ED.fase = null;
-        ED.sujo = false; ED.guardadoEm = (data && data.atualizado_em) || new Date().toISOString();
+        ED.sujo = false; ED.guardadoEm = (data && data.atualizado_em) || new Date().toISOString(); if (ED.linha) delete ED.linha.pendente;
         ED.linha = Object.assign(ED.linha || {}, { slug: ED.slug, rascunho: JSON.parse(JSON.stringify(ED.cfg)), atualizado_em: ED.guardadoEm }); delete ED.linha.local;
         estado(); if (!silencioso) dsToast('Rascunho guardado. O site publicado não mudou.'); return true;
     }
@@ -34540,7 +34551,7 @@ textarea.se-i{min-height:84px;resize:vertical}
         if (!ok) return;
         if (!(await guardar(true))) return;
         ED.fase = { t: 'publicar' }; estado();
-        const { data, error } = await sb.rpc('site_modelo_publicar', { p_dono: donoAlvo() }).catch(e => ({ error: e }));
+        const { data, error } = await comPrazo(sb.rpc('site_modelo_publicar', { p_dono: donoAlvo() }), window.__dsSitePrazo);
         if (error || !data || !data.ok) { const m = motivoErro(error); ED.fase = { t: 'erro', msg: m }; estado(); return dsToast('Não conseguimos publicar: ' + m, true); }
         ED.fase = null;
         ED.linha.publicado = JSON.parse(JSON.stringify(ED.cfg)); ED.linha.publicado_em = data.publicado_em; ED.guardadoEm = null; estado();
@@ -34573,17 +34584,23 @@ textarea.se-i{min-height:84px;resize:vertical}
         ED.versoes = undefined;
         if (!ED.lido) await carregar();
         if (!ED.linha) return dsToast('Escolha primeiro um modelo.', true);
-        ED.cfg = S.completar(ED.linha.rascunho); ED.slug = ED.linha.slug; ED.sujo = false; ED.guardadoEm = null;
+        ED.cfg = S.completar(ED.linha.rascunho); ED.slug = ED.linha.slug; ED.sujo = !!ED.linha.pendente; ED.guardadoEm = null;
         await abrir();
+        if (ED.linha.pendente) dsToast('Este rascunho ainda não chegou ao servidor. Fica guardado quando fechar ou carregar em Guardar.');
     };
+    let aFechar = false;
     window.dsSiteFechar = async () => {
-        const o = $('se-ov'); if (!o) return;
+        const o = $('se-ov'); if (!o || aFechar) return;
+        aFechar = true;
+        try { await fecharAgora(o); } finally { aFechar = false; }
+    };
+    async function fecharAgora(o) {
         if (ED.sujo) { const ok = await (ED.tipo === 'medida' ? guardarMedida(true) : guardar(true)); if (ok) dsToast('Rascunho guardado. O site real só muda quando publicar.'); else if (!(await dsConfirm('O rascunho não foi guardado', 'Motivo: ' + ((ED.fase && ED.fase.msg) || 'desconhecido') + ' Fica guardado neste aparelho e volta a aparecer quando abrir o editor. Sair na mesma?', { ok: 'Sair', cancel: 'Continuar a editar', icon: 'fa-triangle-exclamation' }))) return; }
         ED.fase = null;
         o.classList.remove('on', 'vp'); document.body.style.overflow = '';
         if (ED.tipo === 'medida') { ED.tipo = 'modelo'; ED.cfg = null; carregarMedida().then(pintarPainelSite); }
         pintarPainelSite();
-    };
+    }
     // ================================================================== SITES FEITOS À MEDIDA (site_sites) NO MESMO EDITOR
     // O desenho destes sites está no código de cada site; aqui editam-se os conteúdos (textos, fotos, vídeos, listas, contactos).
     // Rascunho em site_conteudo_rascunho; o site real só muda ao publicar (site_conteudo; a versão anterior vai para o histórico).
@@ -34755,7 +34772,7 @@ img,video{max-width:100%;max-height:260px;border-radius:10px;display:block;objec
         guardarLocalMedida();
         if (!online()) { ED.sujo = false; ED.guardadoEm = new Date().toISOString(); estado(); if (!silencioso) dsToast('Rascunho guardado neste aparelho.'); return true; }
         ED.fase = { t: 'guardar' }; estado();
-        const { data, error } = await sb.rpc('site_medida_guardar', { p_slug: ED.site.slug, p_dados: ED.dados }).catch(e => ({ error: e }));
+        const { data, error } = await comPrazo(sb.rpc('site_medida_guardar', { p_slug: ED.site.slug, p_dados: ED.dados }), window.__dsSitePrazo);
         if (error) { const m = motivoErro(error); ED.fase = { t: 'erro', msg: m }; estado(); dsToast('Não conseguimos guardar: ' + m, true); return false; }
         ED.fase = null;
         ED.sujo = false; ED.guardadoEm = (data && data.atualizado_em) || new Date().toISOString();
@@ -36856,14 +36873,23 @@ html.dark .eq3-ctx .tg-vals input { background: #1F130E; color: #F2ECE4; border-
 #eq-page .ph-hoje .p.in { border-color: #86EFAC; }
 #eq-page .ph-hoje .p.atraso { border-color: #FCD34D; }
 #eq-page .ph-hoje .p.esq { border-color: #FCA5A5; }
-#eq-page table.ph-t td.d button { width: 100%; min-height: 48px; border: 0; background: none; border-radius: 10px; font: 600 12.5px 'Schibsted Grotesk', sans-serif; color: #231F20; cursor: pointer; padding: 4px 2px; line-height: 1.25; }
-#eq-page table.ph-t td.d button:hover { background: #FBEDE6; }
-#eq-page table.ph-t td.d .h { font-weight: 800; font-size: 13.5px; }
-#eq-page table.ph-t td.d .pl { color: #7A6A60; font-size: 11.5px; }
-#eq-page table.ph-t td.d .at { display: inline-block; margin-top: 2px; padding: 1px 6px; border-radius: 999px; background: #FEF3C7; color: #B45309; font-size: 11px; font-weight: 800; }
-#eq-page table.ph-t td.d .au { display: inline-block; margin-top: 2px; padding: 1px 6px; border-radius: 999px; background: #FEE2E2; color: #B91C1C; font-size: 11px; font-weight: 800; }
-#eq-page table.ph-t td.d .ab { color: #15803D; font-weight: 800; }
-#eq-page table.ph-t td.tot { text-align: right; font-weight: 800; white-space: nowrap; }
+#eq-page table.ph-t td.c > button { width: 100%; min-height: 58px; border-radius: 12px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 1.5px dashed transparent; background: none; font: 600 12.5px 'Schibsted Grotesk', sans-serif; color: var(--eq-txt); cursor: pointer; line-height: 1.3; }
+#eq-page table.ph-t td.c > button:hover { border-color: var(--eq-linha); }
+#eq-page table.ph-t td.c.hj > button { background: var(--eq-suave); }
+#eq-page table.ph-t td.c .h { font-weight: 800; font-size: 13px; line-height: 1.25; }
+#eq-page table.ph-t td.c .hr { font-weight: 700; font-size: 12.5px; }
+#eq-page table.ph-t td.c > button > * { display: block; }
+#eq-page table.ph-t td.c > button > .at, #eq-page table.ph-t td.c > button > .au { display: inline-block; }
+#eq-page table.ph-t td.c .pl { color: var(--eq-txt3); font-size: 11.5px; }
+#eq-page table.ph-t td.c .at { display: inline-block; margin-top: 2px; padding: 1px 7px; border-radius: 999px; background: #FEF3C7; color: #B45309; font-size: 11px; font-weight: 800; }
+#eq-page table.ph-t td.c .au { display: inline-block; margin-top: 2px; padding: 1px 7px; border-radius: 999px; background: #FEE2E2; color: #B91C1C; font-size: 11px; font-weight: 800; }
+#eq-page table.ph-t td.c .ab { color: #15803D; font-weight: 800; }
+#eq-page table.ph-t .ph-nm { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
+#eq-page table.ph-t .ph-nm .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+#eq-page table.ph-t .ph-nm span { min-width: 0; font-size: 14px; font-weight: 800; color: var(--eq-txt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#eq-page table.ph-t .ph-nm small { display: block; font-size: 11.5px; font-weight: 600; color: var(--eq-txt3); }
+#eq-page table.ph-t td.tot { text-align: center; font-size: 13px; font-weight: 800; padding: 6px 8px; min-width: 104px; max-width: 130px; white-space: normal; }
+#eq-page table.ph-t td.tot small { white-space: normal; }
 #eq-page table.ph-t td.tot small { display: block; color: #7A6A60; font-weight: 600; }
 .ph-m h3 { font: 800 20px 'Bricolage Grotesque', sans-serif; margin: 0 0 4px; }
 .ph-m .sub { color: #5B4A40; font-size: 14px; margin: 0 0 12px; }
@@ -36881,6 +36907,12 @@ html.dark .eq3-ctx .tg-vals input { background: #1F130E; color: #F2ECE4; border-
 .ph-m .sec h4 { font: 800 15px 'Schibsted Grotesk', sans-serif; margin: 0 0 4px; }
 .ph-m .sec p { font-size: 13px; color: #5B4A40; margin: 0 0 8px; }
 .ph-m .acoes { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
+.ph-m .ph-busca { display: flex; gap: 8px; margin-top: 10px; }
+.ph-m .ph-busca input { flex: 1; }
+.ph-m .ph-res { display: grid; gap: 4px; margin: 6px 0; }
+.ph-m .ph-res button { text-align: left; padding: 9px 10px; border: 1.5px solid #E4DCCF; border-radius: 10px; background: #fff; font: 500 13.5px 'Schibsted Grotesk', sans-serif; cursor: pointer; }
+.ph-m .ph-res button:hover, .ph-m .ph-res button:focus-visible { border-color: #983808; }
+.ph-m .ph-mapa { height: 300px; border-radius: 14px; overflow: hidden; border: 1.5px solid #E4DCCF; margin-top: 8px; background: #EDE6DE; }
 .ph-m .link { word-break: break-all; font-size: 12.5px; background: #F6F3F0; padding: 8px 10px; border-radius: 10px; }
 .ph-m .pins { display: grid; gap: 6px; }
 .ph-m .pins div { display: flex; align-items: center; gap: 8px; font-size: 14px; }
@@ -37100,24 +37132,28 @@ html.dark .ph-m input, html.dark .ph-m select, html.dark .ph-m textarea { backgr
             }).join('');
         }
         const alertas = e.staff.filter(s => { const t = ultimoTurno(s.id); return t && esquecido(t, s); });
-        const linhas = e.staff.map(s => {
+        // mesma grelha da escala: áreas, nome com cor, células de 58 px
+        const areas = eqAreas(), varias = areas.length > 1 || (areas[0] || '') !== '';
+        const ordem = areas.flatMap(a => e.staff.filter(s => eqArea(s) === a));
+        const linhaDe = s => {
             let real = 0, plan = 0, atr = 0;
             const cels = ks.map(k => {
                 const ts = turnos(s.id).filter(x => x.k === k), p = planeado(k, s);
                 real += ts.reduce((a, x) => a + x.min, 0); plan += p ? p.min : 0;
                 const a = ts.length ? atraso(ts[0], p) : 0; atr += a;
                 const horas = ts.map(x => `${hh(x.ini)}–${x.fim ? hh(x.fim) : '<span class="ab">agora</span>'}`).join('<br>');
-                const inner = ts.length ? `<span class="h">${horas}</span><br>${hTxt(ts.reduce((a2, x) => a2 + x.min, 0))}${p ? ` <span class="pl">/ ${hTxt(p.min)}</span>` : ''}${a ? `<br><span class="at">+${a} min</span>` : ''}${ts.some(x => x.auto) ? '<br><span class="au">automática</span>' : ''}${ts.some(x => x.semSaida) ? '<br><span class="au">sem saída</span>' : ''}`
-                    : p ? `<span class="pl">escala ${esc(p.ini || '')}<br>${hTxt(p.min)}</span>` : '<span class="pl">—</span>';
-                return `<td class="d"><button type="button" data-ph-k="${k}" data-ph-s="${esc(s.id)}" aria-label="${esc(s.nome)}, ${esc(diaTxt(k))}">${inner}</button></td>`;
+                const inner = ts.length ? `<span class="h">${horas}</span><span class="hr">${hTxt(ts.reduce((a2, x) => a2 + x.min, 0))}${p ? ` <span class="pl">/ ${hTxt(p.min)}</span>` : ''}</span>${a ? `<span class="at">+${a} min</span>` : ''}${ts.some(x => x.auto) ? '<span class="au">automática</span>' : ''}${ts.some(x => x.semSaida) ? '<span class="au">sem saída</span>' : ''}`
+                    : p ? `<span class="pl">escala ${esc(p.ini || '')}</span><span class="pl">${hTxt(p.min)}</span>` : '<span class="pl">—</span>';
+                return `<td class="c ph-c${k === kDe(new Date()) ? ' hj' : ''}"><button type="button" data-ph-k="${k}" data-ph-s="${esc(s.id)}" aria-label="${esc(s.nome)}, ${esc(diaTxt(k))}">${inner}</button></td>`;
             }).join('');
-            return `<tr><td class="nm"><b>${esc(s.nome)}</b></td>${cels}<td class="tot">${hTxt(real)}<small>escala ${hTxt(plan)}${atr ? ` · atrasos ${atr} min` : ''}</small></td></tr>`;
-        }).join('');
+            return `<tr><td class="nm"><div class="ph-nm"><span class="dot" style="background:${esc(s.cor || '#983808')}"></span><span>${esc(s.nome)}${s.funcao ? `<small>${esc(s.funcao)}</small>` : ''}</span></div></td>${cels}<td class="tot">${hTxt(real)}<small>escala ${hTxt(plan)}${atr ? ` · atrasos ${atr} min` : ''}</small></td></tr>`;
+        };
+        const linhas = areas.map(a => (varias ? `<tr class="area"><td class="nm">${esc(a || 'Sem área')}</td><td colspan="8"></td></tr>` : '') + ordem.filter(s => eqArea(s) === a).map(linhaDe).join('')).join('');
         return `${alertas.length ? `<div class="ph-alerta erro"><i class="fas fa-bell"></i><div><b>${alertas.length === 1 ? '1 pessoa não marcou a saída' : alertas.length + ' pessoas não marcaram a saída'}</b>${alertas.map(s => esc(s.nome)).join(', ')}. Se já saíram, a saída fica "automática" quando abrirem a app fora do restaurante; ou corrija aqui com o motivo.</div></div>` : ''}
             <div class="ph-bar"><button type="button" class="eq-b p" data-ph-kiosk="1"><i class="fas fa-tablet-screen-button"></i>Modo entrada (aparelho do restaurante)</button><button type="button" class="eq-b" data-ph-qr="1"><i class="fas fa-qrcode"></i>Mostrar QR</button><button type="button" class="eq-b" data-ph-xl="1"><i class="fas fa-file-excel"></i>Excel</button><button type="button" class="eq-b" data-ph-cfg="1"><i class="fas fa-gear"></i>Configurar</button></div>
             ${!cfg.tem_local && !cfg.redes ? '<div class="ph-alerta"><i class="fas fa-location-dot"></i><div><b>Falta dizer onde é o restaurante.</b>Sem isso a entrada e a saída não confirmam que a pessoa está lá. Abra Configurar no restaurante e carregue em "Estou no restaurante".</div></div>' : ''}
             ${cartoes ? `<div class="eq-card ph-card"><b style="display:block;margin-bottom:8px">Hoje</b><div class="ph-hoje">${cartoes}</div></div>` : ''}
-            <div class="eq-card eq-scroll" style="padding:0"><table class="eq-t ph-t"><thead><tr><th>Pessoa</th>${eqCabecalho(ks)}<th>Semana</th></tr></thead><tbody>${linhas}</tbody></table></div>
+            <div class="eq-card"><div class="eq-scroll"><table class="eq-t ph-t"><thead><tr><th class="nm">Pessoa</th>${eqCabecalho(ks)}<th>Semana</th></tr></thead><tbody>${linhas}</tbody></table></div></div>
             <p class="eq-nota">Toque num dia para ver os registos e corrigir. As correções ficam no histórico, com o motivo e quem as fez.</p>`;
     }
 
@@ -37201,7 +37237,10 @@ html.dark .ph-m input, html.dark .ph-m select, html.dark .ph-m textarea { backgr
             <div class="sec" style="border:0;padding-top:0;margin-top:0"><h4>Local do restaurante</h4><p>${cfg.tem_local ? `Definido${cfg.morada ? ': ' + esc(cfg.morada) : ''}. Raio de ${cfg.raio_m} m.` : 'Ainda não definido.'} Faça isto dentro do restaurante.</p>
                 <label>Morada (só para se lembrar)<input id="ph-f-mor" value="${esc(cfg.morada || '')}" maxlength="160"></label>
                 <label>Raio à volta do restaurante<select id="ph-f-raio">${[100, 150, 200, 300].map(v => `<option value="${v}" ${v === cfg.raio_m ? 'selected' : ''}>${v} m</option>`).join('')}</select></label>
-                <div class="acoes" style="justify-content:flex-start"><button type="button" class="eq-b p" id="ph-f-aqui"><i class="fas fa-location-crosshairs"></i>Estou no restaurante: usar este local</button></div></div>
+                <div class="acoes" style="justify-content:flex-start"><button type="button" class="eq-b p" id="ph-f-aqui"><i class="fas fa-location-crosshairs"></i>Estou no restaurante: usar este local</button><button type="button" class="eq-b" id="ph-f-mapa"><i class="fas fa-map-location-dot"></i>Escolher no mapa</button></div>
+                <div id="ph-mapa-box" hidden><div class="ph-busca"><input id="ph-f-busca" placeholder="Procurar morada (ex.: Rua Direita 12, Cascais)" autocomplete="off"><button type="button" class="eq-b" id="ph-f-procurar"><i class="fas fa-magnifying-glass"></i>Procurar</button></div><div id="ph-res" class="ph-res" role="listbox" aria-label="Moradas encontradas"></div>
+                    <div id="ph-mapa" class="ph-mapa" aria-label="Mapa: arraste o pino para a porta do restaurante"></div><p style="margin:6px 0 0">Arraste o pino para a porta do restaurante. O círculo é a zona onde a equipa pode marcar.</p>
+                    <div class="acoes" style="justify-content:flex-start"><button type="button" class="eq-b p" id="ph-f-pino"><i class="fas fa-check"></i>Guardar este local</button></div></div></div>
             <div class="sec"><h4>Rede Wi-Fi do restaurante</h4><p>Dentro de casa o GPS pode falhar. Ligado à rede do restaurante, marca sem GPS. ${cfg.redes ? `<b>${cfg.redes} ${cfg.redes === 1 ? 'rede registada' : 'redes registadas'}</b>${cfg.rede_atual ? ' (incluindo esta).' : '.'}` : ''}</p>
                 <div class="acoes" style="justify-content:flex-start"><button type="button" class="eq-b" id="ph-f-rede"><i class="fas fa-wifi"></i>Esta é a rede do restaurante</button>${cfg.redes ? '<button type="button" class="eq-b" id="ph-f-rede0">Esquecer as redes</button>' : ''}</div></div>
             <div class="sec"><h4>QR e etiqueta NFC</h4><p>O QR do ecrã muda a cada minuto (ninguém o pode levar para casa). A etiqueta NFC fica colada à entrada: encostar o telemóvel abre a app pronta a marcar (iPhone XS ou mais recente e Android com NFC). Se o NFC não der, fica o QR e a localização.</p>
@@ -37232,6 +37271,50 @@ html.dark .ph-m input, html.dark .ph-m select, html.dark .ph-m textarea { backgr
             if (!p) { b.disabled = false; b.innerHTML = '<i class="fas fa-location-crosshairs"></i>Estou no restaurante: usar este local'; return dsToast('Não foi possível ver a localização. Autorize a localização no navegador e tente outra vez.', true); }
             if (p.precisao > 80) dsToast(`Localização com pouca precisão (~${Math.round(p.precisao)} m). Tente junto a uma janela.`, true);
             if (await gravar({ p_lat: p.lat, p_lng: p.lng })) { dsToast('Local do restaurante guardado.'); configurar(); pintar(); }
+        };
+        // mapa (Leaflet + OpenStreetMap): procurar morada, arrastar o pino, ver o raio; não precisa de estar no restaurante
+        let mapa = null, pino = null, circ = null, ponto = cfg.tem_local && cfg.lat != null ? { lat: cfg.lat, lng: cfg.lng } : null;
+        const raioAtual = () => +g('ph-f-raio').value || 150;
+        async function abrirMapa() {
+            const box = g('ph-mapa-box'); box.hidden = false;
+            try {
+                if (!document.getElementById('leaflet-css')) document.head.insertAdjacentHTML('beforeend', '<link id="leaflet-css" rel="stylesheet" href="vendor/leaflet/leaflet.css">');
+                await loadScriptOnce('vendor/leaflet/leaflet.js');
+            } catch (_) { g('ph-mapa').innerHTML = '<p class="sub" style="padding:14px">Sem ligação para abrir o mapa. Procure a morada quando tiver internet, ou use "Estou no restaurante".</p>'; return; }
+            const L = window.L, c0 = ponto || { lat: 38.7223, lng: -9.1393 };
+            if (!mapa) {
+                mapa = L.map(g('ph-mapa'), { zoomControl: true }).setView([c0.lat, c0.lng], ponto ? 17 : 12);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(mapa);
+                mapa.on('click', ev => porPino(ev.latlng.lat, ev.latlng.lng));
+            }
+            if (ponto) porPino(ponto.lat, ponto.lng, true);
+            setTimeout(() => mapa.invalidateSize(), 80);
+            g('ph-f-busca').focus();
+        }
+        function porPino(lat, lng, semZoom) {
+            const L = window.L; ponto = { lat, lng };
+            if (!pino) { pino = L.marker([lat, lng], { draggable: true, keyboard: true, title: 'Restaurante' }).addTo(mapa); pino.on('dragend', () => { const q = pino.getLatLng(); ponto = { lat: q.lat, lng: q.lng }; circ.setLatLng(q); }); circ = L.circle([lat, lng], { radius: raioAtual(), color: '#983808', weight: 2, fillOpacity: .12 }).addTo(mapa); }
+            pino.setLatLng([lat, lng]); circ.setLatLng([lat, lng]); circ.setRadius(raioAtual());
+            if (!semZoom) mapa.setView([lat, lng], 17);
+        }
+        window.phMapaTeste = { por: (a, b) => porPino(a, b), ponto: () => ponto, raio: () => circ && circ.getRadius() };
+        g('ph-f-raio').addEventListener('change', () => { if (circ) circ.setRadius(raioAtual()); });
+        g('ph-f-mapa').onclick = abrirMapa;
+        const procurar = async () => {
+            const q = g('ph-f-busca').value.trim(), res = g('ph-res'); if (q.length < 3) return;
+            res.innerHTML = '<p class="sub">A procurar…</p>';
+            try {
+                const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=pt,es&accept-language=pt&q=' + encodeURIComponent(q)).then(x => x.json());
+                if (!r.length) { res.innerHTML = '<p class="sub">Não encontrámos essa morada. Experimente com a localidade, ou arraste o pino no mapa.</p>'; return; }
+                res.innerHTML = r.map((x, i) => `<button type="button" role="option" data-i="${i}">${esc(x.display_name)}</button>`).join('');
+                res.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const x = r[+b.dataset.i]; if (!g('ph-f-mor').value) g('ph-f-mor').value = String(x.display_name).split(',').slice(0, 3).join(',').trim(); res.innerHTML = ''; porPino(+x.lat, +x.lon); });
+            } catch (_) { res.innerHTML = '<p class="sub">Sem ligação para procurar. Pode arrastar o pino no mapa.</p>'; }
+        };
+        g('ph-f-procurar').onclick = procurar;
+        g('ph-f-busca').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); procurar(); } });
+        g('ph-f-pino').onclick = async () => {
+            if (!ponto) return dsToast('Procure a morada ou toque no mapa para pôr o pino.', true);
+            if (await gravar({ p_lat: ponto.lat, p_lng: ponto.lng })) { dsToast(`Local do restaurante guardado (raio de ${raioAtual()} m).`); configurar(); pintar(); }
         };
         g('ph-f-rede').onclick = async () => { try { cfg = await rpc('ponto_rede', { p_dono: dono(), p_acao: 'esta' }); dsToast('Rede do restaurante registada.'); configurar(); } catch (err) { dsToast((err && err.message) || 'Não foi possível.', true); } };
         if (g('ph-f-rede0')) g('ph-f-rede0').onclick = async () => { cfg = await rpc('ponto_rede', { p_dono: dono(), p_acao: 'limpar' }); configurar(); };

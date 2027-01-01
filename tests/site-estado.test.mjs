@@ -114,6 +114,26 @@ const dlg = page => page.evaluate(() => document.querySelector('#ds-dlg.on') ? d
     await page.evaluate(() => { window.__srv.atraso = 0; }); await page.click('#se-ov .se-x'); await page.waitForTimeout(500);
     testar('A1: fechar com alterações guarda o rascunho sem perguntar', !(await dlg(page)) && await page.evaluate(() => !document.getElementById('se-ov').classList.contains('on') && window.__srv.log.filter(x => x === 'site_modelo_guardar').length >= 3));
 
+    // ---- correção 01/01/2027: servidor não responde → não fica "A guardar…" para sempre; sai sem perder o rascunho
+    await page.click('#sm-editar'); await page.waitForTimeout(500);
+    await page.evaluate(() => dsSiteGrupo('textos', 1)); await page.fill('#se-f-textos-subtitulo', 'Rascunho que não pode perder-se'); await page.waitForTimeout(200);
+    await page.evaluate(() => { window.__srv.atraso = 600000; dsSitePrazo(900); });
+    const t0 = Date.now(); await page.click('#se-ov .se-x');
+    await page.waitForFunction(() => !!document.querySelector('#ds-dlg.on'), null, { timeout: 5000 }).catch(() => {});
+    const aviso = await dlg(page);
+    testar('sair com servidor parado: em poucos segundos aparece o erro claro (não fica "A guardar…")', Date.now() - t0 < 4000 && /não foi guardado/i.test(aviso) && /não respondeu a tempo/i.test(aviso), aviso);
+    testar('o estado do editor mostra o erro, não "A guardar…"', !/A guardar/.test(await est(page)), await est(page));
+    await page.screenshot({ path: CAPS + '/urg-site-sair-erro.png' });
+    await page.click('#ds-dlg .b1'); await page.waitForTimeout(400);
+    testar('"Sair" volta à app', await page.evaluate(() => !document.getElementById('se-ov').classList.contains('on') && document.body.style.overflow === ''));
+    testar('o rascunho fica guardado neste aparelho', await page.evaluate(() => /Rascunho que não pode perder-se/.test(localStorage.getItem('ds_site_rasc_dono-1') || '')));
+    await page.evaluate(() => { window.__srv.atraso = 0; dsSitePrazo(12000); });
+    await page.click('#sm-editar'); await page.waitForTimeout(500);
+    await page.evaluate(() => dsSiteGrupo('textos', 1)); await page.waitForTimeout(200);
+    testar('ao voltar a abrir, o rascunho está lá', /Rascunho que não pode perder-se/.test(await page.inputValue('#se-f-textos-subtitulo').catch(() => '')));
+    await page.click('#se-ov .se-x'); await page.waitForTimeout(600);
+    testar('com o servidor de volta, fecha e guarda normalmente', !(await dlg(page)) && await page.evaluate(() => !document.getElementById('se-ov').classList.contains('on')));
+
     // ---- 2b. site escondido: publicado, mas não aparece → diz porquê e deixa o dono decidir
     await page.evaluate(() => { window.__srv.oculto = true; }); await page.click('#sm-editar'); await page.waitForTimeout(500);
     await page.click('#se-publicar'); await page.waitForTimeout(300); await page.click('#ds-dlg .b1');
