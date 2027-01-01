@@ -117,6 +117,15 @@ main>section:not(.capa){position:relative;z-index:1}
 .info-c dd{margin:2px 0 0;font-size:16.5px}
 .info-c a{text-decoration:underline;text-underline-offset:3px}
 
+/* mural de plantas real por trás da entrada */
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.hero .w{position:relative;z-index:1}
+.mural{position:absolute;inset:0;z-index:0}
+.mural img,.mural video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+@media(min-width:901px){.mural{left:auto;width:58%}}
+.mural::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--papel) 0%,rgba(251,246,236,.55) 30%,rgba(251,246,236,.08) 62%,rgba(251,246,236,0) 100%)}
+@media(max-width:900px){.mural::after{background:linear-gradient(180deg,rgba(251,246,236,.93) 0%,rgba(251,246,236,.82) 55%,rgba(251,246,236,.4) 100%)}}
+
 /* ---------- secções ---------- */
 .sec{padding:clamp(70px,9vw,120px) 0}
 .sec h2{font-size:clamp(36px,4.8vw,62px);margin:14px 0 18px}
@@ -307,6 +316,7 @@ footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(251,246,2
 </section>
 
 <section class="hero" id="entrada">
+  <div class="mural" id="mural" aria-hidden="true"></div>
   <div class="w">
     <div>
       <span class="kick" id="tKick"></span>
@@ -457,7 +467,7 @@ const CMS={url:'https://brisrzuvvxkkzhmhsgro.supabase.co',key:'sb_publishable_Xq
 const RES={token:'ayjhifvby3',grupo:6,diasMostrar:120};
 const F=(n,alt)=>({foto:{src:'fotos/'+n+'.jpg'},alt});
 const DEFAULTS={
- "topo":{"kick":"Bistrô · Bar · Specialty Coffee","titulo":"Lunch, Coffee *& Drinks*","texto":"Pratos cheios de cor, café de especialidade e drinks, com esplanada no centro de Cascais.","foto":{"src":"fotos/tres-bowls-esplanada.jpg"},"alt":"Três bowls numa mesa amarela da esplanada do B Brunch","video":null},
+ "topo":{"kick":"Bistrô · Bar · Specialty Coffee","titulo":"Lunch, Coffee *& Drinks*","texto":"Pratos cheios de cor, café de especialidade e drinks, com esplanada no centro de Cascais.","foto":{"src":"fotos/tres-bowls-esplanada.jpg"},"alt":"Três bowls numa mesa amarela da esplanada do B Brunch","video":null,"fundo":{"src":"fotos/parede-plantas.jpg"},"fundoVideo":"fotos/parede-plantas.mp4"},
  "sobre":{"titulo":"Uma esplanada *na vila*","texto":"Bowls cheios de cor, ovos, waffles, açaí e café de especialidade, servidos ao sol da calçada de Cascais.","foto":{"src":"fotos/spritz-mar.jpg"},"alt":"Limoncello Spritz e Aperol Spritz","foto2":{"src":"fotos/almoco-esplanada.jpg"},"alt2":"Almoço na esplanada do B Brunch"},
  "pilares":[{"titulo":"Bistrô","texto":"Lunch e brunch, doce ou salgado."},{"titulo":"Bar","texto":"Sumos, smoothies e drinks."},{"titulo":"Specialty Coffee","texto":"Café de especialidade, tirado com cuidado."}],
  "carta":{"titulo":"Da cozinha *para a mesa*","texto":"Comida pensada para qualquer hora do dia, ingredientes frescos e cozinhados com intenção.","nota":"Preços em euros, com IVA incluído. Informe-nos de alergias ao reservar.","vazia":"Acompanha os novos pratos através do nosso Instagram."},
@@ -494,6 +504,10 @@ function videoHTML(v,cls){return `<video ${cls?`class="${cls}"`:''} src="${esc(v
 function init(C){
   ao('#ano').textContent=new Date().getFullYear();
   /* topo */
+  {const m=ao('#mural'),T=C.topo,f=src(T.fundo),fv=typeof T.fundoVideo==='string'?T.fundoVideo:src(T.fundoVideo);
+   if(f||fv){const peqv=u=>innerWidth<700?u.replace(/\.mp4$/,'-m.mp4'):u,peqf=u=>innerWidth<700?peq(u):u;
+     m.innerHTML=(fv&&!calmo)?`<video src="${esc(peqv(fv))}" poster="${esc(peqf(f||''))}" muted loop playsinline autoplay preload="metadata"></video>`:`<img src="${esc(peqf(f))}" alt="" loading="lazy">`;
+     const v=m.querySelector('video');if(v){v.muted=true;v.play().catch(()=>{})}}else m.remove()}
   ao('#tKick').textContent=C.topo.kick; {const tt=String(C.topo.titulo||'').replace(/\*/g,'').match(/^(.*?,)\s*(.*?)\s*(&.*)$/);ao('#tTitulo').innerHTML=tt?`<span class="t1">${esc(tt[1])}</span> <span class="t2">${esc(tt[2])}</span> <em class="t3">${esc(tt[3])}</em>`:fmt(C.topo.titulo)} ao('#tTexto').innerHTML=fmt(C.topo.texto);
   ao('#tOnde').textContent=(C.visitar.morada||'').split('\n')[0];
   ao('#topoMedia').innerHTML=vsrc(C.topo.video)?videoHTML(C.topo.video)+'<button class="pausa" type="button" id="vPausa" aria-label="Pausar vídeo">❚❚</button>':(src(C.topo.foto)?`<img src="${esc(src(C.topo.foto))}" alt="${esc(C.topo.alt||'')}" fetchpriority="high">`:'');
