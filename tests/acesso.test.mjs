@@ -21,11 +21,19 @@ async function abrir(opts = {}, init) {
 
 // ---------------------------------------------------------------- abertura
 {
-    const { ctx, page, erros } = await abrir();
+    // 01/01/2027: abertura de cerca de 2 s (o teste liga o tempo real; noutros testes fecha logo)
+    const { ctx, page, erros } = await abrir({}, () => { window.__dsAbreReal = true; });
     await page.goto(BASE, { waitUntil: 'commit' });
+    await page.waitForSelector('#ds-abre .ab-ic', { timeout: 3000 });
+    const el = await page.evaluate(() => { const d = document.getElementById('ds-abre'); return { vapor: !!d.querySelector('.ab-vapor, [class*="vapor"]'), anel: getComputedStyle(d.querySelector('.ab-anel')).animationName, linha: getComputedStyle(d.querySelector('.ab-linha i')).animationName, barra: getComputedStyle(d.querySelector('.nm-b')).animationName, ic: getComputedStyle(d.querySelector('.ab-ic')).animationName, logo: d.querySelector('.ab-ic path').getAttribute('d').slice(0, 24) }; });
+    testar('abertura: sem fumo/vapor no D', !el.vapor, el);
+    testar('abertura: D assenta, anel, nome, apóstrofo e linha animados', el.ic === 'abIc' && el.anel === 'abAnel' && el.linha === 'abLinha' && el.barra === 'abBarra', el);
+    testar('abertura: logótipo igual ao da marca (mesmo desenho do D)', el.logo === 'M285.94,221.79h-71.81v14', el.logo);
+    await page.waitForTimeout(700);
+    testar('abertura: a meio (0,7 s) a marca está à vista', await page.evaluate(() => { const d = document.getElementById('ds-abre'); return !!d && !d.classList.contains('sai') && +getComputedStyle(d.querySelector('.ab-ic')).opacity > .9; }));
     await page.waitForFunction(() => !document.getElementById('ds-abre'), null, { timeout: 6000 });
     const ms = await page.evaluate(() => { const a = performance.getEntriesByName('ds-abre')[0], b = performance.getEntriesByName('ds-abre-sai')[0]; return a && b ? Math.round(b.startTime - a.startTime) : -1; });
-    testar('abertura: sai em menos de 1 s (+0,25 s a desaparecer, total ≤ 1,2 s)', ms >= 0 && ms <= 1000, ms);
+    testar(`abertura: fica ${(ms / 1000).toFixed(2)} s e desaparece em 0,3 s (total entre 1,8 e 2,2 s)`, ms + 300 >= 1800 && ms + 300 <= 2200, ms);
     testar('abertura: a decisão de entrar já estava tomada', await page.evaluate(() => window.__dsAuthPronto === true));
     await page.reload(); await page.waitForTimeout(300);
     testar('abertura: recarregar na mesma sessão não repete', await page.evaluate(() => !document.getElementById('ds-abre')));
@@ -33,12 +41,19 @@ async function abrir(opts = {}, init) {
     await ctx.close();
 }
 {
-    const { ctx, page } = await abrir();
+    const { ctx, page } = await abrir({}, () => { window.__dsAbreReal = true; localStorage.setItem('diostock-tema', 'escuro'); });
+    await page.goto(BASE, { waitUntil: 'commit' }); await page.waitForSelector('#ds-abre .ab-ic', { timeout: 3000 });
+    testar('abertura: tema escuro logo desde o início (sem clarão claro)', await page.evaluate(() => document.documentElement.classList.contains('dark') && getComputedStyle(document.getElementById('ds-abre')).backgroundColor !== 'rgb(246, 243, 240)'));
+    await ctx.close();
+}
+{
+    const { ctx, page } = await abrir({}, () => { window.__dsAbreReal = true; });
     await page.goto(BASE, { waitUntil: 'commit' });
     await page.waitForSelector('#ds-abre', { timeout: 3000 }).catch(() => {});
+    await page.waitForTimeout(300);
     await page.mouse.click(50, 50).catch(() => {});
     await page.waitForTimeout(400);
-    testar('abertura: toque salta', await page.evaluate(() => !document.getElementById('ds-abre')));
+    testar('abertura: toque salta (mesmo com a animação de 2 s a meio)', await page.evaluate(() => !document.getElementById('ds-abre')));
     await ctx.close();
 }
 {
@@ -57,8 +72,8 @@ async function abrir(opts = {}, init) {
     await page.addInitScript(pt); await page.route(/supabase\.co|fonts\.g/, r => r.abort());
     await page.addInitScript(() => { let v; Object.defineProperty(window, 'dsAbre', { configurable: true, get() { return v; }, set(x) { x.pronto = () => {}; v = x; } }); });
     await page.goto(BASE, { waitUntil: 'commit' }); await page.waitForSelector('#ds-abre .ab-nome', { timeout: 3000 }).catch(() => {});
-    const r = await page.evaluate(() => { const d = document.getElementById('ds-abre'); return d ? getComputedStyle(d.querySelector('.ab-nome')).animationName + '|' + getComputedStyle(d.querySelector('.ab-vapor')).display : 'saiu'; });
-    testar('reduzir movimento: imagem parada (sem vapor nem animação)', r === 'saiu' || r === 'none|none', r);
+    const r = await page.evaluate(() => { const d = document.getElementById('ds-abre'); return d ? getComputedStyle(d.querySelector('.ab-nome')).animationName + '|' + getComputedStyle(d.querySelector('.ab-anel')).display + '|' + getComputedStyle(d.querySelector('.ab-linha')).display : 'saiu'; });
+    testar('reduzir movimento: imagem parada (sem anel, linha nem animação)', r === 'saiu' || r === 'none|none|none', r);
     await ctx.close();
 }
 

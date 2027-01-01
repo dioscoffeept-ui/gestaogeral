@@ -1264,46 +1264,55 @@ html.dark .ds-field input,html.dark .ds-field select{background:#0f172a;border-c
 </head>
 <body class="h-full flex flex-col text-slate-800">
 
-<!-- ABERTURA (30/12/2026): logótipo, vapor a subir e o nome a formar-se. Máx. 1,2 s, só na 1.ª abertura desta sessão. -->
+<!-- ABERTURA (01/01/2027, 2.ª versão): o D assenta, um anel café abre-se uma vez, o nome forma-se e o apóstrofo sobe; linha fina de carregamento.
+     Cerca de 2 s (1,75 s + 0,3 s a desaparecer), só na 1.ª abertura da sessão. Sem vapor. Toque ou tecla salta. Reduzir movimento: imagem parada 0,5 s. -->
 <div id="ds-abre" role="presentation" aria-hidden="true">
 <style>
-#ds-abre{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(900px 520px at 50% 115%,rgba(152,56,8,.22),transparent 70%),#F6F3F0;transition:opacity .25s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#ds-abre{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:radial-gradient(900px 520px at 50% 115%,rgba(152,56,8,.22),transparent 70%),#F6F3F0;transition:opacity .3s ease .05s;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #ds-abre.sai{opacity:0;pointer-events:none}
-#ds-abre .ab-logo{display:flex;align-items:center;gap:14px;position:relative}
-#ds-abre .ab-ic{width:64px;height:64px;animation:abIc .35s cubic-bezier(.2,.7,.2,1) both}
-#ds-abre .ab-nome{height:42px;width:auto;animation:abNome .6s .32s cubic-bezier(.2,.7,.2,1) both;-webkit-mask-image:linear-gradient(90deg,#000 45%,transparent 60%);mask-image:linear-gradient(90deg,#000 45%,transparent 60%);-webkit-mask-size:260% 100%;mask-size:260% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-#ds-abre .ab-vapor{position:absolute;left:8px;bottom:58px;width:72px;height:70px;overflow:visible}
-#ds-abre .ab-vapor path{fill:none;stroke:#983808;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:90;stroke-dashoffset:90;opacity:0;animation:abVapor .95s cubic-bezier(.3,.6,.3,1) both}
-#ds-abre .ab-vapor path:nth-child(2){animation-delay:.12s}#ds-abre .ab-vapor path:nth-child(3){animation-delay:.24s}
+#ds-abre .ab-logo{display:flex;align-items:center;gap:14px;position:relative;will-change:transform,opacity;transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .3s ease}
+#ds-abre.sai .ab-logo{transform:scale(.97);opacity:0}
+#ds-abre .ab-ic{width:64px;height:64px;position:relative;z-index:1;animation:abIc .6s cubic-bezier(.2,.8,.2,1) both}
+#ds-abre .ab-anel{position:absolute;left:0;top:50%;width:64px;height:64px;margin-top:-32px;border-radius:22px;border:2px solid #983808;opacity:0;pointer-events:none;animation:abAnel 1.1s .28s cubic-bezier(.2,.7,.3,1) both}
+#ds-abre .ab-linha{width:132px;height:3px;border-radius:2px;background:rgba(152,56,8,.16);overflow:hidden;transition:opacity .25s ease}
+#ds-abre .ab-linha i{display:block;height:100%;background:#983808;transform-origin:0 50%;transform:scaleX(0);animation:abLinha 1.55s .2s cubic-bezier(.45,.05,.35,1) both}
+#ds-abre.sai .ab-linha,#ds-abre.off .ab-linha{opacity:0}
+#ds-abre .nm-b{transform-box:fill-box;transform-origin:50% 100%;animation:abBarra .42s 1.02s cubic-bezier(.2,.9,.25,1.25) both}
+#ds-abre .ab-nome{height:42px;width:auto;animation:abNome .85s .42s cubic-bezier(.25,.7,.2,1) both;-webkit-mask-image:linear-gradient(90deg,#000 45%,transparent 60%);mask-image:linear-gradient(90deg,#000 45%,transparent 60%);-webkit-mask-size:260% 100%;mask-size:260% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 #ds-abre .ab-off{display:none;text-align:center;max-width:300px;font:500 15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#5B4A40}
 #ds-abre .ab-off b{display:block;color:#231F20;font-size:16px;margin-bottom:2px}
 #ds-abre .ab-off button{margin-top:14px;min-height:48px;padding:0 22px;border-radius:14px;border:0;background:#983808;color:#fff;font:700 15px system-ui,-apple-system,Segoe UI,sans-serif;cursor:pointer}
 #ds-abre .ab-off button:focus-visible{outline:3px solid #231F20;outline-offset:3px}
 #ds-abre.off{cursor:default}#ds-abre.off .ab-off{display:block;animation:abOff .3s ease both}
 #ds-abre.volta .ab-off b::before{content:'✓ '}
-@keyframes abIc{from{opacity:0;transform:scale(.9)}}
-@keyframes abNome{from{opacity:0;transform:translateY(5px);-webkit-mask-position:100% 0;mask-position:100% 0}to{opacity:1;transform:none;-webkit-mask-position:0 0;mask-position:0 0}}
-@keyframes abVapor{0%{opacity:0;stroke-dashoffset:90;transform:translate(0,8px)}35%{opacity:.75}100%{opacity:0;stroke-dashoffset:0;transform:translate(14px,-18px)}}
+@keyframes abIc{0%{opacity:0;transform:translateY(8px) scale(.84)}55%{opacity:1;transform:translateY(0) scale(1.035)}100%{transform:none}}
+@keyframes abAnel{0%{opacity:.55;transform:scale(.9)}100%{opacity:0;transform:scale(1.75)}}
+@keyframes abLinha{to{transform:scaleX(1)}}
+@keyframes abBarra{from{transform:scaleY(0)}to{transform:none}}
+@keyframes abNome{from{opacity:0;transform:translateX(-8px);-webkit-mask-position:100% 0;mask-position:100% 0}to{opacity:1;transform:none;-webkit-mask-position:0 0;mask-position:0 0}}
 @keyframes abOff{from{opacity:0;transform:translateY(6px)}}
 @keyframes abAbana{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 #ds-abre .ab-off.abana{animation:abAbana .32s ease}
 #ds-abre .nm-t{fill:#231F20}#ds-abre .nm-b{fill:#983808}
 html.dark #ds-abre{background:radial-gradient(900px 520px at 50% 115%,rgba(152,56,8,.35),transparent 70%),#1F130E}
-html.dark #ds-abre .nm-t{fill:#F2ECE4}html.dark #ds-abre .nm-b,html.dark #ds-abre .ab-vapor path{fill:#E0794F;stroke:#E0794F}html.dark #ds-abre .ab-vapor path{fill:none}
+html.dark #ds-abre .nm-t{fill:#F2ECE4}html.dark #ds-abre .nm-b{fill:#E0794F}html.dark #ds-abre .ab-anel{border-color:#E0794F}html.dark #ds-abre .ab-linha{background:rgba(224,121,79,.18)}html.dark #ds-abre .ab-linha i{background:#E0794F}
 html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2ECE4}
-@media (max-width:420px){#ds-abre .ab-ic{width:52px;height:52px}#ds-abre .ab-nome{height:34px}#ds-abre .ab-vapor{bottom:48px;left:4px}}
-#ds-abre.parado *{animation:none!important}#ds-abre.parado .ab-vapor{display:none}#ds-abre.parado .ab-nome{-webkit-mask-image:none;mask-image:none}
-@media (prefers-reduced-motion:reduce){#ds-abre,#ds-abre *{animation:none!important;transition-duration:.001ms!important}#ds-abre .ab-vapor{display:none}#ds-abre .ab-nome{-webkit-mask-image:none;mask-image:none}}
+@media (max-width:420px){#ds-abre .ab-ic,#ds-abre .ab-anel{width:52px;height:52px}#ds-abre .ab-anel{margin-top:-26px;border-radius:18px}#ds-abre .ab-nome{height:34px}}
+#ds-abre.parado *{animation:none!important}#ds-abre.parado .ab-anel,#ds-abre.parado .ab-linha{display:none}#ds-abre.parado .ab-nome{-webkit-mask-image:none;mask-image:none}
+@media (prefers-reduced-motion:reduce){#ds-abre,#ds-abre *{animation:none!important;transition-duration:.001ms!important}#ds-abre .ab-anel,#ds-abre .ab-linha{display:none}#ds-abre .ab-nome{-webkit-mask-image:none;mask-image:none}}
 </style>
 <div class="ab-logo">
-<svg class="ab-vapor" viewBox="0 0 72 70" aria-hidden="true"><path d="M14 66 C4 52 24 44 14 30 C6 19 20 12 14 2"/><path d="M34 66 C24 52 44 44 34 30 C26 19 40 12 34 2"/><path d="M54 66 C44 52 64 44 54 30 C46 19 60 12 54 2"/></svg>
+<span class="ab-anel" aria-hidden="true"></span>
 <svg class="ab-ic" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="110" fill="#983808"/><path fill="#FFFFFF" fill-rule="evenodd" transform="translate(-310.56 -358.57) scale(2.0901)" d="M285.94,221.79h-71.81v144.01h104.27l9.08-55.02-41.54-89ZM275.92,336.73h-31.92v-51.88h31.92v51.88Z"/></svg>
 <svg class="ab-nome" viewBox="1580 -760 4380 790" aria-hidden="true"><g class="nm-t"><path d="M1672 0V-117H1864Q1920 -117 1957 -141.5Q1994 -166 2013 -213Q2032 -260 2032 -328Q2032 -384 2020 -424.5Q2008 -465 1984.5 -491Q1961 -517 1925.5 -530Q1890 -543 1842 -543H1672V-660H1837Q1957 -660 2033 -621Q2109 -582 2145 -509.5Q2181 -437 2181 -336Q2181 -260 2163 -204Q2145 -148 2114.5 -109Q2084 -70 2044 -46Q2004 -22 1959 -11Q1914 0 1868 0ZM1603 0V-660H1747V0Z M2276 0V-525H2420V0ZM2349 -604Q2307 -604 2284.5 -621.5Q2262 -639 2262 -673Q2262 -708 2284.5 -726Q2307 -744 2349 -744Q2392 -744 2414.5 -726Q2437 -708 2437 -673Q2437 -640 2414.5 -622Q2392 -604 2349 -604Z M2771 14Q2692 14 2632 -17.5Q2572 -49 2538 -110.5Q2504 -172 2504 -264Q2504 -356 2538.5 -417Q2573 -478 2633.5 -508.5Q2694 -539 2771 -539Q2850 -539 2910.5 -508Q2971 -477 3005.5 -415.5Q3040 -354 3040 -262Q3040 -169 3004.5 -107.5Q2969 -46 2908.5 -16Q2848 14 2771 14ZM2776 -93Q2815 -93 2841.5 -111Q2868 -129 2881.5 -165.5Q2895 -202 2895 -254Q2895 -309 2880.5 -347.5Q2866 -386 2838 -406.5Q2810 -427 2767 -427Q2730 -427 2703 -409.5Q2676 -392 2662 -355.5Q2648 -319 2648 -266Q2648 -181 2682 -137Q2716 -93 2776 -93Z"/><path d="M3549 14Q3484 14 3432.5 1.5Q3381 -11 3344.5 -36.5Q3308 -62 3287.5 -100.5Q3267 -139 3264 -189L3390 -230Q3392 -185 3412.5 -155Q3433 -125 3471 -111Q3509 -97 3556 -97Q3601 -97 3632 -108Q3663 -119 3679 -137.5Q3695 -156 3695 -178Q3695 -204 3675 -220Q3655 -236 3620.5 -247Q3586 -258 3542 -268Q3493 -279 3445.5 -293Q3398 -307 3359.5 -329Q3321 -351 3298.5 -386Q3276 -421 3276 -474Q3276 -535 3306.5 -579.5Q3337 -624 3396 -649Q3455 -674 3538 -674Q3622 -674 3681.5 -649.5Q3741 -625 3774 -580.5Q3807 -536 3810 -475L3680 -439Q3680 -470 3670 -493Q3660 -516 3642 -531.5Q3624 -547 3597.5 -555Q3571 -563 3537 -563Q3498 -563 3469.5 -553Q3441 -543 3426.5 -526Q3412 -509 3412 -486Q3412 -459 3434.5 -441.5Q3457 -424 3494.5 -413Q3532 -402 3577 -392Q3620 -383 3664.5 -369.5Q3709 -356 3747.5 -334.5Q3786 -313 3809.5 -276.5Q3833 -240 3833 -185Q3833 -125 3801 -80Q3769 -35 3705.5 -10.5Q3642 14 3549 14Z M4114 12Q4026 12 3984.5 -34.5Q3943 -81 3943 -183V-412H3867L3869 -525H3922Q3953 -525 3968 -534Q3983 -543 3986 -567L3999 -642H4081V-525H4214V-408H4081V-189Q4081 -153 4098 -137Q4115 -121 4150 -121Q4169 -121 4186.5 -125Q4204 -129 4217 -138V-4Q4186 6 4160 9Q4134 12 4114 12Z M4534 14Q4455 14 4395 -17.5Q4335 -49 4301 -110.5Q4267 -172 4267 -264Q4267 -356 4301.5 -417Q4336 -478 4396.5 -508.5Q4457 -539 4534 -539Q4613 -539 4673.5 -508Q4734 -477 4768.5 -415.5Q4803 -354 4803 -262Q4803 -169 4767.5 -107.5Q4732 -46 4671.5 -16Q4611 14 4534 14ZM4539 -93Q4578 -93 4604.5 -111Q4631 -129 4644.5 -165.5Q4658 -202 4658 -254Q4658 -309 4643.5 -347.5Q4629 -386 4601 -406.5Q4573 -427 4530 -427Q4493 -427 4466 -409.5Q4439 -392 4425 -355.5Q4411 -319 4411 -266Q4411 -181 4445 -137Q4479 -93 4539 -93Z M5128 14Q5060 14 5009 -6Q4958 -26 4924 -62Q4890 -98 4873 -147.5Q4856 -197 4856 -256Q4856 -318 4873.5 -369.5Q4891 -421 4925 -459Q4959 -497 5009 -518Q5059 -539 5123 -539Q5187 -539 5234.5 -518Q5282 -497 5311.5 -459.5Q5341 -422 5352 -371L5219 -328Q5216 -359 5202.5 -381.5Q5189 -404 5166.5 -415.5Q5144 -427 5116 -427Q5087 -427 5066 -415.5Q5045 -404 5030.5 -382.5Q5016 -361 5008.5 -330.5Q5001 -300 5001 -262Q5001 -208 5015.5 -170.5Q5030 -133 5058.5 -113.5Q5087 -94 5129 -94Q5169 -94 5193 -109.5Q5217 -125 5228.5 -149.5Q5240 -174 5243 -200L5369 -172Q5364 -133 5347.5 -99Q5331 -65 5301 -40Q5271 -15 5228.5 -0.5Q5186 14 5128 14Z M5431 0V-715H5573V-318Q5604 -339 5632.5 -363.5Q5661 -388 5684.5 -415Q5708 -442 5726.5 -470Q5745 -498 5758 -525H5923Q5908 -487 5883.5 -448.5Q5859 -410 5825.5 -377.5Q5792 -345 5748 -322Q5704 -299 5651 -291V-274Q5718 -286 5762 -272Q5806 -258 5834.5 -227.5Q5863 -197 5880 -157.5Q5897 -118 5911 -78L5934 0H5777L5764 -49Q5750 -98 5733 -135Q5716 -172 5688.5 -192.5Q5661 -213 5613 -213H5573V0Z"/></g><rect class="nm-b" x="3096" y="-660" width="75" height="270"/></svg>
 </div>
+<div class="ab-linha" aria-hidden="true"><i></i></div>
 <div class="ab-off" role="alert"><b>Sem internet</b><span class="ab-off-t">Verifique o Wi‑Fi ou os dados móveis. A app abre assim que a ligação voltar.</span><br><button type="button" class="ab-tentar">Tentar outra vez</button></div>
 <script>
 (function () {
   var d = document.getElementById('ds-abre'); if (!d) return;
+  // tema escuro já na abertura (sem clarão claro antes da app escura)
+  try { if (localStorage.getItem('diostock-tema') === 'escuro') document.documentElement.classList.add('dark'); } catch (e) {}
   var ja = null; try { ja = sessionStorage.getItem('ds-abertura'); } catch (e) {}
   var offline = navigator.onLine === false;
   // só na 1.ª abertura desta sessão (voltar de outra aba ou recarregar não repete), exceto sem internet
@@ -1315,7 +1324,7 @@ html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2E
   var fim = false, pronto = false;
   function fechar() {
     if (fim || d.classList.contains('off')) return; fim = true;
-    d.classList.add('sai'); try { performance.mark('ds-abre-sai'); } catch (e) {} setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 260);
+    d.classList.add('sai'); try { performance.mark('ds-abre-sai'); } catch (e) {} setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 320);
   }
   function semNet() { d.classList.add('off'); d.removeAttribute('aria-hidden'); d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Sem internet'); var b = d.querySelector('.ab-tentar'); setTimeout(function () { try { b.focus(); } catch (e) {} }, 50); }
   function voltou() {
@@ -1325,8 +1334,10 @@ html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2E
     try { if (!document.body.classList.contains('ds-entrou') && typeof initAuth === 'function') initAuth(); } catch (e) {}
     setTimeout(function () { d.classList.remove('off'); fechar(); }, 450);
   }
+  // em testes automáticos fecha quando a app fica pronta (para não tapar os cliques); o teste da abertura liga __dsAbreReal
+  var rapido = !!navigator.webdriver && !window.__dsAbreReal;
   window.dsAbre = {
-    pronto: function () { pronto = true; if (navigator.onLine === false) { semNet(); return; } fechar(); },
+    pronto: function () { pronto = true; if (navigator.onLine === false) { semNet(); return; } if (rapido || parado) fechar(); },
     fechar: fechar
   };
   d.querySelector('.ab-tentar').addEventListener('click', function (ev) {
@@ -1341,8 +1352,8 @@ html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2E
   d.addEventListener('pointerdown', function () { if (!d.classList.contains('off')) fechar(); });
   document.addEventListener('keydown', function k(e) { if (d.classList.contains('off')) return; fechar(); document.removeEventListener('keydown', k); }, true);
   if (offline) semNet();
-  // nunca mais de 1,2 s no total (0,75 s com "reduzir movimento"), mesmo que a app ainda esteja a carregar
-  setTimeout(function () { if (navigator.onLine === false && !pronto) return; fechar(); }, parado ? 500 : 950);   // + 0,25 s a desaparecer = 1,2 s
+  // cerca de 2 s no total: a marca fica 1,75 s e desaparece em 0,3 s (reduzir movimento: 0,5 s parada). Toque salta sempre.
+  setTimeout(function () { if (navigator.onLine === false && !pronto) return; fechar(); }, parado ? 500 : rapido ? 950 : 1750);
 })();
 </script>
 </div>
@@ -4324,7 +4335,7 @@ html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2E
         const SUPABASE_KEY = 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs';
         const CLOUD_TABLE = 'diostock_dados';
         // Fase 4: contagens anónimas e erros de JavaScript (sem dados pessoais nem conteúdo da conta) — ver /gestor/ › Métricas e erros
-        const DS_VERSAO = '2027.01.02d';   // mostrada no menu da conta e nas novidades; muda a cada atualização
+        const DS_VERSAO = '2027.01.02e';   // mostrada no menu da conta e nas novidades; muda a cada atualização
         function dsRpcAnon(fn, body) { try { fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify(body) }).catch(() => {}); } catch (_) {} }
         function dsEvento(ev) { dsRpcAnon('registar_evento', { p_site: 'app', p_pagina: '/', p_evento: ev }); }
         (function () {
@@ -21549,7 +21560,7 @@ var qrcode = function() {
 
     <script>
         // ---------- versão desta app (o aviso "Atualização pronta" e o que muda estão no bloco "ATUALIZAÇÕES POR PATCH", no fim)
-        const DS_BUILD = '1798838078';
+        const DS_BUILD = '1798840433';
         const DS_NOVIDADES = ["Site: 3 desenhos novos tirados dos sites que já fizemos (Balcão, Esplanada e Estúdio). Escolha em Site → Editar → Desenho; os seus textos, fotos e preços mantêm-se.", "Os sites já publicados não mudam: ficam no desenho Clássico até escolher outro.", "Equipa → Horário: entrada, pausa e saída, comparadas com a escala."];
         const DS_CRITICA = '';
         const DS_INTERRUPTORES = {};
