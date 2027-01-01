@@ -40,6 +40,7 @@ jobs:
       - run: node tests/tips-painel.test.mjs
       - run: node tests/vendas-painel.test.mjs
       - run: node tests/tips-excel-colar.test.mjs
+      - run: node tests/exemplos.test.mjs
       - run: node tests/tips-grelha.test.mjs
       - run: node tests/navegacao.test.mjs
       - run: node tests/vendas-resumo.test.mjs

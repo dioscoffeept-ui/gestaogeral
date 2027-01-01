@@ -368,6 +368,20 @@ body{background:#F6F3F0}
 #site .ecra{flex-direction:column;padding-top:64px}
 #site .ui-t small{margin-left:6px}
 .site-tel{margin:0}.site-tel img{height:auto;width:100%;max-width:270px;border-radius:28px;border:8px solid var(--ink);box-shadow:0 24px 40px -18px rgba(36,21,14,.45);background:#fff;display:block;margin:0 auto;transform:rotate(-2deg)}
+.ex-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:8px}
+.ex-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:14px}
+.ex-card h3{font-size:24px;letter-spacing:-.01em}
+.ex-card p{color:var(--ink-2);font-size:16px;line-height:1.5;max-width:46ch}
+.ex-card ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:15px;line-height:1.6}
+.ex-tels{display:flex;gap:14px;justify-content:center;align-items:flex-start;margin:6px 0 4px}
+.ex-tels img{width:100%;max-width:200px;height:auto;border-radius:24px;border:7px solid var(--ink);background:#fff;display:block;box-shadow:0 18px 32px -18px rgba(36,21,14,.45)}
+.ex-tels figure{margin:0;flex:1;max-width:200px}
+.ex-tels figcaption{font-size:12.5px;font-weight:700;color:var(--ink-2);text-align:center;margin-top:10px}
+.ex-card .ex-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.ex-preco{margin-top:22px;font-weight:700;color:var(--ink)}
+.ex-preco span{font-weight:500;color:var(--ink-2)}
+@media (max-width:920px){.ex-grid{grid-template-columns:minmax(0,1fr)}.ex-card{padding:20px}}
+@media (prefers-reduced-motion:no-preference){.ex-tels img{transition:transform .25s}.ex-card:hover .ex-tels img{transform:translateY(-3px)}}
 .site-tel figcaption{font-size:13px;font-weight:700;color:var(--ink-2);text-align:center;margin-top:14px}
 .func .ecra::before{content:"";position:absolute;z-index:-1;width:46%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.35);right:-12%;top:-16%}
 .func .ecra::after{content:"";position:absolute;z-index:-1;width:24%;aspect-ratio:1;border-radius:18px;background:rgba(255,255,255,.25);left:-6%;bottom:-6%;transform:rotate(12deg)}
@@ -601,6 +615,7 @@ body{background:#F6F3F0}
     <a class="logo" href="#"><img src="../icon-192.png" alt="Dio’Stock" width="34" height="34">Dio’Stock</a>
     <nav class="nav" aria-label="Secções">
       <a href="#como">Como funciona</a>
+      <a href="#exemplos">Exemplos</a>
       <a href="#funcionalidades">Funcionalidades</a>
       <a href="#planos">Planos</a>
       <a href="#perguntas">Perguntas</a>
@@ -621,6 +636,7 @@ body{background:#F6F3F0}
         <a class="btn btn-line" href="#planos">Comprar já</a>
       </div>
       <p class="nota">14 dias com tudo incluído, sem cartão. Funciona no telemóvel, tablet e computador.</p>
+      <p class="nota"><a href="../?exemplo=cafe" style="color:var(--brand);font-weight:700">Veja a app por dentro com um café de exemplo</a>, sem criar conta.</p>
     </div>
 
     <div class="ficha" aria-label="Calculadora de ficha técnica">
@@ -663,6 +679,34 @@ body{background:#F6F3F0}
 </section>
 
 <!-- ============ ANTES E DEPOIS (o menu ganha a margem real de cada prato e bebida) ============ -->
+<section class="bloco" id="exemplos" aria-label="Dois exemplos">
+  <div class="wrap">
+    <div class="cab">
+      <h2>Veja antes de decidir.</h2>
+      <p class="lead">Um café de exemplo para mexer à vontade e o site de um café verdadeiro. Sem criar conta.</p>
+    </div>
+    <div class="ex-grid">
+      <article class="ex-card">
+        <h3>Café de exemplo</h3>
+        <p>Cafés, bebidas frias e brunch com o custo de cada ficha fechado ao cêntimo, a escala da equipa, as tips, as reservas e as vendas. Abra a app e experimente: nada fica guardado.</p>
+        <div class="ex-tels">
+          <figure><img src="img/exemplo-ficha.webp" srcset="img/exemplo-ficha.webp 1x, img/exemplo-ficha@2x.webp 2x" width="390" height="686" alt="Ficha do Avocado Toast com Ovo no café de exemplo: cada ingrediente com o custo, 1,60 € por porção" loading="lazy" decoding="async"><figcaption>A ficha, com o custo de cada ingrediente</figcaption></figure>
+          <figure><img src="img/site-exemplo.webp" width="390" height="686" alt="Site do café de exemplo no telemóvel: capa, botão Reservar e menu" loading="lazy" decoding="async"><figcaption>O site, com menu, galeria e reservas</figcaption></figure>
+        </div>
+        <div class="ex-b"><a class="btn btn-main" href="../?exemplo=cafe">Ver a app por dentro</a><a class="btn btn-line" href="https://diostock.pt/s/dio-stock/" target="_blank" rel="noopener">Ver o site</a></div>
+      </article>
+      <article class="ex-card">
+        <h3>Dio’s Coffee</h3>
+        <p>O café de especialidade de quem fez o Dio’Stock. Um site feito à medida, a partir do Dio’Stock.</p>
+        <ul><li>Carta com os preços do dia</li><li>Loja de café com entrega</li><li>Onde estamos e contactos</li><li>Livro de Reclamações no rodapé</li></ul>
+        <div class="ex-tels"><figure><img src="img/exemplo-dioscoffee.webp" srcset="img/exemplo-dioscoffee.webp 1x, img/exemplo-dioscoffee@2x.webp 2x" width="390" height="686" alt="Site da Dio’s Coffee no telemóvel, na página da carta" loading="lazy" decoding="async"><figcaption>A carta da Dio’s Coffee, no telemóvel</figcaption></figure></div>
+        <div class="ex-b"><a class="btn btn-line" href="https://dioscoffee.pt/" target="_blank" rel="noopener">Ver o site da Dio’s Coffee</a></div>
+      </article>
+    </div>
+    <p class="ex-preco">20 € por mês, tudo incluído, mais 100 € de arranque no primeiro mês. <span>O site por modelo está incluído; um site à medida tem orçamento próprio.</span></p>
+  </div>
+</section>
+
 <section class="ad-sec" id="antes-depois" aria-label="O menu de cabeça e o menu com a margem real">
   <div class="ad-pin">
     <div class="wrap ad-in">

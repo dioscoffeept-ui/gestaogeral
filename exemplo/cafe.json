@@ -1,0 +1,1129 @@
+{
+ "empresa": "Café de exemplo",
+ "recipes": [
+  {
+   "id": "rec_demo_cafe_1",
+   "pvp": 2,
+   "icon": "☕",
+   "name": "Expresso",
+   "size": "Porção Padrão",
+   "type": "BAR",
+   "image": "",
+   "steps": [],
+   "category": "Cafés",
+   "ingredients": [
+    {
+     "name": "Café Brazil Jaguara",
+     "unit": "g",
+     "quantity": 18
+    },
+    {
+     "name": "Água",
+     "unit": "ml",
+     "quantity": 40
+    },
+    {
+     "name": "Copo Cartão To Go 100ml",
+     "unit": "un",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": "rec_demo_cafe_2",
+   "pvp": 2.2,
+   "icon": "☕",
+   "name": "Macchiato",
+   "size": "Porção Padrão",
+   "type": "BAR",
+   "image": "",
+   "steps": [],
+   "category": "Cafés",
+   "ingredients": [
+    {
+     "name": "Café Brazil Jaguara",
+     "unit": "g",
+     "quantity": 18
+    },
+    {
+     "name": "Água",
+     "unit": "ml",
+     "quantity": 40
+    },
+    {
+     "name": "Leite Gresso",
+     "unit": "ml",
+     "quantity": 30
+    },
+    {
+     "name": "Copo Cartão To Go 100ml",
+     "unit": "un",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": "rec_demo_cafe_3",
+   "pvp": 3,
+   "icon": "☕",
+   "name": "Americano",
+   "size": "Porção Padrão",
+   "type": "BAR",
+   "image": "",
+   "steps": [],
+   "category": "Cafés",
+   "ingredients": [
+    {
+     "name": "Café Brazil Jaguara",
+     "unit": "g",
+     "quantity": 18
+    },
+    {
+     "name": "Água",
+     "unit": "ml",
+     "quantity": 200
+    },
+    {
+     "name": "Copo Cartão Branco 200ml",
+     "unit": "un",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": "rec_demo_cafe_4",
+   "pvp": 3.5,
+   "icon": "☕",
+   "name": "Cappuccino",
+   "size": "Porção Padrão",
+   "type": "BAR",
+   "image": "",
+   "steps": [],
+   "category": "Cafés",
+   "ingredients": [
+    {
+     "name": "Café Brazil Jaguara",
+     "unit": "g",
+     "quantity": 18
+    },
+    {
+     "name": "Leite Gresso",
+     "unit": "ml",
+     "quantity": 250
+    },
+    {
+     "name": "Água",
+     "unit": "ml",
+     "quantity": 40
+    },
+    {
+     "name": "Copo Cartão Branco 200ml",
+     "unit": "un",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": "rec_demo_cafe_5",
+   "pvp": 3.8,
+   "icon": "☕",
+   "name": "Flat White",
+   "size": "Porção Padrão",
+   "type": "BAR",
+   "image": "",
+   "steps": [],
+   "category": "Cafés",
+   "ingredients": [
+    {
+     "name": "Café Brazil Jaguara",
+     "unit": "g",
+     "quantity": 18
+    },
+    {
+     "name": "Leite Gresso",
+     "unit": "ml",
+     "quantity": 220
+    },
+    {
+     "name": "Água",
+     "unit": "ml",
+     "quantity": 40
+    },
+    {
+     "name": "Copo Cartão Branco 200ml",
+     "unit": "un",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": "rec_demo_cafe_6",
+   "pvp": 3.8,
+   "icon": "☕",
+   "name": "Latte",
+   "size": "Porção Padrão",
+   "type": "BAR",
+   "image": "conhecer/img/demo/coracao-bolo.jpg",
+   "steps": [],
+   "category": "Cafés",
+   "ingredients": [
+    {
+     "name": "Café Brazil Jaguara",
+     "unit": "g",
+     "quantity": 18
+    },
+    {
+     "name": "Leite Gresso",
+     "unit": "ml",
+     "quantity": 300
+    },
+    {
+     "name": "Água",
+     "unit": "ml",
+     "quantity": 40
+    },
+    {
+     "name": "Copo Cartão Branco 200ml",
+     "unit": "un",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": "rec_demo_cafe_7",
+   "pvp": 3.2,
+   "icon": "☕",
+   "name": "Iced Americano",
+   "size": "Porção Padrão",
+   "type": "BAR",
+   "image": "",
+   "steps": [
+    "150 g de gelo (oferecido no mercado, custo 0)."
+   ],
+   "category": "Bebidas frias",
+   "ingredients": [
+    {
+     "name": "Café Brazil Jaguara",
+     "unit": "g",
+     "quantity": 18
+    },
+    {
+     "name": "Água",
+     "unit": "ml",
+     "quantity": 250
+    },
+    {
+     "name": "Copo RPET 360ml c/ Tampa",
+     "unit": "un",
+     "quantity": 1
+    },
+    {
+     "name": "Palhinha Papel Kraft",
+     "unit": "un",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": "rec_demo_cafe_8",
+   "pvp": 5,
+   "icon": "☕",
+   "name": "Iced Latte",
+   "size": "Porção Padrão",
+   "type": "BAR",
+   "image": "",
+   "steps": [
+    "150 g de gelo (oferecido no mercado, custo 0)."
+   ],
+   "category": "Bebidas frias",
+   "ingredients": [
+    {
+     "name": "Café Brazil Jaguara",
+     "unit": "g",
+     "quantity": 18
+    },
+    {
+     "name": "Água",
+     "unit": "ml",
+     "quantity": 40
+    },
+    {
+     "name": "Leite Gresso",
+     "unit": "ml",
+     "quantity": 250
+    },
+    {
+     "name": "Copo RPET 360ml c/ Tampa",
+     "unit": "un",
+     "quantity": 1
+    },
+    {
+     "name": "Palhinha Papel Kraft",
+     "unit": "un",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": "rec_demo_cafe_9",
+   "pvp": 5,
+   "icon": "☕",
+   "name": "Iced Matcha",
+   "size": "Porção Padrão",
+   "type": "BAR",
+   "image": "",
+   "steps": [
+    "150 g de gelo (oferecido no mercado, custo 0)."
+   ],
+   "category": "Bebidas frias",
+   "ingredients": [
+    {
+     "name": "Pure Matcha",
+     "unit": "g",
+     "quantity": 3
+    },
+    {
+     "name": "Água",
+     "unit": "ml",
+     "quantity": 40
+    },
+    {
+     "name": "Leite Gresso",
+     "unit": "ml",
+     "quantity": 250
+    },
+    {
+     "name": "Copo RPET 360ml c/ Tampa",
+     "unit": "un",
+     "quantity": 1
+    },
+    {
+     "name": "Palhinha Papel Kraft",
+     "unit": "un",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": "rec_demo_cafe_11",
+   "pvp": 2,
+   "icon": "🍰",
+   "name": "Bolo de Banana (fatia)",
+   "size": "",
+   "type": "KITCHEN",
+   "image": "conhecer/img/demo/bolo-banana.jpg",
+   "steps": [
+    "Receita inteira: 850 g de banana, 85 g de chocolate, 180 g de farinha, 75 g de óleo, 100 g de açúcar, fermento/sal/canela; dá 12 fatias."
+   ],
+   "estacao": "Cozinha",
+   "category": "Pastelaria",
+   "ingredients": [
+    {
+     "name": "Banana (Makro)",
+     "unit": "g",
+     "quantity": 71
+    },
+    {
+     "name": "Chocolate METRO Chef 64%",
+     "unit": "g",
+     "quantity": 7
+    },
+    {
+     "name": "Farinha de trigo",
+     "unit": "g",
+     "quantity": 15
+    },
+    {
+     "name": "Óleo vegetal",
+     "unit": "g",
+     "quantity": 6
+    },
+    {
+     "name": "Açúcar do bolo",
+     "unit": "g",
+     "quantity": 8
+    },
+    {
+     "name": "Fermento, bicarbonato, sal e canela (por bolo)",
+     "unit": "un",
+     "quantity": 1
+    },
+    {
+     "name": "Custos indiretos do bolo (energia e embalagem)",
+     "unit": "un",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "id": "rec_demo_brunch_1",
+   "type": "KITCHEN",
+   "name": "Tosta Mista",
+   "category": "Brunch",
+   "icon": "🥪",
+   "pvp": 5.5,
+   "ingredients": [
+    {
+     "name": "Pão de Forma",
+     "quantity": 2,
+     "unit": "un"
+    },
+    {
+     "name": "Fiambre",
+     "quantity": 40,
+     "unit": "g"
+    },
+    {
+     "name": "Queijo Flamengo",
+     "quantity": 40,
+     "unit": "g"
+    },
+    {
+     "name": "Manteiga",
+     "quantity": 10,
+     "unit": "g"
+    }
+   ],
+   "steps": [
+    "Barrar o pão com manteiga por fora.",
+    "Rechear com fiambre e queijo.",
+    "Tostar 3 a 4 minutos até o queijo derreter."
+   ]
+  },
+  {
+   "id": "rec_demo_brunch_2",
+   "type": "KITCHEN",
+   "name": "Avocado Toast com Ovo",
+   "category": "Brunch",
+   "icon": "🥑",
+   "pvp": 9.5,
+   "ingredients": [
+    {
+     "name": "Pão de Fermentação Lenta",
+     "quantity": 1,
+     "unit": "un"
+    },
+    {
+     "name": "Abacate",
+     "quantity": 1,
+     "unit": "un"
+    },
+    {
+     "name": "Ovos",
+     "quantity": 1,
+     "unit": "un"
+    },
+    {
+     "name": "Tomate Cherry",
+     "quantity": 40,
+     "unit": "g"
+    },
+    {
+     "name": "Azeite",
+     "quantity": 5,
+     "unit": "ml"
+    }
+   ],
+   "steps": [
+    "Tostar a fatia de pão.",
+    "Esmagar o abacate com azeite, sal e pimenta.",
+    "Juntar o ovo escalfado e o tomate cherry às metades."
+   ]
+  },
+  {
+   "id": "rec_demo_brunch_3",
+   "type": "KITCHEN",
+   "name": "Ovos Mexidos com Torrada",
+   "category": "Brunch",
+   "icon": "🍳",
+   "pvp": 7,
+   "ingredients": [
+    {
+     "name": "Ovos",
+     "quantity": 2,
+     "unit": "un"
+    },
+    {
+     "name": "Manteiga",
+     "quantity": 10,
+     "unit": "g"
+    },
+    {
+     "name": "Natas",
+     "quantity": 20,
+     "unit": "ml"
+    },
+    {
+     "name": "Pão de Fermentação Lenta",
+     "quantity": 1,
+     "unit": "un"
+    }
+   ],
+   "steps": [
+    "Bater os ovos com as natas.",
+    "Cozinhar em lume brando com a manteiga, sempre a mexer.",
+    "Servir sobre a torrada."
+   ]
+  },
+  {
+   "id": "rec_demo_brunch_4",
+   "type": "KITCHEN",
+   "name": "Panquecas com Frutos Vermelhos",
+   "category": "Brunch",
+   "icon": "🥞",
+   "pvp": 8.5,
+   "ingredients": [
+    {
+     "name": "Panquecas",
+     "quantity": 3,
+     "unit": "un"
+    },
+    {
+     "name": "Frutos Vermelhos Congelados",
+     "quantity": 60,
+     "unit": "g"
+    },
+    {
+     "name": "Xarope de Ácer",
+     "quantity": 20,
+     "unit": "ml"
+    },
+    {
+     "name": "Manteiga",
+     "quantity": 5,
+     "unit": "g"
+    }
+   ],
+   "steps": [
+    "Aquecer as panquecas.",
+    "Aquecer os frutos vermelhos até ficarem em calda.",
+    "Servir com o xarope e a manteiga."
+   ]
+  },
+  {
+   "id": "rec_demo_brunch_5",
+   "type": "KITCHEN",
+   "name": "Iogurte com Granola",
+   "category": "Brunch",
+   "icon": "🥣",
+   "pvp": 6,
+   "ingredients": [
+    {
+     "name": "Iogurte Grego",
+     "quantity": 150,
+     "unit": "g"
+    },
+    {
+     "name": "Granola",
+     "quantity": 40,
+     "unit": "g"
+    },
+    {
+     "name": "Morango",
+     "quantity": 40,
+     "unit": "g"
+    },
+    {
+     "name": "Mel",
+     "quantity": 15,
+     "unit": "g"
+    }
+   ],
+   "steps": [
+    "Iogurte na taça.",
+    "Por cima a granola e o morango às fatias.",
+    "Terminar com o mel."
+   ]
+  },
+  {
+   "id": "rec_demo_brunch_6",
+   "type": "KITCHEN",
+   "name": "Açaí Bowl",
+   "category": "Brunch",
+   "icon": "🫐",
+   "pvp": 9,
+   "ingredients": [
+    {
+     "name": "Polpa de Açaí",
+     "quantity": 150,
+     "unit": "g"
+    },
+    {
+     "name": "Banana",
+     "quantity": 60,
+     "unit": "g"
+    },
+    {
+     "name": "Granola",
+     "quantity": 30,
+     "unit": "g"
+    },
+    {
+     "name": "Morango",
+     "quantity": 30,
+     "unit": "g"
+    }
+   ],
+   "steps": [
+    "Bater a polpa de açaí com metade da banana.",
+    "Servir na taça com granola, banana e morango por cima."
+   ]
+  },
+  {
+   "id": "rec_demo_brunch_7",
+   "type": "KITCHEN",
+   "name": "Croissant com Manteiga",
+   "category": "Brunch",
+   "icon": "🥐",
+   "pvp": 2.8,
+   "ingredients": [
+    {
+     "name": "Croissant de Manteiga",
+     "quantity": 1,
+     "unit": "un"
+    },
+    {
+     "name": "Manteiga",
+     "quantity": 10,
+     "unit": "g"
+    }
+   ],
+   "steps": [
+    "Aquecer o croissant 2 minutos.",
+    "Servir com a manteiga à parte."
+   ]
+  }
+ ],
+ "inventory": [
+  {
+   "id": "inv_banana",
+   "iva": 6,
+   "name": "Banana",
+   "unit": "g",
+   "price": 1.29,
+   "category": "Frutas & Legumes",
+   "priceQty": 1000,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 1500.0,
+   "minStock": 500.0,
+   "supplierId": "sup_1"
+  },
+  {
+   "id": "inv_morango",
+   "iva": 6,
+   "name": "Morango",
+   "unit": "g",
+   "price": 3.99,
+   "category": "Frutas & Legumes",
+   "priceQty": 1000,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 800.0,
+   "minStock": 500.0,
+   "supplierId": "sup_1"
+  },
+  {
+   "id": "inv_frutos_verm",
+   "iva": 6,
+   "name": "Frutos Vermelhos Congelados",
+   "unit": "g",
+   "price": 4.49,
+   "category": "Frutas & Legumes",
+   "priceQty": 1000,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 2000,
+   "minStock": 500.0,
+   "supplierId": "sup_1"
+  },
+  {
+   "id": "inv_abacate",
+   "iva": 6,
+   "name": "Abacate",
+   "unit": "un",
+   "price": 0.99,
+   "category": "Frutas & Legumes",
+   "priceQty": 1,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 4,
+   "minStock": 6,
+   "supplierId": "sup_1"
+  },
+  {
+   "id": "inv_tomate",
+   "iva": 6,
+   "name": "Tomate Cherry",
+   "unit": "g",
+   "price": 3.49,
+   "category": "Frutas & Legumes",
+   "priceQty": 1000,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 300.0,
+   "minStock": 500.0,
+   "supplierId": "sup_1"
+  },
+  {
+   "id": "inv_natas",
+   "iva": 6,
+   "name": "Natas",
+   "unit": "ml",
+   "price": 1.49,
+   "category": "Laticínios",
+   "priceQty": 200,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 600,
+   "minStock": 100.0,
+   "supplierId": "sup_2"
+  },
+  {
+   "id": "inv_queijo",
+   "iva": 6,
+   "name": "Queijo Flamengo",
+   "unit": "g",
+   "price": 7.99,
+   "category": "Laticínios",
+   "priceQty": 1000,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 300.0,
+   "minStock": 500.0,
+   "supplierId": "sup_2"
+  },
+  {
+   "id": "inv_manteiga",
+   "iva": 6,
+   "name": "Manteiga",
+   "unit": "g",
+   "price": 2.49,
+   "category": "Laticínios",
+   "priceQty": 250,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 375.0,
+   "minStock": 125.0,
+   "supplierId": "sup_2"
+  },
+  {
+   "id": "inv_iogurte",
+   "iva": 6,
+   "name": "Iogurte Grego",
+   "unit": "g",
+   "price": 3.49,
+   "category": "Laticínios",
+   "priceQty": 1000,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 3000,
+   "minStock": 500.0,
+   "supplierId": "sup_2"
+  },
+  {
+   "id": "inv_xarope_acer",
+   "iva": 23,
+   "name": "Xarope de Ácer",
+   "unit": "ml",
+   "price": 6.99,
+   "category": "Mercearia",
+   "priceQty": 250,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 75.0,
+   "minStock": 125.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_pao_forma",
+   "iva": 6,
+   "name": "Pão de Forma",
+   "unit": "un",
+   "price": 1.79,
+   "category": "Mercearia",
+   "priceQty": 20,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 60,
+   "minStock": 10.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_pao_fermentacao",
+   "iva": 6,
+   "name": "Pão de Fermentação Lenta",
+   "unit": "un",
+   "price": 3.5,
+   "category": "Mercearia",
+   "priceQty": 12,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 10.0,
+   "minStock": 6.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_croissant",
+   "iva": 6,
+   "name": "Croissant de Manteiga",
+   "unit": "un",
+   "price": 4.99,
+   "category": "Mercearia",
+   "priceQty": 10,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 3.0,
+   "minStock": 5.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_fiambre",
+   "iva": 6,
+   "name": "Fiambre",
+   "unit": "g",
+   "price": 8.99,
+   "category": "Mercearia",
+   "priceQty": 1000,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 300.0,
+   "minStock": 500.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_ovos",
+   "iva": 6,
+   "name": "Ovos",
+   "unit": "un",
+   "price": 2.79,
+   "category": "Mercearia",
+   "priceQty": 12,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 24,
+   "minStock": 6.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_granola",
+   "iva": 6,
+   "name": "Granola",
+   "unit": "g",
+   "price": 4.49,
+   "category": "Mercearia",
+   "priceQty": 500,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 1000,
+   "minStock": 250.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_acai",
+   "iva": 6,
+   "name": "Polpa de Açaí",
+   "unit": "g",
+   "price": 7.99,
+   "category": "Mercearia",
+   "priceQty": 1000,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 300.0,
+   "minStock": 500.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_mel",
+   "iva": 6,
+   "name": "Mel",
+   "unit": "g",
+   "price": 4.29,
+   "category": "Mercearia",
+   "priceQty": 500,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 400.0,
+   "minStock": 250.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_azeite",
+   "iva": 6,
+   "name": "Azeite",
+   "unit": "ml",
+   "price": 6.99,
+   "category": "Mercearia",
+   "priceQty": 750,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 225.0,
+   "minStock": 375.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_1795780957177",
+   "iva": 23,
+   "name": "Panquecas",
+   "unit": "un",
+   "price": 2.59,
+   "category": "Bases & Lacticínios",
+   "packSize": 8,
+   "priceQty": 8,
+   "priceHasIva": false,
+   "priceDate": "2026-12-01",
+   "stock": 24,
+   "minStock": 4.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_demo_1",
+   "iva": 23,
+   "name": "Café Brazil Jaguara",
+   "unit": "g",
+   "price": 21.2,
+   "category": "Café e chá",
+   "priceQty": 1000,
+   "priceHasIva": false,
+   "priceDate": "2026-12-01",
+   "stock": 2000,
+   "minStock": 500.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_demo_2",
+   "iva": 6,
+   "name": "Leite Gresso",
+   "unit": "ml",
+   "price": 29.7,
+   "category": "Laticínios",
+   "priceQty": 30000,
+   "priceHasIva": false,
+   "priceDate": "2026-12-01",
+   "stock": 9000.0,
+   "minStock": 15000.0,
+   "supplierId": "sup_2"
+  },
+  {
+   "id": "inv_demo_4",
+   "iva": 6,
+   "name": "Água",
+   "unit": "ml",
+   "price": 1.1,
+   "category": "Bebidas",
+   "priceQty": 6000,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 18000,
+   "minStock": 3000.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_demo_5",
+   "iva": 23,
+   "name": "Copo Cartão To Go 100ml",
+   "unit": "un",
+   "price": 5.68,
+   "category": "Embalagens",
+   "priceQty": 200,
+   "priceHasIva": false,
+   "priceDate": "2026-12-01",
+   "stock": 60.0,
+   "minStock": 100.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_demo_6",
+   "iva": 23,
+   "name": "Copo Cartão Branco 200ml",
+   "unit": "un",
+   "price": 25.44,
+   "category": "Embalagens",
+   "priceQty": 300,
+   "priceHasIva": false,
+   "priceDate": "2026-12-01",
+   "stock": 240.0,
+   "minStock": 150.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_demo_7",
+   "iva": 23,
+   "name": "Copo RPET 360ml c/ Tampa",
+   "unit": "un",
+   "price": 126.78,
+   "category": "Embalagens",
+   "priceQty": 1250,
+   "priceHasIva": false,
+   "priceDate": "2026-12-01",
+   "stock": 3750,
+   "minStock": 625.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_demo_8",
+   "iva": 23,
+   "name": "Palhinha Papel Kraft",
+   "unit": "un",
+   "price": 21,
+   "category": "Embalagens",
+   "priceQty": 1000,
+   "priceHasIva": false,
+   "priceDate": "2026-12-01",
+   "stock": 300.0,
+   "minStock": 500.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_demo_9",
+   "iva": 23,
+   "name": "Pure Matcha",
+   "unit": "g",
+   "price": 4.5,
+   "category": "Café e chá",
+   "priceQty": 100,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 300,
+   "minStock": 50.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_demo_11",
+   "iva": 6,
+   "name": "Banana (Makro)",
+   "unit": "g",
+   "price": 1.74,
+   "category": "Frutas & Legumes",
+   "priceQty": 1000,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 3000,
+   "minStock": 500.0,
+   "supplierId": "sup_1"
+  },
+  {
+   "id": "inv_demo_12",
+   "iva": 23,
+   "name": "Chocolate METRO Chef 64%",
+   "unit": "g",
+   "price": 15.31,
+   "category": "Mercearia",
+   "priceQty": 1000,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 2000,
+   "minStock": 500.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_demo_13",
+   "iva": 6,
+   "name": "Farinha de trigo",
+   "unit": "g",
+   "price": 0.9,
+   "category": "Insumos Secos Cozinha",
+   "priceQty": 1000,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 300.0,
+   "minStock": 500.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_demo_14",
+   "iva": 23,
+   "name": "Óleo vegetal",
+   "unit": "g",
+   "price": 2.15,
+   "category": "Mercearia",
+   "priceQty": 1000,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 800.0,
+   "minStock": 500.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_demo_15",
+   "iva": 23,
+   "name": "Açúcar do bolo",
+   "unit": "g",
+   "price": 1.1,
+   "category": "Mercearia",
+   "priceQty": 1000,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 300.0,
+   "minStock": 500.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_demo_16",
+   "iva": 23,
+   "name": "Fermento, bicarbonato, sal e canela (por bolo)",
+   "unit": "un",
+   "price": 0.29,
+   "category": "Mercearia",
+   "priceQty": 12,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 36,
+   "minStock": 6.0,
+   "supplierId": "sup_3"
+  },
+  {
+   "id": "inv_demo_17",
+   "iva": 23,
+   "name": "Custos indiretos do bolo (energia e embalagem)",
+   "unit": "un",
+   "price": 0.45,
+   "category": "Outros",
+   "priceQty": 12,
+   "priceHasIva": true,
+   "priceDate": "2026-12-01",
+   "stock": 10.0,
+   "minStock": 6.0,
+   "supplierId": "sup_3"
+  }
+ ],
+ "suppliers": [
+  {
+   "id": "sup_1",
+   "name": "Frutaria (exemplo)",
+   "email": "",
+   "phone": ""
+  },
+  {
+   "id": "sup_2",
+   "name": "Laticínios e Bebidas (exemplo)",
+   "email": "",
+   "phone": ""
+  },
+  {
+   "id": "sup_3",
+   "name": "Cash & Carry (exemplo)",
+   "email": "",
+   "phone": ""
+  }
+ ],
+ "barCategories": [
+  "Cafés",
+  "Bebidas frias"
+ ],
+ "kitchenCategories": [
+  "Brunch",
+  "Pastelaria"
+ ],
+ "inventoryCategories": [
+  "Bases & Lacticínios",
+  "Bebidas",
+  "Café e chá",
+  "Embalagens",
+  "Frutas & Legumes",
+  "Insumos Secos Cozinha",
+  "Laticínios",
+  "Mercearia",
+  "Outros"
+ ]
+}

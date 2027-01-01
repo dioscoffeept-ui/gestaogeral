@@ -4324,7 +4324,7 @@ html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2E
         const SUPABASE_KEY = 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs';
         const CLOUD_TABLE = 'diostock_dados';
         // Fase 4: contagens anónimas e erros de JavaScript (sem dados pessoais nem conteúdo da conta) — ver /gestor/ › Métricas e erros
-        const DS_VERSAO = '2027.01.02a';   // mostrada no menu da conta e nas novidades; muda a cada atualização
+        const DS_VERSAO = '2027.01.02b';   // mostrada no menu da conta e nas novidades; muda a cada atualização
         function dsRpcAnon(fn, body) { try { fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify(body) }).catch(() => {}); } catch (_) {} }
         function dsEvento(ev) { dsRpcAnon('registar_evento', { p_site: 'app', p_pagina: '/', p_evento: ev }); }
         (function () {
@@ -4376,8 +4376,15 @@ html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2E
             removeItem(k) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {} }
         };
 
+        // café de exemplo sem conta (?exemplo=cafe): sem servidor; cada pedido responde "não disponível no exemplo"
+        window.DS_EXEMPLO = /[?&]exemplo=cafe\b/.test(location.search);
+        if (window.DS_EXEMPLO) {
+            const erroEx = { message: 'No café de exemplo não há servidor: nada é guardado.', code: 'exemplo' };
+            const cadeia = () => new Proxy(function () {}, { get(t, k) { if (k === 'then') return (ok) => ok({ data: null, error: erroEx }); if (k === Symbol.toPrimitive) return () => ''; return cadeia(); }, apply() { return cadeia(); } });
+            sb = cadeia();
+        }
         try {
-            sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+            if (!window.DS_EXEMPLO) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
                 auth: { persistSession: true, autoRefreshToken: true, storageKey: 'diostock-auth', storage: authStorage }
             });
         } catch (e) {
@@ -5085,6 +5092,7 @@ html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2E
                 if (cb) cb.checked = rememberOn();
                 // o logótipo do Dio’Stock no ecrã de entrada é fixo
             } catch (_) {}
+            if (window.DS_EXEMPLO) { const vai = () => window.dsEntrarExemplo && window.dsEntrarExemplo(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vai); else setTimeout(vai, 0); return; }
             if (!sb) { authMsg('Não foi possível ligar ao servidor. Verifique a internet e recarregue a página.'); return; }
             try {
                 // depois de "Sair" neste aparelho, não entra sozinho: mostra a escolha de conta
@@ -21541,7 +21549,7 @@ var qrcode = function() {
 
     <script>
         // ---------- versão desta app (o aviso "Atualização pronta" e o que muda estão no bloco "ATUALIZAÇÕES POR PATCH", no fim)
-        const DS_BUILD = '1798827231';
+        const DS_BUILD = '1798831835';
         const DS_NOVIDADES = ["Site: 3 desenhos novos tirados dos sites que já fizemos (Balcão, Esplanada e Estúdio). Escolha em Site → Editar → Desenho; os seus textos, fotos e preços mantêm-se.", "Os sites já publicados não mudam: ficam no desenho Clássico até escolher outro.", "Equipa → Horário: entrada, pausa e saída, comparadas com a escala."];
         const DS_CRITICA = '';
         const DS_INTERRUPTORES = {};
@@ -38505,6 +38513,110 @@ html.dark #vpn-painel .est { background: #2A1B14; } html.dark #vpn-painel .est p
     const oP = window.dsVpPintar;
     if (typeof oP === 'function') window.dsVpPintar = function () { const r = oP.apply(this, arguments); window.dsVpnPintar(); return r; };
     if (typeof switchTab === 'function') { const oT = switchTab; switchTab = function (t) { const x = oT.apply(this, arguments); if (t === 'sales') setTimeout(window.dsVpnPintar, 20); return x; }; }
+})();
+</script>
+
+<style id="ex-css">
+#ex-barra { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); z-index: 80; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: calc(100% - 24px); padding: 10px 12px 10px 16px; border-radius: 16px; background: #231F20; color: #fff; box-shadow: 0 8px 24px rgba(35,31,32,.25); font: 600 13.5px 'Schibsted Grotesk', sans-serif; }
+#ex-barra b { font-weight: 800; }
+#ex-barra a, #ex-barra button { min-height: 40px; display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 12px; font-weight: 800; font-size: 13.5px; text-decoration: none; }
+#ex-barra .c { background: #983808; color: #fff; }
+#ex-barra .s { background: rgba(255,255,255,.12); color: #fff; }
+@media (min-width: 1024px) { #ex-barra { bottom: 18px; left: calc(50% + 116px); } }
+</style>
+<script id="ex-js">
+// ===================================================================== CAFÉ DE EXEMPLO SEM CONTA (02/01/2027)
+// diostock.pt/?exemplo=cafe abre a app com o café de exemplo: fichas com custo fechado (exemplo/cafe.json) e uma
+// equipa, escala, tips, reservas e vendas inventadas à volta da data de hoje. Só neste navegador: não há sessão,
+// nada vai para o servidor e nada fica guardado depois de sair.
+(function () {
+    if (!window.DS_EXEMPLO) return;
+    const p2 = n => String(n).padStart(2, '0');
+    const K = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+    const mais = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+    const segunda = d => mais(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12), -((d.getDay() + 6) % 7));
+    let sem = 20270102; const rnd = () => { sem = (sem * 1103515245 + 12345) % 2147483648; return sem / 2147483648; };   // sempre os mesmos números
+    function montar(base) {
+        const hoje = new Date(), st = JSON.parse(JSON.stringify(base));
+        // equipa inventada
+        const staff = [['ex_a', 'Ana Marques', 'Sala', '#983808', 'trabalha'], ['ex_b', 'Bruno Lima', 'Sala', '#1D4ED8', 'trabalha'], ['ex_c', 'Carla Sousa', 'Cozinha', '#15803D', 'trabalha'], ['ex_d', 'Diogo Neves', 'Cozinha', '#B45309', 'trabalha'], ['ex_e', 'Eva Rocha', 'Sala', '#7C3AED', 'sempre']]
+            .map(([id, nome, area, cor, tipsModo]) => ({ id, nome, area, cor, tipsModo }));
+        const turnos = [{ id: 'man', nome: 'Manhã', ini: '08:00', fim: '15:00' }, { id: 'tar', nome: 'Tarde', ini: '14:00', fim: '20:00' }];
+        const escala = {}, tips = {}, publicacoes = {}, seg0 = segunda(hoje);
+        for (let w = -6; w <= 1; w++) {
+            const s = mais(seg0, 7 * w);
+            for (let d = 0; d < 7; d++) {
+                const k = K(mais(s, d)); escala[k] = {};
+                staff.forEach((p, i) => { const f1 = (i + w + 7 * 10) % 7, f2 = (f1 + 1) % 7; escala[k][p.id] = d === f1 || d === f2 ? { folga: true } : { t: [(i + d) % 2 ? 'tar' : 'man'] }; });
+                if (w === -2 && d >= 2 && d <= 5) escala[k].ex_d = { folga: true, ferias: true };
+                if (mais(s, d) < hoje && k !== K(hoje)) tips[k] = { t: { man: Math.round((18 + rnd() * 22 + (d >= 5 ? 15 : 0)) * 100) / 100, tar: Math.round((12 + rnd() * 18 + (d === 4 ? 10 : 0)) * 100) / 100 } };
+            }
+            publicacoes[K(s)] = w < 1 ? { em: mais(s, -3).toISOString(), por: 'Café de exemplo', dados: null } : { rascunho: true };
+        }
+        // a versão publicada de cada semana é a que está na escala
+        Object.keys(publicacoes).forEach(sk => { if (!publicacoes[sk].dados && !publicacoes[sk].rascunho) { const o = {}; for (let d = 0; d < 7; d++) { const k = K(mais(new Date(sk + 'T12:00:00'), d)); o[k] = JSON.parse(JSON.stringify(escala[k])); } publicacoes[sk].dados = o; } });
+        st.equipa = { staff, turnos, escala, tips, tipsSemana: {}, tipsCfg: { _ultimo: { modo: 'turno', divisao: 'iguais' } }, docs: [], publicacoes };
+        // mesas e reservas
+        st.mesas = [1, 2, 3, 4, 5, 6].map(n => ({ id: 'ex_m' + n, nome: 'Mesa ' + n, lugares: n <= 2 ? 2 : 4, zona: 'Sala', itens: [] })).concat([1, 2, 3].map(n => ({ id: 'ex_e' + n, nome: 'Esplanada ' + n, lugares: 4, zona: 'Esplanada', itens: [] })));
+        const nomes = ['Joana', 'Rui', 'Marta', 'Tiago', 'Sofia', 'Pedro', 'Inês', 'Miguel', 'Leonor', 'Gonçalo', 'Beatriz', 'Francisco'], ORI = ['site', 'google', 'link', 'app'];
+        st.reservas = [];
+        for (let d = -21; d <= 21; d++) {
+            const dia = mais(hoje, d), n = [0, 1, 1, 2, 3][Math.floor(rnd() * 5)] + (dia.getDay() === 6 || dia.getDay() === 0 ? 2 : 0);
+            for (let i = 0; i < n; i++) {
+                const est = d < 0 ? (rnd() < 0.08 ? 'falta' : rnd() < 0.1 ? 'cancelada' : 'chegou') : (d <= 2 && rnd() < 0.35 ? 'pendente' : rnd() < 0.06 ? 'cancelada' : 'confirmada');
+                st.reservas.push({ id: 'ex_r' + d + '_' + i, nome: nomes[Math.floor(rnd() * nomes.length)] + ' (exemplo)', tel: '', pessoas: 2 + Math.floor(rnd() * 4), data: K(dia), hora: ['09:30', '10:00', '11:00', '12:30', '13:00'][Math.floor(rnd() * 5)], estado: est, origem: ORI[Math.floor(rnd() * 4)], semAuto: 1 });
+            }
+        }
+        // vendas dos últimos 70 dias, como se viessem do SAF-T (só para o painel; não mexem no stock)
+        const vend = st.recipes.filter(r => Number(r.pvp) > 0), V = { dias: {}, docs: {}, fontes: [{ ficheiro: 'Exemplo', inicio: K(mais(hoje, -70)), fim: K(mais(hoje, -1)), programa: 'Exemplo', docsFicheiro: 0, docsLidos: 0, novos: 0, repetidos: 0, anulados: 0, bate: true, em: new Date().toISOString() }] };
+        for (let d = -70; d <= -1; d++) {
+            const dia = mais(hoje, d), fds = dia.getDay() === 6 || dia.getDay() === 0, nDocs = Math.round((fds ? 55 : 35) + rnd() * 20);
+            const x = { docs: 0, liquido: 0, bruto: 0, itens: {}, horas: {} };
+            for (let i = 0; i < nDocs; i++) {
+                const h = 8 + Math.min(11, Math.floor(Math.abs(rnd() + rnd() - 1) * 12 + (rnd() < 0.5 ? 2 : 0)));
+                let b = 0; const n = 1 + Math.floor(rnd() * 3);
+                for (let j = 0; j < n; j++) { const r = vend[Math.floor(rnd() * vend.length)], p = Number(r.pvp), iva = r.type === 'KITCHEN' ? 0.13 : 0.23, l = Math.round(p / (1 + iva) * 100) / 100; const it = x.itens[r.name] = x.itens[r.name] || [0, 0]; it[0] += 1; it[1] = Math.round((it[1] + l) * 100) / 100; x.liquido += l; b += p; }
+                x.bruto += b; x.docs++; x.horas[h] = Math.round(((x.horas[h] || 0) + b) * 100) / 100;
+            }
+            x.liquido = Math.round(x.liquido * 100) / 100; x.bruto = Math.round(x.bruto * 100) / 100;
+            V.dias[K(dia)] = x;
+        }
+        st.vendasPeriodo = V;
+        st.salesHistory = []; st.purchases = []; st.clientes = [];
+        st.perfil = Object.assign({}, st.perfil || {}, { nome: base.empresa });
+        return st;
+    }
+    function barra() {
+        if (document.getElementById('ex-barra')) return;
+        document.body.insertAdjacentHTML('beforeend', `<div id="ex-barra" role="status"><span><b>Café de exemplo.</b> Mexa à vontade: nada é guardado.</span><a class="c" href="./#criar-conta" onclick="try{sessionStorage.removeItem('ds_exemplo')}catch(_){}">Criar a minha conta</a><a class="s" href="conhecer/">Sair do exemplo</a></div>`);
+    }
+    window.dsEntrarExemplo = async function () {
+        if (window.__dsExemplo) return; window.__dsExemplo = true;
+        const auth = document.getElementById('auth-screen'); if (auth) auth.classList.add('hidden');
+        document.getElementById('app-loading') && document.getElementById('app-loading').classList.remove('hidden');
+        let base;
+        try { base = await (await fetch('exemplo/cafe.json', { cache: 'no-cache' })).json(); }
+        catch (_) { document.getElementById('app-loading').classList.add('hidden'); if (auth) auth.classList.remove('hidden'); return dsToast('Não foi possível abrir o café de exemplo. Verifique a internet.', true); }
+        currentUser = { id: 'exemplo', email: 'exemplo@diostock.pt', user_metadata: {} };
+        dataOwnerId = 'exemplo'; currentRole = 'dono'; currentEmpresa = base.empresa; currentPlan = 'pro'; currentPlanUntil = null; dsPerm = 'dono';
+        STORAGE_KEY = 'ds_exemplo_cafe';
+        try { Object.keys(localStorage).filter(k => k.startsWith('ds_exemplo_cafe')).forEach(k => localStorage.removeItem(k)); } catch (_) {}
+        dsAcesso = Object.assign(dsAcesso, { balcao: true, pos: false, admin: false, bloqueado: false });
+        pushCloud = async function () { cloudDirty = false; };   // nada vai para o servidor
+        setSaveStatus = function () { const el = document.getElementById('save-status'); if (!el) return; el.className = 'hidden sm:flex text-xs font-semibold text-slate-500 items-center gap-1 whitespace-nowrap'; el.innerHTML = '<i class="fas fa-flask"></i> Exemplo: não é guardado'; };
+        appState = montar(base);
+        normalizeState();
+        renderProfile();
+        document.body.classList.add('ds-entrou', 'ds-exemplo');
+        document.getElementById('app-loading').classList.add('hidden');
+        if (typeof applyPlan === 'function') applyPlan();
+        if (!appStarted) { appStarted = true; renderBarRecipes(); renderKitchenRecipes(); renderInventory(); renderProductionTab(); renderSuppliers(); renderSalesHistory(); }
+        if (typeof renderHome === 'function') { renderHome(); switchTab('home'); }
+        barra();
+    };
+    // ao sair da página, não fica nada do exemplo neste aparelho
+    addEventListener('pagehide', () => { try { Object.keys(localStorage).filter(k => k.startsWith('ds_exemplo_cafe')).forEach(k => localStorage.removeItem(k)); } catch (_) {} });
+    window.exTeste = { montar };
 })();
 </script>
 
