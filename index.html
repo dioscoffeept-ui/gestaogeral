@@ -4324,7 +4324,7 @@ html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2E
         const SUPABASE_KEY = 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs';
         const CLOUD_TABLE = 'diostock_dados';
         // Fase 4: contagens anónimas e erros de JavaScript (sem dados pessoais nem conteúdo da conta) — ver /gestor/ › Métricas e erros
-        const DS_VERSAO = '2027.01.01g';   // mostrada no menu da conta e nas novidades; muda a cada atualização
+        const DS_VERSAO = '2027.01.01h';   // mostrada no menu da conta e nas novidades; muda a cada atualização
         function dsRpcAnon(fn, body) { try { fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify(body) }).catch(() => {}); } catch (_) {} }
         function dsEvento(ev) { dsRpcAnon('registar_evento', { p_site: 'app', p_pagina: '/', p_evento: ev }); }
         (function () {
@@ -21541,7 +21541,7 @@ var qrcode = function() {
 
     <script>
         // ---------- versão desta app (o aviso "Atualização pronta" e o que muda estão no bloco "ATUALIZAÇÕES POR PATCH", no fim)
-        const DS_BUILD = '1798820350';
+        const DS_BUILD = '1798821760';
         const DS_NOVIDADES = ["Site: 3 desenhos novos tirados dos sites que já fizemos (Balcão, Esplanada e Estúdio). Escolha em Site → Editar → Desenho; os seus textos, fotos e preços mantêm-se.", "Os sites já publicados não mudam: ficam no desenho Clássico até escolher outro.", "Equipa → Horário: entrada, pausa e saída, comparadas com a escala."];
         const DS_CRITICA = '';
         const DS_INTERRUPTORES = {};
@@ -38090,6 +38090,206 @@ html.dark #tab-equipa .tp-av { background: #2A1B14; color: #FBBF24; }
     window.eqTipsPer = p => { per = p; grava(); eqPintar(); };
     window.eqTipsNav = n => { if (!n) ref = new Date(); else { const b = ref || new Date(); ref = per === 'semana' ? eqMais(b, 7 * n) : per === 'mes' ? new Date(b.getFullYear(), b.getMonth() + n, 15) : new Date(b.getFullYear() + n, 5, 15); } eqPintar(); };
     window.tpTeste = { juntar: desloc => juntar(janela(desloc || 0)), estado: () => ({ painel, per, ref: ref && eqKey(ref) }) };
+})();
+</script>
+
+<style id="vpn-css">
+#vpn-painel { background: #fff; border: 1px solid #E4DCCF; border-radius: 16px; padding: 18px; }
+#vpn-painel h2 { font: 800 21px 'Bricolage Grotesque', sans-serif; letter-spacing: -0.02em; color: #231F20; margin: 0; }
+#vpn-painel .sub { font-size: 13px; color: #7A6A60; margin: 2px 0 0; }
+#vpn-painel .topo { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; justify-content: space-between; }
+#vpn-painel .seg { display: inline-flex; gap: 4px; padding: 3px; border-radius: 12px; background: #EFE8DF; }
+#vpn-painel .seg button { min-height: 38px; padding: 6px 14px; border-radius: 9px; font: 800 13px 'Schibsted Grotesk', sans-serif; color: #5B4A40; }
+#vpn-painel .seg button.on { background: #fff; color: #231F20; box-shadow: 0 1px 2px rgba(35,31,32,.12); }
+#vpn-painel .nav { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+#vpn-painel .nav button.n { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid #E4DCCF; background: #fff; color: #231F20; }
+#vpn-painel .nav b { font: 800 16px 'Schibsted Grotesk', sans-serif; color: #231F20; min-width: 170px; text-align: center; }
+#vpn-painel .nav .h { padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 800; color: #983808; }
+#vpn-painel .bloco { margin-top: 16px; }
+#vpn-painel .bloco > h3 { display: flex; align-items: center; gap: 8px; font: 800 15px 'Schibsted Grotesk', sans-serif; color: #231F20; margin: 0 0 8px; }
+#vpn-painel .tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+#vpn-painel .tag.prov { background: #DCFCE7; color: #166534; }
+#vpn-painel .tag.est { background: #FEF3C7; color: #92400E; }
+#vpn-painel .kp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+#vpn-painel .kp > div { border: 1px solid #E4DCCF; border-radius: 14px; padding: 10px 12px; background: #F6F3F0; }
+#vpn-painel .kp span { display: block; font-size: 12.5px; font-weight: 700; color: #5B4A40; }
+#vpn-painel .kp b { display: block; font: 800 23px 'Bricolage Grotesque', sans-serif; color: #231F20; margin-top: 2px; }
+#vpn-painel .kp small { display: block; font-size: 12px; font-weight: 700; color: #7A6A60; }
+#vpn-painel .kp small.up { color: #15803D; } #vpn-painel .kp small.dn { color: #B91C1C; }
+#vpn-painel .est { border: 1.5px dashed #E8B97A; border-radius: 14px; padding: 12px; background: #FFFBEB; }
+#vpn-painel .est .kp > div { background: #fff; }
+#vpn-painel .est p { font-size: 12.5px; color: #78350F; margin: 8px 0 0; }
+#vpn-painel .graf { display: flex; align-items: flex-end; gap: 3px; height: 130px; padding-bottom: 20px; }
+#vpn-painel .graf .col { flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; gap: 1px; position: relative; }
+#vpn-painel .graf .col i { flex: 1; border-radius: 4px 4px 0 0; background: #983808; }
+#vpn-painel .graf .col i.ant { background: #E4DCCF; }
+#vpn-painel .graf .col em { position: absolute; bottom: -18px; left: -4px; right: -4px; text-align: center; font-style: normal; font-size: 10.5px; color: #7A6A60; font-weight: 700; }
+#vpn-painel .leg { display: flex; gap: 14px; font-size: 12px; color: #5B4A40; font-weight: 700; margin-top: 6px; }
+#vpn-painel .leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+#vpn-painel .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#vpn-painel .lst { display: grid; gap: 8px; }
+#vpn-painel .lst .it { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 8px 10px; border-radius: 12px; background: #F6F3F0; border: 1px solid #E4DCCF; }
+#vpn-painel .lst .it b { font-size: 13.5px; color: #231F20; }
+#vpn-painel .lst .it .v { font-weight: 800; color: #231F20; text-align: right; }
+#vpn-painel .lst .it small { grid-column: 1 / -1; font-size: 12px; color: #5B4A40; }
+#vpn-painel table.pr { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+#vpn-painel table.pr th { text-align: right; font-size: 12px; color: #7A6A60; font-weight: 800; padding: 6px 8px; border-bottom: 1px solid #E4DCCF; }
+#vpn-painel table.pr td { text-align: right; padding: 7px 8px; border-bottom: 1px solid #F1EAE0; color: #231F20; white-space: nowrap; }
+#vpn-painel table.pr th:first-child, #vpn-painel table.pr td:first-child { text-align: left; white-space: normal; }
+#vpn-painel .av { border: 1.5px solid #E8B97A; background: #FFFBEB; border-radius: 14px; padding: 10px 12px; margin-top: 12px; font-size: 13.5px; color: #78350F; }
+#vpn-painel .av ul { margin: 4px 0 0 18px; list-style: disc; }
+#vpn-painel .vz { margin-top: 14px; border: 1.5px dashed #E4DCCF; border-radius: 14px; padding: 18px; color: #5B4A40; font-size: 14px; }
+#vpn-painel .vz button { margin-top: 10px; padding: 10px 16px; border-radius: 12px; background: #983808; color: #fff; font-weight: 800; font-size: 14px; }
+@media (max-width: 760px) { #vpn-painel .kp { grid-template-columns: 1fr 1fr; } #vpn-painel .duas { grid-template-columns: 1fr; } #vpn-painel table.pr .opc { display: none; } #vpn-painel { padding: 14px; } }
+html.dark #vpn-painel { background: #2A1B14; border-color: #44332A; }
+html.dark #vpn-painel h2, html.dark #vpn-painel .kp b, html.dark #vpn-painel .nav b, html.dark #vpn-painel .bloco > h3, html.dark #vpn-painel .lst .it b, html.dark #vpn-painel .lst .it .v, html.dark #vpn-painel table.pr td { color: #F2ECE4; }
+html.dark #vpn-painel .kp > div, html.dark #vpn-painel .lst .it { background: #1F130E; border-color: #44332A; }
+html.dark #vpn-painel .est { background: #2A1B14; } html.dark #vpn-painel .est p, html.dark #vpn-painel .av { color: #FBBF24; background: #2A1B14; }
+</style>
+<script id="vpn-js">
+// ===================================================================== VENDAS: PAINEL (01/01/2027)
+// Vendido = só documentos do SAF-T importado (appState.vendasPeriodo: provado, sem duplicar documentos).
+// Lucro/margem = estimativa pelas fichas técnicas (dsVpAnalisar), mostrada à parte e marcada "estimado".
+// Não mexe em dados nem no stock. Sem vendas importadas: vazio claro, nunca zeros inventados.
+(function () {
+    const $ = id => document.getElementById(id);
+    let per = 'mes', ref = null;
+    try { per = localStorage.getItem('ds_vpn_per') || 'mes'; } catch (_) {}
+    if (!['dia', 'semana', 'mes', 'ano'].includes(per)) per = 'mes';
+    const E = s => (typeof escapeHtml === 'function' ? escapeHtml(s == null ? '' : String(s)) : String(s == null ? '' : s));
+    const N = v => Number(v) || 0, r2 = v => Math.round(v * 100) / 100;
+    const eur = v => (Math.round(N(v) * 100) / 100).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    const DS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+    const Cap = s => s[0].toUpperCase() + s.slice(1);
+    const p2 = n => String(n).padStart(2, '0');
+    const K = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+    const D = k => new Date(k + 'T12:00:00');
+    const mais = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+    const segunda = d => mais(d, -((d.getDay() + 6) % 7));
+    const dm = k => { const d = D(k); return `${DS[(d.getDay() + 6) % 7]} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`; };
+    const V = () => appState.vendasPeriodo && appState.vendasPeriodo.dias ? appState.vendasPeriodo.dias : {};
+    function janela(desloc) {
+        const b = ref || new Date();
+        if (per === 'dia') { const s = mais(new Date(b.getFullYear(), b.getMonth(), b.getDate(), 12), desloc === -1 ? -7 : desloc); return [s, s]; }   // dia: compara com o mesmo dia da semana passada
+        if (per === 'semana') { const s = mais(segunda(b), 7 * desloc); return [s, mais(s, 6)]; }
+        if (per === 'mes') { const s = new Date(b.getFullYear(), b.getMonth() + desloc, 1, 12); return [s, new Date(b.getFullYear(), b.getMonth() + desloc + 1, 0, 12)]; }
+        return [new Date(b.getFullYear() + desloc, 0, 1, 12), new Date(b.getFullYear() + desloc, 11, 31, 12)];
+    }
+    const titulo = ([a, z]) => per === 'dia' ? `${dm(K(a))} ${a.getFullYear()}` : per === 'semana' ? `${a.getDate()} ${MESES[a.getMonth()].slice(0, 3)} – ${z.getDate()} ${MESES[z.getMonth()].slice(0, 3)} ${z.getFullYear()}` : per === 'mes' ? `${Cap(MESES[a.getMonth()])} ${a.getFullYear()}` : `Ano ${a.getFullYear()}`;
+    // turnos: os da Equipa (se houver) ou blocos do dia
+    function turnos() {
+        try { const T = (appState.equipa && appState.equipa.turnos) || []; if (T.length) return T.map(t => ({ id: t.id, nome: t.nome, ini: t.ini, fim: t.fim, a: +String(t.ini).slice(0, 2), b: +String(t.fim).slice(0, 2) })); } catch (_) {}
+        return [{ id: 'm', nome: 'Manhã', ini: '06:00', fim: '12:00', a: 6, b: 12 }, { id: 'al', nome: 'Almoço', ini: '12:00', fim: '16:00', a: 12, b: 16 }, { id: 'ta', nome: 'Tarde', ini: '16:00', fim: '19:00', a: 16, b: 19 }, { id: 'j', nome: 'Jantar', ini: '19:00', fim: '24:00', a: 19, b: 24 }];
+    }
+    const noTurno = (h, t) => t.b > t.a ? h >= t.a && h < t.b : (h >= t.a || h < t.b);
+    const temEq = () => { try { return !!(appState.equipa && (appState.equipa.staff || []).length && typeof eqCel === 'function'); } catch (_) { return false; } };
+    function equipaEm(k, tid) {
+        if (!temEq()) return null;
+        return appState.equipa.staff.filter(s => { const c = eqCel(k, s.id); if (!eqTrab(c)) return false; if (!tid) return true; if (eqTurnosEf(c).includes(tid)) return true; const t = eqTurno(tid); return !(c.t || []).length && t && eqCruza(c.ini, c.fim, t.ini, t.fim); });
+    }
+    function juntar([a, z]) {
+        const dias = V(), kA = K(a), kZ = K(z), out = { dias: {}, liquido: 0, bruto: 0, docs: 0, nc: 0, itens: {}, comHoras: 0, turnos: {} };
+        const T = turnos();
+        Object.keys(dias).filter(k => k >= kA && k <= kZ).sort().forEach(k => {
+            const x = dias[k]; out.dias[k] = x; out.liquido += N(x.liquido); out.bruto += N(x.bruto); out.docs += N(x.docs); out.nc += N(x.nc);
+            Object.entries(x.itens || {}).forEach(([n, [q, v]]) => { const it = out.itens[n] = out.itens[n] || [0, 0]; it[0] += N(q); it[1] += N(v); });
+            if (x.horas && Object.keys(x.horas).length) {
+                out.comHoras++;
+                T.forEach(t => { const v = Object.entries(x.horas).filter(([h]) => noTurno(+h, t)).reduce((s, [, v]) => s + N(v), 0); if (!v) return; const o = out.turnos[t.id] = out.turnos[t.id] || { t, v: 0, n: 0, lista: [] }; o.v += v; o.n++; o.lista.push({ k, v }); });
+            }
+        });
+        out.liquido = r2(out.liquido); out.bruto = r2(out.bruto);
+        return out;
+    }
+    const tickets = A => Math.max(0, A.docs - A.nc);   // as notas de crédito não são vendas
+    function varTxt(a, b, suf) { if (!b) return `<small>${E(suf)}: sem vendas importadas</small>`; const v = Math.round((a - b) / b * 100); return `<small class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v > 0 ? '+' : ''}${v}% vs ${E(suf)}</small>`; }
+    function ultimoDia() { const ks = Object.keys(V()).sort(); return ks.length ? ks[ks.length - 1] : null; }
+    function pintar() {
+        const box = $('vpn-painel'); if (!box) return;
+        const ult = ultimoDia();
+        const cab = `<div class="topo"><div><h2>Painel de vendas</h2><p class="sub">Dia, semana, mês ou ano, com o período anterior. Vendido: só o que vem dos ficheiros importados. Lucro: estimativa pelas fichas, à parte.</p></div>
+            <div class="seg" role="group" aria-label="Período">${[['dia', 'Dia'], ['semana', 'Semana'], ['mes', 'Mês'], ['ano', 'Ano']].map(([k, t]) => `<button type="button" class="${per === k ? 'on' : ''}" onclick="dsVpnPer('${k}')">${t}</button>`).join('')}</div></div>`;
+        if (!ult) {
+            box.innerHTML = cab + `<div class="vz"><b>Ainda sem vendas importadas.</b><br>Importe o SAF-T, o relatório da SumUp ou o Excel do seu programa. Depois aparecem aqui as vendas por dia, turno e produto, o ticket médio e a comparação com o período anterior.<br><button type="button" onclick="dsVpnImportar()">Importar vendas</button></div>`;
+            return;
+        }
+        if (!ref) { const h = K(new Date()); ref = Object.keys(V()).some(k => k.slice(0, 7) === h.slice(0, 7)) ? new Date() : D(ult); }
+        const J = janela(0), JA = janela(-1), A = juntar(J), B = juntar(JA);
+        const suf = per === 'dia' ? 'mesmo dia da semana passada' : per === 'semana' ? 'semana passada' : per === 'mes' ? 'mês passado' : 'ano passado';
+        const hoje = new Date(), este = per === 'dia' ? K(hoje) === K(J[0]) : per === 'semana' ? K(segunda(hoje)) === K(J[0]) : per === 'mes' ? J[0].getFullYear() === hoje.getFullYear() && J[0].getMonth() === hoje.getMonth() : J[0].getFullYear() === hoje.getFullYear();
+        const nome = { dia: 'Dia', semana: 'Semana', mes: 'Mês', ano: 'Ano' }[per];
+        const nav = `<div class="nav"><button type="button" class="n" onclick="dsVpnNav(-1)" aria-label="${nome} anterior"><i class="fas fa-chevron-left"></i></button><b>${E(titulo(J))}</b><button type="button" class="n" onclick="dsVpnNav(1)" aria-label="${nome} seguinte"><i class="fas fa-chevron-right"></i></button>${este ? '' : `<button type="button" class="h" onclick="dsVpnNav(0)">${per === 'dia' ? 'Hoje' : per === 'semana' ? 'Esta semana' : per === 'mes' ? 'Este mês' : 'Este ano'}</button>`}<span class="sub" style="margin-left:auto">Última venda importada: ${E(dm(ult))}</span></div>`;
+        const nd = Object.keys(A.dias).length;
+        if (!nd) { box.innerHTML = cab + nav + `<div class="vz"><b>Sem vendas importadas em ${E(titulo(J).toLowerCase())}.</b><br>Este período fica vazio até importar as vendas destes dias. Nada é estimado para preencher.</div>`; return; }
+        const tA = tickets(A), tB = tickets(B);
+        const kp = `<div class="kp"><div><span>Vendas sem IVA</span><b>${eur(A.liquido)}</b>${varTxt(A.liquido, B.liquido, suf)}</div><div><span>Com IVA</span><b>${eur(A.bruto)}</b><small>${nd} ${nd === 1 ? 'dia' : 'dias'} com vendas</small></div>
+            <div><span>Ticket médio (com IVA)</span><b>${tA ? eur(A.bruto / tA) : '—'}</b>${tA && tB ? varTxt(A.bruto / tA, B.bruto / tB, suf) : `<small>${tA} documentos</small>`}</div><div><span>Por dia com vendas</span><b>${eur(A.liquido / nd)}</b><small>sem IVA · ${tA} documentos</small></div></div>`;
+        // gráfico
+        let gr = [];
+        if (per === 'dia') { const hA = (A.dias[K(J[0])] || {}).horas || {}, hB = (B.dias[K(JA[0])] || {}).horas || {}; const hs = Object.keys(hA).concat(Object.keys(hB)).map(Number); const h0 = hs.length ? Math.min(8, ...hs) : 8, h1 = hs.length ? Math.max(22, ...hs) : 22; gr = []; for (let h = h0; h <= h1; h++) gr.push({ e: h % 2 ? '' : h + 'h', a: N(hA[h]), b: N(hB[h]) }); }
+        else if (per === 'ano') gr = [...Array(12)].map((_, m) => { const f = X => Object.entries(X.dias).filter(([k]) => +k.slice(5, 7) === m + 1).reduce((s, [, x]) => s + N(x.liquido), 0); return { e: MESES[m].slice(0, 3), a: f(A), b: f(B) }; });
+        else { const n = Math.round((J[1] - J[0]) / 864e5) + 1; gr = [...Array(n)].map((_, i) => { const k1 = K(mais(J[0], i)), k2 = K(mais(JA[0], i)); return { e: per === 'semana' ? DS[i] : (i % 5 === 0 ? String(i + 1) : ''), a: N((A.dias[k1] || {}).liquido), b: N((B.dias[k2] || {}).liquido), t: k1 }; }); }
+        const mx = Math.max(1, ...gr.map(g => Math.max(g.a, g.b)));
+        const graf = `<div class="bloco"><h3>${per === 'dia' ? 'Vendas com IVA por hora' : 'Vendas sem IVA ' + (per === 'ano' ? 'por mês' : 'por dia')}</h3><div class="graf" role="img" aria-label="Vendas ${per === 'ano' ? 'por mês' : 'por dia'}: este período e o anterior">${gr.map(g => `<div class="col" title="${g.t ? E(dm(g.t)) : g.e}: ${eur(g.a)} (anterior ${eur(g.b)})"><i class="ant" style="height:${g.b / mx * 100}%"></i><i style="height:${g.a / mx * 100}%"></i><em>${g.e}</em></div>`).join('')}</div>
+            <div class="leg"><span><i style="background:#983808"></i>${E(titulo(J))}</span><span><i style="background:#E4DCCF"></i>${E(Cap(suf))}</span></div></div>`;
+        // melhores/piores dias, com a equipa
+        const nomes = l => l.map(s => E(String(s.nome).trim().split(/\s+/)[0])).join(', ');
+        const quem = (k, tid) => { const l = equipaEm(k, tid); return l == null ? '' : l.length ? ` · ${l.length} na equipa: ${nomes(l)}` : ' · ninguém na escala'; };
+        const ord = Object.entries(A.dias).map(([k, x]) => ({ k, v: N(x.liquido), d: N(x.docs) - N(x.nc), b: N(x.bruto) })).sort((x, y) => y.v - x.v);
+        const itD = o => `<div class="it"><b>${E(dm(o.k))}</b><span class="v">${eur(o.v)}</span><small>${o.d} ${o.d === 1 ? 'documento' : 'documentos'} · ticket ${o.d > 0 ? eur(o.b / o.d) : '—'}${quem(o.k)}</small></div>`;
+        const dias = `<div class="bloco"><h3>Melhores dias</h3><div class="lst">${ord.slice(0, 3).map(itD).join('')}</div>${ord.length > 3 ? `<h3 style="margin-top:14px">Piores dias</h3><div class="lst">${ord.slice(-3).reverse().map(itD).join('')}</div>` : ''}</div>`;
+        // turnos (pela hora dos documentos)
+        const TT = Object.values(A.turnos);
+        const todosT = []; TT.forEach(o => o.lista.forEach(x => todosT.push({ t: o.t, k: x.k, v: x.v }))); todosT.sort((x, y) => y.v - x.v);
+        const itT = o => `<div class="it"><b>${E(dm(o.k))} · ${E(o.t.nome)}</b><span class="v">${eur(o.v)}</span><small>com IVA${quem(o.k, temEq() && appState.equipa.turnos.some(t => t.id === o.t.id) ? o.t.id : null)}</small></div>`;
+        const trn = TT.length ? `<div class="bloco"><h3>Turnos</h3><div class="lst">${TT.sort((x, y) => y.v / y.n - x.v / x.n).map(o => `<div class="it"><b>${E(o.t.nome)} <span style="font-weight:600;color:#7A6A60">${E(o.t.ini)}–${E(o.t.fim)}</span></b><span class="v">${eur(o.v / o.n)} <span style="font-weight:600;font-size:12px">em média</span></span><small>${o.n} ${o.n === 1 ? 'turno' : 'turnos'} · ${eur(o.v)} com IVA no total</small></div>`).join('')}</div>
+            <h3 style="margin-top:14px">Melhores turnos</h3><div class="lst">${todosT.slice(0, 3).map(itT).join('')}</div>${todosT.length > 3 ? `<h3 style="margin-top:14px">Piores turnos</h3><div class="lst">${todosT.slice(-3).reverse().map(itT).join('')}</div>` : ''}</div>`
+            : `<div class="bloco"><h3>Turnos</h3><p class="sub">Os ficheiros destes dias não trazem a hora das vendas, por isso não dá para separar por turno.</p></div>`;
+        // produtos
+        const P = Object.entries(A.itens).map(([n, [q, v]]) => ({ n, q, v })).filter(x => x.v > 0.004 || x.q > 0).sort((x, y) => y.v - x.v);
+        const ant = {}; Object.entries(B.itens).forEach(([n, [q, v]]) => ant[n] = v);
+        const prod = `<div class="bloco"><h3>Produtos</h3><div style="overflow-x:auto"><table class="pr"><thead><tr><th>Produto</th><th>Qtd.</th><th>Sem IVA</th><th class="opc">% das vendas</th><th class="opc">vs ${E(suf)}</th></tr></thead><tbody>
+            ${P.slice(0, 15).map(x => { const a = ant[x.n]; const v = a ? Math.round((x.v - a) / a * 100) : null; return `<tr><td>${E(x.n)}</td><td>${(Math.round(x.q * 100) / 100).toLocaleString('pt-PT')}</td><td>${eur(x.v)}</td><td class="opc">${A.liquido ? Math.round(x.v / A.liquido * 100) : 0}%</td><td class="opc" style="color:${v == null ? '#7A6A60' : v >= 0 ? '#15803D' : '#B91C1C'}">${v == null ? 'novo' : (v > 0 ? '+' : '') + v + '%'}</td></tr>`; }).join('')}</tbody></table></div>
+            ${P.length > 15 ? `<p class="sub" style="margin-top:6px">E mais ${P.length - 15} produtos. ${P.slice(-3).reverse().map(x => E(x.n) + ' ' + eur(x.v)).join(' · ')} foram os que menos venderam.</p>` : ''}</div>`;
+        // estimado (fichas)
+        let estH = '';
+        try {
+            const An = typeof window.dsVpAnalisar === 'function' ? window.dsVpAnalisar(K(J[0]), K(J[1])) : null;
+            if (An && An.vendasComCusto > 0) {
+                const m = (An.vendasComCusto - An.custo) / An.vendasComCusto * 100, cob = A.liquido ? An.vendasComCusto / A.liquido * 100 : 0;
+                estH = `<div class="bloco est"><h3>Lucro e margem <span class="tag est"><i class="fas fa-calculator"></i>Estimado</span></h3><div class="kp"><div><span>Margem estimada</span><b>${m.toLocaleString('pt-PT', { maximumFractionDigits: 1 })}%</b><small>pelo custo das fichas</small></div><div><span>Custo estimado</span><b>${eur(An.custo)}</b><small>das fichas × quantidades</small></div><div><span>Lucro bruto estimado</span><b>${eur(An.vendasComCusto - An.custo)}</b><small>antes de pessoal, renda, etc.</small></div><div><span>Base da estimativa</span><b>${Math.round(cob)}%</b><small>das vendas têm ficha com custo</small></div></div>
+                    <p>Não é o lucro real: usa o custo das fichas e as quantidades vendidas. ${An.semCusto.length ? An.semCusto.length + ' produtos têm ficha sem custo completo e ficam de fora. ' : ''}Produtos sem ficha também ficam de fora.</p></div>`;
+            } else estH = `<div class="bloco est"><h3>Lucro e margem <span class="tag est"><i class="fas fa-calculator"></i>Estimado</span></h3><p style="margin-top:0">Ainda não dá para estimar: ligue os produtos vendidos a fichas com custo, em "Vendas do período". Não mostramos um lucro sem base.</p></div>`;
+        } catch (err) { console.warn('painel vendas: estimativa', err); }
+        // avisos
+        const av = [];
+        const diasPer = []; for (let d = new Date(J[0]); d <= J[1] && K(d) < K(new Date()); d = mais(d, 1)) diasPer.push(K(d));
+        const falta = diasPer.filter(k => !A.dias[k] && (!temEq() || (equipaEm(k) || []).length));
+        if (falta.length && per !== 'ano') av.push(`${falta.length} ${falta.length === 1 ? 'dia' : 'dias'} sem vendas importadas${temEq() ? ' com equipa escalada' : ''}: ${falta.slice(0, 6).map(dm).map(E).join(', ')}${falta.length > 6 ? ' e mais ' + (falta.length - 6) : ''}. Se abriu, faltam as vendas desses dias.`);
+        if (A.comHoras < nd) av.push(`${nd - A.comHoras} ${nd - A.comHoras === 1 ? 'dia não tem' : 'dias não têm'} a hora dos documentos: ficam fora dos turnos.`);
+        const avH = av.length ? `<div class="av"><b>Dados em falta</b><ul>${av.map(x => `<li>${x}</li>`).join('')}</ul></div>` : '';
+        box.innerHTML = cab + nav + avH + `<div class="bloco"><h3>Vendido <span class="tag prov"><i class="fas fa-file-invoice"></i>Do ficheiro importado</span></h3>${kp}</div>` + graf + `<div class="duas">${dias}${trn}</div>` + prod + estH;
+    }
+    function garantir() {
+        const tab = $('tab-sales'); if (!tab) return null;
+        let b = $('vpn-painel'); if (!b) { tab.insertAdjacentHTML('afterbegin', '<section id="vpn-painel" aria-label="Painel de vendas"></section>'); b = $('vpn-painel'); }
+        const r = $('vd-dash'); if (r && r.nextElementSibling !== b) r.after(b);   // logo a seguir ao "Resumo das vendas"
+
+        return b;
+    }
+    window.dsVpnPintar = () => { if (garantir()) { try { pintar(); } catch (err) { console.warn('painel vendas', err); } } };
+    window.dsVpnPer = p => { per = p; try { localStorage.setItem('ds_vpn_per', p); } catch (_) {} window.dsVpnPintar(); };
+    window.dsVpnNav = n => { const b = ref || new Date(); ref = !n ? new Date() : per === 'dia' ? mais(b, n) : per === 'semana' ? mais(b, 7 * n) : per === 'mes' ? new Date(b.getFullYear(), b.getMonth() + n, 15) : new Date(b.getFullYear() + n, 5, 15); window.dsVpnPintar(); };
+    window.dsVpnImportar = () => { if (typeof window.dsImpVendas === 'function') return window.dsImpVendas(); const s = $('vp-sec'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    window.vpnTeste = { juntar: d => juntar(janela(d || 0)), turnos, estado: () => ({ per, ref: ref && K(ref) }) };
+    // a importação do SAF-T volta a pintar "Vendas do período": o painel acompanha
+    let obs = null, t0 = 0;
+    const vigiar = () => { const vb = $('vp-box'); if (!vb || obs) return; obs = new MutationObserver(() => { clearTimeout(t0); t0 = setTimeout(window.dsVpnPintar, 60); }); obs.observe(vb, { childList: true }); };
+    setTimeout(vigiar, 0);
+    const oP = window.dsVpPintar;
+    if (typeof oP === 'function') window.dsVpPintar = function () { const r = oP.apply(this, arguments); window.dsVpnPintar(); return r; };
+    if (typeof switchTab === 'function') { const oT = switchTab; switchTab = function (t) { const x = oT.apply(this, arguments); if (t === 'sales') setTimeout(window.dsVpnPintar, 20); return x; }; }
 })();
 </script>
 
