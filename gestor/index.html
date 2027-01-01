@@ -248,10 +248,10 @@ function classificar(e) {
 }
 function pintar() {
   const nm = D.mensagens.filter(m => m.estado === 'nova').length, nf = FM.filter(m => !m.lida).length;
-  const T = [['geral', 'Visão geral'], ['clientes', 'Clientes'], ['mensagens', 'Mensagens' + (nm ? ` <span class="bd">${nm}</span>` : '')], ['cartoes', 'Cartões' + (nf ? ` <span class="bd">${nf}</span>` : '')], ['cancel', 'Cancelamentos'], ['pag', 'Pagamentos' + ((D.pedidos || []).filter(p => p.estado === 'pendente' || p.estado === 'cliente_pagou').length ? ` <span class="bd">${(D.pedidos || []).filter(p => p.estado === 'pendente' || p.estado === 'cliente_pagou').length}</span>` : '')], ['sites', 'Sites'], ['metricas', 'Métricas e erros'], ['def', 'Definições']];
+  const T = [['geral', 'Visão geral'], ['clientes', 'Clientes'], ['mensagens', 'Mensagens' + (nm ? ` <span class="bd">${nm}</span>` : '')], ['cartoes', 'Cartões' + (nf ? ` <span class="bd">${nf}</span>` : '')], ['cancel', 'Cancelamentos'], ['pag', 'Pagamentos' + ((D.pedidos || []).filter(p => p.estado === 'pendente' || p.estado === 'cliente_pagou').length ? ` <span class="bd">${(D.pedidos || []).filter(p => p.estado === 'pendente' || p.estado === 'cliente_pagou').length}</span>` : '')], ['reservas', 'Reservas'], ['sites', 'Sites'], ['metricas', 'Métricas e erros'], ['def', 'Definições']];
   $('#tabs').innerHTML = T.map(([k, t]) => `<button class="${k === tab ? 'on' : ''}" data-t="${k}">${t}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; pintar(); });
-  ({ geral: vGeral, clientes: vClientes, mensagens: vMensagens, cartoes: vCartoes, cancel: vCancel, pag: vPag, sites: vSites, metricas: vMetricas, def: vDef })[tab]();
+  ({ geral: vGeral, clientes: vClientes, mensagens: vMensagens, cartoes: vCartoes, cancel: vCancel, pag: vPag, reservas: vReservas, sites: vSites, metricas: vMetricas, def: vDef })[tab]();
 }
 
 // ---------- Fase 4: métricas anónimas (sem cookies nem IP) e erros da app ----------
@@ -344,6 +344,28 @@ async function abrirFicha(id) {
     toast('Ficha guardada.'); fechar(); vSites();
   };
   $('#gv').classList.add('on');
+}
+// ---------- reservas por cliente (sem dados pessoais: o servidor só devolve contagens por dia)
+let rvDiasG = 90;
+async function vReservas() {
+  $('#mn').innerHTML = '<p class="vazio">A carregar…</p>';
+  const { data, error } = await sb.rpc('admin_reservas', { p_dias: rvDiasG });
+  if (error) { $('#mn').innerHTML = '<p class="vazio">Não foi possível ler as reservas: ' + esc(error.message) + '</p>'; return; }
+  const L = (data || []).sort((a, b) => (b.proximas - a.proximas) || (b.total - a.total));
+  const hoje = new Date().toISOString().slice(0, 10);
+  const dd = d => new Date(d + 'T12:00:00').toLocaleDateString('pt-PT', { weekday: 'short', day: 'numeric', month: 'short' });
+  const ORI = { site: 'Site', google: 'Google', link: 'Link (Instagram/WhatsApp)', app: 'Na app' };
+  const soma = k => L.reduce((a, x) => a + (x[k] || 0), 0);
+  const chipsDias = (ds, max) => ds.length ? ds.slice(0, max).map(x => `<span class="pl ${x.d === hoje ? 'br' : 'n'}" title="${x.n} reserva${x.n > 1 ? 's' : ''}, ${x.p} pessoas">${esc(dd(x.d))} · ${x.n} · ${x.p} p</span>`).join(' ') + (ds.length > max ? ` <span class="sub" style="display:inline">+${ds.length - max} dias</span>` : '') : '<span class="sub" style="display:inline">—</span>';
+  $('#mn').innerHTML = `<div class="tools"><div class="chips">${[30, 90, 365].map(n => `<button class="${n === rvDiasG ? 'on' : ''}" data-rd="${n}">${n === 365 ? '1 ano' : n + ' dias'}</button>`).join('')}</div><span class="sub" style="display:inline;margin-left:auto">Só contagens por dia. Nomes, telefones e notas de quem reservou não aparecem aqui.</span></div>
+  <div class="grid k4">${kpi('Clientes com reservas', L.length, 'nos ' + (rvDiasG === 365 ? '365' : rvDiasG) + ' dias antes e depois de hoje')}${kpi('Próximas', soma('proximas'), soma('pessoas_prox') + ' pessoas')}${kpi('Por confirmar', soma('por_confirmar'), 'próximas, à espera do restaurante')}${kpi('Passadas', soma('passadas'), soma('canceladas') + ' canceladas ou não vieram')}</div>
+  ${L.length ? L.map(x => { const ds = x.dias || [], prox = ds.filter(d => d.d >= hoje), pas = ds.filter(d => d.d < hoje).reverse();
+    return `<div class="card rvc" style="margin-top:14px"><div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:200px"><h2 style="margin:0">${esc(x.nome)}</h2><span class="sub">${Object.entries(x.origem || {}).map(([k, n]) => (ORI[k] || esc(k)) + ' ' + n).join(' · ') || '—'}</span></div>
+      <div class="kv" style="grid-template-columns:repeat(4,minmax(80px,1fr));flex:2;min-width:280px"><div><span>Próximas</span><b>${x.proximas}</b></div><div><span>Pessoas</span><b>${x.pessoas_prox}</b></div><div><span>Passadas</span><b>${x.passadas}</b></div><div><span>Canceladas</span><b>${x.canceladas}</b></div></div></div>
+      <div class="row" style="border:0;align-items:flex-start"><b style="min-width:90px">Próximas</b><div style="display:flex;gap:6px;flex-wrap:wrap">${chipsDias(prox, 14)}</div></div>
+      <div class="row" style="border:0;align-items:flex-start"><b style="min-width:90px">Passadas</b><div style="display:flex;gap:6px;flex-wrap:wrap">${chipsDias(pas, 10)}</div></div></div>`; }).join('')
+    : '<div class="card" style="margin-top:14px"><p class="vazio">Ainda não há reservas neste período.</p></div>'}`;
+  $('#mn').querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { rvDiasG = +b.dataset.rd; vReservas(); });
 }
 // ---------- visão geral
 function vGeral() {

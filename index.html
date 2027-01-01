@@ -4324,7 +4324,7 @@ html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2E
         const SUPABASE_KEY = 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs';
         const CLOUD_TABLE = 'diostock_dados';
         // Fase 4: contagens anónimas e erros de JavaScript (sem dados pessoais nem conteúdo da conta) — ver /gestor/ › Métricas e erros
-        const DS_VERSAO = '2027.01.01d';   // mostrada no menu da conta e nas novidades; muda a cada atualização
+        const DS_VERSAO = '2027.01.01e';   // mostrada no menu da conta e nas novidades; muda a cada atualização
         function dsRpcAnon(fn, body) { try { fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify(body) }).catch(() => {}); } catch (_) {} }
         function dsEvento(ev) { dsRpcAnon('registar_evento', { p_site: 'app', p_pagina: '/', p_evento: ev }); }
         (function () {
@@ -21541,7 +21541,7 @@ var qrcode = function() {
 
     <script>
         // ---------- versão desta app (o aviso "Atualização pronta" e o que muda estão no bloco "ATUALIZAÇÕES POR PATCH", no fim)
-        const DS_BUILD = '1798809422';
+        const DS_BUILD = '1798812405';
         const DS_NOVIDADES = ["Site: 3 desenhos novos tirados dos sites que já fizemos (Balcão, Esplanada e Estúdio). Escolha em Site → Editar → Desenho; os seus textos, fotos e preços mantêm-se.", "Os sites já publicados não mudam: ficam no desenho Clássico até escolher outro.", "Equipa → Horário: entrada, pausa e saída, comparadas com a escala."];
         const DS_CRITICA = '';
         const DS_INTERRUPTORES = {};
@@ -37485,5 +37485,261 @@ html.dark .ph-m input, html.dark .ph-m select, html.dark .ph-m textarea { backgr
     }
 })();
 </script>
+<style id="rvv-css">
+#rvv-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#rvv-bar .rvv-f { display: flex; gap: 6px; flex-wrap: wrap; }
+#rvv-bar .rvv-f button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1.5px solid #E4DCCF; background: #fff; font: 700 13px 'Schibsted Grotesk', sans-serif; color: #5B4A40; }
+#rvv-bar .rvv-f button.on { border-color: #983808; background: #FBEDE6; color: #231F20; }
+#rvv-bar .rvv-f button i.d { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+#rvv-bar .rvv-f button b { font-weight: 800; }
+.rvv-voltar { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: #F1EAE0; font: 700 13px 'Schibsted Grotesk', sans-serif; color: #231F20; }
+#rvv-cal .rvv-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#rvv-cal .rvv-nav .nav { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid #E4DCCF; background: #fff; color: #231F20; }
+#rvv-cal .rvv-nav h4 { font: 800 17px 'Bricolage Grotesque', sans-serif; letter-spacing: -0.01em; color: #231F20; min-width: 170px; text-align: center; }
+#rvv-cal .rvv-res { font-size: 14px; color: #5B4A40; margin: 8px 0 12px; }
+#rvv-cal .rvv-res b { color: #231F20; }
+.rvv-sem { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.rvv-sem > button { text-align: left; background: #fff; border: 1.5px solid #E4DCCF; border-radius: 14px; padding: 10px; min-height: 150px; display: flex; flex-direction: column; gap: 6px; font-family: 'Schibsted Grotesk', sans-serif; }
+.rvv-sem > button:hover, .rvv-sem > button:focus-visible { border-color: #983808; }
+.rvv-sem > button.hj { box-shadow: inset 0 0 0 2px #983808; }
+.rvv-sem .cab { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.rvv-sem .cab b { font-size: 14px; font-weight: 800; color: #231F20; }
+.rvv-sem .cab small { font-size: 12px; color: #7A6A60; font-weight: 600; }
+.rvv-sem .tot { font-size: 12.5px; font-weight: 700; color: #5B4A40; }
+.rvv-sem .it { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: #231F20; min-width: 0; }
+.rvv-sem .it i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.rvv-sem .it span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rvv-sem .it.canc span { text-decoration: line-through; color: #7A6A60; }
+.rvv-sem .mais { font-size: 12px; font-weight: 700; color: #983808; }
+.rvv-sem .vz { font-size: 12.5px; color: #7A6A60; }
+.rvv-mes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.rvv-mes .dn { font-size: 12px; font-weight: 800; color: #7A6A60; text-align: center; padding: 2px 0; }
+.rvv-mes > button { background: #fff; border: 1.5px solid #E4DCCF; border-radius: 12px; min-height: 82px; padding: 6px 7px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; font-family: 'Schibsted Grotesk', sans-serif; text-align: left; }
+.rvv-mes > button.fora { opacity: .45; }
+.rvv-mes > button.hj { box-shadow: inset 0 0 0 2px #983808; }
+.rvv-mes > button:hover, .rvv-mes > button:focus-visible { border-color: #983808; }
+.rvv-mes .n { font-size: 13px; font-weight: 800; color: #231F20; }
+.rvv-mes .c { font-size: 12px; font-weight: 800; color: #983808; background: #FBEDE6; border-radius: 999px; padding: 1px 7px; }
+.rvv-mes .p { font-size: 11.5px; color: #5B4A40; font-weight: 600; }
+.rvv-mes .pe { font-size: 11px; font-weight: 800; color: #B45309; }
+@media (max-width: 760px) {
+    .rvv-sem { grid-template-columns: 1fr; }
+    .rvv-sem > button { min-height: 0; }
+    .rvv-mes { gap: 3px; }
+    .rvv-mes > button { min-height: 58px; padding: 4px; border-radius: 10px; align-items: center; }
+    .rvv-mes .c { font-size: 11px; padding: 0 6px; }
+    .rvv-mes .p { display: none; }
+    .rvv-mes .pe { font-size: 0; line-height: 0; }
+    .rvv-mes .pe::before { content: ''; display: block; width: 8px; height: 8px; border-radius: 50%; background: #B45309; margin-top: 2px; }
+}
+html.dark #rvv-bar .rvv-f button, html.dark .rvv-sem > button, html.dark .rvv-mes > button, html.dark #rvv-cal .rvv-nav .nav { background: #2A1B14; border-color: #44332A; color: #F2ECE4; }
+html.dark .rvv-sem .cab b, html.dark .rvv-sem .it, html.dark .rvv-mes .n, html.dark #rvv-cal .rvv-nav h4, html.dark #rvv-cal .rvv-res b { color: #F2ECE4; }
+html.dark #rvv-bar .rvv-f button.on { background: rgba(152,56,8,.28); color: #F2ECE4; }
+/* painel de reservas na aba Site */
+#ds-site-rvd { margin-top: 18px; background: #fff; border: 1px solid #E4DCCF; border-radius: 16px; padding: 16px; }
+#ds-site-rvd h3 { font: 800 20px 'Bricolage Grotesque', sans-serif; letter-spacing: -0.02em; color: #231F20; margin: 0; }
+#ds-site-rvd .sub { font-size: 13px; color: #7A6A60; margin: 2px 0 0; }
+#ds-site-rvd .topo { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; justify-content: space-between; }
+#ds-site-rvd .kp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+#ds-site-rvd .kp > div { border: 1px solid #E4DCCF; border-radius: 14px; padding: 10px 12px; background: #F6F3F0; }
+#ds-site-rvd .kp span { display: block; font-size: 12.5px; color: #5B4A40; font-weight: 700; }
+#ds-site-rvd .kp b { display: block; font: 800 24px 'Bricolage Grotesque', sans-serif; color: #231F20; margin-top: 2px; }
+#ds-site-rvd .kp small { display: block; font-size: 12px; font-weight: 700; color: #7A6A60; }
+#ds-site-rvd .kp small.up { color: #15803D; } #ds-site-rvd .kp small.dn { color: #B91C1C; }
+#ds-site-rvd .graf { display: flex; align-items: flex-end; gap: 3px; height: 120px; margin-top: 16px; padding-bottom: 20px; position: relative; }
+#ds-site-rvd .graf .col { flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; gap: 1px; position: relative; }
+#ds-site-rvd .graf .col i { flex: 1; border-radius: 4px 4px 0 0; background: #983808; min-height: 0; }
+#ds-site-rvd .graf .col i.ant { background: #E4DCCF; }
+#ds-site-rvd .graf .col em { position: absolute; bottom: -18px; left: 0; right: 0; text-align: center; font-style: normal; font-size: 10.5px; color: #7A6A60; font-weight: 700; }
+#ds-site-rvd .leg { display: flex; gap: 14px; font-size: 12px; color: #5B4A40; font-weight: 700; margin-top: 8px; }
+#ds-site-rvd .leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+#ds-site-rvd .ori { margin-top: 14px; display: grid; gap: 8px; }
+#ds-site-rvd .ori .l { display: grid; grid-template-columns: 170px 1fr 80px; gap: 10px; align-items: center; font-size: 13.5px; color: #231F20; }
+#ds-site-rvd .ori .l .b { height: 10px; border-radius: 999px; background: #F1EAE0; overflow: hidden; }
+#ds-site-rvd .ori .l .b i { display: block; height: 100%; background: #983808; border-radius: 999px; }
+#ds-site-rvd .ori .l span:last-child { text-align: right; font-weight: 800; }
+#ds-site-rvd .vz { margin-top: 14px; padding: 14px; border: 1.5px dashed #E4DCCF; border-radius: 14px; color: #5B4A40; font-size: 14px; }
+@media (max-width: 640px) { #ds-site-rvd .kp { grid-template-columns: 1fr 1fr; } #ds-site-rvd .ori .l { grid-template-columns: 110px 1fr 64px; } }
+html.dark #ds-site-rvd { background: #2A1B14; border-color: #44332A; }
+html.dark #ds-site-rvd h3, html.dark #ds-site-rvd .kp b, html.dark #ds-site-rvd .ori .l { color: #F2ECE4; }
+html.dark #ds-site-rvd .kp > div { background: #1F130E; border-color: #44332A; }
+</style>
+<script id="rvv-js">
+// ===================================================================== RESERVAS: VISTA DIA / SEMANA / MÊS + PAINEL NO SITE (01/01/2027)
+// Lê as mesmas reservas do Balcão (appState.reservas). Não muda o modelo de dados.
+(function () {
+    if (typeof rvPintar !== 'function') return;
+    const LS = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } };
+    const GRAVA = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+    let vista = LS('ds_rv_vista', 'dia'); if (!['dia', 'semana', 'mes'].includes(vista)) vista = 'dia';
+    let filtros = new Set(LS('ds_rv_filtros', 'conf,pend').split(',').filter(Boolean)); if (!filtros.size) filtros = new Set(['conf', 'pend']);
+    let voltarA = null;
+    const GRUPO = { confirmada: 'conf', chegou: 'conf', pendente: 'pend', cancelada: 'canc', falta: 'canc' };
+    const FILT = [['conf', 'Confirmadas', '#1D4ED8'], ['pend', 'Por confirmar', '#B45309'], ['canc', 'Canceladas', '#7A6A60']];
+    const COR = { conf: '#1D4ED8', pend: '#B45309', canc: '#94A3B8' };
+    const grupo = r => GRUPO[r.estado] || 'conf';
+    const ativa = r => grupo(r) !== 'canc';
+    const p2 = n => String(n).padStart(2, '0');
+    const iso = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+    const dt = s => new Date(s + 'T12:00:00');
+    const hojeIso = () => new Date().toISOString().slice(0, 10);   // igual ao resto do Balcão
+    const segunda = d => { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+    const E = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+    const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    const DS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+    const mesas = r => { try { return rvMesas(r).length; } catch (_) { return r.mesaId ? 1 : 0; } };
+    function periodo() {
+        const b = dt(rvDia);
+        if (vista === 'semana') { const s = segunda(b); return [...Array(7)].map((_, i) => { const x = new Date(s); x.setDate(s.getDate() + i); return iso(x); }); }
+        if (vista === 'mes') { const a = new Date(b.getFullYear(), b.getMonth(), 1, 12), f = new Date(b.getFullYear(), b.getMonth() + 1, 0, 12); const out = []; for (let x = new Date(a); x <= f; x.setDate(x.getDate() + 1)) out.push(iso(x)); return out; }
+        return [rvDia];
+    }
+    const daPer = ks => { const set = new Set(ks); return rvLista().filter(r => set.has(r.data)); };
+    const visiveis = L => L.filter(r => filtros.has(grupo(r)));
+    function resumo(L) {
+        const a = L.filter(ativa);
+        return { n: a.length, p: a.reduce((s, r) => s + (Number(r.pessoas) || 0), 0), m: a.reduce((s, r) => s + mesas(r), 0), pend: L.filter(r => grupo(r) === 'pend').length, canc: L.filter(r => grupo(r) === 'canc').length };
+    }
+    const txtRes = (o, semMesas) => `<b>${o.n}</b> reserva${o.n === 1 ? '' : 's'} · <b>${o.p}</b> pessoa${o.p === 1 ? '' : 's'}${semMesas ? '' : ` · <b>${o.m}</b> mesa${o.m === 1 ? '' : 's'} reservada${o.m === 1 ? '' : 's'}`}${o.pend ? ` · <b style="color:#B45309">${o.pend}</b> por confirmar` : ''}`;
+    function barra(card) {
+        const ks = periodo(), L = daPer(ks), cnt = { conf: 0, pend: 0, canc: 0 }; L.forEach(r => cnt[grupo(r)]++);
+        const html = `<div id="rvv-bar"><div class="ms-seg" role="group" aria-label="Ver reservas por">${[['dia', 'Dia'], ['semana', 'Semana'], ['mes', 'Mês']].map(([k, t]) => `<button type="button" class="${vista === k ? 'on' : ''}" data-rvv="${k}">${t}</button>`).join('')}</div>
+            <div class="rvv-f" role="group" aria-label="Mostrar">${FILT.map(([k, t, c]) => `<button type="button" class="${filtros.has(k) ? 'on' : ''}" data-rvf="${k}" aria-pressed="${filtros.has(k)}"><i class="d" style="background:${c}"></i>${t} <b>${cnt[k]}</b></button>`).join('')}</div>
+            ${vista === 'dia' && voltarA ? `<button type="button" class="rvv-voltar" data-rvback="1"><i class="fas fa-arrow-left"></i>Voltar ${voltarA === 'mes' ? 'ao mês' : 'à semana'}</button>` : ''}</div>`;
+        const old = document.getElementById('rvv-bar'); if (old) old.remove();
+        const sw = document.getElementById('rv-online');
+        if (sw) sw.insertAdjacentHTML('afterend', html); else card.insertAdjacentHTML('afterbegin', html);
+        const b = document.getElementById('rvv-bar');
+        b.querySelectorAll('[data-rvv]').forEach(x => x.onclick = () => window.rvVista(x.dataset.rvv));
+        b.querySelectorAll('[data-rvf]').forEach(x => x.onclick = () => window.rvFiltro(x.dataset.rvf));
+        const v = b.querySelector('[data-rvback]'); if (v) v.onclick = () => window.rvVista(voltarA);
+    }
+    function semana() {
+        const ks = periodo(), L = daPer(ks), hj = hojeIso();
+        const dias = ks.map((k, i) => {
+            const d = dt(k), Ld = visiveis(L.filter(r => r.data === k)).sort((a, b) => String(a.hora).localeCompare(String(b.hora))), o = resumo(L.filter(r => r.data === k));
+            const it = Ld.slice(0, 5).map(r => `<span class="it ${grupo(r)}"><i style="background:${COR[grupo(r)]}"></i><span>${E(r.hora || '')} ${E(r.nome || '')} · ${Number(r.pessoas) || 0}p</span></span>`).join('');
+            return `<button type="button" data-rvd="${k}" class="${k === hj ? 'hj' : ''}" aria-label="${DS[i]} ${d.getDate()}: ${o.n} reservas, ${o.p} pessoas. Abrir o dia."><span class="cab"><b>${DS[i]} ${d.getDate()}</b><small>${MES[d.getMonth()].slice(0, 3)}</small></span>
+                ${o.n || o.pend ? `<span class="tot">${o.n} res. · ${o.p} p${o.m ? ' · ' + o.m + ' mesa' + (o.m > 1 ? 's' : '') : ''}</span>` : ''}${it || '<span class="vz">Sem reservas</span>'}${Ld.length > 5 ? `<span class="mais">+${Ld.length - 5} mais</span>` : ''}</button>`;
+        }).join('');
+        const a = dt(ks[0]), z = dt(ks[6]);
+        return { titulo: `${a.getDate()}${a.getMonth() !== z.getMonth() ? ' ' + MES[a.getMonth()].slice(0, 3) : ''} – ${z.getDate()} ${MES[z.getMonth()].slice(0, 3)} ${z.getFullYear()}`, corpo: `<div class="rvv-sem">${dias}</div>`, res: resumo(L) };
+    }
+    function mes() {
+        const ks = periodo(), L = daPer(ks), hj = hojeIso(), b = dt(rvDia);
+        const ini = segunda(dt(ks[0])), cel = [];
+        for (let x = new Date(ini); cel.length < 42; x.setDate(x.getDate() + 1)) { cel.push(iso(x)); if (cel.length >= 35 && x.getMonth() !== b.getMonth() && x.getDay() === 0) break; }
+        const corpo = DS.map(d => `<div class="dn">${d}</div>`).join('') + cel.map(k => {
+            const d = dt(k), fora = d.getMonth() !== b.getMonth(), Lk = L.filter(r => r.data === k), v = visiveis(Lk), o = resumo(v), pend = v.filter(r => grupo(r) === 'pend').length, n = v.length;
+            return `<button type="button" data-rvd="${k}" class="${fora ? 'fora' : ''}${k === hj ? ' hj' : ''}" aria-label="${d.getDate()} de ${MES[d.getMonth()]}: ${n} reservas, ${o.p} pessoas. Abrir o dia."><span class="n">${d.getDate()}</span>${n ? `<span class="c">${n}</span><span class="p">${o.p} pessoa${o.p === 1 ? '' : 's'}</span>` : ''}${pend ? `<span class="pe">${pend} por confirmar</span>` : ''}</button>`;
+        }).join('');
+        return { titulo: `${MES[b.getMonth()][0].toUpperCase() + MES[b.getMonth()].slice(1)} ${b.getFullYear()}`, corpo: `<div class="rvv-mes">${corpo}</div>`, res: resumo(L) };
+    }
+    function decorar() {
+        const el = document.getElementById('balcao-reservas'); if (!el) return;
+        const card = el.querySelector('.bal-card'); if (!card) return;
+        barra(card);
+        const old = document.getElementById('rvv-cal'); if (old) old.remove();
+        if (vista === 'dia') {
+            const ks = new Set(['conf', 'pend', 'canc'].filter(k => !filtros.has(k)));
+            card.querySelectorAll('.rv[data-id]').forEach(row => { const r = rvLista().find(x => x.id === row.dataset.id); row.style.display = r && ks.has(grupo(r)) ? 'none' : ''; });
+            const esc = ks.size ? [...card.querySelectorAll('.rv[data-id]')].filter(r => r.style.display === 'none').length : 0;
+            let aviso = document.getElementById('rvv-esc'); if (aviso) aviso.remove();
+            if (esc) { const lista = card.querySelector('.rv[data-id]'); if (lista) lista.parentNode.insertAdjacentHTML('afterend', `<p id="rvv-esc" class="text-sm text-slate-500">${esc} reserva${esc > 1 ? 's' : ''} escondida${esc > 1 ? 's' : ''} pelo filtro.</p>`); }
+            return;
+        }
+        // semana / mês: esconde a lista do dia e mostra o calendário
+        [...card.children].forEach(c => { if (c.id !== 'rv-online' && c.id !== 'rvv-bar') c.dataset.rvvEsc = '1', c.style.display = 'none'; });
+        const v = vista === 'semana' ? semana() : mes();
+        card.insertAdjacentHTML('beforeend', `<div id="rvv-cal"><div class="rvv-nav"><button type="button" class="nav" data-rvn="-1" aria-label="${vista === 'mes' ? 'Mês' : 'Semana'} anterior"><i class="fas fa-chevron-left"></i></button><h4>${v.titulo}</h4><button type="button" class="nav" data-rvn="1" aria-label="${vista === 'mes' ? 'Mês' : 'Semana'} seguinte"><i class="fas fa-chevron-right"></i></button>
+            <button type="button" class="nav" style="width:auto;padding:0 14px;font-weight:800;font-size:13.5px" data-rvn="0">Hoje</button><button type="button" onclick="rvForm()" class="ml-auto px-4 py-2.5 rounded-full text-sm font-black text-white" style="background:#983808"><i class="fas fa-plus mr-1"></i>Nova reserva</button></div>
+            <p class="rvv-res">${txtRes(v.res)}. Toque num dia para ver as reservas e mudar o estado.</p>${v.corpo}</div>`);
+        const c = document.getElementById('rvv-cal');
+        c.querySelectorAll('[data-rvd]').forEach(b => b.onclick = () => window.rvIrDia(b.dataset.rvd));
+        c.querySelectorAll('[data-rvn]').forEach(b => b.onclick = () => window.rvNav(+b.dataset.rvn));
+    }
+    const oP = rvPintar;
+    rvPintar = function () {
+        const el = document.getElementById('balcao-reservas');
+        if (el) el.querySelectorAll('[data-rvv-esc]').forEach(c => { c.style.display = ''; delete c.dataset.rvvEsc; });
+        const x = oP.apply(this, arguments);
+        try { decorar(); } catch (e) { console.warn('reservas (vista)', e); }
+        return x;
+    };
+    window.rvVista = v => { if (v === 'dia') voltarA = null; vista = v; GRAVA('ds_rv_vista', v); rvPintar(); };
+    window.rvFiltro = k => { if (filtros.has(k)) { if (filtros.size > 1) filtros.delete(k); else return dsToast('Deixe pelo menos um filtro ligado.', true); } else filtros.add(k); GRAVA('ds_rv_filtros', [...filtros].join(',')); rvPintar(); };
+    window.rvIrDia = k => { voltarA = vista === 'dia' ? null : vista; rvDia = k; vista = 'dia'; rvPintar(); const el = document.getElementById('balcao-reservas'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+    window.rvNav = n => { if (!n) rvDia = hojeIso(); else { const d = dt(rvDia); if (vista === 'mes') { d.setDate(1); d.setMonth(d.getMonth() + n); } else d.setDate(d.getDate() + 7 * n); rvDia = iso(d); } rvPintar(); };
+    window.rvvTeste = { periodo, resumo: () => resumo(daPer(periodo())), estado: () => ({ vista, filtros: [...filtros], rvDia, voltarA }) };
+
+    // ------------------------------------------------------------------ painel "Reservas do site" na aba Site
+    let per = LS('ds_site_rvd_per', 'mes'); if (!['semana', 'mes', 'ano'].includes(per)) per = 'mes';
+    let cache = null, lidoEm = 0, aLer = null;
+    const ORI = [['site', 'Site'], ['google', 'Google'], ['link', 'Link (Instagram, WhatsApp…)'], ['app', 'Na app (telefone, ao balcão)']];
+    async function ler() {
+        if (cache && Date.now() - lidoEm < 60000) return cache;
+        if (aLer) return aLer;
+        aLer = (async () => {
+            const dono = typeof dataOwnerId !== 'undefined' && dataOwnerId;
+            if (typeof sb !== 'undefined' && sb && dono) {
+                try {
+                    const desde = new Date(); desde.setFullYear(desde.getFullYear() - 2);
+                    const { data, error } = await sb.from('reservas_site').select('data,pessoas,estado,origem').eq('dono_id', dono).gte('data', iso(desde)).limit(20000);
+                    if (!error && Array.isArray(data)) { cache = { L: data, fonte: 'servidor' }; lidoEm = Date.now(); return cache; }
+                } catch (_) {}
+            }
+            cache = { L: rvLista().map(r => ({ data: r.data, pessoas: r.pessoas, estado: r.estado, origem: r.origem || 'app' })), fonte: 'aparelho' }; lidoEm = Date.now(); return cache;
+        })();
+        try { return await aLer; } finally { aLer = null; }
+    }
+    function janela(p, desloc) {   // [início, fim] do período atual (desloc 0) ou anterior (desloc -1)
+        const h = dt(hojeIso());
+        if (p === 'semana') { const s = segunda(h); s.setDate(s.getDate() + 7 * desloc); const f = new Date(s); f.setDate(s.getDate() + 6); return [s, f]; }
+        if (p === 'mes') { const s = new Date(h.getFullYear(), h.getMonth() + desloc, 1, 12), f = new Date(h.getFullYear(), h.getMonth() + desloc + 1, 0, 12); return [s, f]; }
+        return [new Date(h.getFullYear() + desloc, 0, 1, 12), new Date(h.getFullYear() + desloc, 11, 31, 12)];
+    }
+    const dentro = (L, [a, b]) => { const x = iso(a), y = iso(b); return L.filter(r => r.data >= x && r.data <= y); };
+    const num = L => L.filter(r => GRUPO[r.estado] !== 'canc');
+    const pess = L => num(L).reduce((s, r) => s + (Number(r.pessoas) || 0), 0);
+    function varTxt(a, b, suf) { if (!b) return a ? `<small>${suf} sem reservas</small>` : `<small>igual ${suf}</small>`; const v = Math.round((a - b) / b * 100); return `<small class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v > 0 ? '+' : ''}${v}% vs ${suf}</small>`; }
+    function grafico(atual, ant, p) {
+        let gr = [];
+        if (p === 'ano') gr = [...Array(12)].map((_, m) => ({ e: MES[m].slice(0, 3), a: num(atual).filter(r => +r.data.slice(5, 7) === m + 1).length, b: num(ant).filter(r => +r.data.slice(5, 7) === m + 1).length }));
+        else { const [s, f] = janela(p, 0), [s2] = janela(p, -1), n = Math.round((f - s) / 864e5) + 1; gr = [...Array(p === 'semana' ? 7 : 31)].slice(0, p === 'semana' ? 7 : Math.max(n, Math.round((janela(p, -1)[1] - s2) / 864e5) + 1)).map((_, i) => { const d1 = new Date(s); d1.setDate(s.getDate() + i); const d2 = new Date(s2); d2.setDate(s2.getDate() + i); return { e: p === 'semana' ? DS[i] : (i % 5 === 0 ? String(i + 1) : ''), a: i < n ? num(atual).filter(r => r.data === iso(d1)).length : 0, b: num(ant).filter(r => r.data === iso(d2)).length }; }); }
+        const mx = Math.max(1, ...gr.map(g => Math.max(g.a, g.b)));
+        return `<div class="graf" role="img" aria-label="Reservas por ${p === 'ano' ? 'mês' : 'dia'}: este período e o anterior">${gr.map(g => `<div class="col" title="${g.a} (anterior: ${g.b})"><i class="ant" style="height:${g.b / mx * 100}%"></i><i style="height:${g.a / mx * 100}%"></i><em>${g.e}</em></div>`).join('')}</div>`;
+    }
+    async function painel() {
+        const pag = document.querySelector('#tab-site .ds-pag'); if (!pag) return;
+        let box = document.getElementById('ds-site-rvd');
+        if (!box) { pag.insertAdjacentHTML('beforeend', '<section id="ds-site-rvd" aria-labelledby="ds-site-rvd-h"></section>'); box = document.getElementById('ds-site-rvd'); }
+        if (!box.innerHTML) box.innerHTML = '<p class="sub">A ler as reservas…</p>';
+        const { L, fonte } = await ler();
+        const at = dentro(L, janela(per, 0)), an = dentro(L, janela(per, -1));
+        const suf = per === 'semana' ? 'semana passada' : per === 'mes' ? 'mês passado' : 'ano passado';
+        const online = l => num(l).filter(r => r.origem && r.origem !== 'app');
+        const [s, f] = janela(per, 0);
+        const titulo = per === 'semana' ? `Semana de ${s.getDate()} ${MES[s.getMonth()].slice(0, 3)} a ${f.getDate()} ${MES[f.getMonth()].slice(0, 3)}` : per === 'mes' ? `${MES[s.getMonth()][0].toUpperCase() + MES[s.getMonth()].slice(1)} ${s.getFullYear()}` : `Ano ${s.getFullYear()}`;
+        const porO = ORI.map(([k, t]) => [t, num(at).filter(r => (r.origem || 'app') === k).length]);
+        const mxO = Math.max(1, ...porO.map(x => x[1]));
+        const canc = at.filter(r => GRUPO[r.estado] === 'canc').length;
+        box.innerHTML = `<div class="topo"><div><h3 id="ds-site-rvd-h">Reservas</h3><p class="sub">${E(titulo)} · pelo dia da reserva, comparado com o ${E(suf)}. Canceladas e "não veio" não contam.</p></div>
+            <div class="ms-seg" role="group" aria-label="Período">${[['semana', 'Semana'], ['mes', 'Mês'], ['ano', 'Ano']].map(([k, t]) => `<button type="button" class="${per === k ? 'on' : ''}" data-rvdp="${k}">${t}</button>`).join('')}</div></div>
+          ${!L.length ? `<div class="vz">Ainda não há reservas. Quando os clientes reservarem pelo site, Google ou pelo link, aparecem aqui. <button type="button" class="font-bold underline" style="color:#983808" onclick="rvLink()">Ver o link de reservas</button></div>` : `
+          <div class="kp"><div><span>Reservas</span><b>${num(at).length}</b>${varTxt(num(at).length, num(an).length, suf)}</div><div><span>Pessoas</span><b>${pess(at)}</b>${varTxt(pess(at), pess(an), suf)}</div>
+            <div><span>Online (site, Google, link)</span><b>${online(at).length}</b>${varTxt(online(at).length, online(an).length, suf)}</div><div><span>Canceladas ou não vieram</span><b>${canc}</b><small>${an.filter(r => GRUPO[r.estado] === 'canc').length} no ${E(suf)}</small></div></div>
+          ${grafico(at, an, per)}<div class="leg"><span><i style="background:#983808"></i>Este período</span><span><i style="background:#E4DCCF"></i>${E(suf[0].toUpperCase() + suf.slice(1))}</span></div>
+          <div class="ori">${porO.map(([t, n]) => `<div class="l"><span>${E(t)}</span><span class="b"><i style="width:${n / mxO * 100}%"></i></span><span>${n}</span></div>`).join('')}</div>
+          <p class="sub" style="margin-top:10px">WhatsApp e Instagram usam o mesmo link, por isso aparecem juntos em "Link".${fonte === 'aparelho' ? ' Sem ligação: números deste aparelho.' : ''}</p>`}`;
+        box.querySelectorAll('[data-rvdp]').forEach(b => b.onclick = () => { per = b.dataset.rvdp; GRAVA('ds_site_rvd_per', per); painel(); });
+    }
+    window.dsSiteReservasPainel = () => { cache = null; return painel(); };
+    if (typeof switchTab === 'function') {
+        const oT = switchTab;
+        switchTab = function (t) { const x = oT.apply(this, arguments); if (t === 'site') setTimeout(() => painel().catch(e => console.warn(e)), 30); return x; };
+    }
+})();
+</script>
+
 </body>
 </html>
