@@ -17,7 +17,7 @@ const html = fs.readFileSync(F, 'utf8');
     testar('a página no repositório é igual à que o gerador faz agora', depois === antes);
     fs.rmSync(tmp, { recursive: true, force: true });
 }
-testar('etiquetas og completas e imagem de partilha 1200×630', ['og:title', 'og:description', 'og:image" content="https://diostock.pt/conhecer/restaurante/og.jpg', 'og:image:width" content="1200', 'og:image:height" content="630', 'og:url', 'twitter:card" content="summary_large_image'].every(k => html.includes(k)) && fs.statSync(path.join(raiz, 'conhecer/restaurante/og.jpg')).size > 10000);
+testar('etiquetas og completas e imagem de partilha 1200×630', ['og:title', 'og:description', 'og:image" content="https://diostock.pt/conhecer/restaurante/og.jpg?v=', 'og:image:width" content="1200', 'og:image:height" content="630', 'og:url', 'twitter:card" content="summary_large_image'].every(k => html.includes(k)) && fs.statSync(path.join(raiz, 'conhecer/restaurante/og.jpg')).size > 10000);
 {
     const proibido = ['937', '+351', 'mailto:', 'NIF', '51938047', 'Calendario Virtuoso', 'Alfarrobeira', 'Dimitrije', 'avaliacoes', 'estrelas', 'ayjhifvby3', 'reservar/?r=', 'supabase', 'sb_publishable', 'bbrunchcascais', 'Herculano'];
     const achados = proibido.filter(p => html.includes(p));

@@ -26,7 +26,9 @@ c.tema.anim = 'suave';
 
 const titulo = 'BBrunch · Restaurante de exemplo do Dio\'Stock';
 const desc = 'Um restaurante de exemplo feito no Dio\'Stock: site com a carta completa, fotos dos pratos e o desenho Vila. Veja antes de decidir.';
-const og = fs.existsSync(path.join(raiz, 'conhecer/restaurante/og.jpg')) ? U + 'og.jpg' : BASE + 'diostock-og.png?v=3';
+const ogF = path.join(raiz, 'conhecer/restaurante/og.jpg');
+// ?v= com o resumo da imagem: se a imagem mudar, o WhatsApp vai buscá-la de novo (regra do verificar-og)
+const og = fs.existsSync(ogF) ? U + 'og.jpg?v=' + req('node:crypto').createHash('sha1').update(fs.readFileSync(ogF)).digest('hex').slice(0, 8) : BASE + 'diostock-og.png?v=3';
 const barra = `<div class="ex-r" role="note"><span><b>Restaurante de exemplo</b> feito no Dio'Stock com a carta e as fotos da BBrunch (autorizadas). Nada aqui é enviado.</span><a href="${BASE}conhecer/#exemplos">Voltar aos exemplos</a><a class="p" href="${BASE}">Experimentar o Dio'Stock</a></div>`;
 const cssBarra = `.ex-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px max(5vw,18px);background:#231F20;color:#F6F3F0;font:500 14px/1.4 'Figtree',system-ui,sans-serif}.ex-r span{flex:1;min-width:220px}.ex-r a{color:#F6F3F0;font-weight:700;text-decoration:underline;text-underline-offset:3px}.ex-r a.p{background:#983808;color:#fff;text-decoration:none;border-radius:999px;padding:8px 14px}`;
 const meta = `<title>${esc(titulo)}</title>
