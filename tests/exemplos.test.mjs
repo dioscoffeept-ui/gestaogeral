@@ -73,9 +73,9 @@ async function abrir(w, h, url) {
 {
     const { ctx, page } = await abrir(1280, 900, 'conhecer/');
     const s = await page.evaluate(() => { const x = document.getElementById('exemplos'); return x ? { t: x.textContent.replace(/\s+/g, ' '), links: [...x.querySelectorAll('a')].map(a => a.getAttribute('href')), imgs: [...x.querySelectorAll('img')].map(i => [i.getAttribute('src'), i.naturalWidth]) } : null; });
-    testar('página comercial: secção "Veja antes de decidir" com o café de exemplo e a Dio’s Coffee', !!s && /Café de exemplo/.test(s.t) && /Dio’s Coffee/.test(s.t), s && s.t.slice(0, 200));
-    testar('links: app de exemplo sem conta, site do café de exemplo e site da Dio’s Coffee', !!s && s.links.includes('../?exemplo=cafe') && s.links.includes('https://diostock.pt/s/dio-stock/') && s.links.includes('https://dioscoffee.pt/'), s && s.links);
-    testar('capturas reais carregam (ficha, site do exemplo, carta da Dio’s Coffee)', !!s && s.imgs.length === 3 && s.imgs.every(([, w]) => w > 0), s && s.imgs);
+    testar('página comercial: secção "Veja antes de decidir" com o café de exemplo e o restaurante de exemplo (BBrunch)', !!s && /Café de exemplo/.test(s.t) && /Restaurante de exemplo: BBrunch/.test(s.t), s && s.t.slice(0, 200));
+    testar('links: app de exemplo sem conta, site do café de exemplo e site do restaurante de exemplo', !!s && s.links.includes('../?exemplo=cafe') && s.links.includes('https://diostock.pt/s/dio-stock/') && s.links.includes('restaurante/'), s && s.links);
+    testar('capturas reais carregam (ficha, site do café de exemplo, site do restaurante de exemplo)', !!s && s.imgs.length === 3 && s.imgs.every(([, w]) => w > 0), s && s.imgs);
     testar('preço: 20 € por mês + 100 € de arranque', !!s && /20 € por mês, tudo incluído, mais 100 € de arranque/.test(s.t));
     testar('menu do topo com "Exemplos" e link no início para a app de exemplo', await page.evaluate(() => !![...document.querySelectorAll('.top nav a')].find(a => a.getAttribute('href') === '#exemplos') && !!document.querySelector('.hero a[href="../?exemplo=cafe"]')));
     if (CAPS) { await page.evaluate(() => document.getElementById('exemplos').scrollIntoView()); await page.waitForTimeout(400); await page.screenshot({ path: path.join(CAPS, 'conhecer-exemplos-computador.png') }); }

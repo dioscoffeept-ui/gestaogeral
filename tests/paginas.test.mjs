@@ -28,7 +28,7 @@ const textos = h => [...h.matchAll(/>([^<>]+)<\/a>/g)].map(m => m[1]);
 
 // ---------------------------------------------------------------- 1. desenho: páginas
 {
-    testar('conjuntos de letras: os 6 de antes (com Editorial e Suave) e as 2 dos desenhos novos', Object.keys(S.FONTES).length === 8 && S.FONTES.editorial && S.FONTES.suave && S.FONTES.balcao && S.FONTES.esplanada);
+    testar('conjuntos de letras: os 6 de antes (com Editorial e Suave) e as 3 dos desenhos novos (com Vila)', Object.keys(S.FONTES).length === 9 && S.FONTES.editorial && S.FONTES.suave && S.FONTES.balcao && S.FONTES.esplanada && S.FONTES.vila);
     for (const m of ['cafe', 'restaurante', 'brunch']) {
         const c = cheio(m), L = S.paginasComConteudo(c, VIVO).map(p => p.k);
         testar(`${m}: site novo já vem em várias páginas`, c.paginas.modo === 'varias' && L[0] === 'inicio' && L.includes('menu') && L.includes('contactos'), L);
