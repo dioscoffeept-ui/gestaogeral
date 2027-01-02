@@ -129,5 +129,39 @@ for (const [w, h] of [[1280, 900], [390, 844]]) {
     testar('2 semanas: semana seguinte sem folha continua calculada pela app', await page.evaluate(() => !((appState.equipa.tipsCfg['2026-12-21'] || {}).excel)));
     await page.close();
 }
+// ---------------------------------------------------- as duas folhas do cliente (mesmos números, nomes fictícios): 14–20 dez 321,61 € e 21–27 dez 372,91 €
+// Na 21–27 a folha dá 4 cêntimos a mais nos dias (Aurora, Bruno, Celeste, Elsa): "A receber" manda e os acertos ficam marcados.
+{
+    const F2 = FX('tips-folha-2semanas-teste.csv');
+    const page = await abrir(1280, 900);
+    await page.evaluate(() => { const e = appState.equipa; e.staff = ['Aurora', 'Bruno', 'Celeste', 'Dário', 'Elsa', 'Fábio', 'Glória', 'Hugo', 'Íris', 'Jorge', 'Kátia', 'Lino', 'Mafalda', 'Nuno', 'Olga', 'Pedro', 'Quitéria', 'Rúben'].map((n, i) => ({ id: 'r' + i, nome: n, area: 'Sala', tipsModo: 'trabalha' })).concat([{ id: 'fx', nome: 'Fixo', area: 'Sala', tipsModo: 'sempre' }]); e.escala = {}; eqSeg = new Date(2026, 11, 14); eqPintar(); });
+    await carregar(page, F2);
+    await page.evaluate(() => eqGrelhaEscolher(0, 1)); await page.waitForTimeout(300);
+    await page.click('#eqg-so'); await page.waitForTimeout(400);
+    const pv = await page.evaluate(() => ({ b: document.getElementById('eqx-ok').textContent.trim(), dis: document.getElementById('eqx-ok').disabled, tot: [...document.querySelectorAll('.eqg-sov tr.tot')].map(tr => [...tr.cells].slice(1, 3).map(c => c.textContent).join('=')), aj: (document.getElementById('eqg-aj') || {}).innerText || '', ok: !!document.getElementById('eqg-so-ok') }));
+    testar('folhas do cliente: 321,61 € e 372,91 €, folha = app nas duas', pv.tot.join('|') === '321,61 €=321,61 €|372,91 €=372,91 €', pv.tot);
+    testar('folhas do cliente: 0 diferenças e pode pôr as 2 semanas', pv.ok && !pv.dis && /\(2 semanas\)/.test(pv.b), pv);
+    testar('21–27: 4 acertos de arredondamento (4 cêntimos) marcados, "A receber" manda', /4 acertos de arredondamento \(4 cêntimos\): "A receber" manda/.test(pv.aj) && /Aurora, terça: 10,33 € → 10,32 €/.test(pv.aj) && /Bruno, quarta: 3,97 € → 3,96 €/.test(pv.aj) && /Celeste, sábado: 14,99 € → 14,98 €/.test(pv.aj) && /Elsa, terça: 10,33 € → 10,32 €/.test(pv.aj), pv.aj);
+    await page.evaluate(() => document.getElementById('eqg-aj').scrollIntoView({ block: 'center' })); await page.screenshot({ path: '/tmp/p6/so-acertos-computador.png' });
+    await page.click('#eqx-ok'); await page.waitForTimeout(500);
+    const r = await page.evaluate(() => { const o = {}; for (const seg of ['2026-12-14', '2026-12-21']) { const r = eqCalcular(eqData(seg)); o[seg] = { total: Math.round(Object.values(r.res).reduce((a, x) => a + x.total, 0) * 100), rec: Math.round(r.total * 100), au: r.res.r0 && r.res.r0.total, auD: r.res.r0 && r.res.r0.dias, el: r.res.r4 && r.res.r4.total, fx: r.res.fx ? r.res.fx.total : 0, aj: (appState.equipa.tipsCfg[seg].excel || {}).ajustes }; } return o; });
+    testar('depois de pôr: 14–20 paga 32161 cêntimos, 21–27 paga 37291 cêntimos, o fixo 0', r['2026-12-14'].total === 32161 && r['2026-12-21'].total === 37291 && r['2026-12-14'].fx === 0 && r['2026-12-21'].fx === 0, r);
+    testar('depois de pôr: Aurora 65,53 € (A receber) com terça 10,32 €', r['2026-12-21'].au === 65.53 && r['2026-12-21'].auD[1] === 10.32 && r['2026-12-21'].el === 34.62, r['2026-12-21']);
+    testar('os acertos ficam guardados na semana (0 na 14–20, 4 na 21–27)', r['2026-12-14'].aj === 0 && r['2026-12-21'].aj === 4, r);
+    await page.evaluate(() => { document.getElementById('ds-toast2').classList.remove('on'); eqSeg = new Date(2026, 11, 21); eqPintar(); }); await page.waitForTimeout(200);
+    testar('Tips da 21–27 diz "4 acertos de arredondamento"', await page.evaluate(() => /4 acertos de arredondamento \("A receber" manda\)/.test(document.querySelector('#eq-corpo .eq-xls').textContent)));
+    await page.close();
+    // mais de 2 cêntimos numa pessoa já não é arredondamento: bloqueia
+    const mau = fs.readFileSync(F2, 'utf8').replace(/(;Aurora;;;X;X;0;X;X;)10,33/, '$110,43');
+    fs.writeFileSync(path.join(tmp, 'folha-mau.csv'), mau);
+    const p2 = await abrir(1280, 900);
+    await p2.evaluate(() => { const e = appState.equipa; e.staff = ['Aurora', 'Bruno', 'Celeste', 'Dário', 'Elsa', 'Fábio', 'Glória', 'Hugo', 'Íris', 'Jorge', 'Kátia', 'Lino', 'Mafalda', 'Nuno', 'Olga', 'Pedro', 'Quitéria', 'Rúben'].map((n, i) => ({ id: 'r' + i, nome: n, area: 'Sala', tipsModo: 'trabalha' })); eqPintar(); });
+    await carregar(p2, path.join(tmp, 'folha-mau.csv'));
+    await p2.evaluate(() => eqGrelhaEscolher(1, 1)); await p2.waitForTimeout(300);
+    await p2.click('#eqg-so'); await p2.waitForTimeout(300);
+    const m = await p2.evaluate(() => ({ dis: document.getElementById('eqx-ok').disabled, t: (document.querySelector('.eqg-sov .eq-tx-erro') || {}).innerText || '' }));
+    testar('11 cêntimos a mais numa pessoa: é diferença e não deixa pôr', m.dis && /Aurora: na folha os dias somam 65,64 € mas "A receber" diz 65,53 €/.test(m.t), m);
+    await p2.close();
+}
 await browser.close(); fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`\n${ok} certos, ${falhas} errados`); process.exit(falhas ? 1 : 0);

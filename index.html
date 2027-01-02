@@ -4335,7 +4335,7 @@ html.dark #ds-abre .ab-off{color:#C9BBAF}html.dark #ds-abre .ab-off b{color:#F2E
         const SUPABASE_KEY = 'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs';
         const CLOUD_TABLE = 'diostock_dados';
         // Fase 4: contagens anónimas e erros de JavaScript (sem dados pessoais nem conteúdo da conta) — ver /gestor/ › Métricas e erros
-        const DS_VERSAO = '2027.01.02f';   // mostrada no menu da conta e nas novidades; muda a cada atualização
+        const DS_VERSAO = '2027.01.03a';   // mostrada no menu da conta e nas novidades; muda a cada atualização
         function dsRpcAnon(fn, body) { try { fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify(body) }).catch(() => {}); } catch (_) {} }
         function dsEvento(ev) { dsRpcAnon('registar_evento', { p_site: 'app', p_pagina: '/', p_evento: ev }); }
         (function () {
@@ -21560,7 +21560,7 @@ var qrcode = function() {
 
     <script>
         // ---------- versão desta app (o aviso "Atualização pronta" e o que muda estão no bloco "ATUALIZAÇÕES POR PATCH", no fim)
-        const DS_BUILD = '1798842964';
+        const DS_BUILD = '1798885111';
         const DS_NOVIDADES = ["Site: 3 desenhos novos tirados dos sites que já fizemos (Balcão, Esplanada e Estúdio). Escolha em Site → Editar → Desenho; os seus textos, fotos e preços mantêm-se.", "Os sites já publicados não mudam: ficam no desenho Clássico até escolher outro.", "Equipa → Horário: entrada, pausa e saída, comparadas com a escala."];
         const DS_CRITICA = '';
         const DS_INTERRUPTORES = {};
@@ -33010,9 +33010,10 @@ html.dark .eqg-per { background: #1F130E; border-color: #44332A; } html.dark .eq
         });
         if (op.so) escolhidas().forEach(w => {
             const sg = eqKey(w.seg), pes = {}; let fora = 0;
-            w.g.pessoas.forEach(p => { const c = xlCent(p), sid = sidDe(p.k); if (!sid) { fora += c.t; return; } if (pes[sid]) { pes[sid].t += c.t; if (pes[sid].d && c.d) pes[sid].d = pes[sid].d.map((x, i) => x + c.d[i]); } else pes[sid] = c; });
+            w.g.pessoas.forEach(p => { const c = JSON.parse(JSON.stringify(xlCentW(w, p))), sid = sidDe(p.k); if (!sid) { fora += c.t; return; } if (pes[sid]) { pes[sid].t += c.t; if (pes[sid].d && c.d) pes[sid].d = pes[sid].d.map((x, i) => x + c.d[i]); } else pes[sid] = c; });
             const tot = w.g.totalExcel != null ? Math.round(w.g.totalExcel * 100) : Object.values(pes).reduce((a, x) => a + x.t, fora);
-            e.tipsCfg[sg] = Object.assign({}, e.tipsCfg[sg] || e.tipsCfg._ultimo || {}, { modo: 'turno', excel: { nome: G.nome, em: new Date().toISOString(), pessoas: pes, fora, total: tot } });
+            const ajs = xlSemana(w).aj.length;
+            e.tipsCfg[sg] = Object.assign({}, e.tipsCfg[sg] || e.tipsCfg._ultimo || {}, { modo: 'turno', excel: { nome: G.nome, em: new Date().toISOString(), pessoas: pes, fora, total: tot, ajustes: ajs } });
         });
         if (op.tips) P.tips.forEach(l => { if (l.est === 'igual' || (l.est === 'dif' && !op.subst)) return; const t = (e.tips[l.k] = e.tips[l.k] || {}); (t.t = t.t || {})[l.tid] = l.v; });
         if (op.esc) P.esc.forEach(l => {
@@ -33094,16 +33095,49 @@ html.dark .eqg-per { background: #1F130E; border-color: #44332A; } html.dark .eq
         try { soPintar(box, R, semLig); } catch (err) { console.warn(err); }
     }
     // ---------------------------------------------------------------- "Seguir só valores do Excel"
-    const xlCent = p => { const d = p.dias ? [0, 1, 2, 3, 4, 5, 6].map(i => Math.round((p.dias[i] || 0) * 100)) : null; return { t: p.excel != null ? Math.round(p.excel * 100) : d ? d.reduce((a, x) => a + x, 0) : 0, d }; };
+    const xlCent0 = p => { const d = p.dias ? [0, 1, 2, 3, 4, 5, 6].map(i => Math.round((p.dias[i] || 0) * 100)) : null; return { t: p.excel != null ? Math.round(p.excel * 100) : d ? d.reduce((a, x) => a + x, 0) : 0, d }; };
+    // "A receber" manda. Se os dias de uma pessoa somarem 1 ou 2 cêntimos diferente (arredondamento da folha), acerta-se
+    // o dia onde a folha deu cêntimos a mais (ou a menos) face à gorjeta desse dia; cada acerto fica marcado. Mais do que isso é diferença.
+    const AJ_MAX = 2;
+    function xlSemana(w) {
+        if (w._xl) return w._xl;
+        const m = new Map(), aj = [], grandes = [];
+        const gDia = [0, 1, 2, 3, 4, 5, 6].map(d => Math.round(w.g.cols.filter(x => x.d === d).reduce((a, x) => a + (w.g.tips[x.c] || 0), 0) * 100));
+        const cs = w.g.pessoas.map(p => ({ p, c: xlCent0(p) }));
+        const exc = [0, 1, 2, 3, 4, 5, 6].map(d => cs.reduce((a, x) => a + (x.c.d ? x.c.d[d] : 0), 0) - gDia[d]);   // cêntimos dados a mais em cada dia
+        cs.forEach(({ p, c }) => {
+            if (c.d && p.excel != null) {
+                let delta = c.t - c.d.reduce((a, x) => a + x, 0);
+                if (delta && Math.abs(delta) <= AJ_MAX) {
+                    c.d = c.d.slice(); c.aj = [];
+                    while (delta) {
+                        const sg = delta < 0 ? -1 : 1;
+                        const ds = [0, 1, 2, 3, 4, 5, 6].filter(d => sg < 0 ? c.d[d] > 0 : c.d[d] > 0 || exc[d] < 0)
+                            .sort((a, b) => (sg < 0 ? exc[b] - exc[a] : exc[a] - exc[b]) || c.d[b] - c.d[a] || a - b);
+                        const d = ds[0]; if (d === undefined) break;
+                        const de = c.d[d]; c.d[d] += sg; exc[d] += sg; delta -= sg;
+                        const ja = c.aj.find(x => x.d === d); if (ja) ja.para = c.d[d]; else c.aj.push({ d, de, para: c.d[d] });
+                    }
+                    c.aj.forEach(x => aj.push({ nome: p.nome, d: x.d, de: x.de, para: x.para }));
+                } else if (delta) grandes.push({ p, soma: c.d.reduce((a, x) => a + x, 0) });
+            }
+            m.set(p, c);
+        });
+        return (w._xl = { m, aj, grandes });
+    }
+    const xlCentW = (w, p) => xlSemana(w).m.get(p) || xlCent0(p);
+    const xlCent = xlCent0;
     const temValores = () => pessoasG().some(p => p.excel != null) || escolhidas().some(w => w.g.pessoas.some(p => p.dias));
     // compara, semana a semana, o que a folha diz com o que a app vai mostrar; devolve as linhas e as diferenças
     function soVerificar(R) {
-        const e = eqDados(), out = { sem: [], difs: [] };
+        const e = eqDados(), out = { sem: [], difs: [], aj: [] };
         R.forEach(({ w, r }) => {
             const lin = [], sids = new Set(); let somaEx = 0, somaApp = 0, fora = 0;
+            const XS = xlSemana(w);
+            XS.grandes.forEach(({ p, soma }) => out.difs.push(`${eqSemanaTxt(w.seg)} · ${p.nome}: na folha os dias somam ${eqEur(soma / 100)} mas "A receber" diz ${eqEur(p.excel)}.`));
+            XS.aj.forEach(a => out.aj.push({ sem: eqSemanaTxt(w.seg), ...a }));
             w.g.pessoas.forEach(p => {
-                const c = xlCent(p), ex = c.t / 100, sid = sidDe(p.k); somaEx += ex;
-                if (p.dias && p.excel != null) { const sd = r2(c.d.reduce((a, x) => a + x, 0) / 100); if (Math.abs(sd - p.excel) >= 0.005) out.difs.push(`${eqSemanaTxt(w.seg)} · ${p.nome}: na folha os dias somam ${eqEur(sd)} mas "A receber" diz ${eqEur(p.excel)}.`); }
+                const c = xlCentW(w, p), ex = c.t / 100, sid = sidDe(p.k); somaEx += ex;
                 if (!sid) { fora += ex; lin.push({ nome: p.nome, ex, app: null, fora: true }); return; }
                 sids.add(sid); const a = r.res[sid] ? r2(r.res[sid].total) : 0; somaApp += a;
                 if (Math.abs(a - ex) >= 0.005) out.difs.push(`${eqSemanaTxt(w.seg)} · ${p.nome}: folha ${eqEur(ex)}, app ${eqEur(a)}.`);
@@ -33130,7 +33164,8 @@ html.dark .eqg-per { background: #1F130E; border-color: #44332A; } html.dark .eq
         op.insertAdjacentHTML('beforebegin', `<div class="eqg-sov">${V.sem.map(S => `<table class="eqg-dift"><thead><tr><th>${esc(eqSemanaTxt(S.w.seg))}</th><th class="n">Folha</th><th class="n">App</th><th class="n"></th></tr></thead><tbody>
             ${S.lin.map(l => `<tr><td>${esc(l.nome)}${l.fora ? '<small> · não é da equipa: fica fora, não se redistribui</small>' : ''}</td><td class="n">${eqEur(l.ex)}</td><td class="n">${l.fora ? '—' : eqEur(l.app)}</td><td class="n">${l.fora || Math.abs(l.app - l.ex) < 0.005 ? '<i class="fas fa-check" style="color:#15803D" aria-label="igual"></i>' : '<b style="color:#B91C1C">≠</b>'}</td></tr>`).join('')}
             <tr class="tot"><td><b>Total</b></td><td class="n"><b>${eqEur(S.totEx)}</b></td><td class="n"><b>${eqEur(S.somaApp)}</b></td><td class="n">${Math.abs(S.totEx - S.somaApp) < 0.005 ? '<i class="fas fa-check" style="color:#15803D" aria-label="igual"></i>' : '<b style="color:#B91C1C">≠</b>'}</td></tr></tbody></table>`).join('')}
-            ${n ? `<div class="eq-tx-erro"><b>${n} ${n === 1 ? 'diferença' : 'diferenças'}: não dá para pôr.</b><ul style="margin:4px 0 0 18px;list-style:disc">${V.difs.slice(0, 12).map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>` : `<div class="eqg-ok" id="eqg-so-ok"><i class="fas fa-check mr-1"></i>0 diferenças: total e cada pessoa iguais à folha, ao cêntimo.</div>`}</div>`);
+            ${V.aj.length ? `<div class="eqg-aj" id="eqg-aj"><b><i class="fas fa-scale-balanced mr-1"></i>${V.aj.length} ${V.aj.length === 1 ? 'acerto' : 'acertos'} de arredondamento (${V.aj.reduce((a, x) => a + Math.abs(x.para - x.de), 0)} ${V.aj.reduce((a, x) => a + Math.abs(x.para - x.de), 0) === 1 ? 'cêntimo' : 'cêntimos'}): "A receber" manda</b><small>Na folha os dias destas pessoas somam mais (ou menos) do que "A receber". O cêntimo sai do dia em que a folha deu a mais:</small><ul>${V.aj.map(a => `<li>${esc(a.sem)} · <b>${esc(a.nome)}</b>, ${EQ_DIAS_L[a.d].toLowerCase()}: ${eqEur(a.de / 100)} → ${eqEur(a.para / 100)}</li>`).join('')}</ul></div>` : ''}
+            ${n ? `<div class="eq-tx-erro"><b>${n} ${n === 1 ? 'diferença' : 'diferenças'}: não dá para pôr.</b><ul style="margin:4px 0 0 18px;list-style:disc">${V.difs.slice(0, 12).map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>` : `<div class="eqg-ok" id="eqg-so-ok"><i class="fas fa-check mr-1"></i>0 diferenças: total e cada pessoa iguais à folha, ao cêntimo${V.aj.length ? ' (com os acertos marcados acima)' : ''}.</div>`}</div>`);
         const bt = document.getElementById('eqx-ok');
         if (bt) { bt.disabled = !!(semLig || n); bt.textContent = semLig ? 'Ligue os nomes primeiro' : n ? 'Corrija as diferenças' : `Seguir só valores do Excel${escolhidas().length > 1 ? ` (${escolhidas().length} semanas)` : ''}`; }
         G.soDifs = n;
@@ -38869,6 +38904,8 @@ html.dark #vpn-painel .est { background: #2A1B14; } html.dark #vpn-painel .est p
 .eqg-so span { font-weight: 800; color: #231F20; } .eqg-so small { font-weight: 600; }
 .eqg-sov { margin: 12px 0 4px; display: grid; gap: 10px; }
 .eqg-sov .tot td { border-top: 1.5px solid #231F20; }
+.eqg-aj { padding: 10px 12px; border-radius: 12px; background: #FEF3C7; color: #78350F; font-size: 13px; }
+.eqg-aj small { display: block; margin: 2px 0 4px; color: #7C2D12; font-weight: 500; } .eqg-aj ul { margin: 0 0 0 18px; list-style: disc; }
 .eqg-sov small { color: #7A6A60; font-size: 11.5px; }
 .eq-xls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0; padding: 10px 12px; border: 1.5px solid #983808; border-radius: 12px; background: #FBEDE6; font-size: 13.5px; color: #231F20; }
 .eq-xls i.ic { color: #983808; }
@@ -38891,7 +38928,7 @@ html.dark .eq-xls button { background: #2A1B14; border-color: #44332A; color: #F
             // a explicação das regras da app não se aplica a esta semana
             el.querySelectorAll('.eq-como').forEach(b => { b.hidden = true; });
             const n = Object.keys(x.pessoas || {}).length, quando = x.em ? new Date(x.em).toLocaleDateString('pt-PT') : '';
-            const html = `<div class="eq-xls" role="note"><i class="fas fa-file-excel ic"></i><div class="tx"><b>Esta semana segue os valores do Excel</b><small>${esc(x.nome || 'Folha')}${quando ? ' · posta a ' + quando : ''} · ${n} ${n === 1 ? 'pessoa' : 'pessoas'} · ${eqEur((x.total || 0) / 100)}. Fixos e quem não está na folha não recebem; nada é redistribuído.</small></div>${eqPodeEditar() ? '<button type="button" id="eq-xls-voltar" onclick="eqXlsVoltar()">Voltar a calcular pela app</button>' : ''}</div>`;
+            const html = `<div class="eq-xls" role="note"><i class="fas fa-file-excel ic"></i><div class="tx"><b>Esta semana segue os valores do Excel</b><small>${esc(x.nome || 'Folha')}${quando ? ' · posta a ' + quando : ''} · ${n} ${n === 1 ? 'pessoa' : 'pessoas'} · ${eqEur((x.total || 0) / 100)}${x.ajustes ? ` · ${x.ajustes} ${x.ajustes === 1 ? 'acerto' : 'acertos'} de arredondamento ("A receber" manda)` : ''}. Fixos e quem não está na folha não recebem; nada é redistribuído.</small></div>${eqPodeEditar() ? '<button type="button" id="eq-xls-voltar" onclick="eqXlsVoltar()">Voltar a calcular pela app</button>' : ''}</div>`;
             const op = el.querySelector('.eq-tx-bar') || el.querySelector('.eq-opc');
             if (op) op.insertAdjacentHTML('afterend', html); else el.insertAdjacentHTML('afterbegin', html);
         } catch (err) { console.warn(err); }
