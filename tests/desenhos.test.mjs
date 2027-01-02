@@ -10,7 +10,7 @@ const CAPS = process.env.CAPTURAS || ''; if (CAPS) fs.mkdirSync(CAPS, { recursiv
 let ok = 0, falhas = 0; const testar = (n, c, i) => { if (c) { ok++; console.log('✓', n); } else { falhas++; console.log('✗', n, JSON.stringify(i ?? '')); } };
 const S = createRequire(import.meta.url)(path.join(raiz, 's/site.js'));
 const h16 = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
-const semFontesNovas = css => css.replace(/\n@font-face\{font-family:'(Unbounded|Kaushan Script)'[^\n]*/g, '').replace(/\n@font-face\{font-family:'Fraunces';font-weight:800[^\n]*/g, '').replace(/\n@font-face\{font-family:'DM Sans';font-weight:500[^\n]*/g, '');
+const semFontesNovas = css => css.replace(/\n@font-face\{font-family:'(Unbounded|Kaushan Script|Domine|Figtree)'[^\n]*/g, '').replace(/\n@font-face\{font-family:'Fraunces';font-weight:800[^\n]*/g, '').replace(/\n@font-face\{font-family:'DM Sans';font-weight:500[^\n]*/g, '');
 
 // ------------------------------------------------------------------ 1. sites já feitos: iguais ao que eram
 {
@@ -24,7 +24,8 @@ const semFontesNovas = css => css.replace(/\n@font-face\{font-family:'(Unbounded
     testar('um site antigo (sem desenho) fica no desenho Clássico', S.completar(F.casos[0].cfg).desenho === 'classico');
 }
 // ------------------------------------------------------------------ 2. sites novos e troca de desenho
-testar('há 4 desenhos: Balcão, Esplanada, Estúdio e Clássico', JSON.stringify(Object.keys(S.DESENHOS)) === '["balcao","esplanada","estudio","classico"]');
+testar('há 5 desenhos: Balcão, Esplanada, Estúdio, Vila (B Brunch) e Clássico', JSON.stringify(Object.keys(S.DESENHOS)) === '["balcao","esplanada","estudio","vila","classico"]');
+testar('Vila: cores de areia e mar, letras Domine/Figtree, cor de destaque', (() => { const c = S.novo('brunch', 'Casa', 'vila'); return c.desenho === 'vila' && c.tema.fundo === 'areia' && c.tema.fonte === 'vila' && c.tema.cor === '#182842' && c.tema.cor2 === '#BC7D55'; })());
 testar('sites novos nascem com um desenho real: café → Balcão, restaurante → Esplanada, brunch → Estúdio', S.novo('cafe').desenho === 'balcao' && S.novo('restaurante').desenho === 'esplanada' && S.novo('brunch').desenho === 'estudio');
 {
     const c = S.novo('cafe', 'Casa'); c.textos.sobre = 'A nossa casa.'; c.fotos.galeria = ['https://exemplo.pt/1.jpg']; c.menu.itens = [{ n: 'Expresso', p: 1.2 }];
@@ -40,7 +41,7 @@ testar('sites novos nascem com um desenho real: café → Balcão, restaurante �
     const proibido = ['Mercado da Vila', 'Cascais', 'Roastberry', 'Tamariz', 'Moitas', 'Franck', 'Marina', 'Farinha 00', 'Trattoria', 'napolitana', 'Izzo', 'Etiópia', 'coffee bags', 'TheFork', 'BBrunch', 'Santa Marta', 'beachpizza', 'dioscoffee.', '.jpg', '.png', '.webp', 'img/'];
     const achados = proibido.filter(p => bloco.toLowerCase().includes(p.toLowerCase()));
     testar('o código dos desenhos não tem textos, fotos nem marcas dos sites reais (só o nome da origem na etiqueta)', !achados.length, achados);
-    for (const d of ['balcao', 'esplanada', 'estudio']) {
+    for (const d of ['balcao', 'esplanada', 'estudio', 'vila']) {
         const c = S.trocarDesenho(S.novo('cafe', ''), d); c.paginas.modo = 'uma';
         const pub = S.doc(c, {}, {});
         testar(`${d}: site vazio não inventa conteúdo (sem fotos, sem preços, sem morada, sem NIF)`, !/<img /.test(pub) && !/€/.test(pub) && !/Rua|Avenida/.test(pub) && !/NIF/.test(pub.replace(/<details[\s\S]*<\/details>/, '')));
@@ -51,7 +52,7 @@ const fotos = [0, 1, 2, 3, 4, 5].map(i => `https://exemplo.pt/f${i}.jpg`);
 function cheio(d, m) {
     let c = S.trocarDesenho(S.novo(m, 'Casa Exemplo'), d); c.paginas.modo = 'uma'; c.tema.anim = 'nenhuma';
     c.seccoes.forEach(s => s.on = true);
-    Object.assign(c.textos, { kicker: 'Bairro de exemplo · *desde sempre*', faixa: 'Faixa de exemplo', titulo: 'Uma frase curta sobre a casa.', subtitulo: 'Duas linhas de exemplo.', sobre: 'Primeiro\nComo começou.\n\nSegundo\nO que se faz.\n\nTerceiro\nQuem recebe.' });
+    Object.assign(c.textos, { vertical: 'Olá', kicker: 'Bairro de exemplo · *desde sempre*', faixa: 'Faixa de exemplo', titulo: 'Uma frase curta sobre a casa.', subtitulo: 'Duas linhas de exemplo.', sobre: 'Primeiro\nComo começou.\n\nSegundo\nO que se faz.\n\nTerceiro\nQuem recebe.' });
     c.fotos.capa = fotos[0]; c.fotos.galeria = fotos.slice(1); c.fotos.legendas = { [fotos[1]]: 'Legenda' };
     c.menu.itens = [['Entradas', 'Pão', 3], ['Entradas', 'Azeitonas', 2.5], ['Pratos', 'Prato do dia', 12], ['Bebidas', 'Expresso', 1.2]].map(([cat, n, p], i) => ({ id: 'e' + i, n, p, c: cat }));
     c.eventos = [{ titulo: 'Evento', data: '2099-03-12', texto: 'Texto' }];
@@ -61,7 +62,7 @@ function cheio(d, m) {
 const vivo = { nome: 'Casa Exemplo', reservas: 'r1', fidelidade: 'f1', horario: { dias: { 1: { aberto: true, abre: '09:00', fecha: '19:00' } } } };
 const png = fs.readFileSync(path.join(raiz, 'icon-192.png'));
 const browser = await chromium.launch();
-for (const [d, m] of [['balcao', 'cafe'], ['esplanada', 'restaurante'], ['estudio', 'brunch']]) {
+for (const [d, m] of [['balcao', 'cafe'], ['esplanada', 'restaurante'], ['estudio', 'brunch'], ['vila', 'restaurante']]) {
     const html = S.doc(cheio(d, m), vivo, {});
     for (const [w, h, t] of [[1280, 800, 'computador'], [390, 844, 'telemovel']]) {
         const page = await browser.newPage({ viewport: { width: w, height: h }, isMobile: w < 500, hasTouch: w < 500 });
@@ -83,6 +84,15 @@ for (const [d, m] of [['balcao', 'cafe'], ['esplanada', 'restaurante'], ['estudi
             await page.click('[data-dm-tab="1"]'); await page.waitForTimeout(100);
             const depois = await page.evaluate(() => [...document.querySelectorAll('[data-dm-cat]')].map(p => p.hidden));
             testar(`esplanada (${t}): carta por separadores (começa na 1.ª categoria; tocar muda)`, JSON.stringify(antes) === '[false,true,true]' && JSON.stringify(depois) === '[true,false,true]', { antes, depois });
+        }
+        if (d === 'vila') {
+            const v2 = await page.evaluate(() => ({ foto: !!document.querySelector('.vl-foto img'), vert: (document.querySelector('.vl-foto .vert') || {}).textContent, wm: getComputedStyle(document.querySelector('.vl-foto .vert')).writingMode, h1f: getComputedStyle(document.querySelector('h1')).fontFamily, bf: getComputedStyle(document.body).fontFamily, bg: getComputedStyle(document.body).backgroundColor, info: (document.querySelector('.vl-info') || {}).textContent || '', res: !!document.querySelector('.vl-ent a[href*="reservar"]'), nr: [...document.querySelectorAll('.vl-cat h3 .nr')].map(x => x.textContent) }));
+            testar(`vila (${t}): foto a toda a largura com a palavra ao alto`, v2.foto && v2.vert === 'Olá' && v2.wm === 'vertical-rl', v2);
+            testar(`vila (${t}): Domine nos títulos, Figtree no texto, fundo areia`, /Domine/.test(v2.h1f) && /Figtree/.test(v2.bf) && v2.bg === 'rgb(255, 232, 188)', v2);
+            testar(`vila (${t}): cartão com morada, telefone e horário da casa, botão Reservar mesa`, /Rua de Exemplo, 1/.test(v2.info) && /210 000 000/.test(v2.info) && /09:00/.test(v2.info) && v2.res, v2);
+            testar(`vila (${t}): carta numerada por categorias (01, 02, 03) com separadores`, v2.nr.join() === '01,02,03', v2.nr);
+            await page.click('[data-dm-tab="2"]'); await page.waitForTimeout(100);
+            testar(`vila (${t}): tocar numa categoria mostra só essa`, await page.evaluate(() => [...document.querySelectorAll('[data-dm-cat]')].map(p => p.hidden).join() === 'true,true,false'));
         }
         if (d === 'estudio') testar(`estudio (${t}): cartão da capa com a carta da casa (preços reais das fichas)`, await page.evaluate(() => /Prato do dia/.test(document.querySelector('.capa .cartao').textContent) && /12,00 €/.test(document.querySelector('.capa .cartao').textContent)));
         if (CAPS) await page.screenshot({ path: path.join(CAPS, `desenho-${d}-${t}.png`), fullPage: false });
@@ -118,12 +128,21 @@ await new Promise(r => srv.once('listening', r));
     testar('editor: site novo de café abre no desenho Balcão', await page.evaluate(() => DSSite.completar(dsSiteEditor.ED.cfg).desenho === 'balcao' && /class="faixa"|Unbounded/.test(document.getElementById('se-if').srcdoc)));
     await page.evaluate(() => dsSiteGrupo('modelo', 1)); await page.waitForTimeout(200);
     const cards = await page.evaluate(() => [...document.querySelectorAll('#se-lado [data-desenho]')].map(b => b.dataset.desenho + ':' + b.querySelector('.ins').textContent));
-    testar('editor: 4 desenhos, os dos sites reais primeiro, com a origem escrita', cards.length === 4 && /balcao:Inspirado no site da Dio's Coffee/.test(cards[0]) && /esplanada:Inspirado no site do Beach Pizza/.test(cards[1]) && /estudio:Inspirado no site do Dio'Stock/.test(cards[2]) && /^classico/.test(cards[3]), cards);
+    testar('editor: 5 desenhos, os dos sites reais primeiro, com a origem escrita', cards.length === 5 && /balcao:Inspirado no site da Dio's Coffee/.test(cards[0]) && /esplanada:Inspirado no site do Beach Pizza/.test(cards[1]) && /estudio:Inspirado no site do Dio'Stock/.test(cards[2]) && /vila:Inspirado no site da B Brunch/.test(cards[3]) && /^classico/.test(cards[4]), cards);
     await page.evaluate(() => { dsSiteEditor.ED.cfg.textos.sobre = 'Texto meu'; });
     await page.click('#se-lado [data-desenho="esplanada"]'); await page.waitForTimeout(500);
     testar('editor: escolher Esplanada muda a prévia ao vivo e mantém o texto', await page.evaluate(() => DSSite.completar(dsSiteEditor.ED.cfg).desenho === 'esplanada' && dsSiteEditor.ED.cfg.textos.sobre === 'Texto meu' && /class="onda/.test(document.getElementById('se-if').srcdoc)));
     testar('editor: com a Esplanada aparece a cor dos títulos e preços', await page.evaluate(() => { dsSiteGrupo('aspeto', 2); return /Cor dos títulos e preços/.test(document.getElementById('se-lado').textContent); }));
     if (CAPS) await page.screenshot({ path: path.join(CAPS, 'desenho-editor-computador.png') });
+    await page.evaluate(() => dsSiteGrupo('modelo', 1)); await page.waitForTimeout(150);
+    await page.click('#se-lado [data-desenho="vila"]'); await page.waitForTimeout(500);
+    testar('editor: escolher Vila muda a prévia (foto a toda a largura) e mantém o texto', await page.evaluate(() => DSSite.completar(dsSiteEditor.ED.cfg).desenho === 'vila' && dsSiteEditor.ED.cfg.textos.sobre === 'Texto meu' && /class="vl-foto/.test(document.getElementById('se-if').srcdoc)));
+    testar('editor: com a Vila aparecem "Palavra ao alto" e a cor de destaque', await page.evaluate(() => { dsSiteGrupo('textos', 3); const a = /Palavra ao alto na foto/.test(document.getElementById('se-lado').textContent); dsSiteGrupo('aspeto', 2); return a && /Cor de destaque/.test(document.getElementById('se-lado').textContent) && /Areia/.test(document.getElementById('se-lado').textContent); }));
+    await page.evaluate(() => { dsSiteGrupo('textos', 3); }); await page.waitForTimeout(100);
+    await page.fill('[data-k="textos.vertical"], input[name="textos.vertical"]', 'Olá').catch(async () => { await page.evaluate(() => dsSiteSet('textos.vertical', 'Olá')); });
+    await page.waitForTimeout(500);
+    testar('editor: escrever a palavra ao alto mostra-a na prévia', await page.evaluate(() => /class="vert"[^>]*>Olá</.test(document.getElementById('se-if').srcdoc)));
+    if (CAPS) await page.screenshot({ path: path.join(CAPS, 'desenho-vila-editor.png') });
     await ctx.close();
 }
 srv.close();

@@ -1,0 +1,669 @@
+{
+ "_nota": "Restaurante de exemplo do Dio'Stock. Carta, textos e fotos da BBrunch usados com autorização do dono (02/01/2027). Sem telefone, e-mail, NIF, avaliações nem dados pessoais. As reservas deste exemplo não são enviadas.",
+ "nome": "BBrunch",
+ "textos": {
+  "vertical": "Welcome",
+  "kicker": "Bistrô · Bar · Specialty Coffee",
+  "titulo": "Uma esplanada na vila",
+  "subtitulo": "Bowls cheios de cor, ovos, waffles, açaí e café de especialidade, servidos ao sol da calçada de Cascais.",
+  "sobreTitulo": "A casa",
+  "sobre": "Bistrô\nLunch e brunch, doce ou salgado.\n\nBar\nSumos, smoothies e drinks.\n\nSpecialty Coffee\nCafé de especialidade, tirado com cuidado."
+ },
+ "menu": {
+  "titulo": "Menu",
+  "nota": "Preços em euros, com IVA incluído. Informe-nos de alergias ou intolerâncias antes de pedir."
+ },
+ "capa": "tres-bowls-esplanada",
+ "galeria": [
+  "mesa-bowls",
+  "chia-figo",
+  "ovo-beterraba",
+  "frango-batata-roxa",
+  "waffle-abacate",
+  "tosta-atum",
+  "bowl-grao",
+  "spritz-mar"
+ ],
+ "pratos": [
+  {
+   "n": "Couvert Simples",
+   "c": "Entradas",
+   "p": 8.0,
+   "d": "Pão, azeitonas e manteiga."
+  },
+  {
+   "n": "Couvert Especial",
+   "c": "Entradas",
+   "p": 9.5,
+   "d": "Pão, presunto, queijo e azeitonas."
+  },
+  {
+   "n": "Couvert do Mar",
+   "c": "Entradas",
+   "p": 15.0,
+   "d": "Camarão com alho, malagueta e molho de leite de coco. Servido com pão."
+  },
+  {
+   "n": "Papas de Aveia",
+   "c": "Pequeno-almoço",
+   "p": 7.5,
+   "d": "Papas de aveia com frutos vermelhos, manteiga de amendoim e xarope de ácer."
+  },
+  {
+   "n": "Iogurte Grego & Granola",
+   "c": "Pequeno-almoço",
+   "p": 6.0,
+   "d": "Iogurte grego, morangos, mirtilos, compota e granola caseira."
+  },
+  {
+   "n": "Ovos Mexidos Cremosos",
+   "c": "Pequeno-almoço",
+   "p": 6.5,
+   "d": "Dois ovos mexidos e pão tostado."
+  },
+  {
+   "n": "Ovos Mexidos Trufados",
+   "c": "Pequeno-almoço",
+   "p": 9.0,
+   "d": "Dois ovos, mistura de cogumelos trufados e pão tostado."
+  },
+  {
+   "n": "Crepioca de Queijo",
+   "c": "Crepiocas & Omeletes",
+   "p": 8.0,
+   "d": "Crepe fino e dourado de tapioca e ovo, recheado com queijo."
+  },
+  {
+   "n": "Crepioca de Frango & Queijo",
+   "c": "Crepiocas & Omeletes",
+   "p": 9.5,
+   "d": "Crepe leve e dourado de tapioca e ovo, com frango desfiado bem temperado e queijo."
+  },
+  {
+   "n": "Crepioca de Salmão Fumado & Queijo-Creme",
+   "c": "Crepiocas & Omeletes",
+   "p": 9.5,
+   "d": "Crepe leve e dourado de tapioca e ovo, com salmão fumado, queijo-creme e rúcula."
+  },
+  {
+   "n": "Omelete de Espinafres & Feta",
+   "c": "Crepiocas & Omeletes",
+   "p": 8.0,
+   "d": "Espinafres e feta, servida com salada."
+  },
+  {
+   "n": "Omelete Caprese",
+   "c": "Crepiocas & Omeletes",
+   "p": 7.5,
+   "d": "Tomate, mozzarella e manjericão. Servida com salada."
+  },
+  {
+   "n": "Omelete de Fiambre & Queijo",
+   "c": "Crepiocas & Omeletes",
+   "p": 8.0,
+   "d": "Queijo e fiambre, servida com salada."
+  },
+  {
+   "n": "Omelete de Queijo & Bacon",
+   "c": "Crepiocas & Omeletes",
+   "p": 9.0,
+   "d": "Queijo e bacon, servida com salada."
+  },
+  {
+   "n": "Benedict de Pulled Pork",
+   "c": "Ovos Benedict",
+   "p": 9.0,
+   "d": "Brioche, pulled pork, ovo escalfado, molho holandês e pickles de sementes de mostarda."
+  },
+  {
+   "n": "Benedict de Bacon",
+   "c": "Ovos Benedict",
+   "p": 8.5,
+   "d": "Brioche, creme de abacate, bacon, ovo escalfado e molho holandês."
+  },
+  {
+   "n": "Benedict de Salmão",
+   "c": "Ovos Benedict",
+   "p": 9.0,
+   "d": "Croissant tostado, salmão fumado, ovo escalfado e molho holandês."
+  },
+  {
+   "n": "Tosta de Abacate",
+   "c": "Tostas & Croissants",
+   "p": 9.0,
+   "d": "Creme de abacate, bacon, ovos escalfados e paprika."
+  },
+  {
+   "n": "Tosta de Salmão",
+   "c": "Tostas & Croissants",
+   "p": 10.5,
+   "d": "Creme de abacate, salmão fumado, rúcula, ovo escalfado e paprika."
+  },
+  {
+   "n": "Tosta de Burrata & Beterraba",
+   "c": "Tostas & Croissants",
+   "p": 10.5,
+   "d": "Húmus de beterraba, rúcula, burrata, pistácio e mel."
+  },
+  {
+   "n": "Tosta de Presunto & Figo",
+   "c": "Tostas & Croissants",
+   "p": 9.5,
+   "d": "Nata azeda, presunto, figos frescos, nozes e mel."
+  },
+  {
+   "n": "Tosta Garden",
+   "c": "Tostas & Croissants",
+   "p": 9.5,
+   "d": "Creme de abacate, queijo de cabra, milho tostado e cebola roxa em pickle, em pão de fermentação natural."
+  },
+  {
+   "n": "Tosta Mista",
+   "c": "Tostas & Croissants",
+   "p": 4.5,
+   "d": "Pão dourado e estaladiço, pincelado com manteiga, com fiambre e queijo derretido."
+  },
+  {
+   "n": "Croissant Misto",
+   "c": "Tostas & Croissants",
+   "p": 3.5,
+   "d": "Croissant fresco com fiambre e queijo."
+  },
+  {
+   "n": "Bagel de Ovo & Bacon",
+   "c": "Sandes",
+   "p": 6.5,
+   "d": "Nata azeda, ovo mexido e bacon."
+  },
+  {
+   "n": "Waffle Mineiro de Pulled Pork",
+   "c": "Sandes",
+   "p": 9.5,
+   "d": "Waffle de pão de queijo, pulled pork, barbecue de goiabada e queijo curado."
+  },
+  {
+   "n": "Waffle Mineiro de Frango",
+   "c": "Sandes",
+   "p": 9.0,
+   "d": "Waffle de pão de queijo, frango desfiado bem temperado, barbecue de goiabada e queijo curado."
+  },
+  {
+   "n": "Sando de Atum Selado",
+   "c": "Sandes",
+   "p": 11.0,
+   "d": "Atum selado, nata azeda e abacate em pão brioche."
+  },
+  {
+   "n": "Waffle Mineiro",
+   "c": "Waffles & Panquecas",
+   "p": 8.0,
+   "d": "Waffle de pão de queijo com queijo-creme e, à escolha, goiabada ou doce de leite."
+  },
+  {
+   "n": "½ Waffle de Pão de Queijo",
+   "c": "Waffles & Panquecas",
+   "p": 4.0,
+   "d": "Massa de waffle de pão de queijo."
+  },
+  {
+   "n": "Waffle de Frutos Vermelhos",
+   "c": "Waffles & Panquecas",
+   "p": 8.0,
+   "d": "Frutos vermelhos, lascas de coco, xarope de ácer e compota caseira."
+  },
+  {
+   "n": "Panquecas com Bacon",
+   "c": "Waffles & Panquecas",
+   "p": 7.0,
+   "d": "Panquecas com bacon, xarope de ácer e manteiga."
+  },
+  {
+   "n": "Panquecas B Brunch",
+   "c": "Waffles & Panquecas",
+   "p": 8.5,
+   "d": "Panquecas, uvas verdes, mirtilos, mel e amêndoa tostada."
+  },
+  {
+   "n": "Salada de Frango",
+   "c": "Saladas B Brunch",
+   "p": 13.0,
+   "d": "Mistura de folhas, frango grelhado, tomate cherry, parmesão e croutons."
+  },
+  {
+   "n": "Salada de Camarão",
+   "c": "Saladas B Brunch",
+   "p": 14.0,
+   "d": "Mistura de folhas, camarão salteado, tomate cherry, abacate e molho de citrinos."
+  },
+  {
+   "n": "Salada Vegan",
+   "c": "Saladas B Brunch",
+   "p": 11.0,
+   "d": "Mistura de folhas, legumes da época, tomate cherry, grão-de-bico e sementes."
+  },
+  {
+   "n": "Katsu Bowl",
+   "c": "Bowls",
+   "p": 12.0,
+   "d": "Frango katsu, teriyaki, batata-doce, tomate cherry, milho tostado e espinafres."
+  },
+  {
+   "n": "Shrimp Bowl",
+   "c": "Bowls",
+   "p": 13.0,
+   "d": "Camarão grelhado, arroz negro, manga, pimentos assados, tomate cherry, folhas verdes e molho de coentros e limão."
+  },
+  {
+   "n": "Vegan Bowl",
+   "c": "Bowls",
+   "p": 10.0,
+   "d": "Húmus de beterraba, quinoa, cogumelos, batata-doce roxa e grão-de-bico crocante."
+  },
+  {
+   "n": "Açaí",
+   "c": "Açaí Bowl",
+   "p": 9.0,
+   "d": "Açaí, banana, morango, granola caseira e manteiga de amendoim.",
+   "f": "acai"
+  },
+  {
+   "n": "Açaí Puro",
+   "c": "Açaí Bowl",
+   "p": 7.0,
+   "d": ""
+  },
+  {
+   "n": "Camarão & Arroz Negro",
+   "c": "Pratos Principais",
+   "p": 15.0,
+   "d": "Camarão com malagueta, alho e leite de coco, servido com arroz negro.",
+   "f": "camarao-arroz-negro"
+  },
+  {
+   "n": "Tilápia em Crosta de Coco",
+   "c": "Pratos Principais",
+   "p": 15.0,
+   "d": "Tilápia estaladiça em crosta de coco, arroz e vinagrete de manga."
+  },
+  {
+   "n": "Nasi Goreng de Camarão",
+   "c": "Pratos Principais",
+   "p": 15.0,
+   "d": "Arroz frito indonésio salteado com camarão, legumes e molho de soja doce, finalizado com ovo e ervas frescas."
+  },
+  {
+   "n": "Nasi Goreng de Atum Selado",
+   "c": "Pratos Principais",
+   "p": 15.0,
+   "d": "Arroz frito indonésio salteado com atum selado, legumes e molho de soja doce, finalizado com ovo e ervas frescas."
+  },
+  {
+   "n": "Nasi Goreng de Cogumelos",
+   "c": "Pratos Principais",
+   "p": 13.0,
+   "d": "Arroz frito indonésio salteado com cogumelos, legumes e molho de soja doce, finalizado com ovo e ervas frescas."
+  },
+  {
+   "n": "Massa de Cogumelos em Molho de Vinho",
+   "c": "Pratos Principais",
+   "p": 15.0,
+   "d": "Massa cremosa com cogumelos em molho de vinho, mozzarella de búfala e sugo de tomate."
+  },
+  {
+   "n": "Moqueca de Camarão",
+   "c": "Pratos Principais",
+   "p": 16.0,
+   "d": "Camarão grande, pimentos vermelhos e amarelos, leite de coco e molho de tomate. Servida com arroz cremoso de limão ou arroz de coco, à escolha."
+  },
+  {
+   "n": "Salada Beach Pizza",
+   "c": "Sugestões do Beach Pizza",
+   "p": 12.0,
+   "d": "Mistura de folhas, presunto, tomate cherry, parmesão e azeite fumado."
+  },
+  {
+   "n": "Sunset Shrimp",
+   "c": "Sugestões do Beach Pizza",
+   "p": 14.0,
+   "d": "Camarão frio, mistura de folhas, tomate confitado, croutons, limão e ricotta."
+  },
+  {
+   "n": "Salada Caprese de Burrata",
+   "c": "Sugestões do Beach Pizza",
+   "p": 12.0,
+   "d": "Burrata, tomate confitado, cebola em juliana, mistura de folhas e croutons."
+  },
+  {
+   "n": "Massa de Camarão",
+   "c": "Sugestões do Beach Pizza",
+   "p": 16.0,
+   "d": "Camarão, alho, molho branco e tomate confitado."
+  },
+  {
+   "n": "Fettuccine al Limone com Presunto",
+   "c": "Sugestões do Beach Pizza",
+   "p": 13.0,
+   "d": "Tiras de presunto, raspa de limão, tomate cherry, manjericão e stracciatella."
+  },
+  {
+   "n": "Tartufata & Mozzarella de Búfala",
+   "c": "Sugestões do Beach Pizza",
+   "p": 16.0,
+   "d": "Molho branco, natas, molho de trufa e mozzarella de búfala."
+  },
+  {
+   "n": "Penne ao Pesto com Frango & Burrata",
+   "c": "Sugestões do Beach Pizza",
+   "p": 15.0,
+   "d": "Penne com molho pesto, burrata e frango alourado com caril e paprika."
+  },
+  {
+   "n": "Tosta de Queijo",
+   "c": "Kids",
+   "p": 4.5,
+   "d": "Pão tostado e queijo derretido."
+  },
+  {
+   "n": "Frango & Batatas",
+   "c": "Kids",
+   "p": 9.0,
+   "d": "Tiras de frango grelhado, batata-doce frita e arroz."
+  },
+  {
+   "n": "Hambúrguer & Batatas",
+   "c": "Kids",
+   "p": 10.0,
+   "d": "Hambúrguer no prato com batata-doce frita, arroz e salada de tomate."
+  },
+  {
+   "n": "Brownie de Miso",
+   "c": "Sobremesas",
+   "p": 5.5,
+   "d": "Brownie de chocolate com caramelo de miso."
+  },
+  {
+   "n": "Croissant de Pistácio",
+   "c": "Sobremesas",
+   "p": 4.5,
+   "d": "",
+   "f": "croissant-pistacio"
+  },
+  {
+   "n": "Expresso",
+   "c": "Specialty Coffee",
+   "p": 1.25,
+   "d": ""
+  },
+  {
+   "n": "Expresso Duplo",
+   "c": "Specialty Coffee",
+   "p": 2.0,
+   "d": ""
+  },
+  {
+   "n": "Cappuccino",
+   "c": "Specialty Coffee",
+   "p": 3.0,
+   "d": ""
+  },
+  {
+   "n": "Flat White",
+   "c": "Specialty Coffee",
+   "p": 3.5,
+   "d": "Expresso com leite vaporizado."
+  },
+  {
+   "n": "Moca",
+   "c": "Specialty Coffee",
+   "p": 3.5,
+   "d": "Expresso, chocolate e um toque de doce de leite."
+  },
+  {
+   "n": "Latte",
+   "c": "Specialty Coffee",
+   "p": 3.5,
+   "d": ""
+  },
+  {
+   "n": "Americano",
+   "c": "Specialty Coffee",
+   "p": 2.0,
+   "d": ""
+  },
+  {
+   "n": "Macchiato",
+   "c": "Specialty Coffee",
+   "p": 1.5,
+   "d": ""
+  },
+  {
+   "n": "Pingado",
+   "c": "Specialty Coffee",
+   "p": 1.5,
+   "d": ""
+  },
+  {
+   "n": "Chocolate Quente",
+   "c": "Specialty Coffee",
+   "p": 4.0,
+   "d": ""
+  },
+  {
+   "n": "Chai Latte",
+   "c": "Specialty Coffee",
+   "p": 4.0,
+   "d": ""
+  },
+  {
+   "n": "Iced Latte",
+   "c": "Iced Coffee",
+   "p": 3.5,
+   "d": "Expresso, leite e gelo."
+  },
+  {
+   "n": "Cold Brew",
+   "c": "Iced Coffee",
+   "p": 3.5,
+   "d": "Café extraído a frio, servido com gelo."
+  },
+  {
+   "n": "Matcha Latte",
+   "c": "Matcha Ritual",
+   "p": 4.0,
+   "d": "Matcha com leite, quente ou gelado."
+  },
+  {
+   "n": "Bali Matcha",
+   "c": "Matcha Ritual",
+   "p": 4.5,
+   "d": "Matcha gelado, frutos vermelhos e leite de coco."
+  },
+  {
+   "n": "Ube Matcha",
+   "c": "Matcha Ritual",
+   "p": 4.5,
+   "d": "Matcha gelado com leite de coco e ube."
+  },
+  {
+   "n": "Tropical",
+   "c": "Smoothies",
+   "p": 4.5,
+   "d": "Manga, maracujá, banana e leite de coco."
+  },
+  {
+   "n": "Frutos Vermelhos",
+   "c": "Smoothies",
+   "p": 4.5,
+   "d": "Morango, mirtilo, banana, aveia e bebida de aveia."
+  },
+  {
+   "n": "Bali Green",
+   "c": "Smoothies",
+   "p": 4.5,
+   "d": "Ananás, manga, espinafres, gengibre, limão e água de coco."
+  },
+  {
+   "n": "Protein",
+   "c": "Smoothies",
+   "p": 5.0,
+   "d": "Banana, proteína de chocolate, bebida de aveia, manteiga de amendoim e canela."
+  },
+  {
+   "n": "Laranja & Morango",
+   "c": "Sumos Naturais",
+   "p": 4.0,
+   "d": ""
+  },
+  {
+   "n": "Limonada",
+   "c": "Sumos Naturais",
+   "p": 3.5,
+   "d": ""
+  },
+  {
+   "n": "Green Detox",
+   "c": "Sumos Naturais",
+   "p": 5.0,
+   "d": "Espinafres, maçã, gengibre e limão."
+  },
+  {
+   "n": "Manga",
+   "c": "Sumos Naturais",
+   "p": 4.0,
+   "d": ""
+  },
+  {
+   "n": "Manga & Maracujá",
+   "c": "Sumos Naturais",
+   "p": 4.5,
+   "d": ""
+  },
+  {
+   "n": "Manga & Gengibre",
+   "c": "Sumos Naturais",
+   "p": 4.5,
+   "d": ""
+  },
+  {
+   "n": "Sumo Bali",
+   "c": "Outras Bebidas",
+   "p": 5.0,
+   "d": "Ananás, hortelã, limão e gengibre. Pergunte pelas opções disponíveis."
+  },
+  {
+   "n": "Chá",
+   "c": "Outras Bebidas",
+   "p": 3.0,
+   "d": "Pergunte pelas opções disponíveis."
+  },
+  {
+   "n": "Mate Carioca",
+   "c": "Outras Bebidas",
+   "p": 3.0,
+   "d": "Chá mate gelado, limão e gengibre."
+  },
+  {
+   "n": "Água",
+   "c": "Outras Bebidas",
+   "p": 2.0,
+   "d": "Água mineral sem ou com gás."
+  },
+  {
+   "n": "Refrigerante",
+   "c": "Outras Bebidas",
+   "p": 2.5,
+   "d": ""
+  },
+  {
+   "n": "Peroni",
+   "c": "Cervejas",
+   "p": 5.0,
+   "d": ""
+  },
+  {
+   "n": "Birra Moretti",
+   "c": "Cervejas",
+   "p": 4.5,
+   "d": ""
+  },
+  {
+   "n": "Bali Fresh",
+   "c": "Bebidas sem Álcool",
+   "p": 5.5,
+   "d": "Maracujá, lima, hortelã e água com gás."
+  },
+  {
+   "n": "Guincho Lemonade",
+   "c": "Bebidas sem Álcool",
+   "p": 5.5,
+   "d": "Limão, frutos vermelhos, gengibre, mel e água com gás."
+  },
+  {
+   "n": "Aperol Spritz",
+   "c": "Bebidas com Álcool",
+   "p": 6.5,
+   "d": "Licor de laranja, espumante e soda.",
+   "f": "spritz-mar"
+  },
+  {
+   "n": "Limoncello Spritz",
+   "c": "Bebidas com Álcool",
+   "p": 6.5,
+   "d": "Licor de limão, espumante e soda."
+  },
+  {
+   "n": "Bali Spritz",
+   "c": "Bebidas com Álcool",
+   "p": 9.0,
+   "d": "Aperitivo italiano, maracujá, lima e espumante."
+  },
+  {
+   "n": "Guincho 75",
+   "c": "Bebidas com Álcool",
+   "p": 9.5,
+   "d": "Gin, lima, gengibre e espumante."
+  },
+  {
+   "n": "Caipirinha",
+   "c": "Bebidas com Álcool",
+   "p": 8.0,
+   "d": "Cachaça, maracujá, lima e mel."
+  },
+  {
+   "n": "Mimosa",
+   "c": "Bebidas com Álcool",
+   "p": 4.5,
+   "d": "Sumo de laranja natural e espumante."
+  },
+  {
+   "n": "Passion Mimosa",
+   "c": "Bebidas com Álcool",
+   "p": 5.5,
+   "d": "Espumante, maracujá e lima."
+  },
+  {
+   "n": "Copo de Sangria",
+   "c": "Sangrias",
+   "p": 5.0,
+   "d": "Branca ou tinta."
+  },
+  {
+   "n": "Sangria Pequena",
+   "c": "Sangrias",
+   "p": 15.0,
+   "d": ""
+  },
+  {
+   "n": "Sangria Grande",
+   "c": "Sangrias",
+   "p": 22.0,
+   "d": ""
+  },
+  {
+   "n": "Sangria Grande de Espumante",
+   "c": "Sangrias",
+   "p": 25.0,
+   "d": ""
+  }
+ ]
+}

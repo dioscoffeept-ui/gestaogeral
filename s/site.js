@@ -42,7 +42,8 @@
     editorial: { nome: 'Editorial', t: "'Fraunces'", b: "'Karla'", tw: 700, ls: '-.02em' },
     suave: { nome: 'Suave', t: "'Young Serif'", b: "'Karla'", tw: 400, ls: '0' },
     balcao: { nome: 'Larga', t: "'Unbounded'", b: "'DM Sans'", tw: 800, ls: '-.01em' },
-    esplanada: { nome: 'Esplanada', t: "'Fraunces'", b: "'DM Sans'", tw: 800, ls: '-.01em' }
+    esplanada: { nome: 'Esplanada', t: "'Fraunces'", b: "'DM Sans'", tw: 800, ls: '-.01em' },
+    vila: { nome: 'Vila', t: "'Domine'", b: "'Figtree'", tw: 700, ls: '-.02em' }
   };
   // opções de desenho (Etapa 7E). Os valores por omissão são o desenho de antes: sites já publicados não mudam.
   const ESPACOS = { compacto: { nome: 'Compacto', sp: 48, spm: 38 }, normal: { nome: 'Normal', sp: 72, spm: 54 }, amplo: { nome: 'Amplo', sp: 108, spm: 72 } };
@@ -71,7 +72,8 @@
   const FUNDOS = {
     claro: { nome: 'Claro', bg: '#FFFFFF', bg2: '#F5F2EE', tx: '#1F1A17', t2: '#5E544D', linha: '#E7E0D8' },
     creme: { nome: 'Creme', bg: '#F7F1E8', bg2: '#EFE6D8', tx: '#22170F', t2: '#5F4D3E', linha: '#E2D5C2' },
-    escuro: { nome: 'Escuro', bg: '#16110E', bg2: '#221A15', tx: '#F3ECE3', t2: '#C2B4A6', linha: '#3A2E26' }
+    escuro: { nome: 'Escuro', bg: '#16110E', bg2: '#221A15', tx: '#F3ECE3', t2: '#C2B4A6', linha: '#3A2E26' },
+    areia: { nome: 'Areia', bg: '#FFE8BC', bg2: '#F8DCA6', tx: '#182842', t2: '#3E4B60', linha: '#E6C58B' }
   };
   const CORES = ['#7A4A2A', '#8C2F2B', '#C4552F', '#2F5D50', '#1F4E79', '#5B3A7A', '#B08A2E', '#231F20'];
   const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
@@ -135,7 +137,7 @@
     if (!FUNDOS[c.tema.fundo]) c.tema.fundo = base.tema.fundo;
     if (!/^#[0-9a-f]{6}$/i.test(c.tema.cor || '')) c.tema.cor = base.tema.cor;
     c.desenho = dz;   // sem desenho guardado = o de antes
-    if (c.desenho === 'esplanada' && !/^#[0-9a-f]{6}$/i.test(c.tema.cor2 || '')) c.tema.cor2 = DESENHOS.esplanada.tema.cor2;
+    if ((c.desenho === 'esplanada' || c.desenho === 'vila') && !/^#[0-9a-f]{6}$/i.test(c.tema.cor2 || '')) c.tema.cor2 = DESENHOS[c.desenho].tema.cor2;
     const T0 = (cfg && cfg.tema) || {};   // ausente = desenho de antes (sites já publicados ficam iguais)
     c.tema.espaco = ESPACOS[T0.espaco] ? T0.espaco : 'normal';
     c.tema.forma = FORMAS[T0.forma] ? T0.forma : 'redonda';
@@ -217,6 +219,9 @@
 @font-face{font-family:'Fraunces';font-weight:800;font-display:swap;src:url(${BASE}s/fontes/fraunces-latin-800-normal.woff2) format('woff2')}
 @font-face{font-family:'DM Sans';font-weight:500;font-display:swap;src:url(${BASE}s/fontes/dm-sans-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'Kaushan Script';font-weight:400;font-display:swap;src:url(${BASE}s/fontes/kaushan-script-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Domine';font-weight:700;font-display:swap;src:url(${BASE}s/fontes/domine-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:400;font-display:swap;src:url(${BASE}s/fontes/figtree-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:700;font-display:swap;src:url(${BASE}s/fontes/figtree-latin-700-normal.woff2) format('woff2')}
 :root{--c:${cor};--ac:${ac};--on:${on};--bg:${B.bg};--bg2:${B.bg2};--tx:${B.tx};--t2:${B.t2};--ln:${B.linha};--ft:${F.t},Georgia,serif;--fb:${F.b},system-ui,sans-serif;--tw:${F.tw};--ls:${F.ls}}
 *{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.6 var(--fb)}
@@ -390,6 +395,7 @@ footer details[open] summary~*{animation:dsAbre .2s ease}@keyframes dsAbre{from{
     balcao: { nome: 'Balcão', inspirado: 'Inspirado no site da Dio\'s Coffee', desc: 'Capa escura com a foto em cartão, letras largas, faixa na cor da casa e carta em cartão branco.', tema: { cor: '#983808', fundo: 'creme', fonte: 'balcao' }, para: 'cafe' },
     esplanada: { nome: 'Esplanada', inspirado: 'Inspirado no site do Beach Pizza', desc: 'Foto a toda a largura, ondas entre secções, história em capítulos com fotos tipo polaroid e carta por separadores.', tema: { cor: '#8E4E7E', fundo: 'creme', fonte: 'esplanada', cor2: '#2F6B5B' }, para: 'restaurante' },
     estudio: { nome: 'Estúdio', inspirado: 'Inspirado no site do Dio\'Stock', desc: 'Título grande e direto, fundo claro, cartões com sombra na cor da casa e a carta em destaque ao lado da capa.', tema: { cor: '#983808', fundo: 'creme', fonte: 'moderna' }, para: 'brunch' },
+    vila: { nome: 'Vila', inspirado: 'Inspirado no site da B Brunch', desc: 'Foto a toda a largura com uma palavra ao alto, nome grande com cartão de morada e telefone, carta numerada por categorias e cores de areia e mar.', tema: { cor: '#182842', fundo: 'areia', fonte: 'vila', cor2: '#BC7D55' }, para: 'brunch' },
     classico: { nome: 'Clássico', inspirado: 'O desenho de antes', desc: 'O desenho que os sites já tinham. Continua disponível.', tema: null }
   };
   const DESENHO_DE = { cafe: 'balcao', restaurante: 'esplanada', brunch: 'estudio' };
@@ -493,6 +499,40 @@ section+section{border-top:0}
 @media (max-width:860px){.linha:before,.cap:after{display:none}.cap{grid-template-columns:1fr;gap:22px}.cap:nth-child(even) .pol{order:0}.dcarta{grid-template-columns:1fr}.gal{grid-template-columns:1fr 1fr;gap:16px}.res{grid-template-columns:1fr}.passos{grid-template-columns:1fr}.capa{min-height:88vh}}
 @media (prefers-reduced-motion:reduce){.capa .fundo .sl{transition:none}}`;
     }
+    if (c.desenho === 'vila') {
+      const c2 = /^#[0-9a-f]{6}$/i.test(c.tema.cor2 || '') ? c.tema.cor2 : '#BC7D55';
+      return `
+:root{--c2:${c2};--c2t:${corTexto(c2, B.bg)}}
+body{font-family:var(--fb)}h1,h2,h3{text-transform:none}
+section+section{border-top:0}
+.top{background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln)}
+.kick{font-weight:700;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ac);display:inline-flex;align-items:center;gap:10px;margin:0}
+.kick:before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c2);flex:none}
+.vl-foto{position:relative;height:min(78svh,760px);min-height:420px;background:var(--tx);overflow:hidden}
+.vl-foto .aj{position:absolute;inset:0;border-radius:0;height:100%}.vl-foto img{width:100%;height:100%;object-fit:cover}
+.vl-foto:before{content:'';position:absolute;inset:0 0 auto;height:150px;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent)}
+.vl-foto .vert{position:absolute;z-index:2;left:clamp(24px,8vw,140px);top:50%;transform:translateY(-50%);writing-mode:vertical-rl;text-orientation:upright;font:700 clamp(30px,min(8vh,7vw),84px)/1 var(--ft);letter-spacing:-.2em;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.4);margin:0}
+.vl-foto .falta{position:absolute;inset:24px}
+.vl-ent{position:relative;z-index:1;background:var(--bg);border-radius:28px 28px 0 0;margin-top:-28px;padding:clamp(44px,6vw,88px) 0 clamp(36px,5vw,70px);box-shadow:0 -30px 60px -34px rgba(0,0,0,.35)}
+.vl-ent .w{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(28px,5vw,72px);align-items:end}
+.vl-ent h1{font-size:clamp(44px,7.4vw,104px);line-height:1.02;margin:16px 0 20px;color:var(--ac)}
+.vl-ent p.sub{font-size:clamp(17px,1.5vw,20px);color:var(--t2);max-width:52ch;margin:0 0 28px}
+.vl-info{align-self:center;background:color-mix(in srgb,#fff 60%,var(--bg));border-radius:16px;padding:24px 24px 20px;box-shadow:0 24px 50px -34px rgba(0,0,0,.45)}
+.vl-info dl{margin:0;display:grid;gap:14px}.vl-info dt{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--t2)}.vl-info dd{margin:3px 0 0;font-weight:700;white-space:pre-line}.vl-info a{text-decoration:none}
+.acoes{display:flex;flex-wrap:wrap;gap:12px}
+.vl-ent.so .w{grid-template-columns:1fr}.vl-ent.so h1{max-width:16ch}
+.vl-pil{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:18px}.vl-pil>div{background:color-mix(in srgb,#fff 55%,var(--bg));border-radius:16px;padding:22px 22px 18px;border-top:4px solid var(--c2)}.vl-pil h3{font-size:24px;margin:0 0 6px}.vl-pil p{margin:0;color:var(--t2)}
+.vl-fotos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 36px}.vl-fotos .aj{aspect-ratio:1;border-radius:14px;height:auto}
+.vl-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 28px}.vl-tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--tx);background:transparent;color:var(--tx);font:700 14.5px var(--fb);cursor:pointer}.vl-tabs button[aria-selected=true]{background:var(--tx);color:var(--bg)}
+.vl-cat h3{display:flex;gap:12px;align-items:baseline;font-size:clamp(24px,2.6vw,32px);border-bottom:1.5px solid var(--tx);padding-bottom:10px;margin:0 0 6px}
+.vl-cat h3 .nr{font:700 14px var(--fb);color:var(--c2t);letter-spacing:.06em}
+.vl-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 48px}
+.vl-l{padding:12px 0;border-bottom:1px dashed var(--ln)}.vl-l .r{display:flex;gap:12px;align-items:baseline}.vl-l .n{font-weight:700;font-size:17px}.vl-l .p{margin-left:auto;font-weight:700;white-space:nowrap}.vl-l .d{color:var(--t2);font-size:14.5px;margin-top:2px}.vl-l .dq{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c2t)}
+#reservas .res{background:var(--tx);color:var(--bg);border-radius:24px;padding:clamp(28px,4vw,48px)}#reservas .res h2{color:var(--bg)}#reservas .res .lead{color:color-mix(in srgb,var(--bg) 82%,transparent)}#reservas .res .btn{background:var(--bg);color:var(--tx)}#reservas .hor li{border-color:color-mix(in srgb,var(--bg) 25%,transparent)}
+.gal figure{border-radius:16px}
+@media (max-width:900px){.vl-ent .w{grid-template-columns:1fr}}
+@media (max-width:700px){.vl-fotos{grid-template-columns:repeat(2,minmax(0,1fr))}.vl-foto{height:64svh}}`;
+    }
     if (c.desenho === 'estudio') return `
 h1{font-size:clamp(44px,7vw,88px);line-height:.98;letter-spacing:-.035em}
 .top{background:transparent;border-bottom:0}.top nav a{color:var(--tx)}
@@ -564,6 +604,30 @@ section+section{border-top:0}
       R.reservas = () => {
         if (!urlRes && !prev) return '';
         return `<section id="reservas" class="dm-banda">${ONDA('var(--bg)', 0).replace('class="onda"', 'class="onda t"')}<div class="w"><div class="res"><div><h2>Reservar mesa</h2><p class="lead" style="margin-bottom:22px">${esc(c.reservas.texto)}</p>${urlRes ? `<a class="btn" href="${esc(urlRes)}">Escolher dia e hora</a>` : falta('As reservas online estão desligadas. Ligue-as aqui no editor.')}</div><div></div></div></div>${ONDA('var(--bg)').replace('class="onda"', 'class="onda b"')}</section>`;
+      };
+    }
+    if (c.desenho === 'vila') {
+      R.capa = () => {
+        const vert = String(T.vertical || '').trim().slice(0, 12);
+        const ct = c.contactos || {}, info = [];
+        if (ct.morada) info.push(`<div><dt>Onde estamos</dt><dd>${esc(ct.morada)}</dd></div>`);
+        if (ct.tel) info.push(`<div><dt>Telefone</dt><dd><a href="tel:${esc(String(ct.tel).replace(/[^\d+]/g, ''))}">${esc(ct.tel)}</a></dd></div>`);
+        if (X.hl && X.hl.length) info.push(`<div><dt>Horário</dt><dd>${X.hl.slice(0, 3).map(l => esc(l.dias + ' · ' + l.t)).join('\n')}</dd></div>`);
+        const kk = T.kicker ? `<p class="kick">${esc(String(T.kicker).replace(/\*([^*]{1,40})\*/g, '$1'))}</p>` : '';
+        return `<section class="vl-foto" aria-label="${esc(nome)}">${capaFoto ? imgAj(capaFoto, '') : falta('Foto de capa a toda a largura (na horizontal fica melhor)')}${vert ? `<p class="vert" aria-hidden="true">${esc(vert)}</p>` : ''}</section>`
+          + `<section class="vl-ent capa${info.length || prev ? '' : ' so'}"><div class="w"><div>${kk}<h1>${esc(T.titulo || nome)}</h1>${T.subtitulo ? `<p class="sub">${esc(T.subtitulo)}</p>` : ''}${acoesCapa()}</div>${info.length ? `<aside class="vl-info"><dl>${info.join('')}</dl></aside>` : (prev ? `<aside class="vl-info">${falta('Morada e telefone aparecem aqui (Contactos).')}</aside>` : '')}</div></section>`;
+      };
+      R.menu = () => {
+        if (!itens.length) return semMenu();
+        const com = cats.length > 1, fs = itens.map(i => url(i.f)).filter(Boolean).slice(0, 4);
+        const lista = g => `<div class="vl-lista">${g.l.map(i => `<div class="vl-l"><div class="r"><span class="n">${esc(i.n)}${i.dq ? `<span class="dq">${esc(i.dq)}</span>` : ''}</span>${temPreco(i.p) ? `<span class="p">${eur(i.p)}</span>` : ''}</div>${i.d ? `<div class="d">${esc(i.d)}</div>` : ''}</div>`).join('')}</div>`;
+        return `<section id="menu"><div class="w"><h2>${esc(tit)}</h2>${nota}${fs.length >= 2 ? `<div class="vl-fotos">${fs.map(u => imgAj(u, '', 1)).join('')}</div>` : ''}${com ? `<div class="vl-tabs tabs" role="tablist" aria-label="Categorias">${cats.map((g, i) => `<button type="button" role="tab" aria-selected="${i ? 'false' : 'true'}" data-dm-tab="${i}">${esc(g.k || 'Outros')}</button>`).join('')}</div>` : ''}${cats.map((g, i) => `<div class="vl-cat" data-dm-cat="${i}"${com && i ? ' data-esconde' : ''}>${com ? `<h3><span class="nr">${String(i + 1).padStart(2, '0')}</span>${esc(g.k || 'Outros')}</h3>` : ''}${lista(g)}</div>`).join('')}</div></section>`;
+      };
+      R.sobre = () => {
+        if (!T.sobre && !prev) return '';
+        // parágrafos "Título\ntexto" (linha em branco entre eles) viram cartões lado a lado; texto corrido fica como está
+        const ps = String(T.sobre || '').split(/\n\s*\n/).map(x => x.trim()).filter(Boolean), cart = ps.length >= 2 && ps.length <= 6 && ps.every(p => p.includes('\n') && p.split('\n')[0].length <= 40);
+        return `<section id="sobre"><div class="w"><p class="kick">${esc(T.sobreTitulo || 'Sobre nós')}</p>${cart ? `<div class="vl-pil">${ps.map(p => { const [t, ...r] = p.split('\n'); return `<div><h3>${esc(t)}</h3><p>${esc(r.join(' '))}</p></div>`; }).join('')}</div>` : sobreP()}</div></section>`;
       };
     }
     if (c.desenho === 'estudio') {
@@ -642,7 +706,7 @@ section+section{border-top:0}
 
     const acoesCapa = () => {
       const b = [];
-      if ((c.modelo === 'restaurante' || c.desenho === 'esplanada') && ligada('reservas') && urlRes) b.push(`<a class="btn" href="${esc(urlRes)}">Reservar mesa</a>`);
+      if ((c.modelo === 'restaurante' || c.desenho === 'esplanada' || c.desenho === 'vila') && ligada('reservas') && urlRes) b.push(`<a class="btn" href="${esc(urlRes)}">Reservar mesa</a>`);
       if (c.modelo === 'brunch' && ligada('encomendas') && urlEnc) b.push(`<a class="btn" href="${esc(urlEnc)}">Encomendar para levantar</a>`);
       if (ligada('menu') && itens.length) b.push(`<a class="btn${b.length ? ' sec' : ''}" href="${esc(irPara('menu'))}"${dPag('menu')}>Ver ${esc((c.menu.titulo || M.menu).toLowerCase())}</a>`);
       if (ligada('contactos') && ct.morada) b.push(`<a class="btn sec" href="${esc(irPara('contactos'))}"${dPag('contactos')}>Como chegar</a>`);
@@ -706,7 +770,7 @@ section+section{border-top:0}
       return `<section id="contactos"><div class="w"><div class="duas"><div><h2>${ct.morada ? 'Onde estamos' : 'Contactos'}</h2><div class="cont">${l.join('')}</div></div>${hl.length ? `<div><h2>Horário</h2><ul class="hor">${hl.map(x => `<li><span>${esc(x.dias)}</span><span>${esc(x.t)}</span></li>`).join('')}</ul></div>` : ''}</div></div></section>`;
     };
     if (c.desenho !== 'classico') {
-      const origEv = S.eventos, R = desenhoS(c, { esc, T, nome, imgAj, capaFoto, fotos, itens, cats, falta, prev, M, acoesCapa, ligada, urlRes, urlFid, temPreco, eur, url });
+      const origEv = S.eventos, R = desenhoS(c, { esc, T, nome, imgAj, capaFoto, fotos, itens, cats, falta, prev, M, acoesCapa, ligada, urlRes, urlFid, temPreco, eur, url, hl: horarioLinhas(vivo.horario) });
       for (const k of Object.keys(R)) { const f = R[k]; S[k] = k === 'eventos' ? () => f(origEv) : f; }
       if (c.desenho === 'balcao') { const oF = S.fidelidade; S.fidelidade = () => oF().replace(/ style="background:var\(--bg2\)[^"]*"/, ''); }
     }
