@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Carta · B Brunch Cascais</title>
+<meta name="description" content="A carta do B Brunch Cascais: pequeno-almoço, crepiocas, ovos benedict, tostas, waffles, saladas, bowls, açaí, pratos principais, specialty coffee, matcha, smoothies, sumos e drinks.">
+<link rel="canonical" href="https://bbrunchcascais.pt/carta.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="B Brunch Cascais">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:title" content="Carta · B Brunch Cascais">
+<meta property="og:description" content="Ovos, tostas, waffles, Bali bowls, specialty coffee, matcha, smoothies e drinks.">
+<meta property="og:url" content="https://bbrunchcascais.pt/carta.html">
+<meta property="og:image" content="https://diostock.pt/bbrunch/og.jpg?v=5">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://diostock.pt/bbrunch/og.jpg?v=5">
+<meta name="theme-color" content="#FFE8BC">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<style>
+@font-face{font-family:'Domine';font-weight:400;font-display:swap;src:url(fontes/domine-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Domine';font-weight:700;font-display:swap;src:url(fontes/domine-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:400;font-display:swap;src:url(fontes/figtree-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:600;font-display:swap;src:url(fontes/figtree-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:700;font-display:swap;src:url(fontes/figtree-latin-700-normal.woff2) format('woff2')}
+/* Carta do B Brunch · folhas como a carta impressa (referência: Honest Greens), nas cores do site */
+:root{color-scheme:light;--papel:#FFE8BC;--papel2:#F8DCA6;--tinta:#182842;--cinza:#3E4B60;--risco:#E6C58B;--turquesa:#182842;--turquesa-esc:#0F1B2E;--mostarda:#BC7D55;--terra:#BC7D55;--raio:14px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:140px;-webkit-text-size-adjust:100%}
+html,body{overflow-x:clip}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--papel2);color:var(--tinta);font:16px/1.55 'Figtree',system-ui,sans-serif}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:'Domine',Georgia,serif;font-weight:700;letter-spacing:-.02em;line-height:1.02;margin:0}
+.w{width:min(1120px,100% - 2*max(4vw,14px));margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:999px;padding:14px 24px;font:700 15px/1 'Figtree',sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,color .2s}
+.btn.t{background:var(--azul);color:var(--papel)} .btn.t:hover{background:#0F1B2E}
+.btn.o{background:transparent;color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--tinta)} .btn.o:hover{background:var(--tinta);color:var(--papel)}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--mostarda);outline-offset:3px}
+[hidden]{display:none!important}
+
+/* navegação (igual ao site) */
+.nav{position:sticky;top:0;z-index:40;background:rgba(255,232,188,.72);backdrop-filter:blur(10px);border-bottom:1px solid var(--risco);color:#182842}
+.nav .w{display:flex;align-items:center;gap:24px;height:72px;width:min(1240px,100% - 2*max(5vw,18px))}
+.nav .marca{display:flex;align-items:center;gap:11px;text-decoration:none;font-family:'Domine',serif;font-weight:700;font-size:21px;color:#182842}
+.nav .marca img{width:40px;height:40px;border-radius:50%}
+.nav .links{display:flex;gap:28px;margin-left:auto}
+.nav .links a{text-decoration:none;font-weight:700;font-size:15.5px;color:#182842}
+.nav .links a:hover,.nav .links a[aria-current]{color:#0F1B2E}
+.nav .links a[aria-current]{text-decoration:underline;text-underline-offset:8px;text-decoration-color:var(--terra);text-decoration-thickness:2px}
+.nav .btn{padding:12px 20px}
+@media(max-width:860px){.nav .links{display:none}.nav .btn{margin-left:auto}}
+
+/* capa da carta */
+.capa{margin:28px auto 0;position:relative;aspect-ratio:16/10;max-height:78vh;width:min(1120px,100% - 2*max(4vw,14px));border-radius:var(--raio);overflow:hidden;color:#fff;background:var(--tinta)}
+@media(max-width:700px){.capa{aspect-ratio:4/5}}
+.capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.capa::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,40,66,.15),rgba(24,40,66,.05) 40%,rgba(24,40,66,.7))}
+.capa .tx{position:absolute;z-index:2;left:clamp(20px,5vw,56px);right:clamp(20px,5vw,56px);bottom:clamp(22px,5vw,52px)}
+.capa .lg{position:absolute;z-index:2;top:clamp(18px,3vw,30px);left:clamp(20px,5vw,56px);display:flex;align-items:center;gap:12px;font:700 20px 'Domine',serif}
+.capa .lg img{position:static;width:52px;height:52px;border-radius:50%}
+.capa h1{font:700 clamp(60px,12vw,156px)/.95 'Domine',Georgia,serif;letter-spacing:-.04em;text-transform:uppercase}
+.capa p{font:700 clamp(16px,2vw,22px) 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:12px 0 0;color:var(--papel)}
+
+/* índice de secções */
+.indice{position:sticky;top:72px;z-index:30;background:rgba(248,220,166,.95);backdrop-filter:blur(8px);margin-top:22px}
+.indice .w{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none;position:relative}
+.indice .w::-webkit-scrollbar{display:none}
+.indice a{flex:none;text-decoration:none;font-weight:700;font-size:13.5px;letter-spacing:.04em;text-transform:uppercase;padding:9px 14px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--risco);background:var(--papel);color:var(--tinta)}
+.indice a.on{background:var(--tinta);color:var(--papel);box-shadow:none}
+
+/* folhas */
+.folha{margin:22px auto 0;width:min(1120px,100% - 2*max(4vw,14px));background:#FFF5E1;border-radius:var(--raio);padding:clamp(26px,5vw,64px);box-shadow:0 24px 50px -34px rgba(24,40,66,.5);display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(30px,5vw,70px)}
+@media(max-width:780px){.folha{grid-template-columns:1fr}}
+.folha .col{display:flex;flex-direction:column;gap:clamp(30px,4vw,44px)}
+.sec h2{font:700 clamp(24px,2.7vw,31px)/1.1 'Domine',Georgia,serif;letter-spacing:-.02em;text-transform:uppercase;margin:0 0 6px}
+.sec h2 .n{color:var(--turquesa)}
+.sec .sub{font-style:italic;font-size:14px;color:var(--cinza);margin:0 0 10px}
+.sec ul{list-style:none;margin:0;padding:10px 0 0;border-top:1.5px solid var(--tinta)}
+.sec li{padding:8px 0}
+.sec .l1{display:flex;align-items:baseline;gap:10px}
+.sec b{font-weight:700;font-size:15px;letter-spacing:.03em;text-transform:uppercase}
+.sec .pr{margin-left:auto;font-weight:700;font-size:15px;white-space:nowrap}
+.sec .tag{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:transparent;color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--terra);padding:3px 7px;border-radius:4px}
+.sec p.d{margin:2px 0 0;font-size:13.5px;color:var(--cinza);line-height:1.45}
+
+/* folha escura com foto (drinks) */
+.folha.escura{background:var(--tinta);color:var(--papel);position:relative;overflow:hidden}
+.folha.escura .sec ul{border-color:var(--papel)}
+.folha.escura .sec h2 .n{color:var(--papel)}
+.folha.escura .sec p.d,.folha.escura .sec .sub{color:rgba(255,232,188,.7)}
+.folha.escura .foto{grid-column:1/-1;margin:clamp(30px,4vw,50px) calc(-1*clamp(26px,5vw,64px)) 0;height:clamp(240px,40vw,460px)}
+.folha.escura .foto img{width:100%;height:100%;object-fit:cover}
+
+.notas{width:min(1120px,100% - 2*max(4vw,14px));margin:22px auto 0;display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-between;align-items:center;font-size:14px;color:var(--cinza)}
+.fimcta{width:min(1120px,100% - 2*max(4vw,14px));margin:44px auto 70px;text-align:center}
+.fimcta h2{font-size:clamp(32px,4.4vw,52px);margin:0 0 18px}
+.fimcta h2 em{color:var(--turquesa)}
+
+/* rodapé (igual ao site) */
+footer{background:#182842;color:rgba(255,232,188,.78);padding:64px 0 calc(34px + env(safe-area-inset-bottom));font-size:15px}
+footer .w{width:min(1240px,100% - 2*max(5vw,18px))}
+footer .grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:34px}
+@media(max-width:760px){footer .grid{grid-template-columns:1fr}}
+footer .marca{display:flex;align-items:center;gap:14px;font-family:'Domine',serif;font-weight:700;font-size:26px;color:var(--papel);margin-bottom:12px}
+footer .marca img{width:88px;height:88px;border-radius:50%}
+footer h4{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--papel);margin:0 0 12px}
+footer p{margin:0 0 8px}
+footer a{color:var(--papel)}
+.lre{display:inline-flex;align-items:center;gap:10px;background:var(--papel);color:var(--tinta)!important;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px;margin-top:6px}
+footer .fim{margin-top:44px;padding-top:20px;border-top:1px solid rgba(255,232,188,.14);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;font-size:13.5px;color:rgba(255,232,188,.55)}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="w">
+    <a class="marca" href="./"><img src="img/logo.png" alt="" width="40" height="40">B Brunch</a>
+    <nav class="links" aria-label="Páginas"><a href="./#entrada">A casa</a><a href="carta.html" aria-current="page">Menu</a><a href="./#avaliacoes">Avaliações</a><a href="./#visitar">Onde estamos</a></nav>
+    <a class="btn t" href="./#reservar">Reservar mesa</a>
+  </div>
+</header>
+
+<main>
+  <section class="capa" aria-label="Carta">
+    <img id="capaImg" src="fotos/tres-bowls-esplanada.jpg" alt="Três bowls numa mesa da esplanada do B Brunch" fetchpriority="high">
+    
+    <div class="tx"><h1 id="capaT">Menu</h1><p id="capaS">Lunch, Coffee &amp; Drinks</p></div>
+  </section>
+
+  <nav class="indice" aria-label="Secções da carta"><div class="w" id="indice"></div></nav>
+
+  <section class="folha" id="folha1" aria-label="Comida">
+    <div class="col" id="colCozinha"></div>
+    <div class="col" id="colBar"></div>
+  </section>
+
+  <section class="folha escura" id="folha2" aria-label="Bebidas">
+    <div class="col" id="colDrinks1"></div>
+    <div class="col" id="colDrinks2"></div>
+  </section>
+
+  <div class="notas"><span id="nota"></span><span>Carta sujeita a alterações.</span></div>
+
+  <section class="fimcta">
+    <h2>Guardamos-lhe <em>uma mesa?</em></h2>
+    <a class="btn t" href="./#reservar">Reservar mesa</a>
+  </section>
+</main>
+
+<footer>
+  <div class="w">
+    <div class="grid">
+      <div>
+        <div class="marca"><img src="img/logo.png" alt="" width="56" height="56">B Brunch Cascais</div>
+        <p id="rPitch"></p>
+        <p>Filha do <a href="https://beachpizzacascais.pt/" rel="noopener">Beach Pizza Cascais</a>.</p>
+      </div>
+      <div>
+        <h4>Contactos</h4>
+        <p id="rMorada" style="white-space:pre-line"></p>
+        <p id="rTel" hidden></p>
+        <p id="rEmail" hidden></p>
+        <p><a id="rIg" rel="noopener"></a></p>
+      </div>
+      <div>
+        <h4>Informação legal</h4>
+        <p id="rEmpresa"></p>
+        <a class="lre" href="https://www.livroreclamacoes.pt/Inicio/" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Livro de Reclamações Eletrónico</a>
+      </div>
+    </div>
+    <div class="fim">
+      <span>© <span id="ano">2026</span> B Brunch Cascais</span>
+      <span><a href="privacidade.html">Política de Privacidade e Cookies</a> · <a href="privacidade.html#litigios">Resolução de litígios</a> · <a href="https://diostock.pt/gestao/?site=bbrunch">Área de gestão</a> · Reservas com <a href="https://diostock.pt/">Dio’Stock</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+const CMS={url:'https://brisrzuvvxkkzhmhsgro.supabase.co',key:'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs',site:'bbrunch'};
+/* a carta vem da gestão (Da cozinha · carta); estes são os pratos das fichas técnicas da app, usados se a gestão não responder */
+const PRATOS=[{"parte": "cozinha", "categoria": "Entradas", "nome": "Couvert Simples", "preco": "8", "descricao": "Pão, azeitonas e manteiga.", "destaque": ""}, {"parte": "cozinha", "categoria": "Entradas", "nome": "Couvert Especial", "preco": "9,5", "descricao": "Pão, presunto, queijo e azeitonas.", "destaque": ""}, {"parte": "cozinha", "categoria": "Entradas", "nome": "Couvert do Mar", "preco": "15", "descricao": "Camarão com alho, malagueta e molho de leite de coco. Servido com pão.", "destaque": ""}, {"parte": "cozinha", "categoria": "Pequeno-almoço", "nome": "Papas de Aveia", "preco": "7,50", "descricao": "Papas de aveia com frutos vermelhos, manteiga de amendoim e xarope de ácer.", "destaque": ""}, {"parte": "cozinha", "categoria": "Pequeno-almoço", "nome": "Iogurte Grego & Granola", "preco": "6", "descricao": "Iogurte grego, morangos, mirtilos, compota e granola caseira.", "destaque": ""}, {"parte": "cozinha", "categoria": "Pequeno-almoço", "nome": "Ovos Mexidos Cremosos", "preco": "6,50", "descricao": "Dois ovos mexidos e pão tostado.", "destaque": ""}, {"parte": "cozinha", "categoria": "Pequeno-almoço", "nome": "Ovos Mexidos Trufados", "preco": "9", "descricao": "Dois ovos, mistura de cogumelos trufados e pão tostado.", "destaque": ""}, {"parte": "cozinha", "categoria": "Crepiocas & Omeletes", "nome": "Crepioca de Queijo", "preco": "8", "descricao": "Crepe fino e dourado de tapioca e ovo, recheado com queijo.", "destaque": ""}, {"parte": "cozinha", "categoria": "Crepiocas & Omeletes", "nome": "Crepioca de Frango & Queijo", "preco": "9,50", "descricao": "Crepe leve e dourado de tapioca e ovo, com frango desfiado bem temperado e queijo.", "destaque": ""}, {"parte": "cozinha", "categoria": "Crepiocas & Omeletes", "nome": "Crepioca de Salmão Fumado & Queijo-Creme", "preco": "9,50", "descricao": "Crepe leve e dourado de tapioca e ovo, com salmão fumado, queijo-creme e rúcula.", "destaque": ""}, {"parte": "cozinha", "categoria": "Crepiocas & Omeletes", "nome": "Omelete de Espinafres & Feta", "preco": "8", "descricao": "Espinafres e feta, servida com salada.", "destaque": ""}, {"parte": "cozinha", "categoria": "Crepiocas & Omeletes", "nome": "Omelete Caprese", "preco": "7,50", "descricao": "Tomate, mozzarella e manjericão. Servida com salada.", "destaque": ""}, {"parte": "cozinha", "categoria": "Crepiocas & Omeletes", "nome": "Omelete de Fiambre & Queijo", "preco": "8", "descricao": "Queijo e fiambre, servida com salada.", "destaque": ""}, {"parte": "cozinha", "categoria": "Crepiocas & Omeletes", "nome": "Omelete de Queijo & Bacon", "preco": "9", "descricao": "Queijo e bacon, servida com salada.", "destaque": ""}, {"parte": "cozinha", "categoria": "Ovos Benedict", "nome": "Benedict de Pulled Pork", "preco": "9", "descricao": "Brioche, pulled pork, ovo escalfado, molho holandês e pickles de sementes de mostarda.", "destaque": ""}, {"parte": "cozinha", "categoria": "Ovos Benedict", "nome": "Benedict de Bacon", "preco": "8,50", "descricao": "Brioche, creme de abacate, bacon, ovo escalfado e molho holandês.", "destaque": ""}, {"parte": "cozinha", "categoria": "Ovos Benedict", "nome": "Benedict de Salmão", "preco": "9", "descricao": "Croissant tostado, salmão fumado, ovo escalfado e molho holandês.", "destaque": ""}, {"parte": "cozinha", "categoria": "Tostas & Croissants", "nome": "Tosta de Abacate", "preco": "9", "descricao": "Creme de abacate, bacon, ovos escalfados e paprika.", "destaque": ""}, {"parte": "cozinha", "categoria": "Tostas & Croissants", "nome": "Tosta de Salmão", "preco": "10,50", "descricao": "Creme de abacate, salmão fumado, rúcula, ovo escalfado e paprika.", "destaque": ""}, {"parte": "cozinha", "categoria": "Tostas & Croissants", "nome": "Tosta de Burrata & Beterraba", "preco": "10,50", "descricao": "Húmus de beterraba, rúcula, burrata, pistácio e mel.", "destaque": ""}, {"parte": "cozinha", "categoria": "Tostas & Croissants", "nome": "Tosta de Presunto & Figo", "preco": "9,50", "descricao": "Nata azeda, presunto, figos frescos, nozes e mel.", "destaque": ""}, {"parte": "cozinha", "categoria": "Tostas & Croissants", "nome": "Tosta Garden", "preco": "9,50", "descricao": "Creme de abacate, queijo de cabra, milho tostado e cebola roxa em pickle, em pão de fermentação natural.", "destaque": ""}, {"parte": "cozinha", "categoria": "Tostas & Croissants", "nome": "Tosta Mista", "preco": "4,50", "descricao": "Pão dourado e estaladiço, pincelado com manteiga, com fiambre e queijo derretido.", "destaque": ""}, {"parte": "cozinha", "categoria": "Tostas & Croissants", "nome": "Croissant Misto", "preco": "3,50", "descricao": "Croissant fresco com fiambre e queijo.", "destaque": ""}, {"parte": "cozinha", "categoria": "Sandes", "nome": "Bagel de Ovo & Bacon", "preco": "6,5", "descricao": "Nata azeda, ovo mexido e bacon.", "destaque": ""}, {"parte": "cozinha", "categoria": "Sandes", "nome": "Waffle Mineiro de Pulled Pork", "preco": "9,5", "descricao": "Waffle de pão de queijo, pulled pork, barbecue de goiabada e queijo curado.", "destaque": ""}, {"parte": "cozinha", "categoria": "Sandes", "nome": "Waffle Mineiro de Frango", "preco": "9", "descricao": "Waffle de pão de queijo, frango desfiado bem temperado, barbecue de goiabada e queijo curado.", "destaque": ""}, {"parte": "cozinha", "categoria": "Sandes", "nome": "Sando de Atum Selado", "preco": "11", "descricao": "Atum selado, nata azeda e abacate em pão brioche.", "destaque": ""}, {"parte": "cozinha", "categoria": "Waffles & Panquecas", "nome": "Waffle Mineiro", "preco": "8", "descricao": "Waffle de pão de queijo com queijo-creme e, à escolha, goiabada ou doce de leite.", "destaque": ""}, {"parte": "cozinha", "categoria": "Waffles & Panquecas", "nome": "½ Waffle de Pão de Queijo", "preco": "4", "descricao": "Massa de waffle de pão de queijo.", "destaque": ""}, {"parte": "cozinha", "categoria": "Waffles & Panquecas", "nome": "Waffle de Frutos Vermelhos", "preco": "8", "descricao": "Frutos vermelhos, lascas de coco, xarope de ácer e compota caseira.", "destaque": ""}, {"parte": "cozinha", "categoria": "Waffles & Panquecas", "nome": "Panquecas com Bacon", "preco": "7", "descricao": "Panquecas com bacon, xarope de ácer e manteiga.", "destaque": ""}, {"parte": "cozinha", "categoria": "Waffles & Panquecas", "nome": "Panquecas B Brunch", "preco": "8,5", "descricao": "Panquecas, uvas verdes, mirtilos, mel e amêndoa tostada.", "destaque": ""}, {"parte": "cozinha", "categoria": "Saladas B Brunch", "nome": "Salada de Frango", "preco": "13", "descricao": "Mistura de folhas, frango grelhado, tomate cherry, parmesão e croutons.", "destaque": ""}, {"parte": "cozinha", "categoria": "Saladas B Brunch", "nome": "Salada de Camarão", "preco": "14", "descricao": "Mistura de folhas, camarão salteado, tomate cherry, abacate e molho de citrinos.", "destaque": ""}, {"parte": "cozinha", "categoria": "Saladas B Brunch", "nome": "Salada Vegan", "preco": "11", "descricao": "Mistura de folhas, legumes da época, tomate cherry, grão-de-bico e sementes.", "destaque": ""}, {"parte": "cozinha", "categoria": "Bowls", "nome": "Katsu Bowl", "preco": "12", "descricao": "Frango katsu, teriyaki, batata-doce, tomate cherry, milho tostado e espinafres.", "destaque": ""}, {"parte": "cozinha", "categoria": "Bowls", "nome": "Shrimp Bowl", "preco": "13", "descricao": "Camarão grelhado, arroz negro, manga, pimentos assados, tomate cherry, folhas verdes e molho de coentros e limão.", "destaque": ""}, {"parte": "cozinha", "categoria": "Bowls", "nome": "Vegan Bowl", "preco": "10", "descricao": "Húmus de beterraba, quinoa, cogumelos, batata-doce roxa e grão-de-bico crocante.", "destaque": ""}, {"parte": "cozinha", "categoria": "Açaí Bowl", "nome": "Açaí", "preco": "9", "descricao": "Açaí, banana, morango, granola caseira e manteiga de amendoim.", "destaque": ""}, {"parte": "cozinha", "categoria": "Açaí Bowl", "nome": "Açaí Puro", "preco": "7", "descricao": "", "destaque": ""}, {"parte": "cozinha", "categoria": "Pratos Principais", "nome": "Camarão & Arroz Negro", "preco": "15", "descricao": "Camarão com malagueta, alho e leite de coco, servido com arroz negro.", "destaque": ""}, {"parte": "cozinha", "categoria": "Pratos Principais", "nome": "Tilápia em Crosta de Coco", "preco": "15", "descricao": "Tilápia estaladiça em crosta de coco, arroz e vinagrete de manga.", "destaque": ""}, {"parte": "cozinha", "categoria": "Pratos Principais", "nome": "Nasi Goreng de Camarão", "preco": "15", "descricao": "Arroz frito indonésio salteado com camarão, legumes e molho de soja doce, finalizado com ovo e ervas frescas.", "destaque": ""}, {"parte": "cozinha", "categoria": "Pratos Principais", "nome": "Nasi Goreng de Atum Selado", "preco": "15", "descricao": "Arroz frito indonésio salteado com atum selado, legumes e molho de soja doce, finalizado com ovo e ervas frescas.", "destaque": ""}, {"parte": "cozinha", "categoria": "Pratos Principais", "nome": "Nasi Goreng de Cogumelos", "preco": "13", "descricao": "Arroz frito indonésio salteado com cogumelos, legumes e molho de soja doce, finalizado com ovo e ervas frescas.", "destaque": ""}, {"parte": "cozinha", "categoria": "Pratos Principais", "nome": "Massa de Cogumelos em Molho de Vinho", "preco": "15", "descricao": "Massa cremosa com cogumelos em molho de vinho, mozzarella de búfala e sugo de tomate.", "destaque": ""}, {"parte": "cozinha", "categoria": "Pratos Principais", "nome": "Moqueca de Camarão", "preco": "16", "descricao": "Camarão grande, pimentos vermelhos e amarelos, leite de coco e molho de tomate. Servida com arroz cremoso de limão ou arroz de coco, à escolha.", "destaque": ""}, {"parte": "cozinha", "categoria": "Sugestões do Beach Pizza", "nome": "Salada Beach Pizza", "preco": "12", "descricao": "Mistura de folhas, presunto, tomate cherry, parmesão e azeite fumado.", "destaque": ""}, {"parte": "cozinha", "categoria": "Sugestões do Beach Pizza", "nome": "Sunset Shrimp", "preco": "14", "descricao": "Camarão frio, mistura de folhas, tomate confitado, croutons, limão e ricotta.", "destaque": ""}, {"parte": "cozinha", "categoria": "Sugestões do Beach Pizza", "nome": "Salada Caprese de Burrata", "preco": "12", "descricao": "Burrata, tomate confitado, cebola em juliana, mistura de folhas e croutons.", "destaque": ""}, {"parte": "cozinha", "categoria": "Sugestões do Beach Pizza", "nome": "Massa de Camarão", "preco": "16", "descricao": "Camarão, alho, molho branco e tomate confitado.", "destaque": ""}, {"parte": "cozinha", "categoria": "Sugestões do Beach Pizza", "nome": "Fettuccine al Limone com Presunto", "preco": "13", "descricao": "Tiras de presunto, raspa de limão, tomate cherry, manjericão e stracciatella.", "destaque": ""}, {"parte": "cozinha", "categoria": "Sugestões do Beach Pizza", "nome": "Tartufata & Mozzarella de Búfala", "preco": "16", "descricao": "Molho branco, natas, molho de trufa e mozzarella de búfala.", "destaque": ""}, {"parte": "cozinha", "categoria": "Sugestões do Beach Pizza", "nome": "Penne ao Pesto com Frango & Burrata", "preco": "15", "descricao": "Penne com molho pesto, burrata e frango alourado com caril e paprika.", "destaque": ""}, {"parte": "cozinha", "categoria": "Kids", "nome": "Tosta de Queijo", "preco": "4,5", "descricao": "Pão tostado e queijo derretido.", "destaque": ""}, {"parte": "cozinha", "categoria": "Kids", "nome": "Frango & Batatas", "preco": "9", "descricao": "Tiras de frango grelhado, batata-doce frita e arroz.", "destaque": ""}, {"parte": "cozinha", "categoria": "Kids", "nome": "Hambúrguer & Batatas", "preco": "10", "descricao": "Hambúrguer no prato com batata-doce frita, arroz e salada de tomate.", "destaque": ""}, {"parte": "cozinha", "categoria": "Sobremesas", "nome": "Brownie de Miso", "preco": "5,5", "descricao": "Brownie de chocolate com caramelo de miso.", "destaque": ""}, {"parte": "cozinha", "categoria": "Sobremesas", "nome": "Croissant de Pistácio", "preco": "4,50", "descricao": "", "destaque": ""}, {"parte": "bar", "categoria": "Specialty Coffee", "nome": "Expresso", "preco": "1,25", "descricao": "", "destaque": ""}, {"parte": "bar", "categoria": "Specialty Coffee", "nome": "Expresso Duplo", "preco": "2", "descricao": "", "destaque": ""}, {"parte": "bar", "categoria": "Specialty Coffee", "nome": "Cappuccino", "preco": "3", "descricao": "", "destaque": ""}, {"parte": "bar", "categoria": "Specialty Coffee", "nome": "Flat White", "preco": "3,50", "descricao": "Expresso com leite vaporizado.", "destaque": ""}, {"parte": "bar", "categoria": "Specialty Coffee", "nome": "Moca", "preco": "3,5", "descricao": "Expresso, chocolate e um toque de doce de leite.", "destaque": ""}, {"parte": "bar", "categoria": "Specialty Coffee", "nome": "Latte", "preco": "3,5", "descricao": "", "destaque": ""}, {"parte": "bar", "categoria": "Specialty Coffee", "nome": "Americano", "preco": "2", "descricao": "", "destaque": ""}, {"parte": "bar", "categoria": "Specialty Coffee", "nome": "Macchiato", "preco": "1,5", "descricao": "", "destaque": ""}, {"parte": "bar", "categoria": "Specialty Coffee", "nome": "Pingado", "preco": "1,50", "descricao": "", "destaque": ""}, {"parte": "bar", "categoria": "Specialty Coffee", "nome": "Chocolate Quente", "preco": "4", "descricao": "", "destaque": ""}, {"parte": "bar", "categoria": "Specialty Coffee", "nome": "Chai Latte", "preco": "4", "descricao": "", "destaque": ""}, {"parte": "bar", "categoria": "Iced Coffee", "nome": "Iced Latte", "preco": "3,5", "descricao": "Expresso, leite e gelo.", "destaque": ""}, {"parte": "bar", "categoria": "Iced Coffee", "nome": "Cold Brew", "preco": "3,5", "descricao": "Café extraído a frio, servido com gelo.", "destaque": ""}, {"parte": "bar", "categoria": "Matcha Ritual", "nome": "Matcha Latte", "preco": "4", "descricao": "Matcha com leite, quente ou gelado.", "destaque": ""}, {"parte": "bar", "categoria": "Matcha Ritual", "nome": "Bali Matcha", "preco": "4,5", "descricao": "Matcha gelado, frutos vermelhos e leite de coco.", "destaque": ""}, {"parte": "bar", "categoria": "Matcha Ritual", "nome": "Ube Matcha", "preco": "4,5", "descricao": "Matcha gelado com leite de coco e ube.", "destaque": ""}, {"parte": "bar", "categoria": "Smoothies", "nome": "Tropical", "preco": "4,5", "descricao": "Manga, maracujá, banana e leite de coco.", "destaque": ""}, {"parte": "bar", "categoria": "Smoothies", "nome": "Frutos Vermelhos", "preco": "4,5", "descricao": "Morango, mirtilo, banana, aveia e bebida de aveia.", "destaque": ""}, {"parte": "bar", "categoria": "Smoothies", "nome": "Bali Green", "preco": "4,5", "descricao": "Ananás, manga, espinafres, gengibre, limão e água de coco.", "destaque": ""}, {"parte": "bar", "categoria": "Smoothies", "nome": "Protein", "preco": "5", "descricao": "Banana, proteína de chocolate, bebida de aveia, manteiga de amendoim e canela.", "destaque": ""}, {"parte": "bar", "categoria": "Sumos Naturais", "nome": "Laranja & Morango", "preco": "4", "descricao": "", "destaque": ""}, {"parte": "bar", "categoria": "Sumos Naturais", "nome": "Limonada", "preco": "3,5", "descricao": "", "destaque": ""}, {"parte": "bar", "categoria": "Sumos Naturais", "nome": "Green Detox", "preco": "5", "descricao": "Espinafres, maçã, gengibre e limão.", "destaque": ""}, {"parte": "bar", "categoria": "Sumos Naturais", "nome": "Manga", "preco": "4", "descricao": "", "destaque": ""}, {"parte": "bar", "categoria": "Sumos Naturais", "nome": "Manga & Maracujá", "preco": "4,5", "descricao": "", "destaque": ""}, {"parte": "bar", "categoria": "Sumos Naturais", "nome": "Manga & Gengibre", "preco": "4,5", "descricao": "", "destaque": ""}, {"parte": "bar", "categoria": "Outras Bebidas", "nome": "Sumo Bali", "preco": "5", "descricao": "Ananás, hortelã, limão e gengibre. Pergunte pelas opções disponíveis.", "destaque": ""}, {"parte": "bar", "categoria": "Outras Bebidas", "nome": "Chá", "preco": "3", "descricao": "Pergunte pelas opções disponíveis.", "destaque": ""}, {"parte": "bar", "categoria": "Outras Bebidas", "nome": "Mate Carioca", "preco": "3", "descricao": "Chá mate gelado, limão e gengibre.", "destaque": ""}, {"parte": "bar", "categoria": "Outras Bebidas", "nome": "Água", "preco": "2", "descricao": "Água mineral sem ou com gás.", "destaque": ""}, {"parte": "bar", "categoria": "Outras Bebidas", "nome": "Refrigerante", "preco": "2,5", "descricao": "", "destaque": ""}, {"parte": "bar", "categoria": "Cervejas", "nome": "Peroni", "preco": "5", "descricao": "", "destaque": ""}, {"parte": "bar", "categoria": "Cervejas", "nome": "Birra Moretti", "preco": "4,5", "descricao": "", "destaque": ""}, {"parte": "drinks", "categoria": "Bebidas sem Álcool", "nome": "Bali Fresh", "preco": "5,5", "descricao": "Maracujá, lima, hortelã e água com gás.", "destaque": ""}, {"parte": "drinks", "categoria": "Bebidas sem Álcool", "nome": "Guincho Lemonade", "preco": "5,5", "descricao": "Limão, frutos vermelhos, gengibre, mel e água com gás.", "destaque": ""}, {"parte": "drinks", "categoria": "Bebidas com Álcool", "nome": "Aperol Spritz", "preco": "6,5", "descricao": "Licor de laranja, espumante e soda.", "destaque": ""}, {"parte": "drinks", "categoria": "Bebidas com Álcool", "nome": "Limoncello Spritz", "preco": "6,5", "descricao": "Licor de limão, espumante e soda.", "destaque": ""}, {"parte": "drinks", "categoria": "Bebidas com Álcool", "nome": "Bali Spritz", "preco": "9", "descricao": "Aperitivo italiano, maracujá, lima e espumante.", "destaque": ""}, {"parte": "drinks", "categoria": "Bebidas com Álcool", "nome": "Guincho 75", "preco": "9,5", "descricao": "Gin, lima, gengibre e espumante.", "destaque": ""}, {"parte": "drinks", "categoria": "Bebidas com Álcool", "nome": "Caipirinha", "preco": "8", "descricao": "Cachaça, maracujá, lima e mel.", "destaque": ""}, {"parte": "drinks", "categoria": "Bebidas com Álcool", "nome": "Mimosa", "preco": "4,5", "descricao": "Sumo de laranja natural e espumante.", "destaque": ""}, {"parte": "drinks", "categoria": "Bebidas com Álcool", "nome": "Passion Mimosa", "preco": "5,5", "descricao": "Espumante, maracujá e lima.", "destaque": ""}, {"parte": "drinks", "categoria": "Sangrias", "nome": "Copo de Sangria", "preco": "5", "descricao": "Branca ou tinta.", "destaque": ""}, {"parte": "drinks", "categoria": "Sangrias", "nome": "Sangria Pequena", "preco": "15", "descricao": "", "destaque": ""}, {"parte": "drinks", "categoria": "Sangrias", "nome": "Sangria Grande", "preco": "22", "descricao": "", "destaque": ""}, {"parte": "drinks", "categoria": "Sangrias", "nome": "Sangria Grande de Espumante", "preco": "25", "descricao": "", "destaque": ""}];
+const BASE={pratos:PRATOS,carta:{nota:"Preços em euros, com IVA incluído. Informe-nos de alergias ou intolerâncias antes de pedir."},
+  menu:{titulo:"Menu",sub:"Lunch, Coffee & Drinks",capa:{src:"fotos/tres-bowls-esplanada.jpg"}},
+  visitar:{morada:"Rua Alexandre Herculano, 11\n2750-284 Cascais",telefone:"+351 937 180 622",email:"",instagram:"bbrunchcascais"},
+  legal:{empresa:"Calendario Virtuoso, Lda.",nif:"51938047",sede:"Rua Nova da Alfarrobeira, n.º 6, Loja 1, 2750-338 Cascais"}};
+const merge=(a,b)=>{if(Array.isArray(b))return b;if(b&&typeof b==='object'&&a&&typeof a==='object'&&!Array.isArray(a)){const o={...a};for(const k in b)o[k]=merge(a[k],b[k]);return o}return b===undefined||b===null?a:b};
+const ao=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const src=f=>f&&(typeof f==='string'?f:f.src);
+const slug=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const SUB={"Kids":"Exclusivo para crianças até aos 12 anos."};
+async function carregar(){
+  try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),3000);
+    const r=await fetch(`${CMS.url}/rest/v1/site_conteudo?site_slug=eq.${CMS.site}&select=dados`,{headers:{apikey:CMS.key},signal:ctl.signal});clearTimeout(t);
+    const j=await r.json();const d=(j&&j[0]&&j[0].dados)||{};if(!(d.pratos||[]).length)delete d.pratos;return merge(BASE,d)}catch(e){return BASE}}
+function pinta(C){
+  const M=C.menu||BASE.menu;
+  ao('#capaT').textContent=(M.titulo||'Menu').replace(/\.\s*$/,''); ao('#capaS').textContent=M.sub||'';
+  if(src(M.capa))ao('#capaImg').src=src(M.capa);
+  const pr=(C.pratos||[]).filter(p=>p.nome);
+  const grupos=[];pr.forEach(p=>{const parte=p.parte||'cozinha',cat=p.categoria||'Carta';let g=grupos.find(x=>x.cat===cat&&x.parte===parte);if(!g)grupos.push(g={cat,parte,itens:[]});g.itens.push(p)});
+  const secao=g=>{const num='';
+    return `<section class="sec" id="${slug(g.cat)}"><h2>${num}${esc(g.cat)}</h2>${SUB[g.cat]?`<p class="sub">${esc(SUB[g.cat])}</p>`:''}<ul>${g.itens.map(p=>`<li><div class="l1"><b>${esc(p.nome)}</b>${p.destaque?`<span class="tag">${esc(p.destaque)}</span>`:''}${p.preco?`<span class="pr">${esc(String(p.preco).replace('.',','))}${/€/.test(p.preco)?'':'€'}</span>`:''}</div>${p.descricao?`<p class="d">${esc(p.descricao)}</p>`:''}</li>`).join('')}</ul></section>`};
+  const coz=grupos.filter(g=>g.parte==='cozinha'),bar=grupos.filter(g=>g.parte==='bar'),dr=grupos.filter(g=>g.parte==='drinks');
+  /* duas colunas equilibradas: a folha clara leva a comida, a escura todas as bebidas */
+  const divide=gs=>{const peso=g=>2+g.itens.length+g.itens.filter(x=>x.descricao).length*.6,tot=gs.reduce((t,g)=>t+peso(g),0);let soma=0,k=0;
+    for(;k<gs.length;k++){if(soma+peso(gs[k])/2>tot/2)break;soma+=peso(gs[k])}return[gs.slice(0,k),gs.slice(k)]};
+  const [c1,c2]=divide(coz),[b1,b2]=divide([...bar,...dr]);
+  ao('#colCozinha').innerHTML=c1.map(secao).join(''); ao('#colBar').innerHTML=c2.map(secao).join('');
+  ao('#colDrinks1').innerHTML=b1.map(secao).join(''); ao('#colDrinks2').innerHTML=b2.map(secao).join('');
+  ao('#folha2').hidden=!(bar.length+dr.length);
+  ao('#indice').innerHTML=grupos.map(g=>`<a href="#${slug(g.cat)}">${esc(g.cat)}</a>`).join('');
+  ao('#nota').textContent=(C.carta&&C.carta.nota)||'';
+  /* índice acompanha a secção visível */
+  const links=[...document.querySelectorAll('#indice a')];
+  /* só a barra do índice se mexe (na horizontal); a página nunca é puxada */
+  const barra=ao('#indice');
+  if(window._ioCarta)window._ioCarta.disconnect();
+  const io=window._ioCarta=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;
+    links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));
+    const a=links.find(a=>a.classList.contains('on'));
+    if(a)barra.scrollTo({left:a.offsetLeft-barra.clientWidth/2+a.offsetWidth/2,behavior:'smooth'})}),{rootMargin:'-40% 0px -55% 0px'});
+  document.querySelectorAll('.sec').forEach(s=>io.observe(s));
+  /* rodapé */
+  const V=C.visitar,tel=(V.telefone||'').replace(/[^\d+]/g,''),ig=(V.instagram||'').replace(/^@/,'');
+  ao('#ano').textContent=new Date().getFullYear(); ao('#rMorada').textContent=V.morada;
+  if(tel){ao('#rTel').hidden=false;ao('#rTel').innerHTML=`<a href="tel:${esc(tel)}">${esc(V.telefone)}</a>`}
+  if(V.email){ao('#rEmail').hidden=false;ao('#rEmail').innerHTML=`<a href="mailto:${esc(V.email)}">${esc(V.email)}</a>`}
+  if(ig){ao('#rIg').href=`https://www.instagram.com/${encodeURIComponent(ig)}/`;ao('#rIg').textContent='@'+ig}
+  ao('#rPitch').textContent='Bistrô, bar e specialty coffee, com esplanada no centro de Cascais.';
+  const L=C.legal;ao('#rEmpresa').innerHTML=[esc(L.empresa),L.nif?'NIF '+esc(L.nif):'',L.sede?'Sede: '+esc(L.sede):''].filter(Boolean).join('<br>');
+}
+pinta(BASE); carregar().then(pinta);
+}
+</script>
+<script>
+/* Contagens anónimas (sem cookies, sem IP), só no endereço publicado */
+(()=>{if(!/(^|\.)(diostock\.pt|bbrunchcascais\.pt)$/.test(location.hostname))return;
+fetch('https://brisrzuvvxkkzhmhsgro.supabase.co/rest/v1/rpc/registar_evento',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:'sb_publishable_Xq7qC8tz_NJcP6-SGViiLA_yNhVHaSs'},body:JSON.stringify({p_site:'bbrunch',p_pagina:location.pathname,p_evento:'visita'})}).catch(()=>{});
+})();
+</script>
+</body>
+</html>
